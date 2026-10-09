@@ -74,6 +74,38 @@ PLANS[4] = [
   },
 ];
 
+/** Défile jusqu'au temps t de l'horloge de la galerie (t = S·3,5 pour 6 sites). */
+export async function galerieT(o, t) {
+  await o.page.evaluate(async (t) => {
+    const el = document.getElementById('realisations');
+    const cases = el.offsetHeight / window.innerHeight - 1;
+    const y = el.offsetTop + (t / cases) * (el.offsetHeight - window.innerHeight);
+    window.scrollTo(0, Math.round(y));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }, t);
+}
+
+const figer = (t) => async (o) => {
+  await galerieT(o, t);
+  await o.avancer(90, 1 / 60); // les projecteurs ont rejoint leur cible
+  await o.attendreTransitions();
+};
+
+PLANS[5] = [
+  {
+    vues: [
+      ['01-galerie-p020', figer(1.2)],
+      ['02-galerie-p050', figer(1.5)],
+      ['03-galerie-p080', figer(1.8)],
+      ['00-lumieres-allumees', async (o) => {
+        await o.defiler((await o.vh()) * 0.85);
+        await o.avancer(60, 1 / 60);
+        await o.attendreTransitions();
+      }],
+    ],
+  },
+];
+
 export const VIDEOS = {
   2: [
     {
@@ -159,6 +191,28 @@ export const VIDEOS = {
 
 export const PLANCHES = {
   1: [],
+  5: [
+    [
+      'comparaison-galerie-p020.png',
+      [[`${REF}/04a-galerie-20.png`, 'Référence 04a (gauche p = 0,2 ; droite p = 0,7)'], ['01-galerie-p020-desktop.png', 'Étape 5 — même instant']],
+      'Galerie figée',
+    ],
+    [
+      'comparaison-galerie-p050.png',
+      [[`${REF}/04b-galerie-50.png`, 'Référence 04b (gauche p = 0,5 ; droite p = 1 puis 0)'], ['02-galerie-p050-desktop.png', 'Étape 5 — même instant']],
+      'Galerie figée',
+    ],
+    [
+      'comparaison-galerie-p080.png',
+      [[`${REF}/04c-galerie-80.png`, 'Référence 04c (gauche p = 0,8 ; droite p = 0,3)'], ['03-galerie-p080-desktop.png', 'Étape 5 — même instant']],
+      'Galerie figée',
+    ],
+    [
+      'galerie-mobile.png',
+      [['01-galerie-p020-mobile.png', 'Mobile p = 0,2'], ['02-galerie-p050-mobile.png', 'Mobile p = 0,5'], ['03-galerie-p080-mobile.png', 'Mobile p = 0,8']],
+      'Galerie — mobile 390 × 844',
+    ],
+  ],
   4: [
     [
       'comparaison-suspension.png',

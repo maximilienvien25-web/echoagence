@@ -8,5 +8,5 @@ export const etat = {
     lumieres: 0, // intensité des 4 lumières, 0 → 1
   },
   chute: { tombe: false },
-  galerie: { S: 0 }, // progression du défilement dans la section épinglée
+  galerie: { S: 0, sortie: 0 }, // S : progression dans la section épinglée ; sortie : la fin de page arrive (0 → 1)
 };

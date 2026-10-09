@@ -90,20 +90,24 @@ export const DEFAUTS = {
     lumieresVh: 20, // les 4 lumières s'allument sur les 20 derniers vh
   },
 
-  // §7 — la galerie (géométrie réglée à l'étape 5)
+  // §7 — la galerie
   galerie: {
     caseVh: 100, // 1 case = 100 vh de défilement
     decalage: 0.5, // un site toutes les 0,5 case
+    // murs : deux écrans, un par mur (§7.1). centre : un écran à la fois, centré, qui avance du fond
+    // (alternative du §8 : en portrait, deux écrans muraux se chevauchent ou deviennent des lamelles).
+    disposition: { desktop: 'murs', tablette: 'murs', mobile: 'centre' },
+    largeurCentre: 0.86, // disposition centre : largeur de l'écran à p = 0,5, × largeur de la fenêtre
     fov: { desktop: 60, tablette: 60, mobile: 70 }, // champ de vision vertical, degrés
     rotationDeg: { desktop: 70, tablette: 70, mobile: 52 }, // écran tourné vers l'axe du couloir
-    ecartMur: { desktop: 0.66, tablette: 0.66, mobile: 0.5 }, // × hauteur d'écran, centre ↔ axe
-    profondeurMilieu: 2.2, // × hauteur d'écran, distance du centre à p = 0,5
-    vitesse: 1.45, // × hauteur d'écran par unité de p
+    ecartMur: { desktop: 0.66, tablette: 0.66, mobile: 0.36 }, // centre de l'écran ↔ axe, × hauteur d'un écran
+    profondeurMilieu: { desktop: 2.2, tablette: 2.2, mobile: 2.4 }, // distance du centre à p = 0,5 (× hauteur d'écran)
+    profondeurFond: { desktop: 9, tablette: 9, mobile: 9 }, // distance à p = 0 : petit, près du point de fuite
     virageFin: 0.22, // virage d'entrée sur p ∈ [0, 0,22]
     virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur
     virageRotationDeg: 12, // presque face à nous au départ
     eclaircissementFin: 0.12, // luminosité de 0 à 1 sur p ∈ [0, 0,12]
-    sortieDebut: 0.8, // désagrégation à partir de p = 0,8
+    sortieDebut: 0.8, // désagrégation à partir de p = 0,8 (le côté proche touche alors le bord)
     coins: 0.012, // × largeur
     cadre: 0.016, // × largeur
   },
@@ -114,9 +118,16 @@ export const DEFAUTS = {
     base: 0.15, // intensité = 0.15 + 0.85·exp(−((p − 0.5) / 0.26)²)
     largeur: 0.26,
     ambiance: 0.12,
+    gain: 1.0, // force des projecteurs sur les écrans (avant saturation douce)
+    coneDeg: 34, // demi-angle du cône
+    coneInterieurDeg: 4, // pleine lumière en dessous de cet angle
     opaciteMin: 0.18, // faisceaux visibles
     opaciteMax: 0.35,
+    faisceauDemiAngleDeg: 9, // ouverture des faisceaux à l'écran
     halo: 0.3, // halo violet dans chaque coin
+    haloEcran: 0.3, // halo autour de l'écran le plus éclairé
+    bloom: 0.35, // bloom à mi-résolution (desktop) ; 0 = coupé
+    bloomSeuil: 0.85, // seuil de luminosité du bloom
   },
 
   // §7.6 — désagrégation en minuscules carrés

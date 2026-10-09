@@ -46,13 +46,18 @@ const BORNES = [
   [/^galerie\.fov\./, 20, 110, 0.5],
   [/^galerie\.(rotationDeg\.|virageRotationDeg)/, 0, 90, 0.5],
   [/^galerie\.ecartMur\./, 0.1, 3, 0.01],
-  [/^galerie\.profondeurMilieu$/, 0.5, 10, 0.05],
-  [/^galerie\.vitesse$/, 0.1, 30, 0.05],
+  [/^galerie\.profondeurMilieu\./, 0.5, 10, 0.05],
+  [/^galerie\.profondeurFond\./, 1, 40, 0.1],
   [/^galerie\.virageFin$/, 0, 0.6, 0.01],
   [/^galerie\.virageEcart$/, 1, 5, 0.05],
   [/^galerie\.eclaircissementFin$/, 0, 0.5, 0.01],
   [/^galerie\.sortieDebut$/, 0.5, 1, 0.01],
   [/^galerie\.(coins|cadre)$/, 0, 0.1, 0.001],
+  [/^lumieres\.gain$/, 0, 4, 0.01],
+  [/^lumieres\.cone(Interieur)?Deg$/, 0, 60, 0.5],
+  [/^lumieres\.faisceauDemiAngleDeg$/, 1, 30, 0.5],
+  [/^lumieres\.(haloEcran|bloom|bloomSeuil)$/, 0, 3, 0.01],
+  [/^galerie\.largeurCentre$/, 0.3, 1.2, 0.01],
   [/^lumieres\./, 0, 1, 0.01],
   [/^desagregation\.grille\.\w+\.0$/, 4, 128, 1],
   [/^desagregation\.grille\.\w+\.1$/, 4, 96, 1],
@@ -97,6 +102,8 @@ function construire(dossier, objet, chemin) {
     } else if (typeof valeur === 'number') {
       const bornes = BORNES.find(([motif]) => motif.test(ici));
       controle = bornes ? dossier.add(objet, cle, bornes[1], bornes[2], bornes[3]) : dossier.add(objet, cle);
+    } else if (/disposition/.test(ici)) {
+      controle = dossier.add(objet, cle, ['murs', 'centre']);
     } else {
       controle = dossier.add(objet, cle);
     }

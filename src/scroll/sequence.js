@@ -76,6 +76,15 @@ export function initSequence() {
     onRefresh: (st) => (etat.galerie.S = st.progress),
   });
 
+  // --- Fin de la galerie : les lumières s'éteignent pendant que la fin de page monte.
+  ScrollTrigger.create({
+    trigger: '.fin',
+    start: 'top bottom',
+    end: 'top 45%',
+    onUpdate: (st) => (etat.galerie.sortie = st.progress),
+    onRefresh: (st) => (etat.galerie.sortie = st.progress),
+  });
+
   appliquerLongueurGalerie();
   ScrollTrigger.refresh();
 
