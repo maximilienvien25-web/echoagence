@@ -49,40 +49,10 @@ const BORNES = [
   [/^chute\.frottement$/, 0, 0.3, 0.005],
   [/^chute\.margeSortie$/, 0, 200, 1],
   [/^chute\.retourRebond$/, 0, 1, 0.01],
-  [/^assombrissement\.longueurVh$/, 10, 200, 1],
-  [/^assombrissement\.seuilEntete$/, 0, 1, 0.01],
-  [/^assombrissement\.lumieresVh$/, 0, 100, 1],
-  [/^galerie\.caseVh$/, 30, 300, 1],
-  [/^galerie\.decalage$/, 0.1, 1, 0.05],
-  [/^galerie\.fov\./, 20, 110, 0.5],
-  [/^galerie\.(rotationDeg\.|virageRotationDeg)/, 0, 90, 0.5],
-  [/^galerie\.ecartMur\./, 0.1, 3, 0.01],
-  [/^galerie\.profondeurMilieu\./, 0.5, 10, 0.05],
-  [/^galerie\.profondeurFond\./, 1, 40, 0.1],
-  [/^galerie\.virageFin$/, 0, 0.6, 0.01],
-  [/^galerie\.virageEcart$/, 1, 5, 0.05],
-  [/^galerie\.eclaircissementFin$/, 0, 0.5, 0.01],
-  [/^galerie\.sortieDebut$/, 0.5, 1, 0.01],
-  [/^galerie\.(coins|cadre)$/, 0, 0.1, 0.001],
-  [/^lumieres\.gain$/, 0, 4, 0.01],
-  [/^lumieres\.nettete$/, 1, 30, 0.5],
-  [/^lumieres\.cone(Interieur)?Deg$/, 0, 60, 0.5],
-  [/^lumieres\.faisceauDemiAngleDeg$/, 1, 30, 0.5],
-  [/^lumieres\.(haloEcran|bloom|bloomSeuil)$/, 0, 3, 0.01],
-  [/^galerie\.largeurCentre$/, 0.3, 1.2, 0.01],
-  [/^lumieres\./, 0, 1, 0.01],
-  [/^desagregation\.grille\.\w+\.0$/, 4, 128, 1],
-  [/^desagregation\.grille\.\w+\.1$/, 4, 96, 1],
-  [/^desagregation\.(sortieMin|sortieMax|versCamera|montee)$/, 0, 3, 0.01],
-  [/^desagregation\.rotationDeg$/, 0, 360, 1],
-  [/^desagregation\./, 0, 1, 0.01],
-  [/^galerie\.sol$/, -2, -0.5, 0.01],
-  [/^decor\.(poussiere|formes)\./, 0, 3000, 10],
-  [/^decor\.logoRecul$/, 0, 10, 0.1],
-  [/^decor\./, 0, 1.5, 0.01],
-  [/^interaction\.inclinaisonDeg$/, 0, 30, 0.5],
-  [/^interaction\.zoomDuree$/, 0.1, 3, 0.05],
-  [/^lumieres\.teinteSite$/, 0, 1, 0.01],
+  [/^parcours\.longueurVh$/, 300, 3000, 10],
+  [/^desintegration\.grille\.\w+\.\d$/, 4, 96, 1],
+  [/^desintegration\.(delai|envol|arrivee)$/, 0, 1.5, 0.01],
+  [/^desintegration\.rotationDeg$/, 0, 720, 5],
   [/^rendu\.dprMax\./, 0.5, 3, 0.25],
 ];
 
@@ -94,12 +64,8 @@ const LIBELLES = {
   attraction: 'Attraction',
   excursions: 'Allers-retours vers le curseur',
   chute: 'Chute et retour',
-  assombrissement: 'Assombrissement',
-  galerie: 'Galerie — écrans',
-  lumieres: 'Lumières',
-  desagregation: 'Désagrégation',
-  decor: 'Décor du couloir',
-  interaction: 'Interaction avec les écrans',
+  parcours: 'Parcours des réalisations',
+  desintegration: 'Votre site → bouton Réserver',
   rendu: 'Rendu',
   reduit: 'Mouvement réduit',
 };
@@ -122,10 +88,6 @@ function construire(dossier, objet, chemin) {
     } else if (typeof valeur === 'number') {
       const bornes = BORNES.find(([motif]) => motif.test(ici));
       controle = bornes ? dossier.add(objet, cle, bornes[1], bornes[2], bornes[3]) : dossier.add(objet, cle);
-    } else if (/disposition/.test(ici)) {
-      controle = dossier.add(objet, cle, ['murs', 'centre']);
-    } else if (ici === 'lumieres.cible') {
-      controle = dossier.add(objet, cle, ['actuel', 'murs']);
     } else {
       controle = dossier.add(objet, cle);
     }
@@ -138,16 +100,15 @@ export function initPanneau() {
   gui.domElement.classList.add('panneau-debug');
 
   // Lecture seule : où en est la séquence.
-  const lecture = { fps: 0, appels: 0, palier: '', defilement: 0, assombrissement: 0, lumieres: 0, galerieS: 0, chute: '' };
+  const lecture = { fps: 0, appels: 0, palier: '', defilement: 0, parcours: 0, F: 0, chute: '' };
   const dossierEtat = gui.addFolder('État (lecture)');
   const nomsLecture = {
     fps: 'fps',
     appels: 'appels de dessin',
     palier: 'palier',
     defilement: 'défilement (px)',
-    assombrissement: 'assombrissement',
-    lumieres: 'lumières',
-    galerieS: 'galerie S',
+    parcours: 'parcours',
+    F: 'horloge F (bouton)',
     chute: 'formes',
   };
   for (const cle of Object.keys(lecture)) dossierEtat.add(lecture, cle).name(nomsLecture[cle]).listen().disable();
@@ -165,9 +126,8 @@ export function initPanneau() {
     lecture.appels = window.__echo?.toile?.renderer.info.render.calls ?? 0;
     lecture.palier = etat.palier;
     lecture.defilement = Math.round(window.scrollY);
-    lecture.assombrissement = +etat.fond.progression.toFixed(3);
-    lecture.lumieres = +etat.fond.lumieres.toFixed(3);
-    lecture.galerieS = +etat.galerie.S.toFixed(3);
+    lecture.parcours = +etat.parcours.progression.toFixed(3);
+    lecture.F = +etat.parcours.F.toFixed(3);
     lecture.chute = etat.chute.tombe ? 'tombée' : 'pile';
   });
 

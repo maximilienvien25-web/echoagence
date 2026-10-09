@@ -75,8 +75,8 @@ async function fluidite(nom, vue, cpu) {
     const fin = document.documentElement.scrollHeight - innerHeight;
     const phases = [
       ['pile + souris', 3000, () => 0],
-      ['chute + assombrissement', 2500, (u) => u * el.offsetTop],
-      ['galerie', 9000, (u) => el.offsetTop + u * (el.offsetHeight - innerHeight)],
+      ['chute, la rue monte', 2500, (u) => u * el.offsetTop],
+      ['parcours', 9000, (u) => el.offsetTop + u * (el.offsetHeight - innerHeight)],
       ['fin de page', 1500, (u) => el.offsetTop + el.offsetHeight - innerHeight + u * (fin - (el.offsetTop + el.offsetHeight - innerHeight))],
     ];
     const sortie = {};
@@ -95,7 +95,7 @@ async function fluidite(nom, vue, cpu) {
             const a = (t - debut) / 600;
             document.dispatchEvent(new PointerEvent('pointermove', { clientX: 200 + 120 * Math.cos(a), clientY: 640 + 120 * Math.sin(a), bubbles: true }));
           }
-          if (nomPhase === 'galerie') appels = Math.max(appels, window.__echo.toile.renderer.info.render.calls);
+          if (nomPhase === 'parcours') appels = Math.max(appels, window.__echo.toile.renderer.info.render.calls);
           if (u < 1) requestAnimationFrame(tic);
           else resolve();
         };

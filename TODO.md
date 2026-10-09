@@ -10,41 +10,48 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 
 - [ ] **Bouton « Réserver »** : cible [À CONFIRMER] (un appel, un rendez-vous, la maquette gratuite ?). Par défaut : `<dialog>` « Réserver un appel » avec le lien d'appel et le formulaire Netlify (prénom, téléphone, commerce).
 - [ ] **Phrase d'appel de fin** : « Et si le prochain, c'était le vôtre ? » [À VALIDER] (`index.html`, `.fin`).
-- [ ] **Après la galerie** : pour l'instant, la fin de page provisoire du §7.8.
-- [ ] **Nom ou métier sur l'écran éclairé** : par défaut, rien.
-- [ ] **Vraies captures des sites** : lesquelles, et avec quel accord des clients ? (`src/data/sites.js`, webp 1600 × 1000 dans `public/sites/`, champ `image`).
-- [ ] **Fond de la galerie** : sombre (par défaut) ou clair comme `04b-galerie-50-variante-claire.png`.
+- [ ] **Après le parcours** : pour l'instant, la fin de page provisoire du §7.8.
+- [ ] **Vraies captures des sites** : lesquelles, et avec quel accord des clients ? (`src/data/sites.js`).
+
+## ⚠ Avant toute mise en ligne : les 3 sites d'exemple
+
+Les sites montrés dans le parcours (**Poilâne**, **Floret**, **Pierre Hermé**) ne sont PAS des réalisations d'echo :
+ce sont de beaux sites existants, capturés le 9 octobre pour montrer le rendu (`public/sites/exemples/`,
+`src/data/sites.js`, `exemple: true` → étiquette « Exemple » à côté du nom). Les présenter en ligne comme
+des réalisations serait trompeur (et leurs captures ne nous appartiennent pas).
+
+- [ ] Remplacer par les vraies réalisations : pour chacune, nom, métier, ville, capture pleine page ordinateur
+  (1440 px de large) et téléphone (390 px × 2). Les captures se font avec `node scripts/captures-exemples.mjs`.
+- [ ] Puis passer `exemple` à `false` (l'étiquette disparaît).
+
+## Le parcours des réalisations (demandé le 9 octobre, remplace le couloir)
+
+Rue (pop-up) → livre → atelier → télé, puis « Votre site ici » se désagrège en bouton Réserver.
+L'ancien couloir sombre est gardé dans git : `git checkout galerie-couloir`.
+
+Choix faits en construisant, à valider :
+- [ ] Ordre : rue (site 01) → livre (site 02) → atelier (site 03) → télé (« Votre site ici »), la télé à la fin pour
+  enchaîner sur le bouton.
+- [ ] La rue est la page d'un livre pop-up : en reculant, on découvre le livre posé sur le bureau ; l'atelier est
+  sur le même bureau ; on passe à la télé en plongeant dans l'écran du site 03 (neige entre deux chaînes).
+- [ ] La palette de l'atelier est tirée automatiquement des couleurs de la capture (rien d'inventé).
+- [ ] Annotations à la main (police Caveat) : « la vitrine → », « 1. le croquis », « 2. les couleurs », « 3. en ligne ».
+- [ ] Le fond de page passe de gris clair à crème quand la rue monte ; la fin de page est crème, le bouton noir.
+- [ ] Mouvement réduit : pas de parcours, les réalisations en liste (capture, nom, métier) puis « Votre site ici. » et
+  le bouton.
+- [ ] Polices ajoutées (OFL, servies localement) : Caveat (annotations), VT323 (affichage « CH 04 » de la télé).
 
 ## Écarts au brief, à valider
 
-- [ ] **Profondeur des écrans** (§7.4) : les cibles de taille du §7.3 (côté proche ≈ 60 % à p = 0,5, bord touché à p ≈ 0,8, petit au fond à p = 0) sont incompatibles avec une profondeur strictement linéaire (l'écran ferait encore ~30 % de haut à p = 0). C'est donc la taille apparente qui grandit presque régulièrement ; les trois cibles sont tenues. Réglages : `galerie.profondeurFond`, `galerie.profondeurMilieu`.
-- [ ] **Galerie sur mobile** (§8) : deux écrans muraux en portrait se chevauchent (captures `etape-8/mobile-murs-ou-centre.png`). Retenu : un écran à la fois, centré, qui avance du fond, avec les mêmes virage, lumières et désagrégation. Réglage : `galerie.disposition` (`murs` / `centre`) par palier.
-- [ ] **Faisceaux** : dessinés derrière les écrans (devant, les 4 faisceaux s'additionnaient en tache blanche au centre de l'écran éclairé).
-- [ ] **Titre pendant l'assombrissement** : il s'inverse en même temps que l'en-tête (au-delà de 55 %, le titre noir sur gris passerait sous 3:1).
+- [ ] **Galerie sur mobile** (§8) : le parcours est le même ; la caméra cadre un élément à la fois (une boutique,
+  une page, le croquis, le navigateur, la télé).
+- [ ] **Titre pendant l'arrivée de la rue** : il ne s'inverse plus (plus de fond sombre).
 
-## Changements demandés le 9 octobre (après la livraison des 8 étapes)
+## Accueil : changements demandés le 9 octobre
 
-- Formes plus vivantes à l'accueil : flottement de 3 à 7 px, période de 3,5 à 7 s, rotation ± 14° (`flottement`).
-- Curseur : la pile reste collée aux bords (légère attraction locale, `attraction`), et en continu plein de formes font des allers-retours vers le curseur, en arc, en tournant, surtout les proches mais aussi quelques lointaines (`excursions`). Les formes s'allongent dans le sens de leur mouvement (`attraction.etirement`).
-- Correction : au repos, la zone noire (posée pile au bas de l'écran) mangeait les formes du bas ; elle n'agit plus que lorsqu'elle est vraiment dans l'écran, et tout revient quand elle en sort par le bas.
-- Chute au contact : chaque forme tombe dès que la zone noire la touche (ou que le curseur l'y tire) ; la zone qui approche la tire déjà un peu vers elle. En remontant, chaque forme revient se poser dès que la zone noire est redescendue sous sa place. La chute globale au seuil du brief reste disponible (`chute.toutAuSeuil`).
-- Projecteurs : les 4 suivent le site actuel (celui du milieu) et balaient le couloir d'un site au suivant. Le comportement du brief (chaque paire suit son mur) reste disponible (`lumieres.cible` = `murs`).
-- Le mouvement réduit garde le fondu de la pile au seuil (§8).
-
-## Galerie enrichie (idées retenues le 9 octobre : 2, 3, 6, 7, 11, 12, 13, 15 à 21, 23, 24)
-
-Retirés à la demande après essai : les cartels près des écrans (1, 4), les lignes de perspective (14), les carrés qui s'écrasaient au sol (17 : ils s'envolent maintenant comme des braises).
-
-À fournir pour chaque site, dans `src/data/sites.js` (sinon le panneau de détail affiche [À COMPLÉTER : …]) :
-- [ ] **titre** (nom du commerce), **metier**, **ville**, **annee**, **prestations** → panneau de détail (clic sur l'écran) ;
-- [ ] **url** → bouton « Voir le site ↗ » du panneau ;
-- [ ] **pagePleine** (capture pleine page, webp 1600 px de large) → elle défile dans l'écran ; ou **image** (16:10) sans défilement.
-
-Choix faits en construisant, à valider :
-- [ ] Au survol, le curseur dit « Voir le projet » ; le clic ouvre l'écran en grand avec le panneau, qui porte le lien « Voir le site ↗ » (idées 6 et 19 réunies). Le panneau est-il à garder ?
-- [ ] Le verre liquide (idée 2) sert aussi aux pastilles, à l'indication « Défiler », à l'étiquette du curseur et au panneau de détail.
-- [ ] Sur mobile, les pastilles sont horizontales, au-dessus du compteur.
-- [ ] Écrans agrandis : à p = 0,5, l'écran va de ~6 % à ~45 % de la largeur (côté proche ≈ 70 % de la hauteur), tourné à 62° ; sur mobile, l'écran centré prend 94 % de la largeur.
+- Formes plus vivantes : flottement de 3 à 7 px, période de 3,5 à 7 s, rotation ± 14° (`flottement`).
+- Curseur : la pile reste collée aux bords, et en continu plein de formes font des allers-retours vers le curseur (`excursions`) ; elles s'allongent dans le sens du mouvement (`attraction.etirement`).
+- Chute au contact : chaque forme tombe quand la ligne des toits de la rue qui monte la touche ; en remontant, elle revient se poser. La chute globale au seuil du brief reste disponible (`chute.toutAuSeuil`).
 
 ## Petits textes à valider
 
