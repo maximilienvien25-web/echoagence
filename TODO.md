@@ -22,6 +22,14 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 - [ ] **Faisceaux** : dessinés derrière les écrans (devant, les 4 faisceaux s'additionnaient en tache blanche au centre de l'écran éclairé).
 - [ ] **Titre pendant l'assombrissement** : il s'inverse en même temps que l'en-tête (au-delà de 55 %, le titre noir sur gris passerait sous 3:1).
 
+## Changements demandés le 9 octobre (après la livraison des 8 étapes)
+
+- Formes plus vivantes à l'accueil : flottement de 3 à 7 px, période de 3,5 à 7 s, rotation ± 14° (`flottement`).
+- Attraction de loin : la pile s'étire vers le curseur même quand il est au milieu de l'écran (cloche de portée 0,28 × la plus grande dimension de l'écran, jusqu'à 130 px), et les formes s'allongent dans le sens de leur mouvement (`attraction`).
+- Chute au contact : chaque forme tombe dès que la zone noire la touche (ou que le curseur l'y tire) ; la zone qui approche la tire déjà un peu vers elle. En remontant, chaque forme revient se poser dès que la zone noire est redescendue sous sa place. La chute globale au seuil du brief reste disponible (`chute.toutAuSeuil`).
+- Projecteurs : les 4 suivent le site actuel (celui du milieu) et balaient le couloir d'un site au suivant. Le comportement du brief (chaque paire suit son mur) reste disponible (`lumieres.cible` = `murs`).
+- Le mouvement réduit garde le fondu de la pile au seuil (§8).
+
 ## Petits textes à valider
 
 - [ ] Méta description : « echo, agence de création de sites web. »

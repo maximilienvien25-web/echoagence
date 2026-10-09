@@ -23,17 +23,23 @@ const BORNES = [
   [/^pile\.hauteur(Centre)$/, 0, 0.3, 0.005],
   [/^pile\.hauteurMurs$/, 0, 0.6, 0.005],
   [/^pile\./, 0.1, 5, 0.05],
-  [/^flottement\.amplitude/, 0, 10, 0.1],
-  [/^flottement\.periode/, 1, 30, 0.5],
-  [/^flottement\.rotationDeg$/, 0, 30, 0.5],
-  [/^attraction\.rayon$/, 20, 400, 1],
-  [/^attraction\.deplacementMax$/, 0, 100, 1],
+  [/^flottement\.amplitude/, 0, 20, 0.1],
+  [/^flottement\.periode/, 0.5, 30, 0.5],
+  [/^flottement\.rotationDeg$/, 0, 45, 0.5],
+  [/^attraction\.portee$/, 0.02, 1, 0.01],
+  [/^attraction\.deplacementMax$/, 0, 400, 1],
+  [/^attraction\.plafond$/, 0, 1, 0.01],
   [/^attraction\.raideur$/, 10, 600, 1],
+  [/^attraction\.etirement$/, 0, 2, 0.01],
+  [/^attraction\.etirementVitesse$/, 50, 4000, 10],
   [/^chute\.seuil$/, 0.3, 1, 0.01],
   [/^chute\.seuilRetour$/, 0.3, 1.2, 0.01],
   [/^chute\.gravite$/, 0.2, 8, 0.05],
   [/^chute\.vitesseXMax$/, 0, 400, 1],
-  [/^chute\.vitesseY/, -600, 300, 1],
+  [/^chute\.vitesse(Y|Zone)/, -600, 600, 1],
+  [/^chute\.tirageZone$/, 0, 300, 1],
+  [/^chute\.tirageMax$/, 0, 80, 1],
+  [/^chute\.margeRetour$/, 0, 300, 1],
   [/^chute\.rotation/, 0, 20, 0.1],
   [/^chute\.frottement$/, 0, 0.3, 0.005],
   [/^chute\.margeSortie$/, 0, 200, 1],
@@ -54,6 +60,7 @@ const BORNES = [
   [/^galerie\.sortieDebut$/, 0.5, 1, 0.01],
   [/^galerie\.(coins|cadre)$/, 0, 0.1, 0.001],
   [/^lumieres\.gain$/, 0, 4, 0.01],
+  [/^lumieres\.nettete$/, 1, 30, 0.5],
   [/^lumieres\.cone(Interieur)?Deg$/, 0, 60, 0.5],
   [/^lumieres\.faisceauDemiAngleDeg$/, 1, 30, 0.5],
   [/^lumieres\.(haloEcran|bloom|bloomSeuil)$/, 0, 3, 0.01],
@@ -104,6 +111,8 @@ function construire(dossier, objet, chemin) {
       controle = bornes ? dossier.add(objet, cle, bornes[1], bornes[2], bornes[3]) : dossier.add(objet, cle);
     } else if (/disposition/.test(ici)) {
       controle = dossier.add(objet, cle, ['murs', 'centre']);
+    } else if (ici === 'lumieres.cible') {
+      controle = dossier.add(objet, cle, ['actuel', 'murs']);
     } else {
       controle = dossier.add(objet, cle);
     }

@@ -25,7 +25,10 @@ export function initToile(canvas, { capture = false } = {}) {
   renderer.info.autoReset = false; // compteurs par image (toutes passes comprises)
   const camera = new Camera(); // les formes calculent leur position à l'écran elles-mêmes
 
-  const formes = creerFormes({ reglages, etat, bus });
+  // Haut de la section sombre dans la fenêtre : chaque forme qu'elle touche tombe.
+  const sectionSombre = document.getElementById('realisations');
+  const zoneNoire = () => sectionSombre.getBoundingClientRect().top;
+  const formes = creerFormes({ reglages, etat, bus, zoneNoire });
   const galerie = creerGalerie({ reglages, etat, bus });
 
   // Hauteur de la toile = 100lvh : la barre d'adresse mobile ne la redimensionne pas.

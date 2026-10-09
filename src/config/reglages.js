@@ -50,36 +50,47 @@ export const DEFAUTS = {
     serrageSol: 1.5, // y = H − hmax·v^1.5
   },
 
-  // §3 — « ils bougent à peine »
+  // §3 — flottement (plus vivant que « à peine » : demande du 9 octobre)
   flottement: {
-    amplitudeMin: 1.5, // px
-    amplitudeMax: 3,
-    periodeMin: 6, // s
-    periodeMax: 12,
-    rotationDeg: 4, // ± dérive de rotation
+    amplitudeMin: 3, // px
+    amplitudeMax: 7,
+    periodeMin: 3.5, // s
+    periodeMax: 7,
+    rotationDeg: 14, // ± dérive de rotation
   },
 
-  // §3 — attraction de la souris et du doigt
+  // §3 — attraction du curseur et du doigt, de loin : la pile s'étire vers lui,
+  // même quand il est au milieu de l'écran.
   attraction: {
-    rayon: 140, // px
-    deplacementMax: 28, // px
+    portee: 0.28, // × la plus grande dimension de l'écran (cloche : exp(−(d / portée)²))
+    deplacementMax: 130, // px, pour les formes les plus proches
+    plafond: 0.6, // une forme ne parcourt jamais plus de 60 % de sa distance au curseur
     raideur: 120, // ressort à amortissement critique
+    etirement: 0.45, // la forme s'allonge dans le sens de son mouvement (0 = jamais)
+    etirementVitesse: 900, // px/s pour l'étirement maximal
   },
 
-  // §5 — la chute, une seule fois
+  // §5 — la chute
   chute: {
-    seuil: 0.8, // haut de la section sombre à 80 % de l'écran (≈ 20 % du bas couvert)
-    seuilRetour: 0.95, // retour quand elle redescend sous 95 % (hystérésis)
+    zone: true, // chaque forme tombe dès que la zone noire la touche (demande du 9 octobre)
+    toutAuSeuil: false, // brief d'origine : au seuil, tout ce qui reste tombe d'un coup
+    seuil: 0.8, // haut de la section sombre à 80 % de l'écran (≈ 20 % du bas couvert) : début de l'assombrissement
+    seuilRetour: 0.95, // (toutAuSeuil seulement) retour quand elle redescend sous 95 %
+    tirageZone: 70, // px : la zone noire qui approche tire déjà les formes vers elle…
+    tirageMax: 12, // … jusqu'à 12 px
     gravite: 2.9, // × H px/s²
     vitesseXMax: 60, // ± px/s
-    vitesseYMin: -120, // px/s (petit sursaut)
+    vitesseZoneMin: 40, // px/s vers le bas au moment où la zone noire la prend
+    vitesseZoneMax: 160,
+    vitesseYMin: -120, // (toutAuSeuil) petit sursaut avant de tomber
     vitesseYMax: 0,
     rotationMin: 2, // ± rad/s
     rotationMax: 8,
-    delaiMaxMs: 220, // éboulement : le haut des piles part après le bas
+    delaiMaxMs: 220, // (toutAuSeuil) éboulement : le haut des piles part après le bas
     frottement: 0.02, // air
     margeSortie: 20, // px sous l'écran avant de ne plus dessiner
-    retourDelaiMaxMs: 400, // retour en haut : chacune avec un délai
+    margeRetour: 40, // px : la zone noire doit être redescendue de ça sous sa place pour qu'elle revienne
+    retourDelaiMaxMs: 400, // retour : chacune avec un délai
     retourRebond: 0.35, // rebond amorti à l'atterrissage
   },
 
@@ -114,6 +125,10 @@ export const DEFAUTS = {
 
   // §7.5 — les 4 lumières
   lumieres: {
+    // actuel : les 4 projecteurs suivent le site actuel, celui du milieu (demande du 9 octobre).
+    // murs : chaque paire suit l'écran de son mur (§7.5 d'origine).
+    cible: 'actuel',
+    nettete: 8, // actuel : plus c'est haut, plus la lumière reste sur un seul site avant de passer au suivant
     suivi: 0.12, // interpolation de la cible par image
     base: 0.15, // intensité = 0.15 + 0.85·exp(−((p − 0.5) / 0.26)²)
     largeur: 0.26,

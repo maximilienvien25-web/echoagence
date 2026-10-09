@@ -139,6 +139,42 @@ PLANS[8] = [
   { ecrans: ['mobile'], vues: [['mobile-centre-p050', figer(1.5)], ['mobile-centre-p020', figer(1.2)], ['mobile-desagregation', figer(1.9)]] },
 ];
 
+// Révision du 9 octobre : formes plus vivantes, attraction de loin (la pile s'étire),
+// chute au contact de la zone noire, projecteurs qui suivent le site actuel.
+PLANS[9] = [
+  {
+    ecrans: ['desktop'],
+    vues: [
+      ['01-etirement-curseur-milieu', async (o) => {
+        await arrivee(o);
+        await o.souris(560, 520);
+        await o.avancer(90, 1 / 60);
+      }],
+      ['02-etirement-curseur-bas', async (o) => {
+        await o.souris(420, 760);
+        await o.avancer(90, 1 / 60);
+      }],
+    ],
+  },
+  {
+    vues: [
+      ['03-zone-noire-12', async (o) => {
+        await arrivee(o);
+        await o.defiler((await o.vh()) * 0.12);
+        await o.avancer(40, 1 / 60);
+        await o.attendreTransitions();
+      }],
+      ['04-zone-noire-30', async (o) => {
+        await o.defiler((await o.vh()) * 0.3);
+        await o.avancer(40, 1 / 60);
+        await o.attendreTransitions();
+      }],
+      ['05-galerie-p050', figer(1.5)],
+      ['06-galerie-p075', figer(1.75)],
+    ],
+  },
+];
+
 /** Position de défilement (px) pour un temps t de l'horloge de la galerie (peut dépasser [0, 3,5]). */
 async function yGalerie(o, t) {
   return o.page.evaluate((t) => {
@@ -149,6 +185,61 @@ async function yGalerie(o, t) {
 }
 
 export const VIDEOS = {
+  9: [
+    {
+      nom: 'accueil-vivant',
+      duree: 8,
+      preparer: arrivee,
+      image: async () => {},
+    },
+    {
+      nom: 'etirement-curseur',
+      duree: 15,
+      curseur: 403,
+      preparer: arrivee,
+      image: async (o, t) => {
+        // Le curseur reste dans la moitié centrale de l'écran : les piles s'étirent vers lui.
+        const x = cles([[0, 720], [2.5, 520], [5, 380], [7.5, 720], [10, 1060], [12.5, 900], [14, 720]], t);
+        const y = cles([[0, 300], [2.5, 520], [5, 700], [7.5, 640], [10, 600], [12.5, 420], [14, 330]], t);
+        await o.souris(x, y);
+      },
+    },
+    {
+      nom: 'zone-noire',
+      duree: 18,
+      preparer: arrivee,
+      image: async (o, t) => {
+        const vh = await o.vh();
+        // La zone noire monte doucement et prend les formes qu'elle touche ; arrêt à mi-course
+        // (celles du dessus restent) ; on repart ; puis on remonte : elles reviennent se poser.
+        const y = cles([[0, 0], [1, 0], [5, 0.16 * vh], [7.5, 0.16 * vh], [10.5, 0.62 * vh], [11.5, 0.62 * vh], [15, 0], [18, 0]], t);
+        await o.defiler(Math.round(y));
+      },
+    },
+    {
+      nom: 'zone-noire-mobile',
+      ecran: 'mobile',
+      duree: 14,
+      preparer: arrivee,
+      image: async (o, t) => {
+        const vh = await o.vh();
+        const y = cles([[0, 0], [1, 0], [4, 0.16 * vh], [6, 0.16 * vh], [8.5, 0.62 * vh], [9.5, 0.62 * vh], [12, 0], [14, 0]], t);
+        await o.defiler(Math.round(y));
+      },
+    },
+    {
+      nom: 'lumieres-site-actuel',
+      duree: 16,
+      preparer: async (o) => {
+        await o.defiler(Math.round(await yGalerie(o, 0.1)));
+        await o.avancer(60, 1 / 60);
+      },
+      image: async (o, t) => {
+        const tg = cles([[0, 0.1], [15, 2.9], [16, 2.9]], t);
+        await o.defiler(Math.round(await yGalerie(o, tg)));
+      },
+    },
+  ],
   2: [
     {
       nom: 'flottement',
@@ -276,6 +367,23 @@ export const VIDEOS = {
 
 export const PLANCHES = {
   1: [],
+  9: [
+    [
+      'etirement.png',
+      [['01-etirement-curseur-milieu-desktop.png', 'Curseur au milieu-gauche (560, 520)'], ['02-etirement-curseur-bas-desktop.png', 'Curseur en bas (420, 760)']],
+      'Attraction de loin : la pile s’étire vers le curseur',
+    ],
+    [
+      'zone-noire.png',
+      [['03-zone-noire-12-desktop.png', 'Zone noire à 12 % : le bas de la pile est tombé'], ['04-zone-noire-30-desktop.png', 'À 30 % : le reste attend d’être touché']],
+      'Chaque forme tombe dès que la zone noire la touche',
+    ],
+    [
+      'lumieres.png',
+      [['05-galerie-p050-desktop.png', 'Site actuel à gauche (p = 0,5)'], ['06-galerie-p075-desktop.png', 'Passage au site suivant (droite)']],
+      'Les 4 projecteurs suivent le site actuel',
+    ],
+  ],
   8: [
     [
       'mobile-murs-ou-centre.png',

@@ -248,6 +248,7 @@ export function creerGalerie({ reglages, etat }) {
     const presence = etat.fond.lumieres * (1 - etat.galerie.sortie);
     const ps = progressions(etat.galerie.S, ecrans.length, g.decalage);
     const actif = { [-1]: null, 1: null };
+    const vus = [];
     carres[-1].visible = false;
     carres[1].visible = false;
 
@@ -269,6 +270,7 @@ export function creerGalerie({ reglages, etat }) {
       u.uReflet.value = p * 1.5 - 0.25;
 
       const I = intensite(reglages, p);
+      vus.push({ p, q, I });
       if (!actif[e.cote] || Math.abs(p - 0.5) < Math.abs(actif[e.cote].p - 0.5)) actif[e.cote] = { p, q, I };
 
       // Halo : seulement l'écran bien éclairé
@@ -295,23 +297,38 @@ export function creerGalerie({ reglages, etat }) {
       }
     });
 
-    // Disposition centre : les 4 projecteurs suivent le même écran, celui du milieu.
-    if (P.centre) {
-      const vus = [actif[-1], actif[1]].filter(Boolean);
-      const milieu = vus.sort((a, b) => Math.abs(a.p - 0.5) - Math.abs(b.p - 0.5))[0] ?? null;
-      actif[-1] = milieu;
-      actif[1] = milieu;
-    }
-
-    // Projecteurs : haut-gauche, bas-gauche → mur gauche ; haut-droite, bas-droite → mur droit.
+    // Projecteurs. Par défaut (cible « actuel »), les 4 suivent le site actuel, celui du milieu :
+    // leur cible est la moyenne des écrans visibles pondérée par leur intensité à une forte puissance,
+    // si bien qu'au passage d'un site au suivant, la lumière balaie le couloir avec le défilement.
+    // Cible « murs » (brief §7.5) : haut-gauche et bas-gauche → mur gauche ; haut-droite et bas-droite → mur droit.
     const lissage = 1 - (1 - l.suivi) ** (dt * 60);
-    for (const cote of [-1, 1]) {
-      const a = actif[cote];
-      if (a) cibleVoulue[cote].set(a.q.x, a.q.y, a.q.z);
-      else cibleVoulue[cote].set(P.centre ? 0 : cote * P.ecartMur * 0.6, 0, -P.dFond);
-      cibleLissee[cote].lerp(cibleVoulue[cote], lissage);
-      intensiteMur[cote] = presence * (a ? a.I : l.base);
+    const repos = (cote) => [P.centre || l.cible === 'actuel' ? 0 : cote * P.ecartMur * 0.6, 0, -P.dFond];
+    if (l.cible === 'actuel' || P.centre) {
+      let poids = 0;
+      let I = 0;
+      const centre = [0, 0, 0];
+      for (const v of vus) {
+        const w = v.I ** l.nettete * v.q.lumiere;
+        poids += w;
+        I += w * v.I;
+        centre[0] += w * v.q.x;
+        centre[1] += w * v.q.y;
+        centre[2] += w * v.q.z;
+      }
+      for (const cote of [-1, 1]) {
+        if (poids > 1e-6) cibleVoulue[cote].set(centre[0] / poids, centre[1] / poids, centre[2] / poids);
+        else cibleVoulue[cote].set(...repos(cote));
+        intensiteMur[cote] = presence * (poids > 1e-6 ? I / poids : l.base);
+      }
+    } else {
+      for (const cote of [-1, 1]) {
+        const a = actif[cote];
+        if (a) cibleVoulue[cote].set(a.q.x, a.q.y, a.q.z);
+        else cibleVoulue[cote].set(...repos(cote));
+        intensiteMur[cote] = presence * (a ? a.I : l.base);
+      }
     }
+    for (const cote of [-1, 1]) cibleLissee[cote].lerp(cibleVoulue[cote], lissage);
     const dl = 0.4;
     const coins = [
       [-1, 1],

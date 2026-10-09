@@ -1,5 +1,11 @@
 // La pile de formes (§3 à §5) : une seule passe instanciée, formes dessinées en SDF.
-// Toute la physique est faite ici, en JS, puis envoyée au GPU (x, y, rotation, opacité) à chaque image.
+// Toute la physique est faite ici, en JS, puis envoyée au GPU à chaque image.
+//
+// Chaque forme a son propre état :
+//   posée   → elle flotte, le curseur l'attire (de loin : la pile s'étire vers lui) ;
+//   tombe   → la zone noire l'a touchée (ou le curseur l'y a tirée) : la gravité la prend, jusqu'au bout ;
+//   sortie  → passée sous l'écran, plus dessinée ;
+//   revient → la zone noire est redescendue sous sa place : elle retombe du haut et s'y repose.
 import {
   BufferAttribute,
   DoubleSide,
@@ -21,9 +27,12 @@ const vertexShader = /* glsl */ `
   precision highp float;
   in vec3 position;
   in vec4 aEtat;    // x, y (px CSS), rotation (rad), opacité
+  in vec2 aVitesse; // px/s : la forme s'étire dans le sens de son mouvement
   in vec4 aForme;   // taille (px), type (0 rond, 1 carré, 2 triangle), contour (0 / 1)
   in vec3 aCouleur;
   uniform vec2 uResolution;
+  uniform float uEtirement;
+  uniform float uEtirementVitesse;
   out vec2 vLocal;
   out float vTaille;
   out float vType;
@@ -35,7 +44,15 @@ const vertexShader = /* glsl */ `
     float cote = aForme.x + 4.0; // marge pour l'anticrénelage
     vec2 local = position.xy * cote;
     float c = cos(aEtat.z), s = sin(aEtat.z);
-    vec2 px = aEtat.xy + vec2(c * local.x - s * local.y, s * local.x + c * local.y);
+    vec2 r = vec2(c * local.x - s * local.y, s * local.x + c * local.y);
+    float v = length(aVitesse);
+    if (v > 1.0) {
+      vec2 d = aVitesse / v;
+      float a = 1.0 + uEtirement * min(v / uEtirementVitesse, 1.0);
+      float le = dot(r, d);
+      r = d * le * a + (r - d * le) / sqrt(a); // étirée dans le sens du mouvement, surface conservée
+    }
+    vec2 px = aEtat.xy + r;
     gl_Position = vec4(px.x / uResolution.x * 2.0 - 1.0, 1.0 - px.y / uResolution.y * 2.0, 0.0, 1.0);
     vLocal = local;
     vTaille = aForme.x;
@@ -91,8 +108,15 @@ const fragmentShader = /* glsl */ `
 `;
 
 const DEG = Math.PI / 180;
+const POSEE = 0;
+const TOMBE = 1;
+const SORTIE = 2;
+const REVIENT = 3;
 
-export function creerFormes({ reglages, etat, bus }) {
+/**
+ * zoneNoire() : position (px, dans la fenêtre) du haut de la section sombre qui monte par le bas.
+ */
+export function creerFormes({ reglages, etat, bus, zoneNoire }) {
   const scene = new Scene();
   const materiau = new RawShaderMaterial({
     glslVersion: GLSL3,
@@ -103,6 +127,8 @@ export function creerFormes({ reglages, etat, bus }) {
       uOpacite: { value: 0 },
       uEpaisseur: { value: reglages.formes.epaisseurContour },
       uCoin: { value: reglages.formes.coinCarre },
+      uEtirement: { value: 0 },
+      uEtirementVitesse: { value: 900 },
     },
     transparent: true,
     premultipliedAlpha: true,
@@ -119,24 +145,22 @@ export function creerFormes({ reglages, etat, bus }) {
 
   // Tableaux de travail (une case par forme)
   let affX, affY, affR, affA; // ce qui est affiché
+  let vitX, vitY; // vitesse affichée (étirement)
   let attX, attY, attVX, attVY; // ressort de l'attraction
-  let chX, chY, chVX, chVY, chR, chW, chDelai; // chute / retour
-  let flotte; // facteur d'amplitude du flottement (0 → 1 après un retour)
-  let pose; // retour : la forme s'est posée (1) ou pas (0)
-  let tPose;
-  let rebondi;
+  let chX, chY, chVX, chVY, chR, chW, depart, hauteurChute; // chute / retour
+  let flotte, tPose, rebondi; // flottement (0 → 1 après un retour)
+  let statut; // POSEE | TOMBE | SORTIE | REVIENT
 
-  let mode = 'pile'; // pile | chute | vide | retour
-  let debutMode = 0;
-  let retourEnAttente = false;
+  let premiere = true; // première image : ce que la zone noire couvre déjà est simplement absent
   let tPret = -1;
   let temps = 0;
+  let actives = 0;
 
   function allouer() {
     const f32 = () => new Float32Array(n);
-    [affX, affY, affR, affA, attX, attY, attVX, attVY] = Array.from({ length: 8 }, f32);
-    [chX, chY, chVX, chVY, chR, chW, chDelai, flotte, tPose, rebondi] = Array.from({ length: 10 }, f32);
-    pose = new Uint8Array(n);
+    [affX, affY, affR, affA, vitX, vitY, attX, attY, attVX, attVY] = Array.from({ length: 10 }, f32);
+    [chX, chY, chVX, chVY, chR, chW, depart, hauteurChute, flotte, tPose, rebondi] = Array.from({ length: 11 }, f32);
+    statut = new Uint8Array(n);
     flotte.fill(1);
   }
 
@@ -159,12 +183,21 @@ export function creerFormes({ reglages, etat, bus }) {
     formes.forEach((f, i) => {
       aForme.set([f.taille, f.type, f.contour ? 1 : 0, 0], i * 4);
       aCouleur.set(f.couleur, i * 3);
+      affX[i] = f.x;
+      affY[i] = f.y;
+      affR[i] = f.rotation;
+      affA[i] = 1;
     });
     geometrie.setAttribute('aForme', new InstancedBufferAttribute(aForme, 4));
     geometrie.setAttribute('aCouleur', new InstancedBufferAttribute(aCouleur, 3));
-    const aEtat = new InstancedBufferAttribute(new Float32Array(n * 4), 4);
-    aEtat.setUsage(DynamicDrawUsage);
-    geometrie.setAttribute('aEtat', aEtat);
+    for (const [nom, taille] of [
+      ['aEtat', 4],
+      ['aVitesse', 2],
+    ]) {
+      const attr = new InstancedBufferAttribute(new Float32Array(n * taille), taille);
+      attr.setUsage(DynamicDrawUsage);
+      geometrie.setAttribute(nom, attr);
+    }
     geometrie.instanceCount = n;
 
     if (mesh) {
@@ -174,243 +207,255 @@ export function creerFormes({ reglages, etat, bus }) {
     mesh = new Mesh(geometrie, materiau);
     mesh.frustumCulled = false;
     scene.add(mesh);
-
-    // Une chute ou un retour en cours se termine net.
-    if (mode === 'chute') mode = 'vide';
-    if (mode === 'retour') mode = 'pile';
-    poserTout();
+    premiere = true; // après un redimensionnement, pas de chute en masse : on repart propre
   }
 
-  function poserTout() {
-    for (let i = 0; i < n; i++) {
-      affX[i] = formes[i].x;
-      affY[i] = formes[i].y;
-      affR[i] = formes[i].rotation;
-      affA[i] = mode === 'vide' ? 0 : 1;
+  // --- Posée : flottement + attraction + tirage par la zone noire --------------------------
+  function poser(i, dt, haut, attire, cible) {
+    const { flottement: fl, attraction: at, chute: c } = reglages;
+    const f = formes[i];
+    const immobile = etat.reduit || etat.immobile;
+    let fx = 0;
+    let fy = 0;
+    let fr = 0;
+    if (!immobile) {
+      const amp = (fl.amplitudeMin + (fl.amplitudeMax - fl.amplitudeMin) * f.flottement.amplitude) * flotte[i];
+      const periode = fl.periodeMin + (fl.periodeMax - fl.periodeMin) * f.flottement.periode;
+      const t = temps / periode;
+      fx = amp * bruit2(t + f.flottement.px, f.flottement.py);
+      fy = amp * bruit2(t + f.flottement.py, f.flottement.px);
+      fr = fl.rotationDeg * DEG * flotte[i] * bruit2(t + f.flottement.pr, 7.3);
     }
-  }
 
-  // --- Temps 1 : flottement + attraction ------------------------------------
-  function flotter(dt) {
-    const { flottement: fl, attraction: at } = reglages;
-    const reduit = etat.reduit || etat.immobile;
-    const k = at.raideur;
-    const amort = 2 * Math.sqrt(k); // amortissement critique, sans rebond
-    const R = at.rayon;
-    const attire = pointeur.actif && !reduit && mode === 'pile';
-    const pas = Math.max(1, Math.ceil(dt / (1 / 120)));
-    const h = dt / pas;
-
-    for (let i = 0; i < n; i++) {
-      const f = formes[i];
-      let fx = 0;
-      let fy = 0;
-      let fr = 0;
-      if (!reduit) {
-        const amp = (fl.amplitudeMin + (fl.amplitudeMax - fl.amplitudeMin) * f.flottement.amplitude) * flotte[i];
-        const periode = fl.periodeMin + (fl.periodeMax - fl.periodeMin) * f.flottement.periode;
-        const t = temps / periode;
-        fx = amp * bruit2(t + f.flottement.px, f.flottement.py);
-        fy = amp * bruit2(t + f.flottement.py, f.flottement.px);
-        fr = fl.rotationDeg * DEG * flotte[i] * bruit2(t + f.flottement.pr, 7.3);
+    // Attraction de loin : déplacement en cloche autour du curseur (les plus proches bougent le plus,
+    // la pile s'étire vers lui), sans jamais l'atteindre.
+    let cx = 0;
+    let cy = 0;
+    if (attire) {
+      const dx = pointeur.x - f.x;
+      const dy = pointeur.y - f.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 0.5 && d < cible.limite) {
+        const m = Math.min(at.deplacementMax * Math.exp(-((d / cible.portee) ** 2)), d * at.plafond);
+        cx = (dx / d) * m;
+        cy = (dy / d) * m;
       }
-
-      // Cible de l'attraction : vers le curseur, au plus 28 px, nulle au bord du rayon.
-      let cx = 0;
-      let cy = 0;
-      if (attire) {
-        const dx = pointeur.x - f.x;
-        const dy = pointeur.y - f.y;
-        const d = Math.hypot(dx, dy);
-        if (d < R && d > 0.001) {
-          const m = Math.min(d, at.deplacementMax) * (1 - d / R) ** 2;
-          cx = (dx / d) * m;
-          cy = (dy / d) * m;
-        }
-      }
-      if (cx !== 0 || cy !== 0 || attX[i] !== 0 || attY[i] !== 0 || attVX[i] !== 0 || attVY[i] !== 0) {
-        for (let s = 0; s < pas; s++) {
-          attVX[i] += (k * (cx - attX[i]) - amort * attVX[i]) * h;
-          attVY[i] += (k * (cy - attY[i]) - amort * attVY[i]) * h;
-          attX[i] += attVX[i] * h;
-          attY[i] += attVY[i] * h;
-        }
-        if (Math.abs(attX[i]) + Math.abs(attY[i]) + Math.abs(attVX[i]) + Math.abs(attVY[i]) < 1e-3 && cx === 0 && cy === 0) {
-          attX[i] = attY[i] = attVX[i] = attVY[i] = 0;
-        }
-      }
-
-      affX[i] = f.x + fx + attX[i];
-      affY[i] = f.y + fy + attY[i];
-      affR[i] = f.rotation + fr;
-      affA[i] = 1;
     }
+    if (cx !== 0 || cy !== 0 || attX[i] !== 0 || attY[i] !== 0 || attVX[i] !== 0 || attVY[i] !== 0) {
+      const k = at.raideur;
+      const amort = 2 * Math.sqrt(k); // amortissement critique, sans rebond
+      const pas = Math.max(1, Math.ceil(dt / (1 / 120)));
+      const h = dt / pas;
+      for (let s = 0; s < pas; s++) {
+        attVX[i] += (k * (cx - attX[i]) - amort * attVX[i]) * h;
+        attVY[i] += (k * (cy - attY[i]) - amort * attVY[i]) * h;
+        attX[i] += attVX[i] * h;
+        attY[i] += attVY[i] * h;
+      }
+      if (cx === 0 && cy === 0 && Math.abs(attX[i]) + Math.abs(attY[i]) + Math.abs(attVX[i]) + Math.abs(attVY[i]) < 1e-3) {
+        attX[i] = attY[i] = attVX[i] = attVY[i] = 0;
+      }
+    }
+
+    let x = f.x + fx + attX[i];
+    let y = f.y + fy + attY[i];
+    // La zone noire qui approche tire déjà la forme vers elle.
+    const ecart = haut - (y + f.taille / 2);
+    if (!immobile && ecart > 0 && ecart < c.tirageZone) y += c.tirageMax * (1 - ecart / c.tirageZone) ** 2;
+
+    affX[i] = x;
+    affY[i] = y;
+    affR[i] = f.rotation + fr;
+    affA[i] = 1;
   }
 
-  // --- Temps 3 : la chute ------------------------------------------------------
-  function lancerChute() {
+  // --- Tombe : la gravité la prend et la mène jusqu'au bout ---------------------------------
+  function lancerChute(i, delai = 0, depuisRetour = false, sursaut = false) {
     const c = reglages.chute;
-    const r = hasard(reglages.formes.graine + 101);
-    for (let i = 0; i < n; i++) {
-      chX[i] = affX[i];
-      chY[i] = affY[i];
-      chR[i] = affR[i];
-      chVX[i] = (r() * 2 - 1) * c.vitesseXMax;
-      chVY[i] = c.vitesseYMin + (c.vitesseYMax - c.vitesseYMin) * r();
-      const sens = r() < 0.5 ? -1 : 1;
-      chW[i] = sens * (c.rotationMin + (c.rotationMax - c.rotationMin) * r());
-      // Éboulement : le haut des piles part après le bas.
-      chDelai[i] = (c.delaiMaxMs / 1000) * (0.75 * (1 - formes[i].hauteur) + 0.25 * r());
-      attX[i] = attY[i] = attVX[i] = attVY[i] = 0;
+    statut[i] = TOMBE;
+    chX[i] = affX[i];
+    chY[i] = affY[i];
+    chR[i] = affR[i];
+    if (!depuisRetour) {
+      chVX[i] = (Math.random() * 2 - 1) * c.vitesseXMax;
+      chVY[i] = sursaut
+        ? c.vitesseYMin + (c.vitesseYMax - c.vitesseYMin) * Math.random()
+        : c.vitesseZoneMin + (c.vitesseZoneMax - c.vitesseZoneMin) * Math.random();
     }
-    mode = 'chute';
-    debutMode = temps;
+    chW[i] = (Math.random() < 0.5 ? -1 : 1) * (c.rotationMin + (c.rotationMax - c.rotationMin) * Math.random());
+    depart[i] = temps + delai;
+    attX[i] = attY[i] = attVX[i] = attVY[i] = 0;
   }
 
-  function tomber(dt) {
+  function tomber(i, dt) {
     const c = reglages.chute;
+    if (temps >= depart[i]) {
+      const air = (1 - c.frottement) ** (dt * 60);
+      chVY[i] += c.gravite * H * dt;
+      chVX[i] *= air;
+      chVY[i] *= air;
+      chX[i] += chVX[i] * dt;
+      chY[i] += chVY[i] * dt;
+      chR[i] += chW[i] * dt;
+    }
+    affX[i] = chX[i];
+    affY[i] = chY[i];
+    affR[i] = chR[i];
+    affA[i] = 1;
+    if (chY[i] > H + c.margeSortie + formes[i].taille) {
+      statut[i] = SORTIE;
+      affA[i] = 0;
+    }
+  }
+
+  // --- Revient : elle retombe du haut de l'écran et se repose dans sa pile ---------------------
+  function lancerRetour(i) {
+    const c = reglages.chute;
+    const f = formes[i];
+    statut[i] = REVIENT;
+    chX[i] = f.x;
+    chY[i] = -f.taille - 10 - Math.random() * H * 0.35;
+    chVX[i] = 0;
+    chVY[i] = 0;
+    chW[i] = (Math.random() * 2 - 1) * Math.PI; // écart de rotation, résorbé à l'atterrissage
+    hauteurChute[i] = f.y - chY[i];
+    depart[i] = temps + (c.retourDelaiMaxMs / 1000) * Math.random();
+    rebondi[i] = 0;
+    flotte[i] = 0;
+  }
+
+  function revenir(i, dt) {
+    const c = reglages.chute;
+    const f = formes[i];
     const g = c.gravite * H;
-    const air = (1 - c.frottement) ** (dt * 60);
-    const ecoule = temps - debutMode;
-    let restantes = 0;
-    for (let i = 0; i < n; i++) {
-      if (affA[i] === 0) continue;
-      if (ecoule >= chDelai[i]) {
-        chVY[i] += g * dt;
-        chVX[i] *= air;
-        chVY[i] *= air;
-        chX[i] += chVX[i] * dt;
-        chY[i] += chVY[i] * dt;
-        chR[i] += chW[i] * dt;
-      }
-      affX[i] = chX[i];
-      affY[i] = chY[i];
-      affR[i] = chR[i];
-      if (chY[i] > H + c.margeSortie + formes[i].taille) affA[i] = 0;
-      else restantes++;
-    }
-    if (restantes === 0) {
-      mode = 'vide';
-      bus.emit('formes:vides');
-      if (retourEnAttente && !etat.chute.tombe) lancerRetour();
-      retourEnAttente = false;
-    }
-  }
-
-  // --- Retour en haut : les formes retombent du haut et se reposent -------------
-  function lancerRetour() {
-    const c = reglages.chute;
-    const r = hasard(reglages.formes.graine + 202);
-    for (let i = 0; i < n; i++) {
-      const f = formes[i];
-      chX[i] = f.x;
-      chY[i] = -f.taille - 10 - r() * H * 0.35;
-      chVX[i] = 0;
-      chVY[i] = 0;
-      chW[i] = (r() * 2 - 1) * Math.PI; // écart de rotation, résorbé à l'atterrissage
-      chR[i] = f.y - chY[i]; // hauteur de chute initiale
-      chDelai[i] = (c.retourDelaiMaxMs / 1000) * r();
-      pose[i] = 0;
-      rebondi[i] = 0;
-      flotte[i] = 0;
-      affA[i] = 1;
-    }
-    mode = 'retour';
-    debutMode = temps;
-  }
-
-  function revenir(dt) {
-    const c = reglages.chute;
-    const g = c.gravite * H;
-    const ecoule = temps - debutMode;
-    let enVol = 0;
-    for (let i = 0; i < n; i++) {
-      const f = formes[i];
-      if (!pose[i]) {
-        enVol++;
-        if (ecoule >= chDelai[i]) {
-          chVY[i] += g * dt;
-          chY[i] += chVY[i] * dt;
-          if (chY[i] >= f.y && chVY[i] > 0) {
-            chY[i] = f.y;
-            // Petit rebond amorti, plafonné à quelques pixels.
-            const vRebond = Math.min(chVY[i] * c.retourRebond, Math.sqrt(2 * g * (rebondi[i] ? 2 : 10)));
-            rebondi[i] += 1;
-            if (vRebond < Math.sqrt(2 * g * 0.6)) {
-              pose[i] = 1;
-              tPose[i] = temps;
-              chVY[i] = 0;
-            } else {
-              chVY[i] = -vRebond;
-            }
-          }
+    if (temps >= depart[i]) {
+      chVY[i] += g * dt;
+      chY[i] += chVY[i] * dt;
+      if (chY[i] >= f.y && chVY[i] > 0) {
+        chY[i] = f.y;
+        // Petit rebond amorti, plafonné à quelques pixels.
+        const vRebond = Math.min(chVY[i] * c.retourRebond, Math.sqrt(2 * g * (rebondi[i] ? 2 : 10)));
+        rebondi[i] += 1;
+        if (vRebond < Math.sqrt(2 * g * 0.6)) {
+          statut[i] = POSEE;
+          tPose[i] = temps;
+          chVY[i] = 0;
+        } else {
+          chVY[i] = -vRebond;
         }
-        const reste = Math.min(1, Math.max(0, (f.y - chY[i]) / Math.max(1, chR[i])));
-        affX[i] = f.x;
-        affY[i] = chY[i];
-        affR[i] = f.rotation + chW[i] * reste;
-      } else {
-        // Posée : le flottement revient en douceur (1 s).
-        const u = Math.min(1, (temps - tPose[i]) / 1);
-        flotte[i] = u * u * (3 - 2 * u);
       }
     }
-    if (enVol > 0) return false;
-    return true;
+    const reste = Math.min(1, Math.max(0, (f.y - chY[i]) / Math.max(1, hauteurChute[i])));
+    affX[i] = f.x;
+    affY[i] = chY[i];
+    affR[i] = f.rotation + chW[i] * reste;
+    affA[i] = temps >= depart[i] ? 1 : 0;
   }
 
-  // --- Boucle -------------------------------------------------------------------
+  // --- Boucle -------------------------------------------------------------------------------
   function mettreAJour(dt, t) {
     temps = t;
     if (!mesh || n === 0) return;
     if (tPret < 0) tPret = temps;
+    const c = reglages.chute;
+    const at = reglages.attraction;
+    const haut = zoneNoire();
+    const attire = pointeur.actif && !etat.reduit && !etat.immobile;
+    const portee = at.portee * Math.max(W, H);
+    const cible = { portee, limite: portee * 2.6 };
+    const fige = etat.reduit || etat.immobile;
+    actives = 0;
 
-    if (mode === 'pile') flotter(dt);
-    else if (mode === 'chute') tomber(dt);
-    else if (mode === 'retour') {
-      // Les formes posées flottent ; revenir() écrase la position de celles encore en vol.
-      flotter(dt);
-      const fini = revenir(dt);
-      if (fini && flotte.every((v) => v >= 1)) mode = 'pile';
-    }
-
-    const attr = mesh.geometry.getAttribute('aEtat');
-    const tab = attr.array;
     for (let i = 0; i < n; i++) {
-      tab[i * 4] = affX[i];
-      tab[i * 4 + 1] = affY[i];
-      tab[i * 4 + 2] = affR[i];
-      tab[i * 4 + 3] = affA[i];
+      const f = formes[i];
+      const ancienX = affX[i];
+      const ancienY = affY[i];
+      const st = statut[i];
+
+      if (st === POSEE) {
+        poser(i, dt, haut, attire, cible);
+        // Flottement qui revient en douceur après un retour (1 s)
+        if (flotte[i] < 1) {
+          const u = Math.min(1, (temps - tPose[i]) / 1);
+          flotte[i] = u * u * (3 - 2 * u);
+        }
+        // Touchée par la zone noire (ou tirée dedans par le curseur) : elle tombe.
+        if (affY[i] + f.taille / 2 >= haut && (c.zone || haut < 0)) {
+          if (premiere) {
+            statut[i] = SORTIE;
+            affA[i] = 0;
+          } else if (!fige) lancerChute(i);
+        }
+      } else if (st === TOMBE) {
+        tomber(i, dt);
+      } else if (st === SORTIE) {
+        affA[i] = 0;
+        // La zone noire est redescendue sous sa place : elle revient.
+        if (haut > f.y + f.taille / 2 + c.margeRetour && (c.zone || haut >= H * c.seuilRetour)) {
+          if (premiere || fige) {
+            statut[i] = POSEE;
+            flotte[i] = 1;
+            affA[i] = 1;
+          } else lancerRetour(i);
+        }
+      } else if (st === REVIENT) {
+        revenir(i, dt);
+        // La zone noire remonte et la rattrape en plein vol : elle continue sa chute dedans.
+        if (affY[i] + f.taille / 2 >= haut && temps >= depart[i]) lancerChute(i, 0, true);
+      }
+
+      if (statut[i] !== SORTIE) actives++;
+      // Vitesse affichée (lissée) : sert à l'étirement dans le sens du mouvement
+      if (dt > 0 && affA[i] > 0 && st !== SORTIE) {
+        vitX[i] += ((affX[i] - ancienX) / dt - vitX[i]) * 0.5;
+        vitY[i] += ((affY[i] - ancienY) / dt - vitY[i]) * 0.5;
+      } else {
+        vitX[i] = 0;
+        vitY[i] = 0;
+      }
     }
-    attr.needsUpdate = true;
+    premiere = false;
+
+    const etatGPU = mesh.geometry.getAttribute('aEtat');
+    const vitGPU = mesh.geometry.getAttribute('aVitesse');
+    const e = etatGPU.array;
+    const v = vitGPU.array;
+    for (let i = 0; i < n; i++) {
+      e[i * 4] = affX[i];
+      e[i * 4 + 1] = affY[i];
+      e[i * 4 + 2] = affR[i];
+      e[i * 4 + 3] = affA[i];
+      v[i * 2] = vitX[i];
+      v[i * 2 + 1] = vitY[i];
+    }
+    etatGPU.needsUpdate = true;
+    vitGPU.needsUpdate = true;
 
     const u = materiau.uniforms;
     u.uOpacite.value = Math.min(1, (temps - tPret) / (reglages.formes.apparitionMs / 1000));
     u.uEpaisseur.value = reglages.formes.epaisseurContour;
     u.uCoin.value = reglages.formes.coinCarre;
+    u.uEtirement.value = fige ? 0 : at.etirement;
+    u.uEtirementVitesse.value = at.etirementVitesse;
   }
 
+  // Option du brief d'origine (§5) : au seuil, tout ce qui reste tombe d'un coup (éboulement).
   bus.on('chute', ({ immediat }) => {
-    retourEnAttente = false;
-    if (immediat) {
-      mode = 'vide';
-      poserTout();
-      return;
+    if (immediat || !reglages.chute.toutAuSeuil || etat.reduit || etat.immobile) return;
+    const c = reglages.chute;
+    const r = hasard(reglages.formes.graine + 101);
+    for (let i = 0; i < n; i++) {
+      if (statut[i] !== POSEE && statut[i] !== REVIENT) continue;
+      lancerChute(i, (c.delaiMaxMs / 1000) * (0.75 * (1 - formes[i].hauteur) + 0.25 * r()), statut[i] === REVIENT, true);
     }
-    if (mode === 'pile' || mode === 'retour') lancerChute();
-  });
-
-  bus.on('retour', () => {
-    if (mode === 'vide') lancerRetour();
-    else if (mode === 'chute') retourEnAttente = true; // la chute va d'abord jusqu'au bout
   });
 
   return {
     scene,
     get mode() {
-      return mode;
+      return actives === 0 ? 'vide' : 'pile';
     },
-    actif: () => mode !== 'vide',
+    actif: () => actives > 0 || premiere,
     /** largeur × hauteur : zone de la pile (fenêtre visible) ; hauteurToile : hauteur CSS de la toile. */
     redimensionner(largeur, hauteur, hauteurToile = hauteur) {
       W = largeur;
