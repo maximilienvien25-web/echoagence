@@ -1,4 +1,5 @@
 import './styles/main.css';
+import { reglages } from './config/reglages.js';
 import { etat } from './etat.js';
 import { mouvementReduit, palier } from './lib/ecran.js';
 import { initDefilement } from './scroll/defilement.js';
@@ -24,8 +25,15 @@ if (parametres.has('debug')) {
   import('./debug/panneau.js').then(({ initPanneau }) => initPanneau());
 }
 
-// Accès pour le panneau et les scripts de captures et de mesures.
-if (parametres.has('debug') || capture || parametres.has('mesure')) window.__echo = echo;
+// Accès pour le panneau et le script de captures (scripts/captures.mjs).
+if (parametres.has('debug') || capture || parametres.has('mesure')) {
+  window.__echo = echo;
+  // ?disposition=murs|centre : force la disposition de la galerie sur tous les écrans (comparaisons).
+  const disposition = parametres.get('disposition');
+  if (disposition) {
+    for (const palier of Object.keys(reglages.galerie.disposition)) reglages.galerie.disposition[palier] = disposition;
+  }
+}
 
 function webglDisponible() {
   if (parametres.has('sansgl')) return false;
@@ -38,34 +46,29 @@ function webglDisponible() {
   }
 }
 
-// Après le premier affichage (le H1 HTML reste l'élément LCP) : le parcours (HTML/CSS 3D), puis
-// la toile WebGL (formes de l'accueil, carrés du bouton Réserver).
-// Mouvement réduit : pas de parcours, les réalisations en liste et la pile en image fixe.
-// WebGL absent : le parcours, avec la pile en image fixe et un simple fondu pour le bouton.
-function repli(options) {
-  return import('./ui/repli.js').then(({ initRepli }) => initRepli(options));
+// La toile WebGL (three.js) est chargée juste après le premier affichage.
+// Mouvement réduit ou WebGL absent : rendu de repli (image fixe de la pile, galerie en liste).
+function lancerRepli() {
+  import('./ui/repli.js').then(({ initRepli }) => {
+    initRepli();
+    echo.pret = true;
+  });
 }
 
-async function demarrer() {
-  if (etat.reduit) {
-    await repli({ liste: true });
-    echo.pret = true;
+function lancerToile() {
+  if (etat.reduit || !webglDisponible()) {
+    lancerRepli();
     return;
   }
-  const { initParcours } = await import('./parcours/parcours.js');
-  echo.parcours = initParcours({ defilement });
-  if (!webglDisponible()) {
-    await repli({ liste: false });
-    echo.pret = true;
-    return;
-  }
-  try {
-    const { initToile } = await import('./scene/toile.js');
-    echo.toile = initToile(document.querySelector('.toile'), { capture, parcours: echo.parcours });
-  } catch (e) {
-    console.error(e);
-    await repli({ liste: false });
-  }
-  echo.pret = true;
+  import('./scene/toile.js')
+    .then(({ initToile }) => {
+      echo.toile = initToile(document.querySelector('.toile'), { capture });
+      return import('./ui/galerie-ui.js');
+    })
+    .then(({ initGalerieUI }) => {
+      initGalerieUI({ galerie: echo.toile.galerie, defilement });
+      echo.pret = true;
+    })
+    .catch(lancerRepli);
 }
-requestAnimationFrame(() => requestAnimationFrame(demarrer));
+requestAnimationFrame(() => requestAnimationFrame(lancerToile));

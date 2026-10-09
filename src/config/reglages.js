@@ -13,11 +13,13 @@ export const DEFAUTS = {
   couleurs: {
     fondClair: '#F5F5F7', // accueil
     encre: '#0B0B12', // textes, bouton
-    fondChaud: '#EFE6D6', // le bureau du parcours (le fond de page s'y réchauffe à l'entrée)
+    fondSombre: '#121110', // galerie : anthracite chaud (salle d'exposition, pas un vide bleu-noir)
     // Palette des formes (et seulement elle)
     palette: ['#2F4BFF', '#3B82F6', '#4C6FFF', '#6A5CFF', '#8B5CF6', '#A78BFA', '#C4B5FD'],
     vuDe: '#3B5BFF', // dégradé du mot « vu »
     vuA: '#8B5CF6',
+    spot: '#FFF4E4', // lumière des spots : blanc chaud de musée
+    spotTeinte: '#E8D2B0',
   },
 
   // §3 — la pile de formes
@@ -85,7 +87,7 @@ export const DEFAUTS = {
   chute: {
     zone: true, // chaque forme tombe dès que la zone noire la touche (demande du 9 octobre)
     toutAuSeuil: false, // brief d'origine : au seuil, tout ce qui reste tombe d'un coup
-    seuil: 0.8, // haut de la rue à 80 % de l'écran (≈ 20 % du bas couvert)
+    seuil: 0.8, // haut de la section sombre à 80 % de l'écran (≈ 20 % du bas couvert) : début de l'assombrissement
     seuilRetour: 0.95, // (toutAuSeuil seulement) retour quand elle redescend sous 95 %
     tirageZone: 70, // px : la zone noire qui approche tire déjà les formes vers elle…
     tirageMax: 12, // … jusqu'à 12 px
@@ -105,18 +107,87 @@ export const DEFAUTS = {
     retourRebond: 0.35, // rebond amorti à l'atterrissage
   },
 
-  // Parcours des réalisations (rue → livre → atelier → télé)
-  parcours: {
-    longueurVh: 1000, // défilement total du parcours épinglé
+  // §6 — assombrissement
+  assombrissement: {
+    longueurVh: 60, // de #F5F5F7 à #08080D en OKLCH, lié au défilement
+    seuilEntete: 0.5, // l'en-tête s'inverse à 50 %
+    lumieresVh: 20, // les 4 lumières s'allument sur les 20 derniers vh
   },
 
-  // « Votre site ici » se désagrège et ses carrés forment le bouton Réserver
-  desintegration: {
-    grille: { desktop: [36, 30], tablette: [32, 27], mobile: [24, 20] }, // colonnes × lignes
-    delai: 0.22, // part de l'horloge F sur laquelle les départs s'étalent (le haut de l'écran d'abord)
-    envol: 1, // taille du nuage où les carrés flottent (× 68 % de la largeur, 48 % de la hauteur)
-    arrivee: 0.55, // horloge F : le nuage commence à se poser sur le bouton
-    rotationDeg: 160, // rotation max en vol
+  // §7 — la galerie
+  galerie: {
+    caseVh: 100, // 1 case = 100 vh de défilement
+    decalage: 0.5, // un site toutes les 0,5 case
+    // murs : deux écrans, un par mur (§7.1). centre : un écran à la fois, centré, qui avance du fond
+    // (alternative du §8 : en portrait, deux écrans muraux se chevauchent ou deviennent des lamelles).
+    disposition: { desktop: 'murs', tablette: 'murs', mobile: 'centre' },
+    largeurCentre: 0.94, // disposition centre : largeur de l'écran à p = 0,5, × largeur de la fenêtre
+    fov: { desktop: 60, tablette: 60, mobile: 70 }, // champ de vision vertical, degrés
+    rotationDeg: { desktop: 62, tablette: 62, mobile: 52 }, // murs : écran tourné vers l'axe du couloir (plus bas = plus de face)
+    ecartMur: { desktop: 0.64, tablette: 0.64, mobile: 0.36 }, // centre de l'écran ↔ axe, × hauteur d'un écran
+    profondeurMilieu: { desktop: 1.95, tablette: 1.95, mobile: 2.4 }, // murs : distance du centre à p = 0,5 (× hauteur d'écran) ; centre : déduite de largeurCentre
+    profondeurFond: { desktop: 9, tablette: 9, mobile: 9 }, // distance à p = 0 : petit, près du point de fuite
+    virageFin: 0.22, // virage d'entrée sur p ∈ [0, 0,22]
+    virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur
+    virageRotationDeg: 12, // presque face à nous au départ
+    eclaircissementFin: 0.12, // luminosité de 0 à 1 sur p ∈ [0, 0,12]
+    sortieDebut: 0.8, // désagrégation à partir de p = 0,8 (le côté proche touche alors le bord)
+    coins: 0.012, // × largeur
+    cadre: 0.016, // × largeur
+    sol: -0.72, // hauteur du sol (le centre des écrans est à 0, leur bas à −0,5)
+  },
+
+  // §7.5 — les 4 lumières
+  lumieres: {
+    // actuel : les 4 projecteurs suivent le site actuel, celui du milieu (demande du 9 octobre).
+    // murs : chaque paire suit l'écran de son mur (§7.5 d'origine).
+    cible: 'actuel',
+    nettete: 8, // actuel : plus c'est haut, plus la lumière reste sur un seul site avant de passer au suivant
+    suivi: 0.12, // interpolation de la cible par image
+    base: 0.15, // intensité = 0.15 + 0.85·exp(−((p − 0.5) / 0.26)²)
+    largeur: 0.26,
+    ambiance: 0.16,
+    gain: 1.0, // force des projecteurs sur les écrans (avant saturation douce)
+    coneDeg: 34, // demi-angle du cône
+    coneInterieurDeg: 4, // pleine lumière en dessous de cet angle
+    opaciteMin: 0, // faisceaux visibles dans l'air (coupés : effet « IA »)
+    opaciteMax: 0,
+    faisceauDemiAngleDeg: 9, // ouverture des faisceaux à l'écran
+    halo: 0, // halo dans chaque coin (coupé)
+    haloEcran: 0, // halo autour de l'écran le plus éclairé (coupé)
+    bloom: 0, // bloom à mi-résolution (desktop) ; 0 = coupé
+    bloomSeuil: 0.85, // seuil de luminosité du bloom
+    teinteSite: 0.1, // la lumière prend (un peu) la couleur du site éclairé (idée 11)
+  },
+
+  // §7.6 — désagrégation en minuscules carrés, qui s'envolent comme des braises
+  desagregation: {
+    grille: { desktop: [48, 30], tablette: [48, 30], mobile: [32, 20] },
+    sortieMin: 0.15, // vers l'extérieur de l'écran (unités du monde, en fin de course)
+    sortieMax: 1.1,
+    versCamera: 0.9, // vers nous
+    montee: 0.45, // ils montent doucement en s'envolant
+    rotationDeg: 120, // ± en tournant sur eux-mêmes
+    echelleFin: 0.4,
+    partScintille: 0, // s'éteignent plus vite, en scintillant (coupé)
+  },
+
+  // Décor du couloir (idées 12, 13, 15, 16)
+  decor: {
+    reflet: 0.12, // sol mat, à peine réfléchissant (0 = pas de reflet)
+    flaque: 0.14, // flaque de lumière au sol sous le site éclairé
+    poussiere: { desktop: 0, tablette: 0, mobile: 0 }, // grains dans les faisceaux (coupés)
+    formes: { desktop: 0, tablette: 0, mobile: 0 }, // formes de l'accueil qui flottent (coupées)
+    formesOpacite: 0.25,
+    logoLargeur: 0, // « echo » au fond : part de la largeur de l'écran (0 = pas de logo)
+    logoRecul: 1.5, // derrière le point d'apparition des écrans
+    logoLumiere: 0.85, // les projecteurs l'éclairent avant le premier écran et après le dernier
+  },
+
+  // Interaction avec les écrans (idées 18 et 19)
+  interaction: {
+    inclinaisonDeg: 6, // l'écran éclairé s'incline vers le curseur au survol
+    zoomDuree: 0.9, // s : l'écran vient en grand au clic, puis repart
   },
 
   rendu: {

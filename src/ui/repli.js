@@ -1,10 +1,11 @@
-// Rendu de repli (§8).
+// Rendu de repli (§8) : mouvement réduit, ou WebGL absent.
 // Formes : image fixe pré-rendue de la pile (scripts/pile-repli.mjs), qui disparaît en fondu au seuil.
-// Mouvement réduit (liste: true) : pas de parcours animé ; les réalisations en liste (capture, nom,
-// métier), et à la fin « Votre site ici » avec le bouton Réserver.
+// Galerie : les captures des sites en liste verticale sur fond sombre, avec une lumière fixe,
+// et à la fin « Votre site ici » avec le bouton Réserver.
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ecransGalerie, ligneDe, nomAccessible } from '../data/sites.js';
+import { ecransGalerie, nomAccessible } from '../data/sites.js';
 import { bus } from '../lib/bus.js';
+import { dessinerEcranFinal, dessinerProvisoire } from '../scene/galerie/provisoire.js';
 
 function el(tag, classe, texte) {
   const e = document.createElement(tag);
@@ -13,7 +14,7 @@ function el(tag, classe, texte) {
   return e;
 }
 
-export function initRepli({ liste = true } = {}) {
+export function initRepli() {
   document.documentElement.classList.add('repli');
 
   const pile = document.createElement('picture');
@@ -34,36 +35,36 @@ export function initRepli({ liste = true } = {}) {
     pile.classList.remove('pile-repli--cachee');
   });
 
-  if (!liste) return;
-  document.documentElement.classList.add('repli-liste');
-  const ul = document.querySelector('.galerie__liste');
-  ul.classList.remove('sr-only');
-  ul.replaceChildren(
+  const liste = document.querySelector('.galerie__liste');
+  liste.classList.remove('sr-only');
+  liste.replaceChildren(
     ...ecransGalerie.map((site, i) => {
       const li = document.createElement('li');
       const figure = el('figure', 'realisation');
-      if (site.final) {
-        figure.classList.add('realisation--final');
-        figure.append(el('p', 'realisation__final', 'Votre site ici.'));
-        const b = el('button', 'bouton bouton--grand', 'Réserver un appel');
-        b.type = 'button';
-        b.setAttribute('aria-haspopup', 'dialog');
-        b.addEventListener('click', () => document.querySelector('.entete [data-reserver]')?.click());
-        figure.append(b);
-      } else {
-        const cadre = el('div', 'realisation__ecran');
+      if (site.image) {
         const img = document.createElement('img');
         img.src = site.image;
         img.alt = nomAccessible(site, i);
         img.loading = 'lazy';
-        cadre.append(img);
-        const legende = el('figcaption', 'realisation__legende');
-        const nom = el('strong', '', site.titre);
-        legende.append(nom);
-        if (site.exemple) legende.append(el('span', 'pastille-exemple', 'Exemple'));
-        legende.append(el('span', 'realisation__ligne', ligneDe(site)));
-        figure.append(cadre, legende);
+        img.width = 1600;
+        img.height = 1000;
+        figure.append(img);
+      } else {
+        const toile = site.final ? dessinerEcranFinal(1024) : dessinerProvisoire(site, 1024);
+        toile.setAttribute('role', 'img');
+        toile.setAttribute('aria-label', nomAccessible(site, i));
+        figure.append(toile);
       }
+      // « Votre site ici » : le bouton Réserver juste dessous
+      const legende = el('figcaption', 'realisation__action');
+      if (site.final) {
+        const b = el('button', 'bouton bouton--grand', 'Réserver un appel');
+        b.type = 'button';
+        b.setAttribute('aria-haspopup', 'dialog');
+        b.addEventListener('click', () => document.querySelector('.entete [data-reserver]')?.click());
+        legende.append(b);
+      }
+      if (site.final) figure.append(legende);
       li.append(figure);
       return li;
     }),

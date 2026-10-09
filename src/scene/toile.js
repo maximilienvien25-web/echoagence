@@ -7,9 +7,9 @@ import { etat } from '../etat.js';
 import { bus } from '../lib/bus.js';
 import { palier, pointeurFin } from '../lib/ecran.js';
 import { creerFormes } from './formes.js';
-import { creerDesintegration } from './desintegration.js';
+import { creerGalerie } from './galerie/galerie.js';
 
-export function initToile(canvas, { capture = false, parcours }) {
+export function initToile(canvas, { capture = false } = {}) {
   ColorManagement.enabled = false; // couleurs sRGB passées telles quelles aux shaders
   const renderer = new WebGLRenderer({
     canvas,
@@ -25,9 +25,11 @@ export function initToile(canvas, { capture = false, parcours }) {
   renderer.info.autoReset = false; // compteurs par image (toutes passes comprises)
   const camera = new Camera(); // les formes calculent leur position à l'écran elles-mêmes
 
-  // Ligne des toits de la rue qui monte : chaque forme qu'elle touche tombe.
-  const formes = creerFormes({ reglages, etat, bus, zoneNoire: parcours.zone });
-  const desintegration = creerDesintegration({ reglages, etat, parcours });
+  // Haut de la section sombre dans la fenêtre : chaque forme qu'elle touche tombe.
+  const sectionSombre = document.getElementById('realisations');
+  const zoneNoire = () => sectionSombre.getBoundingClientRect().top;
+  const formes = creerFormes({ reglages, etat, bus, zoneNoire });
+  const galerie = creerGalerie({ reglages, etat, bus });
 
   // Hauteur de la toile = 100lvh : la barre d'adresse mobile ne la redimensionne pas.
   const sonde = document.createElement('div');
@@ -46,7 +48,7 @@ export function initToile(canvas, { capture = false, parcours }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, parPalier(reglages.rendu.dprMax, etat.palier)));
     renderer.setSize(W, Hc, false);
     formes.redimensionner(W, H, Hc);
-    desintegration.redimensionner(W, Hc);
+    galerie.redimensionner(W, Hc, renderer);
   }
   dimensionner(true);
 
@@ -66,11 +68,11 @@ export function initToile(canvas, { capture = false, parcours }) {
     renderer.info.reset();
     temps += dt;
     formes.mettreAJour(dt, temps);
-    desintegration.mettreAJour(temps);
+    galerie.mettreAJour(dt, temps);
 
     const avecFormes = formes.actif();
-    const avecCarres = desintegration.actif();
-    if (!avecFormes && !avecCarres) {
+    const avecGalerie = galerie.actif();
+    if (!avecFormes && !avecGalerie) {
       // La toile ne montre plus rien : on l'efface une fois, puis plus aucun rendu.
       if (aEffacer) renderer.clear();
       aEffacer = false;
@@ -78,8 +80,8 @@ export function initToile(canvas, { capture = false, parcours }) {
     }
     aEffacer = true;
     renderer.clear();
+    if (avecGalerie) galerie.dessiner(renderer);
     if (avecFormes) renderer.render(formes.scene, camera);
-    if (avecCarres) desintegration.dessiner(renderer);
   }
 
   // Une seule boucle pour tout le site (Lenis, ScrollTrigger, toile) ; mise en pause onglet masqué.
@@ -90,7 +92,7 @@ export function initToile(canvas, { capture = false, parcours }) {
   return {
     renderer,
     formes,
-    desintegration,
+    galerie,
     avancer: image, // pilotage image par image (scripts/captures.mjs)
   };
 }

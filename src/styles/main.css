@@ -31,13 +31,12 @@
   color-scheme: light;
   --fond-clair: #f5f5f7;
   --encre: #0b0b12;
-  --fond-sombre: #08080d;
-  --fond-chaud: #efe6d6;
-  --fond: var(--fond-clair); /* se réchauffe quand la rue monte (parcours) */
+  --fond-sombre: #121110;
+  --fond: var(--fond-clair); /* animé par l'assombrissement */
   --vu-de: #3b5bff;
   --vu-a: #8b5cf6;
   --focus: #5b3df5;
-  --focus-sombre: #c4b5fd;
+  --focus-sombre: #f2d9a8;
   --gris: #5c5c6b;
 
   --marge: 44px;
@@ -74,6 +73,8 @@ body {
   outline-offset: 3px;
 }
 
+html[data-fond='sombre'] :focus-visible,
+.fin :focus-visible,
 .pied :focus-visible {
   outline-color: var(--focus-sombre);
 }
@@ -160,6 +161,15 @@ body {
   transition: color 0.3s ease;
 }
 
+/* Inversion quand le fond devient sombre (seuil : 50 % de l'assombrissement). */
+html[data-fond='sombre'] .entete .logo {
+  color: var(--fond-clair);
+}
+
+html[data-fond='sombre'] .entete .bouton {
+  background: var(--fond-clair);
+  color: var(--encre);
+}
 
 /* --- Temps 1 : l'accueil --------------------------------------------------- */
 .accueil {
@@ -185,6 +195,10 @@ body {
   transition: color 0.3s ease;
 }
 
+html[data-fond='sombre'] .titre {
+  color: var(--fond-clair);
+}
+
 .titre .vu {
   /* le dégradé déborde un peu pour ne pas rogner le « u » (approche négative) */
   padding-right: 0.06em;
@@ -195,21 +209,21 @@ body {
   color: transparent;
 }
 
-/* --- Temps 4 et 5 : le parcours des réalisations, épinglé (sticky) ---------------- */
-.parcours {
+/* --- Temps 5 : la galerie, épinglée (sticky) -------------------------------- */
+.galerie {
   position: relative;
+  background: var(--fond-sombre);
 }
 
-.js .parcours {
-  height: calc(100vh + var(--parcours-longueur, 1000vh));
+.js .galerie {
+  height: calc(100vh + var(--galerie-longueur, 350vh));
 }
 
-.parcours__vue {
+.galerie__vue {
   position: sticky;
   top: 0;
   height: 100vh;
   overflow: hidden;
-  background: #e5dbc9; /* le bureau, au-delà de ses bords */
 }
 
 /* --- Fin de page provisoire ------------------------------------------------- */
@@ -221,8 +235,8 @@ body {
   gap: 44px;
   min-height: 90vh;
   padding: 160px 24px 140px;
-  background: var(--fond-chaud);
-  color: var(--encre);
+  background: var(--fond-sombre);
+  color: var(--fond-clair);
   text-align: center;
 }
 
@@ -247,13 +261,9 @@ body {
   font-size: 20px;
 }
 
-/* Le bouton de fin apparaît quand les carrés de « Votre site ici » l'ont formé */
-.parcours-actif .fin .bouton--grand {
-  opacity: var(--apparition, 1);
-}
-
-.parcours-actif .fin .bouton--grand:focus-visible {
-  opacity: 1;
+.fin .bouton {
+  background: var(--fond-clair);
+  color: var(--encre);
 }
 
 .pied {
@@ -559,22 +569,25 @@ body {
   display: none;
 }
 
-.repli-liste .parcours {
+.repli .galerie {
   height: auto;
-  padding: 18vh 0 14vh;
+  padding: 22vh 0 16vh;
+  /* lumière fixe venue du haut */
+  background:
+    radial-gradient(55% 34% at 50% 0%, rgb(255 236 205 / 0.12), transparent 75%),
+    var(--fond-sombre);
 }
 
-.repli-liste .parcours__vue {
+.repli .galerie__vue {
   position: relative;
-  background: none;
   z-index: 2;
   height: auto;
   overflow: visible;
 }
 
-.repli-liste .galerie__liste {
+.repli .galerie__liste {
   display: grid;
-  gap: clamp(48px, 8vw, 104px);
+  gap: clamp(36px, 7vw, 88px);
   max-width: 1040px;
   margin: 0 auto;
   padding: 0 var(--marge);
@@ -582,65 +595,33 @@ body {
 }
 
 .realisation {
-  display: grid;
-  gap: 18px;
   margin: 0;
-}
-
-.realisation__ecran {
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: 14px;
-  background: #fff;
+  padding: 1.6%;
+  border-radius: 1.2vw;
+  background: var(--encre);
   box-shadow:
-    0 2px 3px rgb(60 40 20 / 0.1),
-    0 30px 60px -24px rgb(60 40 20 / 0.35);
+    0 0 0 1px rgb(242 237 228 / 0.12),
+    0 40px 100px -30px rgb(0 0 0 / 0.6);
 }
 
-.realisation__ecran img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.realisation__legende {
+.realisation__action {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  font-size: 15px;
-  color: #6e5e4c;
+  justify-content: center;
+  margin-top: 28px;
 }
 
-.realisation__legende strong {
-  font-stretch: 112%;
-  font-size: 24px;
-  font-weight: 760;
-  letter-spacing: -0.02em;
+.realisation__action .bouton {
+  background: var(--fond-clair);
   color: var(--encre);
 }
 
-.realisation .pastille-exemple {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #eadfc9;
-  color: #6e5e44;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-}
-
-.realisation--final {
-  justify-items: center;
-  gap: 34px;
-  padding: 10vh 0 4vh;
-}
-
-.realisation__final {
-  margin: 0;
-  font-stretch: 112%;
-  font-weight: 780;
-  font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem);
-  letter-spacing: -0.045em;
+.realisation img,
+.realisation canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.8vw;
 }
 
 /* --- Panneau ?debug ------------------------------------------------------------ */
