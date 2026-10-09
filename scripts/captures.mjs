@@ -1,130 +1,164 @@
-// Captures de contrôle, étape par étape (brief §10), dans un Chrome sans interface.
-//   node scripts/captures.mjs <étape> [url]      ex. : node scripts/captures.mjs 1 http://localhost:5180
-// Sortie : captures/etape-<n>/ (hors git). Planches comparées aux images de référence.
+// Captures et vidéos de contrôle, étape par étape (brief §10), dans un Chrome sans interface.
+//   node scripts/captures.mjs <étape> [url] [--sans-video]
+// Sortie : captures/etape-<n>/ (hors git).
+// La page est ouverte avec ?capture : la toile n'avance que quand on le lui demande (image par image),
+// ce qui donne des vidéos fluides à 30 i/s quelle que soit la vitesse de capture.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { PLANS, VIDEOS, PLANCHES } from './plans.mjs';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const REFERENCES = '/Users/maximilien/Desktop/motion-rs-montre/prompts/echo-v3/references';
+const FFMPEG_DIR = '/Users/maximilien/Desktop/motion-rs-montre/node_modules/@remotion/compositor-darwin-arm64';
+export const REFERENCES = '/Users/maximilien/Desktop/motion-rs-montre/prompts/echo-v3/references';
 
-const ECRANS = {
+export const ECRANS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
   mobile: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 
-const etape = process.argv[2] ?? '1';
-const base = process.argv[3] ?? 'http://localhost:5180';
+const args = process.argv.slice(2);
+const etape = args[0] ?? '1';
+const base = args.find((a) => a.startsWith('http')) ?? 'http://localhost:5180';
+const avecVideo = !args.includes('--sans-video');
 const sortie = path.resolve('captures', `etape-${etape}`);
 
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+export const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function defiler(page, y) {
-  await page.evaluate(async (y) => {
-    const cible = typeof y === 'number' ? y : document.documentElement.scrollHeight;
-    const lenis = window.__echo?.defilement?.lenis;
-    if (lenis) lenis.scrollTo(cible, { immediate: true, force: true });
-    else window.scrollTo(0, cible);
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  }, y);
-  await pause(450); // transitions CSS de l'en-tête (0,3 s)
+/** Outils passés aux plans. */
+function outils(page) {
+  const o = {
+    page,
+    vh: () => page.evaluate(() => window.innerHeight),
+    async defiler(y) {
+      await page.evaluate(async (y) => {
+        const cible = y === null ? document.documentElement.scrollHeight : y;
+        window.scrollTo(0, cible);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }, y);
+    },
+    /** Fait avancer la toile de n images de dt secondes. */
+    async avancer(n = 1, dt = 1 / 60) {
+      await page.evaluate(
+        (n, dt) => {
+          const t = window.__echo?.toile;
+          if (t) for (let i = 0; i < n; i++) t.avancer(dt);
+        },
+        n,
+        dt,
+      );
+    },
+    async souris(x, y) {
+      await page.mouse.move(x, y);
+    },
+    async attendreTransitions() {
+      await pause(420);
+    },
+  };
+  return o;
 }
 
 async function ouvrir(navigateur, ecran, requete = '') {
   const page = await navigateur.newPage();
   await page.setViewport(ECRANS[ecran]);
   const erreurs = [];
-  page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
+  page.on('console', (m) => ['error', 'warn'].includes(m.type()) && erreurs.push(`${m.type()}: ${m.text()}`));
   page.on('pageerror', (e) => erreurs.push(String(e)));
   await page.goto(`${base}/?capture${requete}`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => window.__echo?.pret, { timeout: 15000 });
   return { page, erreurs };
 }
 
-const vh = (page) => page.evaluate(() => window.innerHeight);
-
-// Plans de chaque étape : [nom, (page) => préparation]
-const PLANS = {
-  1: [
-    ['01-accueil', async (page) => defiler(page, 0)],
-    ['02-assombrissement-40', async (page) => defiler(page, (await vh(page)) * (0.2 + 0.6 * 0.4))],
-    ['03-assombrissement-60', async (page) => defiler(page, (await vh(page)) * (0.2 + 0.6 * 0.6))],
-    ['04-galerie', async (page) => defiler(page, (await vh(page)) * 2)],
-    ['05-fin', async (page) => defiler(page, null)],
-    [
-      '06-reserver',
-      async (page) => {
-        await defiler(page, 0);
-        await page.click('.entete [data-reserver]');
-        await pause(400);
-      },
-    ],
-  ],
-};
-
-async function planche(nom, gauche, droite, titreGauche, titreDroite) {
+async function planche(nom, images, titre) {
   const enData = async (f) => `data:image/png;base64,${(await fs.readFile(f)).toString('base64')}`;
+  const cellules = await Promise.all(
+    images.map(async ([fichier, legende]) => `<figure><figcaption>${legende}</figcaption><img src="${await enData(fichier)}"></figure>`),
+  );
+  const largeurImg = images.length > 2 ? 620 : 960;
   const html = `<!doctype html><meta charset="utf-8"><style>
-    body{margin:0;background:#1b1b22;font:600 18px/1.3 -apple-system,system-ui,sans-serif;color:#eee;display:flex;gap:24px;padding:24px}
-    figure{margin:0;width:960px} img{width:960px;display:block;border-radius:6px} figcaption{margin:0 0 10px}
-  </style>
-  <figure><figcaption>${titreGauche}</figcaption><img src="${await enData(gauche)}"></figure>
-  <figure><figcaption>${titreDroite}</figcaption><img src="${await enData(droite)}"></figure>`;
+    body{margin:0;background:#1b1b22;font:600 17px/1.3 -apple-system,system-ui,sans-serif;color:#eee;padding:24px}
+    h1{font-size:20px;margin:0 0 16px} .r{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+    figure{margin:0;width:${largeurImg}px} img{width:100%;display:block;border-radius:6px} figcaption{margin:0 0 10px}
+  </style><h1>${titre ?? ''}</h1><div class="r">${cellules.join('')}</div>`;
   const navigateur = await puppeteer.launch({ executablePath: CHROME, headless: true });
   const page = await navigateur.newPage();
-  await page.setViewport({ width: 2 * 960 + 72, height: 700 });
+  await page.setViewport({ width: Math.min(images.length, 3) * (largeurImg + 24) + 24, height: 600 });
   await page.setContent(html, { waitUntil: 'load' });
   await page.screenshot({ path: path.join(sortie, nom), fullPage: true });
   await navigateur.close();
+}
+
+async function video(navigateur, def) {
+  const { nom, ecran = 'desktop', duree, requete = '', preparer, image, zoom } = def;
+  const { page, erreurs } = await ouvrir(navigateur, ecran, requete);
+  if (zoom) {
+    // Détail agrandi ×2 : même mise en page, deux fois plus de pixels, cadré sur une zone.
+    await page.setViewport({ ...ECRANS[ecran], deviceScaleFactor: 2 });
+    await pause(400);
+  }
+  const o = outils(page);
+  const dossier = path.join(sortie, `_images-${nom}`);
+  await fs.rm(dossier, { recursive: true, force: true });
+  await fs.mkdir(dossier, { recursive: true });
+  if (preparer) await preparer(o);
+  const ips = 30;
+  const total = Math.round(duree * ips);
+  for (let f = 0; f < total; f++) {
+    await image(o, f / ips, f);
+    await o.avancer(2, 1 / (2 * ips));
+    await page.screenshot({
+      path: path.join(dossier, `${String(f).padStart(5, '0')}.jpg`),
+      type: 'jpeg',
+      quality: 92,
+      ...(zoom ? { clip: zoom } : {}),
+    });
+  }
+  await page.close();
+  const mp4 = path.join(sortie, `${nom}.mp4`);
+  execFileSync(
+    path.join(FFMPEG_DIR, 'ffmpeg'),
+    ['-y', '-loglevel', 'error', '-framerate', String(ips), '-i', path.join(dossier, '%05d.jpg'),
+      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', '-movflags', '+faststart', mp4],
+    { env: { ...process.env, DYLD_LIBRARY_PATH: FFMPEG_DIR } },
+  );
+  await fs.rm(dossier, { recursive: true, force: true });
+  return { fichier: mp4, erreurs };
 }
 
 await fs.mkdir(sortie, { recursive: true });
 const navigateur = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const bilan = [];
 
-for (const ecran of Object.keys(ECRANS)) {
-  const { page, erreurs } = await ouvrir(navigateur, ecran);
-  for (const [nom, preparer] of PLANS[etape] ?? []) {
-    await preparer(page);
-    const fichier = path.join(sortie, `${nom}-${ecran}.png`);
-    await page.screenshot({ path: fichier });
-    bilan.push(path.relative(process.cwd(), fichier));
-    await page.keyboard.press('Escape');
+for (const plan of PLANS[etape] ?? []) {
+  const ecrans = plan.ecrans ?? Object.keys(ECRANS);
+  for (const ecran of ecrans) {
+    const { page, erreurs } = await ouvrir(navigateur, ecran, plan.requete ?? '');
+    const o = outils(page);
+    for (const [nom, preparer] of plan.vues) {
+      await preparer(o, ecran);
+      const fichier = path.join(sortie, `${nom}-${ecran}.png`);
+      await page.screenshot({ path: fichier });
+      bilan.push(path.relative(process.cwd(), fichier));
+    }
+    if (erreurs.length) bilan.push(`ERREURS console (${ecran}${plan.requete ?? ''}) : ${[...new Set(erreurs)].join(' | ')}`);
+    await page.close();
   }
-  if (erreurs.length) bilan.push(`ERREURS console (${ecran}) : ${erreurs.join(' | ')}`);
-  await page.close();
 }
 
-// Panneau ?debug (desktop) avec les repères.
-if (etape === '1') {
-  const { page } = await ouvrir(navigateur, 'desktop', '&debug');
-  await page.waitForSelector('.panneau-debug');
-  await page.evaluate(() => {
-    const titres = [...document.querySelectorAll('.panneau-debug .lil-title')];
-    for (const t of titres) if (/Chute et retour/.test(t.textContent)) t.click();
-    const reperes = [...document.querySelectorAll('.panneau-debug .lil-controller')].find((c) =>
-      c.textContent.includes('repères'),
-    );
-    reperes?.querySelector('input')?.click();
-  });
-  await defiler(page, (await vh(page)) * 0.3);
-  const fichier = path.join(sortie, '07-debug-desktop.png');
-  await page.screenshot({ path: fichier });
-  bilan.push(path.relative(process.cwd(), fichier));
-  await page.close();
+if (avecVideo) {
+  for (const def of VIDEOS[etape] ?? []) {
+    const { fichier, erreurs } = await video(navigateur, def);
+    bilan.push(path.relative(process.cwd(), fichier));
+    if (erreurs.length) bilan.push(`ERREURS console (vidéo ${def.nom}) : ${[...new Set(erreurs)].join(' | ')}`);
+  }
 }
-
 await navigateur.close();
 
-if (etape === '1') {
-  await planche(
-    'comparaison-accueil.png',
-    path.join(REFERENCES, '01-accueil.png'),
-    path.join(sortie, '01-accueil-desktop.png'),
-    'Référence 01-accueil.png',
-    'Étape 1 — 1440 × 900 (formes à l’étape 2)',
-  );
-  bilan.push(path.relative(process.cwd(), path.join(sortie, 'comparaison-accueil.png')));
+for (const [nom, images, titre] of PLANCHES[etape] ?? []) {
+  await planche(nom, images.map(([f, l]) => [f.startsWith('/') ? f : path.join(sortie, f), l]), titre);
+  bilan.push(path.relative(process.cwd(), path.join(sortie, nom)));
 }
 
 console.log(bilan.join('\n'));

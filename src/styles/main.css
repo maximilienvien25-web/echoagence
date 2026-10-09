@@ -90,10 +90,12 @@ html[data-fond='sombre'] :focus-visible,
 /* --- Toile WebGL : fixe, derrière les textes, pour toute la page ----------- */
 .toile {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 1;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh; /* la barre d'adresse mobile ne la redimensionne pas */
   pointer-events: none;
 }
 
