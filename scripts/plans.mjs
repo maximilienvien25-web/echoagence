@@ -50,6 +50,30 @@ export const PLANS = {
   ],
 };
 
+PLANS[4] = [
+  {
+    vues: [
+      ['01-suspension', async (o) => {
+        await arrivee(o);
+        await o.defiler((await o.vh()) * 0.17);
+        await o.avancer(20, 1 / 60);
+      }],
+      ['02-chute-0.35s', async (o) => {
+        await o.defiler((await o.vh()) * 0.26);
+        await o.avancer(21, 1 / 60);
+      }],
+      ['03-chute-0.8s', async (o) => o.avancer(27, 1 / 60)],
+      ['04-chute-terminee', async (o) => (await o.avancer(90, 1 / 60), o.attendreTransitions())],
+      ['05-retour-0.5s', async (o) => {
+        await o.defiler(0);
+        await o.avancer(30, 1 / 60);
+        await o.attendreTransitions();
+      }],
+      ['06-retour-pose', async (o) => o.avancer(150, 1 / 60)],
+    ],
+  },
+];
+
 export const VIDEOS = {
   2: [
     {
@@ -72,6 +96,7 @@ export const VIDEOS = {
     {
       nom: 'attraction-souris',
       duree: 16,
+      curseur: 140,
       preparer: arrivee,
       image: async (o, t) => {
         // Le curseur longe la pile de gauche, traverse le bas, remonte à droite, puis sort de la fenêtre.
@@ -79,6 +104,38 @@ export const VIDEOS = {
         const y = cles([[0, 450], [1.5, 520], [4, 700], [6, 840], [9, 850], [11.5, 760], [13, 520], [14, 520]], t);
         await o.souris(Math.min(x, 1439), y);
         if (t > 13.9) await o.page.mouse.move(1439, 520).then(() => o.page.evaluate(() => document.documentElement.dispatchEvent(new PointerEvent('pointerleave'))));
+      },
+    },
+    {
+      nom: 'attraction-souris-zoom-x2',
+      duree: 12,
+      curseur: 140,
+      zoom: { x: 0, y: 450, width: 720, height: 450 },
+      preparer: arrivee,
+      image: async (o, t) => {
+        // Détail du coin bas-gauche : le curseur entre dans la pile, s'y promène, puis s'éloigne.
+        const x = cles([[0, 600], [2, 220], [4.5, 90], [6.5, 260], [8.5, 420], [10, 640]], t);
+        const y = cles([[0, 560], [2, 650], [4.5, 760], [6.5, 840], [8.5, 820], [10, 560]], t);
+        await o.souris(x, y);
+      },
+    },
+    {
+      nom: 'attraction-doigt-mobile',
+      ecran: 'mobile',
+      curseur: 140,
+      duree: 10,
+      preparer: arrivee,
+      image: async (o, t, f) => {
+        // Le doigt glisse le long de la pile du bas (sans défilement), puis se lève.
+        const x = cles([[0, 30], [4, 200], [8, 360]], t);
+        const y = cles([[0, 780], [4, 800], [8, 760]], t);
+        // Chrome émulé (densité 2) lit les coordonnées tactiles de puppeteer en pixels physiques.
+        if (f === 0) o.doigt = await o.page.touchscreen.touchStart(x * 2, y * 2);
+        else if (t < 8.5) await o.doigt?.move(x * 2, y * 2);
+        else if (o.doigt) {
+          await o.doigt.end();
+          o.doigt = null;
+        }
       },
     },
   ],
@@ -102,6 +159,18 @@ export const VIDEOS = {
 
 export const PLANCHES = {
   1: [],
+  4: [
+    [
+      'comparaison-suspension.png',
+      [[`${REF}/02-suspension.png`, 'Référence 02-suspension.png'], ['01-suspension-desktop.png', 'Étape 4 — défilement à 17 vh']],
+      'Suspension : la page monte, les formes restent',
+    ],
+    [
+      'comparaison-chute.png',
+      [[`${REF}/03-chute.png`, 'Référence 03-chute.png'], ['02-chute-0.35s-desktop.png', 'Étape 4 — 0,35 s après le seuil']],
+      'La chute',
+    ],
+  ],
   2: [
     [
       'comparaison-accueil.png',

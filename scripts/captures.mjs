@@ -102,6 +102,28 @@ async function video(navigateur, def) {
   const dossier = path.join(sortie, `_images-${nom}`);
   await fs.rm(dossier, { recursive: true, force: true });
   await fs.mkdir(dossier, { recursive: true });
+  if (def.curseur) {
+    // Les captures sans interface ne montrent pas le curseur : on en dessine un (+ le rayon d'attraction).
+    await page.evaluate((rayon) => {
+      const c = document.createElement('div');
+      c.style.cssText = 'position:fixed;left:0;top:0;z-index:9999;pointer-events:none;transform:translate(-200px,-200px)';
+      c.innerHTML = `<div style="position:absolute;left:${-rayon}px;top:${-rayon}px;width:${2 * rayon}px;height:${2 * rayon}px;border-radius:50%;border:1.5px dashed rgba(91,61,245,.45)"></div><svg style="position:absolute;left:-3px;top:-2px" width="24" height="28" viewBox="0 0 24 28"><path d="M3 2l17 12-7.5 1.6L9 24z" fill="#0B0B12" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+      document.body.append(c);
+      const fleche = c.querySelector('svg');
+      const bouger = (x, y, doigt) => {
+        c.style.transform = `translate(${x}px,${y}px)`;
+        fleche.innerHTML = doigt
+          ? '<circle cx="3" cy="2" r="11" fill="rgba(11,11,18,.25)" stroke="#fff" stroke-width="2"/>'
+          : '<path d="M3 2l17 12-7.5 1.6L9 24z" fill="#0B0B12" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>';
+        fleche.style.overflow = 'visible';
+      };
+      window.addEventListener('pointermove', (e) => e.pointerType !== 'touch' && bouger(e.clientX, e.clientY, false));
+      window.addEventListener('touchmove', (e) => bouger(e.touches[0].clientX, e.touches[0].clientY, true), { passive: true });
+      window.addEventListener('touchstart', (e) => bouger(e.touches[0].clientX, e.touches[0].clientY, true), { passive: true });
+      window.addEventListener('touchend', () => (c.style.transform = 'translate(-200px,-200px)'));
+      document.documentElement.addEventListener('pointerleave', () => (c.style.transform = 'translate(-200px,-200px)'));
+    }, def.curseur);
+  }
   if (preparer) await preparer(o);
   const ips = 30;
   const total = Math.round(duree * ips);
