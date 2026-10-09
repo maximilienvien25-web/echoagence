@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Idées de galerie</title>
+<!-- Maquettes fixes des idées 1, 3, 5 et 7 pour la présentation des réalisations.
+     Capturées par scripts/maquettes-idees.mjs (?s=rue | livre | tele | atelier).
+     Les faux sites ne contiennent que des blocs ; les vrais textes restent entre crochets. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=VT323&display=block" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('../public/fonts/MonaSans-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1440px; height: 900px; overflow: hidden; }
+body { font-family: 'Mona Sans', system-ui, sans-serif; color: #0b0b12; }
+.scene { position: relative; width: 1440px; height: 900px; overflow: hidden; display: none; }
+.scene.on { display: block; }
+.abs { position: absolute; }
+
+/* grain papier, par-dessus tout */
+.grain::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 80;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: .22; mix-blend-mode: multiply;
+}
+
+/* en-tête du site */
+.entete { position: absolute; top: 30px; left: 44px; right: 44px; display: flex; justify-content: space-between; align-items: center; z-index: 90; }
+.entete .logo { font-stretch: 118%; font-weight: 800; font-size: 30px; letter-spacing: -0.045em; line-height: 1; }
+.entete .bouton { border-radius: 999px; padding: 14px 26px; background: #0b0b12; color: #fff; font-size: 15px; font-weight: 600; }
+.entete.clair .logo { color: #f5f5f7; }
+.entete.clair .bouton { background: #f5f5f7; color: #0b0b12; }
+
+/* --- faux site (blocs uniquement) ------------------------------------------ */
+.ms { width: 64em; height: 40em; background: var(--bg); overflow: hidden; position: relative; }
+.ms-nav { display: flex; align-items: center; gap: 2.2em; padding: 2.4em 4em; }
+.ms-nav .lg { width: 7em; height: 1.7em; border-radius: .4em; background: var(--ink); margin-right: auto; }
+.ms-nav span { width: 4.5em; height: .7em; border-radius: 1em; background: var(--ink); opacity: .35; }
+.ms-nav b { width: 8em; height: 2.6em; border-radius: 2em; background: var(--acc); }
+.ms-hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3.4em; padding: 1.2em 4em 0; height: 23em; }
+.ms-txt { display: flex; flex-direction: column; gap: 1.1em; padding-top: 2.6em; }
+.ms .h { height: 3em; border-radius: .5em; background: var(--ink); width: 96%; opacity: .92; }
+.ms .h.s { width: 66%; }
+.ms .p { height: .85em; border-radius: 1em; background: var(--ink); opacity: .28; width: 88%; }
+.ms .p.s { width: 58%; }
+.ms .btn { width: 12em; height: 3.4em; border-radius: 3em; background: var(--acc); margin-top: 1.4em; }
+.ms .im { border-radius: 1.4em; background: var(--img); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.ms-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2em; padding: 3.2em 4em; }
+.ms-cards div { height: 10em; border-radius: 1.2em; background: var(--card); }
+/* version téléphone */
+.ms.m { width: 24em; height: 50em; }
+.ms.m .ms-nav { padding: 2.2em 2em 1.4em; gap: 1em; }
+.ms.m .ms-nav span { display: none; }
+.ms.m .ms-nav b { width: 2.6em; }
+.ms.m .im { height: 17em; margin: 0 2em; }
+.ms.m .ms-txt { padding: 2.2em 2em 0; gap: 1em; }
+.ms.m .ms-cards { grid-template-columns: 1fr 1fr; padding: 2.4em 2em; gap: 1.2em; }
+.ms.m .ms-cards div { height: 8em; }
+.ms.m .ms-cards div:nth-child(3) { display: none; }
+
+/* =========================================================================
+   1 · LA RUE DES COMMERCES (diorama en papier découpé)
+   ========================================================================= */
+#rue { background: linear-gradient(180deg, #F7EFE1 0%, #F1E4CF 60%, #EAD9BF 100%); }
+.papier { filter: drop-shadow(0 3px 0 rgba(90,60,30,.10)) drop-shadow(0 14px 22px rgba(90,60,30,.18)); }
+.soleil { left: 1090px; top: 96px; width: 150px; height: 150px; border-radius: 50%; background: #F4CF96; }
+.nuage { height: 46px; border-radius: 40px; background: #FBF6EE; }
+.toits { left: -20px; right: -20px; bottom: 250px; height: 470px; background: #E4D3BA;
+  clip-path: polygon(0 40%, 6% 40%, 6% 28%, 9% 28%, 9% 40%, 15% 40%, 21% 22%, 27% 40%, 33% 40%, 33% 30%, 46% 30%, 46% 18%, 49% 18%, 49% 30%, 58% 30%, 64% 14%, 70% 30%, 76% 30%, 76% 36%, 84% 36%, 84% 24%, 87% 24%, 87% 36%, 93% 36%, 100% 26%, 100% 100%, 0 100%); }
+.toits2 { left: -20px; right: -20px; bottom: 250px; height: 340px; background: #D8C3A4;
+  clip-path: polygon(0 34%, 12% 34%, 18% 16%, 24% 34%, 38% 34%, 38% 22%, 41% 22%, 41% 34%, 52% 34%, 52% 26%, 68% 26%, 74% 10%, 80% 26%, 90% 26%, 90% 18%, 93% 18%, 93% 26%, 100% 26%, 100% 100%, 0 100%); }
+
+.batiment { bottom: 196px; }
+.etage { position: relative; background: var(--mur); }
+.etage .fen { position: absolute; top: 46px; width: 74px; height: 112px; background: #33414A; border: 7px solid #F4EBDD; border-radius: 4px 4px 0 0; }
+.etage .fen::before, .etage .fen::after { content: ''; position: absolute; top: -7px; width: 30px; height: calc(100% + 7px); background: var(--volet); border-radius: 2px;
+  background-image: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 2px, transparent 2px 9px); }
+.etage .fen::before { left: -40px; } .etage .fen::after { right: -40px; }
+.etage .fen i { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.25), transparent 50%); }
+.corniche { height: 18px; background: #F4EBDD; box-shadow: 0 6px 0 rgba(0,0,0,.08); position: relative; z-index: 2; }
+.toiture { height: 60px; background: #5B6670; clip-path: polygon(4% 100%, 96% 100%, 90% 0, 10% 0); }
+.devanture { position: relative; background: var(--dev); padding: 0 28px; }
+.enseigne { height: 74px; display: grid; place-items: center; border-bottom: 6px solid rgba(0,0,0,.18);
+  font-stretch: 125%; font-weight: 700; font-size: 25px; letter-spacing: .14em; text-transform: uppercase; color: #E9CD92; }
+.store { position: absolute; left: 14px; right: 14px; top: 80px; height: 64px; z-index: 3;
+  background: repeating-linear-gradient(90deg, var(--s1) 0 38px, var(--s2) 38px 76px);
+  clip-path: polygon(0 0, 100% 0, 103% 100%, -3% 100%);
+  -webkit-mask: radial-gradient(19px 14px at 19px 100%, transparent 98%, #000) 0 0 / 38px 100% repeat-x; }
+.store-ombre { position: absolute; left: 30px; right: 30px; top: 134px; height: 34px; z-index: 2; background: linear-gradient(rgba(0,0,0,.28), transparent); }
+.rdc { display: flex; gap: 22px; padding: 30px 0 0; height: 392px; }
+.vitrine { position: relative; flex: 1; height: 330px; margin-top: 10px; background: #12221E; border: 12px solid var(--cadre); border-bottom-width: 22px; overflow: hidden; }
+.vitrine .ms { font-size: 6.9px; position: absolute; left: 0; top: 0; }
+.vitrine::after { content: ''; position: absolute; inset: 0; background:
+  linear-gradient(115deg, transparent 18%, rgba(255,255,255,.22) 18% 24%, transparent 24% 30%, rgba(255,255,255,.12) 30% 32%, transparent 32%),
+  linear-gradient(180deg, rgba(255,240,220,.10), rgba(0,0,0,.18)); }
+.porte { width: 132px; height: 362px; background: var(--cadre); border-radius: 66px 66px 0 0; padding: 14px; display: grid; grid-template-rows: 1fr 120px; gap: 14px; }
+.porte div:first-child { background: linear-gradient(160deg, #3D5650, #1A2B27); border-radius: 54px 54px 4px 4px; }
+.porte div:last-child { background: rgba(0,0,0,.16); border-radius: 4px; position: relative; }
+.porte div:last-child::after { content: ''; position: absolute; left: 12px; top: -30px; width: 8px; height: 40px; border-radius: 4px; background: #D9B672; }
+.flou { filter: blur(1.4px) saturate(.85) brightness(.97); }
+
+.trottoir { left: 0; right: 0; bottom: 0; height: 206px; background: #E1D2BB;
+  background-image: repeating-linear-gradient(90deg, rgba(110,80,50,.10) 0 2px, transparent 2px 180px), linear-gradient(180deg, #CDBA9C 0 16px, #E6D8C2 16px); }
+.trottoir::before { content: ''; position: absolute; left: 0; right: 0; top: 16px; height: 6px; background: rgba(0,0,0,.08); }
+.lampadaire { left: 120px; bottom: 120px; width: 16px; height: 600px; background: #2A2F33; border-radius: 6px; }
+.lampadaire::before { content: ''; position: absolute; left: -26px; top: -48px; width: 68px; height: 70px; background: #2A2F33; clip-path: polygon(20% 0, 80% 0, 100% 75%, 60% 100%, 40% 100%, 0 75%); }
+.lampadaire::after { content: ''; position: absolute; left: -16px; top: -14px; width: 48px; height: 30px; background: #F6D9A0; clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%); }
+.lampadaire i { position: absolute; left: -16px; bottom: -2px; width: 48px; height: 26px; border-radius: 8px 8px 2px 2px; background: #2A2F33; }
+.pot { width: 92px; height: 74px; background: #B8643E; clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); }
+.arbuste { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8FAE73, #4E7246 70%); }
+.ardoise { width: 120px; height: 160px; }
+.ardoise b { position: absolute; inset: 0 8px 30px; background: #2B302C; border: 8px solid #8A6340; border-radius: 4px;
+  background-image: repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,255,255,.35) 22px 24px, transparent 24px 34px); background-origin: content-box; padding: 20px 14px; background-clip: content-box; }
+.ardoise::before, .ardoise::after { content: ''; position: absolute; bottom: 0; width: 8px; height: 50px; background: #8A6340; }
+.ardoise::before { left: 16px; transform: rotate(10deg); } .ardoise::after { right: 16px; transform: rotate(-10deg); }
+
+.ui-rue { left: 44px; right: 44px; bottom: 30px; display: flex; align-items: flex-end; justify-content: space-between; z-index: 70; }
+.cartouche { background: #FBF6EC; border-radius: 16px; padding: 16px 22px 18px; box-shadow: 0 2px 0 rgba(90,60,30,.10), 0 14px 30px -10px rgba(90,60,30,.35); }
+.cartouche small { font-size: 12px; font-weight: 650; letter-spacing: .1em; color: #8A7660; font-variant-numeric: tabular-nums; }
+.cartouche strong { display: block; font-stretch: 112%; font-size: 21px; font-weight: 760; letter-spacing: -.02em; margin-top: 4px; }
+.cartouche span { display: block; font-size: 13.5px; color: #6E5E4C; margin-top: 2px; }
+.plan { display: flex; align-items: flex-end; gap: 10px; }
+.plan i { width: 22px; height: 24px; background: #CDB89A; clip-path: polygon(50% 0, 100% 38%, 100% 100%, 0 100%, 0 38%); }
+.plan i.ici { background: #22463D; height: 32px; width: 28px; }
+.plan-txt { font-size: 13px; font-weight: 600; color: #6E5E4C; margin-right: 8px; align-self: center; }
+
+/* =========================================================================
+   3 · LE LIVRE QU'ON FEUILLETTE
+   ========================================================================= */
+#livre { background: #E9E0D1; }
+#livre .lumiere { inset: 0; z-index: 40; pointer-events: none; mix-blend-mode: soft-light;
+  background:
+    linear-gradient(118deg, transparent 8%, rgba(255,250,235,.9) 14%, rgba(255,250,235,.9) 30%, transparent 36%, transparent 42%, rgba(255,250,235,.8) 46%, rgba(255,250,235,.8) 60%, transparent 66%),
+    radial-gradient(70% 60% at 30% 20%, rgba(255,240,210,.6), transparent); }
+#livre .ombre-feuilles { inset: 0; z-index: 41; pointer-events: none; opacity: .16; mix-blend-mode: multiply;
+  background:
+    radial-gradient(60px 22px at 1270px 120px, #3b3020 60%, transparent 62%),
+    radial-gradient(70px 24px at 1320px 190px, #3b3020 60%, transparent 62%),
+    radial-gradient(50px 18px at 1210px 210px, #3b3020 60%, transparent 62%),
+    radial-gradient(64px 20px at 1350px 300px, #3b3020 60%, transparent 62%);
+  filter: blur(6px); }
+.scene3d { position: absolute; inset: 0; perspective: 2300px; perspective-origin: 50% 0%; }
+.livre { position: absolute; left: 190px; top: 190px; width: 1060px; height: 660px; transform-style: preserve-3d;
+  transform: rotateX(30deg) rotateZ(-4deg); }
+.couv { position: absolute; inset: -16px -18px -22px; background: #2F4A3A; border-radius: 12px;
+  box-shadow: 0 50px 70px -20px rgba(50,35,15,.55), 0 120px 120px -40px rgba(50,35,15,.35); }
+.tranche { position: absolute; left: 0; right: 0; height: 100%; border-radius: 3px; background: #EFE7D6; box-shadow: inset 0 -1px 0 rgba(0,0,0,.08); }
+.page { position: absolute; top: 0; width: 50%; height: 100%; background: #FBF7EE; padding: 54px 56px; overflow: hidden; }
+.page.g { left: 0; border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, #F4EEE1 0%, #FBF7EE 6%, #FBF7EE 82%, #EDE4D2 96%, #D9CDB6 100%); }
+.page.d { right: 0; border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, #D6CAB2 0%, #ECE3D1 4%, #FBF7EE 18%, #FBF7EE 94%, #F2EBDD 100%); }
+.folio { position: absolute; bottom: 34px; font-size: 12px; color: #9A8C76; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.page.g .folio { left: 64px; } .page.d .folio { right: 64px; }
+.surtitre { font-size: 12px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; color: #9A8C76; }
+.cadre-imprime { margin-top: 22px; padding: 10px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.05); }
+.cadre-imprime .ms { font-size: 6.35px; }
+.legende { margin-top: 14px; font-size: 13px; color: #7E7262; font-style: italic; }
+.grand-num { font-stretch: 120%; font-weight: 800; font-size: 120px; line-height: .8; letter-spacing: -.06em; color: #C65D3B; }
+.page.d h3 { margin-top: 34px; font-stretch: 112%; font-size: 32px; font-weight: 760; letter-spacing: -.03em; }
+.page.d .ligne { margin-top: 8px; font-size: 15px; color: #7E7262; }
+.tags { display: flex; gap: 8px; margin-top: 22px; }
+.tags span { padding: 5px 12px; border: 1px solid #CDBFA6; border-radius: 99px; font-size: 12.5px; color: #6E6252; }
+.tel { position: absolute; right: 56px; bottom: 60px; width: 166px; height: 338px; border-radius: 30px; background: #16161a; padding: 10px; transform: rotate(4deg);
+  box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.tel .ms { font-size: 6.08px; border-radius: 21px; }
+.texte-gris { margin-top: 26px; display: grid; gap: 9px; width: 250px; }
+.texte-gris i { height: 8px; border-radius: 6px; background: #E4DBCA; }
+.feuille { position: absolute; right: 0; top: 0; width: 50%; height: 100%; transform-origin: 0 50%; transform: rotateY(-97deg) translateZ(2px);
+  transform-style: preserve-3d; }
+.feuille .recto { position: absolute; inset: 0; border-radius: 0 6px 6px 0; overflow: hidden;
+  background: linear-gradient(90deg, #E9E0CE 0%, #FBF7EE 30%, #FFFDF8 78%, #F1E9DA 100%); padding: 62px 64px; }
+.feuille .recto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.16), transparent 35%, rgba(255,255,255,.4) 75%, rgba(0,0,0,.10)); }
+.ombre-feuille { position: absolute; right: 0; top: 0; width: 50%; height: 100%; background: linear-gradient(90deg, rgba(60,45,25,.28), rgba(60,45,25,0) 70%); transform: translateZ(1px); }
+.tasse { left: -70px; top: 610px; width: 270px; height: 270px; border-radius: 50%; z-index: 30;
+  background: radial-gradient(circle at 50% 50%, #3A2216 0 30%, #5B3726 32%, #F7F3EC 33% 46%, #E8E1D5 48%, #F7F3EC 50% 62%, transparent 63%);
+  filter: drop-shadow(-10px 22px 18px rgba(60,40,20,.32)); }
+.crayon { left: 1060px; top: 150px; width: 330px; height: 16px; border-radius: 3px; z-index: 30; transform: rotate(-14deg);
+  background: linear-gradient(90deg, #333 0 4%, #E9C99B 4% 10%, #E2A93B 10% 92%, #C9B9A0 92% 95%, #D4836C 95%);
+  box-shadow: -4px 12px 10px rgba(60,40,20,.25); clip-path: polygon(0 50%, 4% 0, 100% 0, 100% 100%, 4% 100%); }
+.ui-livre { left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 14px; font-size: 13.5px; font-weight: 600; color: #5E5242; }
+.ui-livre .rond { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #8F8270; display: grid; place-items: center; font-size: 14px; }
+
+/* =========================================================================
+   5 · LA TÉLÉ QU'ON ZAPPE
+   ========================================================================= */
+#tele { background:
+  radial-gradient(60% 70% at 18% 40%, rgba(255,210,140,.55), transparent 60%),
+  repeating-linear-gradient(90deg, rgba(120,80,30,.06) 0 26px, transparent 26px 52px),
+  linear-gradient(180deg, #CFAE73, #B88F55); }
+.lampe { left: 92px; top: 250px; width: 190px; height: 150px; background: linear-gradient(180deg, #F6E3BC, #EBC98C);
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); z-index: 3; }
+.lampe-pied { left: 182px; top: 398px; width: 10px; height: 250px; background: #3B2C1F; z-index: 3; }
+.lampe-halo { left: -60px; top: 120px; width: 500px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,226,170,.75), transparent); z-index: 2; }
+.lampe-cone { left: 30px; top: 398px; width: 314px; height: 242px; background: linear-gradient(180deg, rgba(255,230,180,.3), transparent); clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%); z-index: 2; }
+.meuble { left: 0; right: 0; top: 640px; bottom: 0; z-index: 4;
+  background:
+    linear-gradient(180deg, #8A5631 0 14px, #5E3920 14px 20px, transparent 20px),
+    repeating-linear-gradient(176deg, rgba(0,0,0,.06) 0 3px, transparent 3px 11px),
+    repeating-linear-gradient(90deg, transparent 0 359px, rgba(0,0,0,.25) 359px 362px),
+    linear-gradient(180deg, #7A4A2A, #5A341C); }
+.poste { left: 330px; top: 140px; width: 780px; height: 520px; z-index: 6; border-radius: 40px;
+  background:
+    repeating-linear-gradient(92deg, rgba(0,0,0,.07) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(255,255,255,.05) 0 1px, transparent 1px 23px),
+    linear-gradient(160deg, #7B4E2E, #4E2F19);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.18), inset 0 -6px 0 rgba(0,0,0,.25), 0 40px 50px -20px rgba(40,20,5,.6); padding: 34px; display: flex; gap: 26px; }
+.poste-pieds { left: 400px; top: 650px; width: 640px; height: 18px; z-index: 5; display: flex; justify-content: space-between; }
+.poste-pieds i { width: 70px; height: 18px; background: #2A1A0E; border-radius: 0 0 8px 8px; }
+.antenne { top: 30px; width: 6px; height: 140px; background: linear-gradient(#C9C9C9, #8D8D8D); border-radius: 3px; z-index: 5; transform-origin: 50% 100%; }
+.antenne::before { content: ''; position: absolute; top: -8px; left: -4px; width: 14px; height: 14px; border-radius: 50%; background: #BDBDBD; }
+.antenne-base { left: 670px; top: 140px; width: 100px; height: 40px; border-radius: 50px 50px 0 0; background: #2B2B2B; z-index: 5; }
+.cadre-ecran { flex: 1; background: #E9DFC9; border-radius: 26px; padding: 22px; box-shadow: inset 0 2px 0 #fff8e8, inset 0 -3px 0 rgba(0,0,0,.12); }
+.ecran-crt { position: relative; width: 100%; height: 100%; border-radius: 46px / 38px; overflow: hidden; background: #111;
+  box-shadow: 0 0 0 4px #2A2620, 0 0 40px rgba(240,140,60,.35); }
+.ecran-crt .ms { font-size: 10.2px; position: absolute; left: -70px; top: 0; filter: saturate(1.25) contrast(1.08) brightness(1.06); }
+.crt-scan { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+.crt-rgb { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,0,0,.06) 0 1px, rgba(0,255,0,.05) 1px 2px, rgba(0,0,255,.06) 2px 3px); mix-blend-mode: screen; }
+.crt-vignette { position: absolute; inset: 0; background: radial-gradient(120% 110% at 50% 50%, transparent 52%, rgba(0,0,0,.7) 100%); }
+.crt-reflet { position: absolute; left: 4%; top: 3%; width: 60%; height: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.22), transparent); transform: rotate(-12deg); }
+.crt-neige { position: absolute; left: 0; width: 100%; top: 60%; height: 58px; opacity: .9; }
+.crt-dechirure { position: absolute; left: 0; right: 0; top: 56%; height: 22px; overflow: hidden; }
+.osd { position: absolute; right: 30px; top: 22px; font-family: 'VT323', monospace; font-size: 44px; color: #7CFF6B; text-shadow: 0 0 2px #0a3a06, 0 0 3px #0a3a06, 0 0 10px rgba(124,255,107,.9), 2px 0 rgba(255,0,80,.4); letter-spacing: .04em; }
+.osd-barre { position: absolute; left: 34px; bottom: 26px; display: flex; gap: 5px; align-items: center; font-family: 'VT323', monospace; font-size: 26px; color: #7CFF6B; text-shadow: 0 0 2px #0a3a06, 0 0 6px rgba(124,255,107,.8); }
+.osd-barre i { width: 14px; height: 18px; background: #7CFF6B; box-shadow: 0 0 6px rgba(124,255,107,.8); }
+.osd-barre i.v { opacity: .25; }
+.panneau-tele { width: 156px; background: #E9DFC9; border-radius: 22px; padding: 28px 22px; display: flex; flex-direction: column; align-items: center; gap: 24px;
+  box-shadow: inset 0 2px 0 #fff8e8, inset 0 -3px 0 rgba(0,0,0,.12); }
+.bouton-rond { position: relative; width: 98px; height: 98px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4a4a4a, #161616 70%); box-shadow: 0 6px 10px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.18); }
+.bouton-rond::after { content: ''; position: absolute; left: 50%; top: 8px; width: 6px; height: 30px; margin-left: -3px; border-radius: 3px; background: #E9DFC9; }
+.bouton-rond.ch { transform: rotate(78deg); }
+.graduations { position: absolute; inset: -16px; border-radius: 50%; }
+.graduations b { position: absolute; left: 50%; top: 50%; width: 22px; margin: -9px 0 0 -11px; text-align: center; font-size: 12px; font-weight: 700; color: #6E5A40; }
+.petit-rond { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4a4a4a, #161616 70%); box-shadow: 0 4px 8px rgba(0,0,0,.3); }
+.grille-hp { width: 100%; flex: 1; border-radius: 10px; background: repeating-linear-gradient(180deg, #3a3024 0 4px, transparent 4px 9px); opacity: .7; }
+.plante { left: 1170px; top: 420px; width: 180px; height: 230px; z-index: 5; }
+.plante .feuille-p { position: absolute; width: 46px; height: 130px; border-radius: 50%; background: linear-gradient(90deg, #3E6B3A, #6E9B55); transform-origin: 50% 100%; bottom: 70px; left: 66px; }
+.plante .pot-p { position: absolute; bottom: 0; left: 34px; width: 112px; height: 86px; background: #D8CFC0; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); }
+.disques { left: 1150px; top: 600px; width: 220px; height: 40px; z-index: 5; display: grid; gap: 0; }
+.disques i { height: 10px; border-radius: 2px; }
+.telecommande { left: 560px; top: 700px; width: 210px; height: 58px; z-index: 7; border-radius: 16px; background: #2B2B2E; transform: rotate(-9deg);
+  box-shadow: 0 10px 14px rgba(0,0,0,.35); display: flex; align-items: center; gap: 9px; padding: 0 18px; }
+.telecommande i { width: 14px; height: 14px; border-radius: 50%; background: #555; }
+.telecommande i.r { background: #C8452F; }
+.telecommande i.l { width: 26px; border-radius: 7px; background: #7A7A80; }
+.ui-tele { left: 44px; right: 44px; bottom: 34px; z-index: 70; display: flex; justify-content: space-between; align-items: flex-end; color: #F6E8CF; }
+.ui-tele strong { display: block; font-stretch: 112%; font-size: 22px; font-weight: 760; letter-spacing: -.02em; }
+.ui-tele span { font-size: 13.5px; opacity: .8; }
+.ui-tele small { font-size: 12px; font-weight: 650; letter-spacing: .1em; opacity: .7; }
+.ui-tele .zap { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; }
+.ui-tele .zap b { padding: 4px 10px; border: 1.5px solid rgba(246,232,207,.6); border-radius: 8px; font-size: 13px; }
+
+/* =========================================================================
+   7 · LE TABLEAU D'ATELIER
+   ========================================================================= */
+#atelier { background: #F3F0E9; background-image: radial-gradient(#D3CBBC 1.2px, transparent 1.7px); background-size: 26px 26px; }
+.objet { position: absolute; box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 16px 34px -10px rgba(60,40,20,.28); }
+.scotch { position: absolute; width: 96px; height: 28px; background: rgba(236,224,196,.82); box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent 0), repeating-linear-gradient(0deg, #000 0 3px, transparent 3px 4px); z-index: 5; }
+.section { left: 92px; top: 112px; width: 1210px; height: 718px; border: 1.5px dashed #CABFAC; border-radius: 18px; }
+.section-titre { left: 92px; top: 84px; font-size: 13px; font-weight: 650; color: #8C7F6A; }
+.section-titre b { color: #0b0b12; }
+.croquis { left: 140px; top: 166px; width: 330px; height: 420px; background-color: #FFFDF7; transform: rotate(-4deg);
+  background-image: linear-gradient(rgba(90,140,200,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(90,140,200,.13) 1px, transparent 1px); background-size: 20px 20px; }
+.croquis svg { position: absolute; inset: 0; }
+.navig { left: 540px; top: 176px; width: 640px; transform: rotate(1.6deg); background: #fff; border-radius: 12px; overflow: hidden; }
+.navig-barre { height: 36px; background: #EEEAE2; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+.navig-barre i { width: 10px; height: 10px; border-radius: 50%; background: #D3CCBF; }
+.navig-barre span { margin-left: 14px; flex: 1; height: 20px; border-radius: 6px; background: #fff; font-size: 11px; color: #9A8E7C; display: flex; align-items: center; padding-left: 10px; }
+.navig .ms { font-size: 10px; }
+.tel2 { left: 1170px; top: 300px; width: 190px; height: 390px; border-radius: 30px; background: #16161a; padding: 9px; transform: rotate(6deg); }
+.tel2 .ms { font-size: 7.17px; border-radius: 22px; }
+.palette { left: 520px; top: 640px; width: 330px; height: 150px; background: #fff; border-radius: 10px; transform: rotate(-3deg); padding: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.palette div { border-radius: 6px; display: flex; align-items: flex-end; padding: 8px; font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.typo { left: 870px; top: 650px; width: 200px; height: 150px; background: #0F4C5C; color: #F3E6CE; border-radius: 10px; transform: rotate(3.5deg); padding: 16px 20px; }
+.typo b { font-stretch: 120%; font-size: 64px; font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+.typo span { display: block; margin-top: 10px; font-size: 12px; opacity: .8; letter-spacing: .04em; }
+.polaroid { left: 166px; top: 610px; width: 230px; height: 200px; background: #fff; padding: 12px 12px 38px; transform: rotate(5deg); }
+.polaroid div { width: 100%; height: 100%; background: linear-gradient(160deg, #CFC6B7, #A99E8C); display: grid; place-items: center; font-size: 11px; color: #fff; text-align: center; padding: 10px; }
+.polaroid p { font-family: 'Caveat', cursive; font-size: 20px; color: #5A5045; position: absolute; bottom: 6px; left: 16px; }
+.note { font-family: 'Caveat', cursive; font-size: 30px; font-weight: 600; color: #C2412D; position: absolute; z-index: 20; }
+.fleches { position: absolute; inset: 0; z-index: 19; pointer-events: none; }
+.bord { position: absolute; opacity: .9; }
+.main { left: 905px; top: 470px; z-index: 60; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.outils { right: 40px; bottom: 30px; z-index: 70; display: flex; gap: 12px; align-items: flex-end; }
+.zoom { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 20px -8px rgba(60,40,20,.3); font-size: 13px; font-weight: 600; }
+.zoom span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; font-size: 18px; color: #555; }
+.zoom em { font-style: normal; padding: 0 8px; font-variant-numeric: tabular-nums; }
+.carte { width: 170px; height: 104px; background: #fff; border-radius: 12px; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 20px -8px rgba(60,40,20,.3); }
+.carte i { position: absolute; width: 30px; height: 22px; border-radius: 4px; background: #E7E1D6; }
+.carte i.ici { background: #0F4C5C; }
+.carte u { position: absolute; border: 1.5px solid #C2412D; border-radius: 4px; }
+.aide { left: 40px; bottom: 34px; z-index: 70; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; color: #6E6252;
+  background: #fff; border-radius: 99px; padding: 10px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 20px -8px rgba(60,40,20,.3); }
+</style>
+</head>
+<body>
+
+<!-- ===================================================== 1 · RUE -->
+<section class="scene grain" id="rue">
+  <header class="entete"><span class="logo">echo</span><span class="bouton">Réserver</span></header>
+  <div class="abs toits papier"></div>
+  <div class="abs toits2 papier"></div>
+
+  <!-- boutique de gauche (floue) -->
+  <div class="abs batiment papier flou" style="left:-250px;width:560px;--mur:#E8B49A;--volet:#7E9C8C;--dev:#8A3B2B;--cadre:#6E2C20;--s1:#F3E7D3;--s2:#B9473A;transform:scale(.86);transform-origin:50% 100%">
+    <div class="toiture"></div><div class="corniche"></div>
+    <div class="etage" style="height:200px"><div class="fen" style="left:300px"><i></i></div><div class="fen" style="left:450px"><i></i></div></div>
+    <div class="devanture"><div class="enseigne" style="font-size:20px">[Nom du commerce]</div><div class="store-ombre"></div><div class="store"></div>
+      <div class="rdc"><div class="vitrine" data-site="0" data-fs="5.1"></div><div class="porte"><div></div><div></div></div></div></div>
+  </div>
+  <!-- boutique de droite (floue) -->
+  <div class="abs batiment papier flou" style="left:1150px;width:560px;--mur:#B9CBD3;--volet:#E9DCC4;--dev:#2C3E57;--cadre:#1E2C40;--s1:#F3E7D3;--s2:#2C3E57;transform:scale(.86);transform-origin:50% 100%">
+    <div class="toiture"></div><div class="corniche"></div>
+    <div class="etage" style="height:200px"><div class="fen" style="left:60px"><i></i></div><div class="fen" style="left:210px"><i></i></div></div>
+    <div class="devanture"><div class="enseigne" style="font-size:20px">[Nom du commerce]</div><div class="store-ombre"></div><div class="store"></div>
+      <div class="rdc"><div class="porte"><div></div><div></div></div><div class="vitrine" data-site="2" data-fs="5.1"></div></div></div>
+  </div>
+  <!-- boutique du milieu (nette) -->
+  <div class="abs batiment papier" style="left:330px;width:780px;--mur:#EFE0C9;--volet:#6F9888;--dev:#22463D;--cadre:#173029;--s1:#F4EAD8;--s2:#2F5D50;z-index:5">
+    <div class="toiture"></div><div class="corniche"></div>
+    <div class="etage" style="height:206px"><div class="fen" style="left:118px"><i></i></div><div class="fen" style="left:352px"><i></i></div><div class="fen" style="left:586px"><i></i></div></div>
+    <div class="devanture"><div class="enseigne">[Nom du commerce]</div><div class="store-ombre"></div><div class="store"></div>
+      <div class="rdc"><div class="vitrine" data-site="3" data-fs="8.55"></div><div class="porte"><div></div><div></div></div></div></div>
+  </div>
+
+  <div class="abs trottoir"></div>
+  <div class="abs" style="left:330px;right:330px;bottom:190px;height:14px;background:rgba(60,40,20,.18);filter:blur(6px);z-index:4"></div>
+  <div class="abs lampadaire papier" style="z-index:9"><i></i></div>
+  <div class="abs papier" style="left:1150px;bottom:150px;z-index:9;width:150px;height:200px">
+    <div class="abs arbuste" style="left:6px;top:0;width:140px;height:140px"></div><div class="abs pot" style="left:29px;bottom:0"></div></div>
+  <div class="abs papier" style="left:240px;bottom:150px;z-index:9;width:120px;height:170px">
+    <div class="abs arbuste" style="left:10px;top:0;width:100px;height:110px"></div><div class="abs pot" style="left:14px;bottom:0;width:92px"></div></div>
+  <div class="abs ardoise papier" style="left:1010px;bottom:138px;z-index:9"><b></b></div>
+
+  <div class="abs ui-rue">
+    <div class="cartouche"><small>03 / 07</small><strong>[Nom du commerce]</strong><span>[Métier · Ville]</span></div>
+    <div class="plan"><span class="plan-txt">Défiler pour remonter la rue →</span><i></i><i></i><i class="ici"></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<!-- ===================================================== 3 · LIVRE -->
+<section class="scene grain" id="livre">
+  <header class="entete"><span class="logo">echo</span><span class="bouton">Réserver</span></header>
+  <div class="abs tasse"></div>
+  <div class="abs crayon"></div>
+  <div class="scene3d">
+    <div class="livre">
+      <div class="couv"></div>
+      <div class="tranche" style="transform:translateZ(1px) translateY(10px)"></div>
+      <div class="tranche" style="transform:translateZ(2px) translateY(6px)"></div>
+      <div class="tranche" style="transform:translateZ(3px) translateY(3px)"></div>
+      <div style="position:absolute;inset:0;transform:translateZ(4px);transform-style:preserve-3d">
+        <div class="page g">
+          <div class="surtitre">Réalisation 03</div>
+          <div class="cadre-imprime"><div data-site="5"></div></div>
+          <p class="legende">Page d'accueil, version ordinateur</p>
+          <div class="texte-gris"><i></i><i style="width:88%"></i><i style="width:70%"></i></div>
+          <span class="folio">06</span>
+        </div>
+        <div class="page d">
+          <div class="grand-num">03</div>
+          <h3>[Nom du commerce]</h3>
+          <p class="ligne">[Métier · Ville · Année]</p>
+          <div class="tags"><span>[Prestation]</span><span>[Prestation]</span></div>
+          <div class="texte-gris"><i></i><i style="width:92%"></i><i style="width:80%"></i><i style="width:60%"></i></div>
+          <div class="tel"><div data-site="5" data-m="1"></div></div>
+          <span class="folio">07</span>
+        </div>
+        <div class="ombre-feuille"></div>
+        <div class="feuille"><div class="recto"></div></div>
+          <p class="legende">Page d'accueil, version ordinateur</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <div class="abs lumiere"></div>
+  <div class="abs ui-livre"><span class="rond">↓</span>Défiler pour tourner la page<span style="opacity:.6;margin-left:10px">03 / 07</span></div>
+</section>
+
+<!-- ===================================================== 5 · TÉLÉ -->
+<section class="scene grain" id="tele">
+  <header class="entete"><span class="logo">echo</span><span class="bouton">Réserver</span></header>
+  <div class="abs lampe-halo"></div>
+  <div class="abs lampe-cone"></div>
+  <div class="abs lampe"></div>
+  <div class="abs lampe-pied"></div>
+  <div class="abs antenne" style="left:700px;transform:rotate(-28deg)"></div>
+  <div class="abs antenne" style="left:734px;transform:rotate(24deg)"></div>
+  <div class="abs antenne-base"></div>
+  <div class="abs poste">
+    <div class="cadre-ecran"><div class="ecran-crt">
+      <div data-site="4"></div>
+      <canvas class="crt-neige" width="520" height="58"></canvas>
+      <div class="crt-scan"></div><div class="crt-rgb"></div><div class="crt-vignette"></div><div class="crt-reflet"></div>
+      <div class="osd">CH 03</div>
+      <div class="osd-barre">03/07 <i></i><i></i><i></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i></div>
+    </div></div>
+    <div class="panneau-tele">
+      <div class="bouton-rond ch"><div class="graduations" id="grad"></div></div>
+      <div class="petit-rond"></div>
+      <div class="grille-hp"></div>
+    </div>
+  </div>
+  <div class="abs poste-pieds"><i></i><i></i></div>
+  <div class="abs meuble"></div>
+  <div class="abs plante">
+    <div class="feuille-p" style="transform:rotate(-38deg)"></div><div class="feuille-p" style="transform:rotate(-14deg);height:150px"></div>
+    <div class="feuille-p" style="transform:rotate(10deg);height:160px"></div><div class="feuille-p" style="transform:rotate(34deg)"></div>
+    <div class="pot-p"></div>
+  </div>
+  <div class="abs disques" style="left:120px;top:604px;width:240px"><i style="background:#2F4A3A"></i><i style="background:#C65D3B"></i><i style="background:#E9CD92"></i><i style="background:#1E2C40"></i></div>
+  <div class="abs telecommande"><i class="r"></i><i></i><i></i><i class="l"></i><i></i><i></i></div>
+  <div class="abs ui-tele">
+    <div><small>CHAÎNE 03 / 07</small><strong>[Nom du commerce]</strong><span>[Métier · Ville]</span></div>
+    <div class="zap"><b>↑</b><b>↓</b> Défiler pour zapper</div>
+  </div>
+</section>
+
+<!-- ===================================================== 7 · ATELIER -->
+<section class="scene" id="atelier">
+  <header class="entete"><span class="logo">echo</span><span class="bouton">Réserver</span></header>
+
+  <!-- bords : autres projets coupés par l'écran (le tableau continue) -->
+  <div class="objet bord" style="left:1330px;top:120px;width:300px;height:190px;background:#fff;border-radius:10px;transform:rotate(-3deg);overflow:hidden"><div data-site="0" data-fs="4.6"></div></div>
+  <div class="objet bord" style="left:1380px;top:560px;width:200px;height:260px;background:#FFFDF7;transform:rotate(5deg)"></div>
+  <div class="objet bord" style="left:-150px;top:300px;width:200px;height:300px;background:#fff;border-radius:10px;transform:rotate(4deg);overflow:hidden"><div data-site="2" data-fs="4.6"></div></div>
+  <div class="objet bord" style="left:420px;top:860px;width:300px;height:200px;background:#fff;border-radius:10px;transform:rotate(-2deg);overflow:hidden"><div data-site="1" data-fs="4.6"></div></div>
+
+  <div class="abs section"></div>
+  <div class="abs section-titre"><b>03</b> — [Nom du commerce] · [Métier · Ville]</div>
+
+  <div class="objet croquis">
+    <svg viewBox="0 0 330 420" fill="none" stroke="#4A4A52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <defs><filter id="crayon"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>
+      <g filter="url(#crayon)" opacity=".85">
+        <rect x="24" y="30" width="282" height="360" rx="6"/>
+        <path d="M24 70h282"/><path d="M40 52h50"/><path d="M200 52h22M232 52h22M264 52h22"/>
+        <path d="M44 104c30-4 80 2 112-2M44 124c24-3 60 2 86-1"/>
+        <path d="M44 150h70M44 162h58"/>
+        <rect x="46" y="182" width="76" height="26" rx="13"/>
+        <rect x="176" y="92" width="114" height="122" rx="8"/><path d="M176 92l114 122M290 92L176 214"/>
+        <rect x="40" y="240" width="76" height="70" rx="6"/><rect x="128" y="240" width="76" height="70" rx="6"/><rect x="216" y="240" width="76" height="70" rx="6"/>
+        <path d="M44 330h120M44 344h90" opacity=".6"/>
+      </g>
+    </svg>
+  </div>
+  <div class="scotch" style="left:250px;top:150px;transform:rotate(-6deg)"></div>
+
+  <div class="objet navig">
+    <div class="navig-barre"><i></i><i></i><i></i><span>[adresse du site]</span></div>
+    <div data-site="3" data-fs="10"></div>
+  </div>
+  <div class="scotch" style="left:510px;top:170px;transform:rotate(-38deg)"></div>
+  <div class="scotch" style="left:1110px;top:186px;transform:rotate(40deg)"></div>
+
+  <div class="objet tel2"><div data-site="3" data-m="1" data-fs="7.17"></div></div>
+
+  <div class="objet palette">
+    <div style="background:#0F4C5C;color:#F3E6CE">#0F4C5C</div>
+    <div style="background:#F3E6CE;color:#0F4C5C">#F3E6CE</div>
+    <div style="background:#E36414;color:#fff">#E36414</div>
+    <div style="background:#E9D6B4;color:#0F4C5C">#E9D6B4</div>
+  </div>
+  <div class="objet typo"><b>Aa</b><span>Mona Sans · 400 → 800</span></div>
+  <div class="objet polaroid"><div>[Photo de la devanture]</div><p>la devanture</p></div>
+  <div class="scotch" style="left:250px;top:598px;transform:rotate(8deg);width:80px"></div>
+
+  <svg class="fleches" viewBox="0 0 1440 900" fill="none" stroke="#C2412D" stroke-width="2.6" stroke-linecap="round">
+    <path d="M430 300c40-40 70-50 110-40"/><path d="M528 248l14 12-17 7"/>
+    <path d="M1200 716c-8-10-8-20-2-30"/><path d="M1190 694l8-10 7 11"/>
+    <path d="M470 640c20 30 30 40 50 40"/>
+  </svg>
+  <span class="note" style="left:190px;top:520px;transform:rotate(-5deg)">1. croquis</span>
+  <span class="note" style="left:1150px;top:716px;transform:rotate(-5deg)">3. en ligne</span>
+  <span class="note" style="left:420px;top:680px;transform:rotate(-6deg)">2. couleurs</span>
+
+  <svg class="abs main" width="44" height="44" viewBox="0 0 24 24"><path fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10V4a1.5 1.5 0 0 1 3 0v6V5a1.5 1.5 0 0 1 3 0v6.5V8a1.5 1.5 0 0 1 3 0v7c0 3.9-2.6 7-6.5 7h-1c-2.4 0-3.8-1-5.2-2.8L4.6 15a1.6 1.6 0 0 1 2.5-2z"/></svg>
+
+  <div class="abs aide">✥ Glisser pour explorer le tableau</div>
+  <div class="abs outils">
+    <div class="carte">
+      <i style="left:14px;top:14px"></i><i style="left:52px;top:20px"></i><i style="left:92px;top:12px"></i><i class="ici" style="left:70px;top:52px"></i>
+      <i style="left:24px;top:62px"></i><i style="left:120px;top:58px"></i><i style="left:128px;top:24px"></i>
+      <u style="left:60px;top:44px;width:52px;height:38px"></u>
+    </div>
+    <div class="zoom"><span>−</span><em>100 %</em><span>+</span></div>
+  </div>
+</section>
+
+<script>
+const P = [
+  { bg: '#F6EEE3', ink: '#3B2416', acc: '#C8742F', card: '#EAD9C3', img: 'radial-gradient(34% 30% at 34% 56%,#D9A464 0 60%,transparent 63%),radial-gradient(28% 26% at 66% 46%,#B97838 0 60%,transparent 63%),radial-gradient(24% 20% at 56% 74%,#E3B97A 0 60%,transparent 63%),linear-gradient(160deg,#8A5A36,#4A2E1C)' },
+  { bg: '#EEF1E8', ink: '#20372B', acc: '#E07A6F', card: '#D9E2CF', img: 'radial-gradient(14% 16% at 30% 40%,#F2A7A0 0 70%,transparent 73%),radial-gradient(12% 14% at 55% 30%,#F7C9C2 0 70%,transparent 73%),radial-gradient(16% 18% at 62% 62%,#E9877C 0 70%,transparent 73%),radial-gradient(11% 13% at 40% 70%,#FFF1E6 0 70%,transparent 73%),linear-gradient(170deg,#6E8F68,#2E4A36)' },
+  { bg: '#141414', ink: '#F4F1EA', acc: '#F2C230', card: '#262626', img: 'linear-gradient(120deg,transparent 40%,rgba(242,194,48,.9) 40% 44%,transparent 44%),radial-gradient(60% 40% at 50% 80%,#4a4a4a,transparent),linear-gradient(180deg,#5b5b5b,#1d1d1d)' },
+  { bg: '#F3E6CE', ink: '#0F4C5C', acc: '#E36414', card: '#E9D6B4', img: 'radial-gradient(36% 46% at 50% 52%,#fff 0 58%,#E9E0D0 60%,transparent 63%),radial-gradient(16% 20% at 45% 48%,#E36414 0 60%,transparent 63%),radial-gradient(11% 14% at 59% 58%,#7FA35B 0 60%,transparent 63%),linear-gradient(140deg,#1C6E7D,#0F4C5C)' },
+  { bg: '#F8E3DE', ink: '#5E1A2A', acc: '#5E1A2A', card: '#F0CFC8', img: 'radial-gradient(26% 40% at 50% 40%,#3E2A24 0 60%,transparent 63%),radial-gradient(26% 30% at 50% 80%,#E9B8A8 0 60%,transparent 63%),linear-gradient(160deg,#D99A8E,#A85B5B)' },
+  { bg: '#FBF8F2', ink: '#2E2A24', acc: '#C65D3B', card: '#EFE6D8', img: 'radial-gradient(44% 24% at 50% 72%,#C65D3B 0 60%,transparent 63%),radial-gradient(18% 30% at 30% 40%,#8C8C4A 0 60%,transparent 63%),linear-gradient(170deg,#EAD7BC,#C9A57A)' },
+];
+function site(p, m) {
+  const d = document.createElement('div');
+  d.className = 'ms' + (m ? ' m' : '');
+  d.style.cssText = `--bg:${p.bg};--ink:${p.ink};--acc:${p.acc};--card:${p.card};--img:${p.img}`;
+  const txt = '<div class="ms-txt"><i class="h"></i><i class="h s"></i><i class="p"></i><i class="p s"></i><b class="btn"></b></div>';
+  d.innerHTML = '<div class="ms-nav"><i class="lg"></i><span></span><span></span><span></span><b></b></div>' +
+    (m ? `<div class="im"></div>${txt}` : `<div class="ms-hero">${txt}<div class="im"></div></div>`) +
+    '<div class="ms-cards"><div></div><div></div><div></div></div>';
+  return d;
+}
+document.querySelectorAll('[data-site]').forEach((h) => {
+  const s = site(P[+h.dataset.site], h.dataset.m);
+  if (h.dataset.fs) s.style.fontSize = h.dataset.fs + 'px';
+  if (h.classList.contains('vitrine')) h.append(s);
+  else h.replaceWith(s);
+  if (h.style.cssText) s.style.cssText += ';' + h.style.cssText;
+});
+// graduations du bouton de chaîne
+const g = document.getElementById('grad');
+for (let i = 0; i < 7; i++) {
+  const a = -135 + i * 45, b = document.createElement('b');
+  b.textContent = i + 1;
+  b.style.transform = `rotate(${a}deg) translateY(-62px) rotate(${-a}deg)`;
+  g.append(b);
+}
+g.style.transform = 'rotate(-78deg)';
+// neige du zapping
+const c = document.querySelector('.crt-neige'), x = c.getContext('2d'), im = x.createImageData(c.width, c.height);
+let s = 7;
+const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+for (let i = 0; i < im.data.length; i += 4) {
+  const y = (i / 4 / c.width) | 0, v = r() * 255 * (0.5 + 0.5 * Math.sin(y * 0.9));
+  im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255 * (1 - Math.abs(y - 29) / 30);
+}
+x.putImageData(im, 0, 0);
+const id = new URLSearchParams(location.search).get('s') || 'rue';
+document.getElementById(id).classList.add('on');
+</script>
+</body>
+</html>
