@@ -193,7 +193,7 @@ export function creerFormes({ reglages, etat, bus }) {
   // --- Temps 1 : flottement + attraction ------------------------------------
   function flotter(dt) {
     const { flottement: fl, attraction: at } = reglages;
-    const reduit = etat.reduit;
+    const reduit = etat.reduit || etat.immobile;
     const k = at.raideur;
     const amort = 2 * Math.sqrt(k); // amortissement critique, sans rebond
     const R = at.rayon;

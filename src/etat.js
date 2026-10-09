@@ -2,6 +2,7 @@
 export const etat = {
   palier: 'desktop', // desktop | tablette | mobile
   reduit: false, // prefers-reduced-motion
+  immobile: false, // pile sans flottement ni attraction (captures)
   fond: {
     progression: 0, // assombrissement, 0 → 1
     rgb: [245 / 255, 245 / 255, 247 / 255], // couleur courante, 0 → 1

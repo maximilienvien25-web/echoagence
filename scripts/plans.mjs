@@ -106,6 +106,48 @@ PLANS[5] = [
   },
 ];
 
+PLANS[7] = [
+  {
+    vues: [
+      ['01-desagregation-k020', figer(1.84)],
+      ['02-desagregation-k050', figer(1.9)],
+      ['03-desagregation-k080', figer(1.96)],
+    ],
+  },
+];
+
+const vuesRepli = [
+  ['01-accueil', async (o) => (await o.defiler(0), o.attendreTransitions())],
+  ['02-suspension', async (o) => (await o.defiler((await o.vh()) * 0.17), o.attendreTransitions())],
+  ['03-seuil-fondu', async (o) => (await o.defiler((await o.vh()) * 0.3), o.attendreTransitions())],
+  ['04-galerie-liste', async (o) => {
+    const y = await o.page.evaluate(() => document.getElementById('realisations').offsetTop + window.innerHeight * 0.1);
+    await o.defiler(y);
+    await o.attendreTransitions();
+  }],
+  ['05-galerie-liste-suite', async (o) => {
+    const y = await o.page.evaluate(() => document.getElementById('realisations').offsetTop + window.innerHeight * 1.2);
+    await o.defiler(y);
+    await o.attendreTransitions();
+  }],
+];
+
+PLANS[8] = [
+  { requete: '&reduit', vues: vuesRepli.map(([n, f]) => [`reduit-${n}`, f]) },
+  { requete: '&sansgl', ecrans: ['desktop'], vues: vuesRepli.slice(0, 1).concat(vuesRepli.slice(3, 4)).map(([n, f]) => [`sansgl-${n}`, f]) },
+  { requete: '&disposition=murs', ecrans: ['mobile'], vues: [['mobile-murs-p050', figer(1.5)], ['mobile-murs-p020', figer(1.2)]] },
+  { ecrans: ['mobile'], vues: [['mobile-centre-p050', figer(1.5)], ['mobile-centre-p020', figer(1.2)], ['mobile-desagregation', figer(1.9)]] },
+];
+
+/** Position de défilement (px) pour un temps t de l'horloge de la galerie (peut dépasser [0, 3,5]). */
+async function yGalerie(o, t) {
+  return o.page.evaluate((t) => {
+    const el = document.getElementById('realisations');
+    const cases = el.offsetHeight / window.innerHeight - 1;
+    return el.offsetTop + (t / cases) * (el.offsetHeight - window.innerHeight);
+  }, t);
+}
+
 export const VIDEOS = {
   2: [
     {
@@ -171,6 +213,49 @@ export const VIDEOS = {
       },
     },
   ],
+  6: [
+    {
+      nom: 'galerie-parcours',
+      duree: 22,
+      preparer: async (o) => {
+        await o.defiler((await o.vh()) * 0.5);
+        await o.avancer(30, 1 / 60);
+      },
+      image: async (o, t) => {
+        // De la fin de l'assombrissement jusqu'à la fin de page, à vitesse de lecture régulière.
+        const tg = cles([[0, -1.1], [1.5, -0.6], [20.5, 3.65], [22, 3.9]], t);
+        await o.defiler(Math.round(await yGalerie(o, tg)));
+      },
+    },
+    {
+      nom: 'galerie-parcours-mobile',
+      ecran: 'mobile',
+      duree: 20,
+      preparer: async (o) => {
+        await o.defiler((await o.vh()) * 0.5);
+        await o.avancer(30, 1 / 60);
+      },
+      image: async (o, t) => {
+        const tg = cles([[0, -1], [1.5, -0.5], [19, 3.6], [20, 3.8]], t);
+        await o.defiler(Math.round(await yGalerie(o, tg)));
+      },
+    },
+  ],
+  7: [
+    {
+      nom: 'desagregation-aller-retour',
+      duree: 14,
+      preparer: async (o) => {
+        await o.defiler(Math.round(await yGalerie(o, 1.55)));
+        await o.avancer(90, 1 / 60);
+      },
+      image: async (o, t) => {
+        // L'écran de gauche se désagrège (p 0,6 → 1,05), on s'arrête, puis on remonte : il se reconstitue.
+        const tg = cles([[0, 1.6], [5.5, 2.05], [7, 2.05], [12.5, 1.6], [14, 1.6]], t);
+        await o.defiler(Math.round(await yGalerie(o, tg)));
+      },
+    },
+  ],
   4: [
     {
       nom: 'sequence-aller-retour',
@@ -191,6 +276,35 @@ export const VIDEOS = {
 
 export const PLANCHES = {
   1: [],
+  8: [
+    [
+      'mobile-murs-ou-centre.png',
+      [['mobile-murs-p050-mobile.png', 'Murs (brief §8 : 52°, fov 70) — p = 0,5'], ['mobile-murs-p020-mobile.png', 'Murs — p = 0,2 / 0,7'], ['mobile-centre-p050-mobile.png', 'Centre (retenu) — p = 0,5']],
+      'Galerie sur mobile : deux murs, ou un écran centré',
+    ],
+    [
+      'repli-desktop.png',
+      [['reduit-01-accueil-desktop.png', 'Accueil (image fixe de la pile)'], ['reduit-03-seuil-fondu-desktop.png', 'Au seuil : fondu au lieu de la chute'], ['reduit-04-galerie-liste-desktop.png', 'Galerie en liste, lumière fixe']],
+      'Mouvement réduit (identique sans WebGL)',
+    ],
+    [
+      'repli-mobile.png',
+      [['reduit-01-accueil-mobile.png', 'Accueil'], ['reduit-03-seuil-fondu-mobile.png', 'Au seuil'], ['reduit-04-galerie-liste-mobile.png', 'Galerie en liste']],
+      'Mouvement réduit — mobile',
+    ],
+  ],
+  7: [
+    [
+      'desagregation.png',
+      [['01-desagregation-k020-desktop.png', 'k = 0,2 (p = 0,84)'], ['02-desagregation-k050-desktop.png', 'k = 0,5 (p = 0,90)'], ['03-desagregation-k080-desktop.png', 'k = 0,8 (p = 0,96)']],
+      'Désagrégation de l’écran de gauche (le front part du côté proche)',
+    ],
+    [
+      'comparaison-desagregation.png',
+      [[`${REF}/04b-galerie-50.png`, 'Référence 04b (écran de droite)'], ['02-desagregation-k050-desktop.png', 'Étape 7 — k = 0,5']],
+      'Désagrégation',
+    ],
+  ],
   5: [
     [
       'comparaison-galerie-p020.png',

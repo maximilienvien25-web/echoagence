@@ -99,9 +99,9 @@ export const DEFAUTS = {
     disposition: { desktop: 'murs', tablette: 'murs', mobile: 'centre' },
     largeurCentre: 0.86, // disposition centre : largeur de l'écran à p = 0,5, × largeur de la fenêtre
     fov: { desktop: 60, tablette: 60, mobile: 70 }, // champ de vision vertical, degrés
-    rotationDeg: { desktop: 70, tablette: 70, mobile: 52 }, // écran tourné vers l'axe du couloir
+    rotationDeg: { desktop: 70, tablette: 70, mobile: 52 }, // murs : écran tourné vers l'axe du couloir
     ecartMur: { desktop: 0.66, tablette: 0.66, mobile: 0.36 }, // centre de l'écran ↔ axe, × hauteur d'un écran
-    profondeurMilieu: { desktop: 2.2, tablette: 2.2, mobile: 2.4 }, // distance du centre à p = 0,5 (× hauteur d'écran)
+    profondeurMilieu: { desktop: 2.2, tablette: 2.2, mobile: 2.4 }, // murs : distance du centre à p = 0,5 (× hauteur d'écran) ; centre : déduite de largeurCentre
     profondeurFond: { desktop: 9, tablette: 9, mobile: 9 }, // distance à p = 0 : petit, près du point de fuite
     virageFin: 0.22, // virage d'entrée sur p ∈ [0, 0,22]
     virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur

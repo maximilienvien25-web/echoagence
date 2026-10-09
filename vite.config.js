@@ -15,5 +15,6 @@ export default defineConfig({
   plugins: [listeGalerie],
   build: {
     target: 'es2022',
+    chunkSizeWarningLimit: 600, // three.js (chargé après le premier affichage)
   },
 });

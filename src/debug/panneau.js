@@ -116,10 +116,11 @@ export function initPanneau() {
   gui.domElement.classList.add('panneau-debug');
 
   // Lecture seule : où en est la séquence.
-  const lecture = { fps: 0, palier: '', defilement: 0, assombrissement: 0, lumieres: 0, galerieS: 0, chute: '' };
+  const lecture = { fps: 0, appels: 0, palier: '', defilement: 0, assombrissement: 0, lumieres: 0, galerieS: 0, chute: '' };
   const dossierEtat = gui.addFolder('État (lecture)');
   const nomsLecture = {
     fps: 'fps',
+    appels: 'appels de dessin',
     palier: 'palier',
     defilement: 'défilement (px)',
     assombrissement: 'assombrissement',
@@ -139,6 +140,7 @@ export function initPanneau() {
       images = 0;
       depuis = maintenant;
     }
+    lecture.appels = window.__echo?.toile?.renderer.info.render.calls ?? 0;
     lecture.palier = etat.palier;
     lecture.defilement = Math.round(window.scrollY);
     lecture.assombrissement = +etat.fond.progression.toFixed(3);

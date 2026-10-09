@@ -22,6 +22,7 @@ export function initToile(canvas, { capture = false } = {}) {
   renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
+  renderer.info.autoReset = false; // compteurs par image (toutes passes comprises)
   const camera = new Camera(); // les formes calculent leur position à l'écran elles-mêmes
 
   const formes = creerFormes({ reglages, etat, bus });
@@ -61,6 +62,7 @@ export function initToile(canvas, { capture = false } = {}) {
   let temps = 0;
   let aEffacer = true;
   function image(dt) {
+    renderer.info.reset();
     temps += dt;
     formes.mettreAJour(dt, temps);
     galerie.mettreAJour(dt, temps);
