@@ -39,7 +39,7 @@ export const ECRAN_GLSL = /* glsl */ `
   }
 
   // Couleur prémultipliée de l'écran au point uv (0 → 1 sur la face), position et normale dans le monde.
-  vec4 ecran(vec2 uv, vec3 pos, vec3 n, out float eclat) {
+  vec4 ecran(vec2 uv, vec3 pos, vec3 n, out float eclat, out vec3 base) {
     vec2 p = (uv - 0.5) * vec2(1.6, 1.0);
     vec2 demi = vec2(0.8, 0.5);
     float coin = uCoins * 1.6;
@@ -50,7 +50,7 @@ export const ECRAN_GLSL = /* glsl */ `
     float dedans = clamp(0.5 - dInt / max(fwidth(dInt), 1e-5), 0.0, 1.0);
     vec2 uvc = (p + demi - cadre) / (2.0 * (demi - cadre));
     vec3 contenu = texture(uTexture, uvc).rgb;
-    vec3 base = mix(vec3(0.043, 0.043, 0.071), contenu, dedans); // cadre #0B0B12
+    base = mix(vec3(0.043, 0.043, 0.071), contenu, dedans); // cadre #0B0B12
 
     vec3 l = eclairage(pos, n);
     eclat = max(max(l.r, l.g), l.b) - uAmbiance;
@@ -65,6 +65,7 @@ export const ECRAN_GLSL = /* glsl */ `
     c += uSpotTeinte * lisere * (0.12 + 0.7 * eclat);
 
     c *= uLumiere;
+    base *= alpha;
     return vec4(c * alpha, alpha);
   }
 `;
@@ -97,7 +98,8 @@ export const ecranFragment = /* glsl */ `
   out vec4 fragColor;
   void main() {
     float eclat;
-    vec4 c = ecran(vUv, vMonde, normalize(vNormale), eclat);
+    vec3 base;
+    vec4 c = ecran(vUv, vMonde, normalize(vNormale), eclat, base);
     if (c.a < 0.002) discard;
     fragColor = c;
   }
@@ -184,17 +186,22 @@ export const carresFragment = /* glsl */ `
   out vec4 fragColor;
   void main() {
     float eclat;
+    vec3 base;
     vec3 n = normalize(vNormale);
     if (!gl_FrontFacing) n = -n;
-    vec4 c = ecran(vUv, vMonde, n, eclat);
+    vec4 c = ecran(vUv, vMonde, n, eclat, base);
     if (vT > 0.0) {
+      // En se détachant, le carré s'allume de sa propre couleur (il ne dépend plus des projecteurs).
+      vec3 propre = (base * 1.1 + uSpotTeinte * 0.12 * c.a) * uLumiere;
+      c.rgb = mix(c.rgb, propre, smoothstep(0.0, 0.3, vT));
       // Liseré de lumière sur les carrés qui se détachent
       vec2 b = min(vLocal, 1.0 - vLocal);
       float bord = 1.0 - smoothstep(0.0, 0.14, min(b.x, b.y));
       c.rgb += uSpotTeinte * bord * 0.6 * smoothstep(0.0, 0.12, vT) * c.a * uLumiere * (0.4 + eclat);
     }
     float opacite = 1.0 - vT;
-    if (vScint > 0.5) opacite *= step(0.35, fract(vT * 9.0 + vGraine * 5.0)) * (1.0 - vT);
+    // ~25 % s'éteignent plus vite, en scintillant (seulement une fois détachés)
+    if (vScint > 0.5 && vT > 0.0) opacite *= mix(1.0, step(0.35, fract(vT * 9.0 + vGraine * 5.0)), smoothstep(0.0, 0.08, vT)) * (1.0 - vT);
     c *= opacite;
     if (c.a < 0.002) discard;
     fragColor = c;
