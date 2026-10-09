@@ -59,15 +59,28 @@ export const DEFAUTS = {
     rotationDeg: 14, // ± dérive de rotation
   },
 
-  // §3 — attraction du curseur et du doigt, de loin : la pile s'étire vers lui,
-  // même quand il est au milieu de l'écran.
+  // §3 — attraction du curseur et du doigt : la pile reste collée aux bords, à peine attirée…
   attraction: {
-    portee: 0.28, // × la plus grande dimension de l'écran (cloche : exp(−(d / portée)²))
-    deplacementMax: 130, // px, pour les formes les plus proches
+    portee: 0.1, // × la plus grande dimension de l'écran (cloche : exp(−(d / portée)²))
+    deplacementMax: 24, // px, pour les formes les plus proches
     plafond: 0.6, // une forme ne parcourt jamais plus de 60 % de sa distance au curseur
     raideur: 120, // ressort à amortissement critique
     etirement: 0.45, // la forme s'allonge dans le sens de son mouvement (0 = jamais)
     etirementVitesse: 900, // px/s pour l'étirement maximal
+  },
+
+  // … mais plein de formes font des allers-retours vers le curseur (demande du 9 octobre).
+  excursions: {
+    frequence: { desktop: 110, tablette: 80, mobile: 45 }, // départs par seconde, curseur dans l'écran
+    portee: 0.4, // × la plus grande dimension de l'écran : les proches partent plus souvent…
+    plancher: 0.04, // … mais même les lointaines partent parfois
+    distanceMin: 0.35, // part du chemin vers le curseur
+    distanceMax: 0.9,
+    distanceMaxEcran: 0.42, // trajet plafonné (× la plus grande dimension de l'écran)
+    dureeMin: 0.7, // s, aller et retour
+    dureeMax: 1.5,
+    courbe: 40, // px : écart latéral max (trajet en arc)
+    rotationDeg: 180, // ± tour sur elle-même pendant le trajet
   },
 
   // §5 — la chute

@@ -175,6 +175,32 @@ PLANS[9] = [
   },
 ];
 
+// Révision 2 : la pile reste collée aux bords, des formes font des allers-retours vers le curseur ;
+// la pile va de nouveau jusqu'en bas de l'écran.
+PLANS[10] = [
+  {
+    vues: [
+      ['01-accueil-bas-de-l-ecran', async (o) => {
+        await arrivee(o);
+        await o.avancer(300, 1 / 60);
+      }],
+    ],
+  },
+  {
+    ecrans: ['desktop'],
+    vues: [
+      ['02-allers-retours-milieu', async (o) => {
+        await o.souris(640, 520);
+        await o.avancer(75, 1 / 60);
+      }],
+      ['03-allers-retours-bas', async (o) => {
+        await o.souris(420, 760);
+        await o.avancer(75, 1 / 60);
+      }],
+    ],
+  },
+];
+
 /** Position de défilement (px) pour un temps t de l'horloge de la galerie (peut dépasser [0, 3,5]). */
 async function yGalerie(o, t) {
   return o.page.evaluate((t) => {
@@ -185,6 +211,49 @@ async function yGalerie(o, t) {
 }
 
 export const VIDEOS = {
+  10: [
+    {
+      nom: 'allers-retours-curseur',
+      duree: 16,
+      curseur: 1,
+      preparer: arrivee,
+      image: async (o, t) => {
+        const x = cles([[0, 720], [2.5, 520], [5, 380], [7.5, 720], [10, 1060], [12.5, 900], [14, 720], [16, 720]], t);
+        const y = cles([[0, 300], [2.5, 520], [5, 700], [7.5, 640], [10, 600], [12.5, 420], [14, 330], [16, 330]], t);
+        await o.souris(x, y);
+      },
+    },
+    {
+      nom: 'allers-retours-zoom-x2',
+      duree: 10,
+      curseur: 1,
+      zoom: { x: 0, y: 450, width: 720, height: 450 },
+      preparer: arrivee,
+      image: async (o, t) => {
+        const x = cles([[0, 560], [3, 360], [6, 220], [9, 480], [10, 480]], t);
+        const y = cles([[0, 600], [3, 680], [6, 600], [9, 760], [10, 760]], t);
+        await o.souris(x, y);
+      },
+    },
+    {
+      nom: 'allers-retours-doigt-mobile',
+      ecran: 'mobile',
+      duree: 10,
+      curseur: 1,
+      preparer: arrivee,
+      image: async (o, t, f) => {
+        const x = cles([[0, 200], [3, 120], [6, 280], [9, 200]], t);
+        const y = cles([[0, 600], [3, 700], [6, 640], [9, 560]], t);
+        // Chrome émulé (densité 2) lit les coordonnées tactiles de puppeteer en pixels physiques.
+        if (f === 0) o.doigt = await o.page.touchscreen.touchStart(x * 2, y * 2);
+        else if (t < 9.5) await o.doigt?.move(x * 2, y * 2);
+        else if (o.doigt) {
+          await o.doigt.end();
+          o.doigt = null;
+        }
+      },
+    },
+  ],
   9: [
     {
       nom: 'accueil-vivant',
@@ -367,6 +436,18 @@ export const VIDEOS = {
 
 export const PLANCHES = {
   1: [],
+  10: [
+    [
+      'bas-de-l-ecran.png',
+      [[`${REF}/01-accueil.png`, 'Référence 01-accueil.png'], ['01-accueil-bas-de-l-ecran-desktop.png', 'Après correction : la pile va jusqu’en bas']],
+      'Accueil, au repos depuis 5 s',
+    ],
+    [
+      'allers-retours.png',
+      [['02-allers-retours-milieu-desktop.png', 'Curseur au milieu (640, 520)'], ['03-allers-retours-bas-desktop.png', 'Curseur en bas (420, 760)']],
+      'La pile reste collée aux bords ; des formes font l’aller-retour vers le curseur',
+    ],
+  ],
   9: [
     [
       'etirement.png',
@@ -455,3 +536,6 @@ export const PLANCHES = {
     ],
   ],
 };
+
+// Révision 2 : on revérifie aussi la zone noire après la correction du bas d'écran.
+VIDEOS[10].push(VIDEOS[9].find((v) => v.nom === 'zone-noire'));

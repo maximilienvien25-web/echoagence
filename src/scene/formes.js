@@ -149,6 +149,8 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
   let attX, attY, attVX, attVY; // ressort de l'attraction
   let chX, chY, chVX, chVY, chR, chW, depart, hauteurChute; // chute / retour
   let flotte, tPose, rebondi; // flottement (0 → 1 après un retour)
+  let excT0, excDuree, excPart, excCourbe, excTour; // allers-retours vers le curseur
+  let enExcursion; // 1 pendant un aller-retour
   let statut; // POSEE | TOMBE | SORTIE | REVIENT
 
   let premiere = true; // première image : ce que la zone noire couvre déjà est simplement absent
@@ -160,8 +162,55 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
     const f32 = () => new Float32Array(n);
     [affX, affY, affR, affA, vitX, vitY, attX, attY, attVX, attVY] = Array.from({ length: 10 }, f32);
     [chX, chY, chVX, chVY, chR, chW, depart, hauteurChute, flotte, tPose, rebondi] = Array.from({ length: 11 }, f32);
+    [excT0, excDuree, excPart, excCourbe, excTour] = Array.from({ length: 5 }, f32);
+    enExcursion = new Uint8Array(n);
     statut = new Uint8Array(n);
     flotte.fill(1);
+  }
+
+  // --- Allers-retours vers le curseur -----------------------------------------------------
+  // La pile reste collée aux bords ; en continu, des formes partent vers le curseur, en arc,
+  // puis reviennent à leur place. Surtout les proches, mais aussi quelques-unes de loin.
+  const sortieCubique = (u) => 1 - (1 - u) ** 3;
+  const douceCubique = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
+
+  function lancerExcursions(dt) {
+    const ex = reglages.excursions;
+    const frequence = parPalier(ex.frequence, etat.palier);
+    const attendu = frequence * dt;
+    let nombre = Math.floor(attendu) + (Math.random() < attendu % 1 ? 1 : 0);
+    const portee = ex.portee * Math.max(W, H);
+    while (nombre-- > 0) {
+      for (let essai = 0; essai < 24; essai++) {
+        const i = (Math.random() * n) | 0;
+        if (statut[i] !== POSEE || enExcursion[i] || flotte[i] < 1) continue;
+        const d = Math.hypot(pointeur.x - formes[i].x, pointeur.y - formes[i].y);
+        if (Math.random() > Math.max(Math.exp(-((d / portee) ** 2)), ex.plancher)) continue;
+        enExcursion[i] = 1;
+        excT0[i] = temps;
+        excDuree[i] = ex.dureeMin + (ex.dureeMax - ex.dureeMin) * Math.random();
+        excPart[i] = ex.distanceMin + (ex.distanceMax - ex.distanceMin) * Math.random();
+        excCourbe[i] = (Math.random() * 2 - 1) * ex.courbe;
+        excTour[i] = (Math.random() * 2 - 1) * ex.rotationDeg * DEG;
+        break;
+      }
+    }
+  }
+
+  /** Décalage d'une forme en aller-retour : départ rapide, retour plus doux, trajet en arc. */
+  function excursion(i, f) {
+    const u = (temps - excT0[i]) / excDuree[i];
+    if (u >= 1) {
+      enExcursion[i] = 0;
+      return null;
+    }
+    const b = u < 0.42 ? sortieCubique(u / 0.42) : 1 - douceCubique((u - 0.42) / 0.58);
+    const dx = pointeur.x - f.x;
+    const dy = pointeur.y - f.y;
+    const d = Math.max(Math.hypot(dx, dy), 1);
+    const loin = Math.min(d * excPart[i], reglages.excursions.distanceMaxEcran * Math.max(W, H)) * b;
+    const arc = excCourbe[i] * Math.sin(Math.PI * u);
+    return [(dx / d) * loin - (dy / d) * arc, (dy / d) * loin + (dx / d) * arc, excTour[i] * b];
   }
 
   function construire() {
@@ -259,13 +308,22 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
 
     let x = f.x + fx + attX[i];
     let y = f.y + fy + attY[i];
-    // La zone noire qui approche tire déjà la forme vers elle.
+    let r = f.rotation + fr;
+    if (enExcursion[i]) {
+      const e = excursion(i, f);
+      if (e) {
+        x += e[0];
+        y += e[1];
+        r += e[2];
+      }
+    }
+    // La zone noire qui approche (seulement si elle est déjà dans l'écran) tire la forme vers elle.
     const ecart = haut - (y + f.taille / 2);
-    if (!immobile && ecart > 0 && ecart < c.tirageZone) y += c.tirageMax * (1 - ecart / c.tirageZone) ** 2;
+    if (!immobile && haut < H && ecart > 0 && ecart < c.tirageZone) y += c.tirageMax * (1 - ecart / c.tirageZone) ** 2;
 
     affX[i] = x;
     affY[i] = y;
-    affR[i] = f.rotation + fr;
+    affR[i] = r;
     affA[i] = 1;
   }
 
@@ -284,6 +342,7 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
     }
     chW[i] = (Math.random() < 0.5 ? -1 : 1) * (c.rotationMin + (c.rotationMax - c.rotationMin) * Math.random());
     depart[i] = temps + delai;
+    enExcursion[i] = 0;
     attX[i] = attY[i] = attVX[i] = attVY[i] = 0;
   }
 
@@ -364,6 +423,10 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
     const portee = at.portee * Math.max(W, H);
     const cible = { portee, limite: portee * 2.6 };
     const fige = etat.reduit || etat.immobile;
+    // La zone noire n'agit que si elle est réellement dans l'écran (au repos, son haut est pile au bas
+    // de l'écran : elle ne doit pas manger les formes du bas). Sortie par le bas : tout revient.
+    const zoneVisible = haut < H - 0.5;
+    if (attire) lancerExcursions(dt);
     actives = 0;
 
     for (let i = 0; i < n; i++) {
@@ -380,7 +443,7 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
           flotte[i] = u * u * (3 - 2 * u);
         }
         // Touchée par la zone noire (ou tirée dedans par le curseur) : elle tombe.
-        if (affY[i] + f.taille / 2 >= haut && (c.zone || haut < 0)) {
+        if (zoneVisible && affY[i] + f.taille / 2 >= haut && (c.zone || haut < 0)) {
           if (premiere) {
             statut[i] = SORTIE;
             affA[i] = 0;
@@ -391,7 +454,8 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
       } else if (st === SORTIE) {
         affA[i] = 0;
         // La zone noire est redescendue sous sa place : elle revient.
-        if (haut > f.y + f.taille / 2 + c.margeRetour && (c.zone || haut >= H * c.seuilRetour)) {
+        const zoneRedescendue = !zoneVisible || haut > f.y + f.taille / 2 + c.margeRetour;
+        if (zoneRedescendue && (c.zone || haut >= H * c.seuilRetour)) {
           if (premiere || fige) {
             statut[i] = POSEE;
             flotte[i] = 1;
@@ -401,7 +465,7 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
       } else if (st === REVIENT) {
         revenir(i, dt);
         // La zone noire remonte et la rattrape en plein vol : elle continue sa chute dedans.
-        if (affY[i] + f.taille / 2 >= haut && temps >= depart[i]) lancerChute(i, 0, true);
+        if (zoneVisible && affY[i] + f.taille / 2 >= haut && temps >= depart[i]) lancerChute(i, 0, true);
       }
 
       if (statut[i] !== SORTIE) actives++;

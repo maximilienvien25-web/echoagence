@@ -25,7 +25,8 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 ## Changements demandés le 9 octobre (après la livraison des 8 étapes)
 
 - Formes plus vivantes à l'accueil : flottement de 3 à 7 px, période de 3,5 à 7 s, rotation ± 14° (`flottement`).
-- Attraction de loin : la pile s'étire vers le curseur même quand il est au milieu de l'écran (cloche de portée 0,28 × la plus grande dimension de l'écran, jusqu'à 130 px), et les formes s'allongent dans le sens de leur mouvement (`attraction`).
+- Curseur : la pile reste collée aux bords (légère attraction locale, `attraction`), et en continu plein de formes font des allers-retours vers le curseur, en arc, en tournant, surtout les proches mais aussi quelques lointaines (`excursions`). Les formes s'allongent dans le sens de leur mouvement (`attraction.etirement`).
+- Correction : au repos, la zone noire (posée pile au bas de l'écran) mangeait les formes du bas ; elle n'agit plus que lorsqu'elle est vraiment dans l'écran, et tout revient quand elle en sort par le bas.
 - Chute au contact : chaque forme tombe dès que la zone noire la touche (ou que le curseur l'y tire) ; la zone qui approche la tire déjà un peu vers elle. En remontant, chaque forme revient se poser dès que la zone noire est redescendue sous sa place. La chute globale au seuil du brief reste disponible (`chute.toutAuSeuil`).
 - Projecteurs : les 4 suivent le site actuel (celui du milieu) et balaient le couloir d'un site au suivant. Le comportement du brief (chaque paire suit son mur) reste disponible (`lumieres.cible` = `murs`).
 - Le mouvement réduit garde le fondu de la pile au seuil (§8).
