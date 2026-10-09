@@ -1,0 +1,91 @@
+// Les déclencheurs de la séquence, tous accrochés à la section sombre (#realisations) :
+// chute (une fois, §5), retour en haut (hystérésis), assombrissement (§6), horloge de la galerie (§7.2).
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { reglages } from '../config/reglages.js';
+import { sites } from '../data/sites.js';
+import { etat } from '../etat.js';
+import { bus } from '../lib/bus.js';
+import { melangeOklch, rgbVersHex } from '../lib/couleur.js';
+
+const borner = (v) => Math.min(1, Math.max(0, v));
+const pct = (v) => `${(v * 100).toFixed(2)}%`;
+
+/** Nombre de cases de la galerie : (N − 1)·0,5 + 1. */
+export const nombreCases = () => (sites.length - 1) * reglages.galerie.decalage + 1;
+
+export function initSequence() {
+  const racine = document.documentElement;
+  const galerie = document.getElementById('realisations');
+  let sombre = null;
+
+  function appliquerLongueurGalerie() {
+    galerie.style.setProperty('--galerie-longueur', `${nombreCases() * reglages.galerie.caseVh}vh`);
+  }
+
+  // --- Chute (80 %) et retour (95 %) : deux seuils, donc pas d'allers-retours.
+  function basculer(tombe, immediat = false) {
+    if (etat.chute.tombe === tombe) return;
+    etat.chute.tombe = tombe;
+    bus.emit(tombe ? 'chute' : 'retour', { immediat });
+  }
+
+  const chute = ScrollTrigger.create({
+    trigger: galerie,
+    start: () => `top ${pct(reglages.chute.seuil)}`,
+    end: 'max',
+    onEnter: () => basculer(true),
+  });
+
+  ScrollTrigger.create({
+    trigger: galerie,
+    start: () => `top ${pct(reglages.chute.seuilRetour)}`,
+    end: 'max',
+    onLeaveBack: () => basculer(false),
+  });
+
+  // --- Assombrissement : lié au défilement, à partir du seuil de chute.
+  function assombrir(p) {
+    const { couleurs, assombrissement: a } = reglages;
+    const rgb = melangeOklch(couleurs.fondClair, couleurs.fondSombre, p);
+    racine.style.setProperty('--fond', rgbVersHex(rgb));
+    etat.fond.progression = p;
+    etat.fond.rgb = rgb;
+    etat.fond.lumieres = borner((p * a.longueurVh - (a.longueurVh - a.lumieresVh)) / a.lumieresVh);
+
+    const estSombre = p >= a.seuilEntete;
+    if (estSombre !== sombre) {
+      sombre = estSombre;
+      racine.dataset.fond = estSombre ? 'sombre' : 'clair';
+    }
+  }
+
+  ScrollTrigger.create({
+    trigger: galerie,
+    start: () => `top ${pct(reglages.chute.seuil)}`,
+    end: () => `+=${(window.innerHeight * reglages.assombrissement.longueurVh) / 100}`,
+    onUpdate: (st) => assombrir(st.progress),
+    onRefresh: (st) => assombrir(st.progress),
+  });
+
+  // --- Horloge de la galerie : S ∈ [0, 1] sur la section épinglée (sticky).
+  ScrollTrigger.create({
+    trigger: galerie,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (st) => (etat.galerie.S = st.progress),
+    onRefresh: (st) => (etat.galerie.S = st.progress),
+  });
+
+  appliquerLongueurGalerie();
+  ScrollTrigger.refresh();
+
+  // Page rechargée plus bas que le seuil : les formes sont déjà tombées.
+  if (chute.scroll() >= chute.start) basculer(true, true);
+
+  bus.on('reglages', ({ chemin }) => {
+    if (/^(chute|assombrissement|galerie|couleurs)/.test(chemin)) {
+      appliquerLongueurGalerie();
+      ScrollTrigger.refresh();
+    }
+  });
+}

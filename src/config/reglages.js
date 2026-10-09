@@ -1,0 +1,179 @@
+/**
+ * echo — tous les nombres du site (brief §9.3).
+ *
+ * DEFAUTS : les valeurs du brief, commentées.
+ * AJUSTEMENTS : collez ici le JSON exporté par le bouton « Copier les réglages »
+ * du panneau ?debug. Il ne contient que ce qui diffère des DEFAUTS et les remplace.
+ *
+ * Les valeurs propres à un écran sont rangées par palier :
+ * desktop ≥ 1280 px, tablette 768–1279 px, mobile < 768 px.
+ */
+
+export const DEFAUTS = {
+  couleurs: {
+    fondClair: '#F5F5F7', // accueil
+    encre: '#0B0B12', // textes, bouton
+    fondSombre: '#08080D', // galerie
+    // Palette des formes (et seulement elle)
+    palette: ['#2F4BFF', '#3B82F6', '#4C6FFF', '#6A5CFF', '#8B5CF6', '#A78BFA', '#C4B5FD'],
+    vuDe: '#3B5BFF', // dégradé du mot « vu »
+    vuA: '#8B5CF6',
+    spot: '#E9E3FF', // lumière des spots, blanc lavande
+    spotTeinte: '#A78BFA',
+  },
+
+  // §3 — la pile de formes
+  formes: {
+    nombre: { desktop: 1500, tablette: 1000, mobile: 600 },
+    tailleMin: 3, // px CSS, tirage uniforme
+    tailleMax: 9,
+    partContour: 0.18, // part des formes en contour seul
+    epaisseurContour: 1.5, // px
+    coinCarre: 1, // rayon des coins du carré, px
+    graine: 7, // générateur à graine fixe : même composition à chaque visite
+    bandeEntete: { desktop: 110, tablette: 110, mobile: 76 }, // px sans aucune forme
+    apparitionMs: 400, // fondu à l'arrivée
+    regenerationMs: 200, // anti-rebond du redimensionnement
+  },
+
+  // §3 — répartition « en pile »
+  pile: {
+    partLaterale: 0.66, // piles latérales (moitié à gauche, moitié à droite) ; le reste en U en bas
+    expoHauteur: 0.55, // y = Hh + (H − Hh)·u^0.55
+    profondeurHaut: 0.01, // dmax = 0.01·W + 0.23·W·t^1.7
+    profondeurBas: 0.23,
+    profondeurExpo: 1.7,
+    serrageParoi: 1.5, // d = dmax·v^1.5
+    hauteurCentre: 0.065, // hmax = 0.065·H + 0.28·H·(|x − W/2| / (W/2))^2.2
+    hauteurMurs: 0.28,
+    hauteurExpo: 2.2,
+    serrageSol: 1.5, // y = H − hmax·v^1.5
+  },
+
+  // §3 — « ils bougent à peine »
+  flottement: {
+    amplitudeMin: 1.5, // px
+    amplitudeMax: 3,
+    periodeMin: 6, // s
+    periodeMax: 12,
+    rotationDeg: 4, // ± dérive de rotation
+  },
+
+  // §3 — attraction de la souris et du doigt
+  attraction: {
+    rayon: 140, // px
+    deplacementMax: 28, // px
+    raideur: 120, // ressort à amortissement critique
+  },
+
+  // §5 — la chute, une seule fois
+  chute: {
+    seuil: 0.8, // haut de la section sombre à 80 % de l'écran (≈ 20 % du bas couvert)
+    seuilRetour: 0.95, // retour quand elle redescend sous 95 % (hystérésis)
+    gravite: 2.9, // × H px/s²
+    vitesseXMax: 60, // ± px/s
+    vitesseYMin: -120, // px/s (petit sursaut)
+    vitesseYMax: 0,
+    rotationMin: 2, // ± rad/s
+    rotationMax: 8,
+    delaiMaxMs: 220, // éboulement : le haut des piles part après le bas
+    frottement: 0.02, // air
+    margeSortie: 20, // px sous l'écran avant de ne plus dessiner
+    retourDelaiMaxMs: 400, // retour en haut : chacune avec un délai
+    retourRebond: 0.35, // rebond amorti à l'atterrissage
+  },
+
+  // §6 — assombrissement
+  assombrissement: {
+    longueurVh: 60, // de #F5F5F7 à #08080D en OKLCH, lié au défilement
+    seuilEntete: 0.5, // l'en-tête s'inverse à 50 %
+    lumieresVh: 20, // les 4 lumières s'allument sur les 20 derniers vh
+  },
+
+  // §7 — la galerie (géométrie réglée à l'étape 5)
+  galerie: {
+    caseVh: 100, // 1 case = 100 vh de défilement
+    decalage: 0.5, // un site toutes les 0,5 case
+    fov: { desktop: 60, tablette: 60, mobile: 70 }, // champ de vision vertical, degrés
+    rotationDeg: { desktop: 70, tablette: 70, mobile: 52 }, // écran tourné vers l'axe du couloir
+    ecartMur: { desktop: 0.66, tablette: 0.66, mobile: 0.5 }, // × hauteur d'écran, centre ↔ axe
+    profondeurMilieu: 2.2, // × hauteur d'écran, distance du centre à p = 0,5
+    vitesse: 1.45, // × hauteur d'écran par unité de p
+    virageFin: 0.22, // virage d'entrée sur p ∈ [0, 0,22]
+    virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur
+    virageRotationDeg: 12, // presque face à nous au départ
+    eclaircissementFin: 0.12, // luminosité de 0 à 1 sur p ∈ [0, 0,12]
+    sortieDebut: 0.8, // désagrégation à partir de p = 0,8
+    coins: 0.012, // × largeur
+    cadre: 0.016, // × largeur
+  },
+
+  // §7.5 — les 4 lumières
+  lumieres: {
+    suivi: 0.12, // interpolation de la cible par image
+    base: 0.15, // intensité = 0.15 + 0.85·exp(−((p − 0.5) / 0.26)²)
+    largeur: 0.26,
+    ambiance: 0.12,
+    opaciteMin: 0.18, // faisceaux visibles
+    opaciteMax: 0.35,
+    halo: 0.3, // halo violet dans chaque coin
+  },
+
+  // §7.6 — désagrégation en minuscules carrés
+  desagregation: {
+    grille: { desktop: [48, 30], tablette: [48, 30], mobile: [32, 20] },
+    exterieurMin: 80, // px équivalents
+    exterieurMax: 600,
+    vertical: 150, // ± px
+    versCamera: 260,
+    rotationDeg: 90, // ±
+    echelleFin: 0.5,
+    partScintille: 0.25, // s'éteignent plus vite
+  },
+
+  rendu: {
+    dprMax: { desktop: 2, tablette: 2, mobile: 1.5 },
+  },
+
+  // §8 — mouvement réduit
+  reduit: {
+    fonduMs: 300, // les formes disparaissent en fondu au seuil
+  },
+};
+
+export const AJUSTEMENTS = {};
+
+/* ------------------------------------------------------------------------ */
+
+const estObjet = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const cloner = (v) => JSON.parse(JSON.stringify(v));
+
+function fusionner(base, ajout) {
+  for (const [cle, val] of Object.entries(ajout)) {
+    if (estObjet(val) && estObjet(base[cle])) fusionner(base[cle], val);
+    else base[cle] = cloner(val);
+  }
+  return base;
+}
+
+/** Valeurs en vigueur (modifiées en direct par le panneau ?debug). */
+export const reglages = fusionner(cloner(DEFAUTS), AJUSTEMENTS);
+
+/** Ce qui diffère des DEFAUTS : c'est ce que le panneau exporte. */
+export function difference(courant = reglages, base = DEFAUTS) {
+  const sortie = {};
+  for (const [cle, val] of Object.entries(courant)) {
+    if (estObjet(val) && estObjet(base[cle])) {
+      const sous = difference(val, base[cle]);
+      if (Object.keys(sous).length) sortie[cle] = sous;
+    } else if (JSON.stringify(val) !== JSON.stringify(base[cle])) {
+      sortie[cle] = cloner(val);
+    }
+  }
+  return sortie;
+}
+
+/** Valeur d'un réglage rangé par palier (ou valeur simple). */
+export function parPalier(valeur, palier) {
+  return estObjet(valeur) && palier in valeur ? valeur[palier] : valeur;
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr" data-fond="clair">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>echo — Vous méritez d’être vu.</title>
+    <meta name="description" content="echo, agence de création de sites web." />
+    <meta name="theme-color" content="#F5F5F7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <canvas class="toile" aria-hidden="true"></canvas>
+
+    <header class="entete">
+      <a class="logo" href="#accueil" aria-label="echo, retour en haut">echo</a>
+      <button class="bouton" type="button" data-reserver aria-haspopup="dialog">Réserver</button>
+    </header>
+
+    <main>
+      <!-- Temps 1 à 3 : arrivée, suspension, chute -->
+      <section class="accueil" id="accueil">
+        <h1 class="titre">Vous méritez <br class="saut" />d’être <span class="vu">vu</span>.</h1>
+      </section>
+
+      <!-- Temps 4 et 5 : la section sombre qui monte, puis la galerie épinglée -->
+      <section class="galerie" id="realisations" aria-labelledby="galerie-titre">
+        <div class="galerie__vue">
+          <h2 class="sr-only" id="galerie-titre">Réalisations</h2>
+          <ul class="galerie__liste sr-only">
+            <!-- galerie:liste -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- Fin de page provisoire (§7.8) — phrase d'appel [À VALIDER] -->
+      <section class="fin" id="contact" aria-labelledby="fin-titre">
+        <h2 class="fin__titre" id="fin-titre">Et si le prochain, c’était le vôtre&#8239;?</h2>
+        <button class="bouton bouton--grand" type="button" data-reserver aria-haspopup="dialog">Réserver</button>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <a class="logo" href="#accueil">echo</a>
+      <ul class="pied__liens">
+        <li><a href="tel:+33771275859">07&nbsp;71&nbsp;27&nbsp;58&nbsp;59</a></li>
+        <li><a href="mailto:contact.agenceecho70@gmail.com">contact.agenceecho70@gmail.com</a></li>
+        <li><span class="a-completer">[À COMPLÉTER&nbsp;: lien mentions légales]</span></li>
+      </ul>
+    </footer>
+
+    <dialog class="dialogue" id="reserver" aria-labelledby="reserver-titre" data-lenis-prevent>
+      <div class="dialogue__corps">
+        <h2 id="reserver-titre">Réserver un appel</h2>
+        <button class="dialogue__fermer" type="button" data-fermer aria-label="Fermer">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <a class="appeler" href="tel:+33771275859">Appeler le 07&nbsp;71&nbsp;27&nbsp;58&nbsp;59</a>
+
+        <p class="separateur">ou laissez vos coordonnées</p>
+
+        <form class="formulaire" name="reserver" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="reserver" />
+          <p class="piege" aria-hidden="true">
+            <label>Ne pas remplir&nbsp;: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+          </p>
+          <div class="champ">
+            <label for="f-prenom">Prénom</label>
+            <input id="f-prenom" name="prenom" type="text" autocomplete="given-name" required />
+          </div>
+          <div class="champ">
+            <label for="f-telephone">Téléphone</label>
+            <input id="f-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" minlength="10" required />
+          </div>
+          <div class="champ">
+            <label for="f-commerce">Commerce</label>
+            <input id="f-commerce" name="commerce" type="text" autocomplete="organization" required />
+          </div>
+          <button class="bouton" type="submit">Envoyer</button>
+          <p class="statut" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </dialog>
+  </body>
+</html>
