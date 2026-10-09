@@ -2,7 +2,7 @@
 // chute (une fois, §5), retour en haut (hystérésis), assombrissement (§6), horloge de la galerie (§7.2).
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { reglages } from '../config/reglages.js';
-import { sites } from '../data/sites.js';
+import { ecransGalerie } from '../data/sites.js';
 import { etat } from '../etat.js';
 import { bus } from '../lib/bus.js';
 import { melangeOklch, rgbVersHex } from '../lib/couleur.js';
@@ -10,8 +10,8 @@ import { melangeOklch, rgbVersHex } from '../lib/couleur.js';
 const borner = (v) => Math.min(1, Math.max(0, v));
 const pct = (v) => `${(v * 100).toFixed(2)}%`;
 
-/** Nombre de cases de la galerie : (N − 1)·0,5 + 1. */
-export const nombreCases = () => (sites.length - 1) * reglages.galerie.decalage + 1;
+/** Nombre de cases de la galerie : (N − 1)·0,5 + 1 (N = les sites + l'écran final). */
+export const nombreCases = () => (ecransGalerie.length - 1) * reglages.galerie.decalage + 1;
 
 export function initSequence() {
   const racine = document.documentElement;
@@ -83,6 +83,21 @@ export function initSequence() {
     end: 'top 45%',
     onUpdate: (st) => (etat.galerie.sortie = st.progress),
     onRefresh: (st) => (etat.galerie.sortie = st.progress),
+  });
+
+  // --- L'écran final forme le bouton « Réserver » : du début de sa désagrégation jusqu'à ce que
+  // la fin de page soit bien en place.
+  const fin = document.querySelector('.fin');
+  const debutFormation = () => {
+    const { decalage, sortieDebut } = reglages.galerie;
+    const S = ((ecransGalerie.length - 1) * decalage + sortieDebut) / nombreCases();
+    return galerie.offsetTop + S * (galerie.offsetHeight - window.innerHeight);
+  };
+  ScrollTrigger.create({
+    start: debutFormation,
+    end: () => Math.max(debutFormation() + 1, fin.offsetTop - window.innerHeight * 0.15),
+    onUpdate: (st) => (etat.galerie.F = st.progress),
+    onRefresh: (st) => (etat.galerie.F = st.progress),
   });
 
   appliquerLongueurGalerie();

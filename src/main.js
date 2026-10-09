@@ -63,6 +63,10 @@ function lancerToile() {
   import('./scene/toile.js')
     .then(({ initToile }) => {
       echo.toile = initToile(document.querySelector('.toile'), { capture });
+      return import('./ui/galerie-ui.js');
+    })
+    .then(({ initGalerieUI }) => {
+      initGalerieUI({ galerie: echo.toile.galerie, defilement });
       echo.pret = true;
     })
     .catch(lancerRepli);

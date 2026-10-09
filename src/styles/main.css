@@ -606,6 +606,17 @@ html[data-fond='sombre'] .titre {
     0 40px 120px -30px rgb(139 92 246 / 0.45);
 }
 
+.realisation__action {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.realisation__action .bouton {
+  background: var(--fond-clair);
+  color: var(--encre);
+}
+
 .realisation img,
 .realisation canvas {
   display: block;

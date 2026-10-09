@@ -31,6 +31,21 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 - Projecteurs : les 4 suivent le site actuel (celui du milieu) et balaient le couloir d'un site au suivant. Le comportement du brief (chaque paire suit son mur) reste disponible (`lumieres.cible` = `murs`).
 - Le mouvement réduit garde le fondu de la pile au seuil (§8).
 
+## Galerie enrichie (idées retenues le 9 octobre : 2, 3, 6, 7, 11, 12, 13, 15 à 21, 23, 24)
+
+Retirés à la demande après essai : les cartels près des écrans (1, 4), les lignes de perspective (14), les carrés qui s'écrasaient au sol (17 : ils s'envolent maintenant comme des braises).
+
+À fournir pour chaque site, dans `src/data/sites.js` (sinon le panneau de détail affiche [À COMPLÉTER : …]) :
+- [ ] **titre** (nom du commerce), **metier**, **ville**, **annee**, **prestations** → panneau de détail (clic sur l'écran) ;
+- [ ] **url** → bouton « Voir le site ↗ » du panneau ;
+- [ ] **pagePleine** (capture pleine page, webp 1600 px de large) → elle défile dans l'écran ; ou **image** (16:10) sans défilement.
+
+Choix faits en construisant, à valider :
+- [ ] Au survol, le curseur dit « Voir le projet » ; le clic ouvre l'écran en grand avec le panneau, qui porte le lien « Voir le site ↗ » (idées 6 et 19 réunies). Le panneau est-il à garder ?
+- [ ] Le verre liquide (idée 2) sert aussi aux pastilles, à l'indication « Défiler », à l'étiquette du curseur et au panneau de détail.
+- [ ] Sur mobile, les pastilles sont horizontales, au-dessus du compteur.
+- [ ] Écrans agrandis : à p = 0,5, l'écran va de ~6 % à ~45 % de la largeur (côté proche ≈ 70 % de la hauteur), tourné à 62° ; sur mobile, l'écran centré prend 94 % de la largeur.
+
 ## Petits textes à valider
 
 - [ ] Méta description : « echo, agence de création de sites web. »

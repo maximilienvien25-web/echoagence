@@ -73,11 +73,16 @@ const BORNES = [
   [/^lumieres\./, 0, 1, 0.01],
   [/^desagregation\.grille\.\w+\.0$/, 4, 128, 1],
   [/^desagregation\.grille\.\w+\.1$/, 4, 96, 1],
-  [/^desagregation\.exterieur/, 0, 1500, 5],
-  [/^desagregation\.vertical$/, 0, 600, 5],
-  [/^desagregation\.versCamera$/, 0, 1000, 5],
+  [/^desagregation\.(sortieMin|sortieMax|versCamera|montee)$/, 0, 3, 0.01],
   [/^desagregation\.rotationDeg$/, 0, 360, 1],
   [/^desagregation\./, 0, 1, 0.01],
+  [/^galerie\.sol$/, -2, -0.5, 0.01],
+  [/^decor\.(poussiere|formes)\./, 0, 3000, 10],
+  [/^decor\.logoRecul$/, 0, 10, 0.1],
+  [/^decor\./, 0, 1.5, 0.01],
+  [/^interaction\.inclinaisonDeg$/, 0, 30, 0.5],
+  [/^interaction\.zoomDuree$/, 0.1, 3, 0.05],
+  [/^lumieres\.teinteSite$/, 0, 1, 0.01],
   [/^rendu\.dprMax\./, 0.5, 3, 0.25],
 ];
 
@@ -93,6 +98,8 @@ const LIBELLES = {
   galerie: 'Galerie — écrans',
   lumieres: 'Lumières',
   desagregation: 'Désagrégation',
+  decor: 'Décor du couloir',
+  interaction: 'Interaction avec les écrans',
   rendu: 'Rendu',
   reduit: 'Mouvement réduit',
 };

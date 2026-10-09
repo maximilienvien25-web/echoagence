@@ -1,10 +1,18 @@
 // Rendu de repli (§8) : mouvement réduit, ou WebGL absent.
 // Formes : image fixe pré-rendue de la pile (scripts/pile-repli.mjs), qui disparaît en fondu au seuil.
-// Galerie : les captures des sites en liste verticale sur fond sombre, avec une lumière fixe.
+// Galerie : les captures des sites en liste verticale sur fond sombre, avec une lumière fixe,
+// et à la fin « Votre site ici » avec le bouton Réserver.
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { nomAccessible, sites } from '../data/sites.js';
+import { ecransGalerie, nomAccessible } from '../data/sites.js';
 import { bus } from '../lib/bus.js';
-import { dessinerProvisoire } from '../scene/galerie/provisoire.js';
+import { dessinerEcranFinal, dessinerProvisoire } from '../scene/galerie/provisoire.js';
+
+function el(tag, classe, texte) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte != null) e.textContent = texte;
+  return e;
+}
 
 export function initRepli() {
   document.documentElement.classList.add('repli');
@@ -30,10 +38,9 @@ export function initRepli() {
   const liste = document.querySelector('.galerie__liste');
   liste.classList.remove('sr-only');
   liste.replaceChildren(
-    ...sites.map((site, i) => {
+    ...ecransGalerie.map((site, i) => {
       const li = document.createElement('li');
-      const figure = document.createElement('figure');
-      figure.className = 'realisation';
+      const figure = el('figure', 'realisation');
       if (site.image) {
         const img = document.createElement('img');
         img.src = site.image;
@@ -43,11 +50,21 @@ export function initRepli() {
         img.height = 1000;
         figure.append(img);
       } else {
-        const toile = dessinerProvisoire(site, 1024);
+        const toile = site.final ? dessinerEcranFinal(1024) : dessinerProvisoire(site, 1024);
         toile.setAttribute('role', 'img');
         toile.setAttribute('aria-label', nomAccessible(site, i));
         figure.append(toile);
       }
+      // « Votre site ici » : le bouton Réserver juste dessous
+      const legende = el('figcaption', 'realisation__action');
+      if (site.final) {
+        const b = el('button', 'bouton bouton--grand', 'Réserver un appel');
+        b.type = 'button';
+        b.setAttribute('aria-haspopup', 'dialog');
+        b.addEventListener('click', () => document.querySelector('.entete [data-reserver]')?.click());
+        legende.append(b);
+      }
+      if (site.final) figure.append(legende);
       li.append(figure);
       return li;
     }),

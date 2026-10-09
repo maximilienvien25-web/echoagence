@@ -201,6 +201,77 @@ PLANS[10] = [
   },
 ];
 
+/** Défile jusqu'à un avancement F de la formation du bouton « Réserver » par l'écran final. */
+async function formation(o, F) {
+  await o.page.evaluate(async (F) => {
+    const g = document.getElementById('realisations');
+    const fin = document.querySelector('.fin');
+    const n = g.querySelectorAll('.galerie__liste li').length;
+    const cases = (n - 1) * 0.5 + 1;
+    const debut = g.offsetTop + (((n - 1) * 0.5 + 0.8) / cases) * (g.offsetHeight - innerHeight);
+    const finY = fin.offsetTop - innerHeight * 0.15;
+    window.scrollTo(0, Math.round(debut + F * (finY - debut)));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }, F);
+  await o.avancer(60, 1 / 60);
+  await o.attendreTransitions();
+}
+
+// Galerie enrichie : cartel, compteur, pastilles, survol, zoom, écran final et bouton formé.
+PLANS[11] = [
+  {
+    ecrans: ['desktop'],
+    vues: [
+      ['01-entree-logo-indication', async (o) => {
+        await o.defiler((await o.vh()) * 0.92);
+        await o.avancer(90, 1 / 60);
+        await o.attendreTransitions();
+      }],
+      ['02-cartel-compteur', figer(1.5)],
+      ['03-survol', async (o) => {
+        await o.souris(430, 450);
+        await o.avancer(40, 1 / 60);
+        await o.attendreTransitions();
+      }],
+      ['04-ouvert-en-grand', async (o) => {
+        await o.page.mouse.click(430, 450);
+        await pause(1100);
+        await o.avancer(30, 1 / 60);
+      }],
+      ['05-referme', async (o) => {
+        await o.page.keyboard.press('Escape');
+        await pause(1100);
+        await o.souris(720, 120);
+        await o.avancer(30, 1 / 60);
+        await o.attendreTransitions();
+      }],
+      ['06-ecran-final', figer(3.5)],
+      ['07-formation-40', async (o) => formation(o, 0.4)],
+      ['08-formation-80', async (o) => formation(o, 0.8)],
+      ['09-bouton-forme', async (o) => formation(o, 1.05)],
+    ],
+  },
+  {
+    ecrans: ['mobile'],
+    vues: [
+      ['10-mobile-cartel', figer(1.5)],
+      ['11-mobile-ouvert', async (o) => {
+        const h = await o.vh();
+        await o.page.mouse.click(195, h * 0.42);
+        await pause(1100);
+        await o.avancer(30, 1 / 60);
+      }],
+      ['12-mobile-formation', async (o) => {
+        await o.page.keyboard.press('Escape');
+        await pause(1000);
+        await formation(o, 0.7);
+      }],
+    ],
+  },
+];
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
 /** Position de défilement (px) pour un temps t de l'horloge de la galerie (peut dépasser [0, 3,5]). */
 async function yGalerie(o, t) {
   return o.page.evaluate((t) => {
@@ -211,6 +282,64 @@ async function yGalerie(o, t) {
 }
 
 export const VIDEOS = {
+  11: [
+    {
+      nom: 'galerie-enrichie',
+      duree: 30,
+      preparer: async (o) => {
+        await o.defiler((await o.vh()) * 0.6);
+        await o.avancer(30, 1 / 60);
+      },
+      image: async (o, t) => {
+        // De l'allumage des projecteurs jusqu'au bouton « Réserver » formé par l'écran final.
+        const y = await o.page.evaluate((t) => {
+          const g = document.getElementById('realisations');
+          const fin = document.querySelector('.fin');
+          const debut = window.innerHeight * 0.6;
+          const finY = fin.offsetTop - window.innerHeight * 0.05;
+          const lisse = (u) => u * u * (3 - 2 * u);
+          return debut + (finY - debut) * lisse(Math.min(1, Math.max(0, (t - 1) / 28)));
+        }, t);
+        await o.defiler(Math.round(y));
+      },
+    },
+    {
+      nom: 'survol-et-ouverture',
+      duree: 12,
+      curseur: 1,
+      preparer: async (o) => {
+        await galerieT(o, 1.5);
+        await o.avancer(90, 1 / 60);
+        await o.souris(1000, 300);
+      },
+      image: async (o, t, f) => {
+        const x = cles([[0, 1000], [2, 430], [3.2, 330], [4, 470]], t);
+        const y = cles([[0, 300], [2, 450], [3.2, 360], [4, 520]], t);
+        if (t < 4.5) await o.souris(x, y);
+        if (f === Math.round(4.6 * 30)) await o.page.mouse.click(470, 520);
+        if (f === Math.round(9.6 * 30)) await o.page.keyboard.press('Escape');
+      },
+    },
+    {
+      nom: 'galerie-enrichie-mobile',
+      ecran: 'mobile',
+      duree: 24,
+      preparer: async (o) => {
+        await o.defiler((await o.vh()) * 0.6);
+        await o.avancer(30, 1 / 60);
+      },
+      image: async (o, t) => {
+        const y = await o.page.evaluate((t) => {
+          const fin = document.querySelector('.fin');
+          const debut = window.innerHeight * 0.6;
+          const finY = fin.offsetTop - window.innerHeight * 0.05;
+          const lisse = (u) => u * u * (3 - 2 * u);
+          return debut + (finY - debut) * lisse(Math.min(1, Math.max(0, (t - 1) / 22)));
+        }, t);
+        await o.defiler(Math.round(y));
+      },
+    },
+  ],
   10: [
     {
       nom: 'allers-retours-curseur',

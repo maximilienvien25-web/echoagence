@@ -1,31 +1,59 @@
-// Textures des écrans : la capture du site (webp 1600 × 1000) ou, en attendant,
-// un dégradé de 2 couleurs de la palette + de faux blocs d'interface (§7.3).
+// Textures de la galerie : écrans des sites (page pleine qui défile, ou capture 16:10, ou provisoire),
+// écran final, numéros gravés, logo du fond. Chargées à l'approche de la galerie.
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, TextureLoader } from 'three';
-import { dessinerProvisoire } from './provisoire.js';
+import {
+  couleurMoyenne,
+  dessinerEcranFinal,
+  dessinerLogo,
+  dessinerNumero,
+  dessinerPageProvisoire,
+} from './provisoire.js';
 
-function provisoire(site, largeur) {
-  const texture = new CanvasTexture(dessinerProvisoire(site, largeur));
+const PAGES_PROVISOIRES = 3.2;
+
+function preparer(texture, anisotropie) {
   texture.colorSpace = NoColorSpace;
+  texture.generateMipmaps = true;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.anisotropy = anisotropie;
   return texture;
 }
 
-/** Une texture par site ; les vraies captures sont chargées à la demande (à l'approche de la galerie). */
-export function texturesSites(sites, { largeurProvisoire = 1280, anisotropie = 4 } = {}) {
-  const chargeur = new TextureLoader();
-  return sites.map((site) => {
-    const texture = provisoire(site, largeurProvisoire);
-    if (site.image) {
-      chargeur.load(site.image, (img) => {
-        texture.image = img.image;
-        texture.colorSpace = NoColorSpace;
-        texture.needsUpdate = true;
-      });
-    }
-    texture.generateMipmaps = true;
-    texture.minFilter = LinearMipmapLinearFilter;
-    texture.magFilter = LinearFilter;
-    texture.anisotropy = anisotropie;
-    return texture;
-  });
+const chargeur = new TextureLoader();
+
+/**
+ * Texture d'un écran : { texture, fenetre, teinte } (préparés un par un, sans à-coup).
+ * fenetre = part de la hauteur de la texture visible dans l'écran (1 = pas de défilement).
+ */
+export function textureEcran(site, { largeur = 1280, anisotropie = 4 } = {}) {
+  if (site.final) {
+    const toile = dessinerEcranFinal(largeur);
+    return { texture: preparer(new CanvasTexture(toile), anisotropie), fenetre: 1, teinte: [0.55, 0.45, 1] };
+  }
+  const toile = dessinerPageProvisoire(site, largeur, PAGES_PROVISOIRES);
+  const entree = {
+    texture: preparer(new CanvasTexture(toile), anisotropie),
+    fenetre: 1 / PAGES_PROVISOIRES,
+    teinte: couleurMoyenne(toile),
+  };
+  const source = site.pagePleine ?? site.image;
+  if (source) {
+    chargeur.load(source, (t) => {
+      const img = t.image;
+      entree.texture.image = img;
+      entree.texture.needsUpdate = true;
+      entree.fenetre = site.pagePleine ? Math.min(1, img.width / 1.6 / img.height) : 1;
+      entree.teinte = couleurMoyenne(img);
+    });
+  }
+  return entree;
 }
 
+export function textureNumero(n, anisotropie = 4) {
+  return preparer(new CanvasTexture(dessinerNumero(n)), anisotropie);
+}
+
+export function textureLogo(anisotropie = 4) {
+  return preparer(new CanvasTexture(dessinerLogo()), anisotropie);
+}

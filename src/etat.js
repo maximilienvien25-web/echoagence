@@ -9,5 +9,14 @@ export const etat = {
     lumieres: 0, // intensité des 4 lumières, 0 → 1
   },
   chute: { tombe: false },
-  galerie: { S: 0, sortie: 0 }, // S : progression dans la section épinglée ; sortie : la fin de page arrive (0 → 1)
+  galerie: {
+    S: 0, // progression dans la section épinglée
+    sortie: 0, // la fin de page arrive (0 → 1) : les lumières s'éteignent
+    F: 0, // l'écran final forme le bouton « Réserver » (0 → 1)
+    actuel: 0, // site actuel (celui du milieu)
+    intensite: 0, // sa lumière
+    survol: -1, // écran sous le curseur (−1 : aucun)
+    ancre: { visible: false }, // repère du cartel, en px
+    zoom: { index: -1, t: 0 }, // écran ouvert en grand (#19)
+  },
 };

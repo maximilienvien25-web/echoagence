@@ -9,6 +9,9 @@ export const ECRAN_GLSL = /* glsl */ `
   uniform float uReflet;    // position du reflet qui glisse
   uniform float uCoins;     // × largeur
   uniform float uCadre;     // × largeur
+  uniform float uDefil;     // page pleine : position dans la page (0 = en haut)
+  uniform float uFenetre;   // page pleine : part de la hauteur visible dans l'écran (1 = pas de défilement)
+  uniform float uAttenuation;
   uniform vec3 uSpotPos[4];
   uniform vec3 uSpotDir[4];
   uniform float uSpotI[4];
@@ -31,7 +34,7 @@ export const ECRAN_GLSL = /* glsl */ `
       vec3 dir = v / dist;
       float cone = smoothstep(uSpotCone.x, uSpotCone.y, dot(dir, uSpotDir[i]));
       float lambert = max(dot(n, -dir), 0.0);
-      float att = 1.0 / (1.0 + 0.08 * dist * dist);
+      float att = 1.0 / (1.0 + uAttenuation * dist * dist);
       somme += uSpotI[i] * cone * lambert * att;
     }
     float recu = 1.0 - exp(-1.4 * somme * uGain);
@@ -49,7 +52,9 @@ export const ECRAN_GLSL = /* glsl */ `
     float alpha = clamp(0.5 - dExt / max(fwidth(dExt), 1e-5), 0.0, 1.0);
     float dedans = clamp(0.5 - dInt / max(fwidth(dInt), 1e-5), 0.0, 1.0);
     vec2 uvc = (p + demi - cadre) / (2.0 * (demi - cadre));
-    vec3 contenu = texture(uTexture, uvc).rgb;
+    // Page pleine : on ne voit qu'une fenêtre de la page, qui défile (la texture a le haut en v = 1).
+    vec2 uvt = vec2(uvc.x, 1.0 - uDefil - uFenetre + clamp(uvc.y, 0.0, 1.0) * uFenetre);
+    vec3 contenu = texture(uTexture, uvt).rgb;
     base = mix(vec3(0.043, 0.043, 0.071), contenu, dedans); // cadre #0B0B12
 
     vec3 l = eclairage(pos, n);
@@ -67,6 +72,22 @@ export const ECRAN_GLSL = /* glsl */ `
     c *= uLumiere;
     base *= alpha;
     return vec4(c * alpha, alpha);
+  }
+`;
+
+// Reflet sur le sol : la même géométrie, retournée sous le sol. L'éclairage est calculé
+// à la position d'origine, puis le reflet s'éteint en s'éloignant du sol.
+const MIROIR_GLSL = /* glsl */ `
+  uniform float uMiroir;
+  uniform float uSol;
+  uniform float uForceReflet;
+  uniform float uFonduReflet; // propre à chaque reflet : s'estompe quand l'écran se désagrège
+  float miroir(inout vec3 pos, inout vec3 n) {
+    if (uMiroir < 0.5) return 1.0;
+    float f = uForceReflet * uFonduReflet * exp(-(uSol - pos.y) * 2.6);
+    pos.y = 2.0 * uSol - pos.y;
+    n.y = -n.y;
+    return f;
   }
 `;
 
@@ -92,6 +113,7 @@ export const ecranVertex = /* glsl */ `
 export const ecranFragment = /* glsl */ `
   precision highp float;
   ${ECRAN_GLSL}
+  ${MIROIR_GLSL}
   in vec2 vUv;
   in vec3 vMonde;
   in vec3 vNormale;
@@ -99,28 +121,77 @@ export const ecranFragment = /* glsl */ `
   void main() {
     float eclat;
     vec3 base;
-    vec4 c = ecran(vUv, vMonde, normalize(vNormale), eclat, base);
+    vec3 pos = vMonde;
+    vec3 n = normalize(vNormale);
+    float f = miroir(pos, n);
+    vec4 c = ecran(vUv, pos, n, eclat, base) * f;
     if (c.a < 0.002) discard;
     fragColor = c;
   }
 `;
 
-// Carrés de désagrégation : une grille instanciée posée exactement sur l'écran.
+// Numéro gravé sous l'écran, éclairé par les mêmes projecteurs.
+export const plaqueFragment = /* glsl */ `
+  precision highp float;
+  ${ECRAN_GLSL}
+  in vec2 vUv;
+  in vec3 vMonde;
+  in vec3 vNormale;
+  out vec4 fragColor;
+  void main() {
+    vec4 t = texture(uTexture, vUv);
+    vec3 l = eclairage(vMonde, normalize(vNormale));
+    vec3 c = t.rgb * (0.35 + 1.1 * (l - uAmbiance) + uAmbiance);
+    float a = t.a * uLumiere;
+    if (a < 0.003) discard;
+    fragColor = vec4(c * a, a);
+  }
+`;
+
+// Logo « echo » au fond du couloir : invisible dans le noir, révélé par les projecteurs.
+export const logoFragment = /* glsl */ `
+  precision highp float;
+  ${ECRAN_GLSL}
+  ${MIROIR_GLSL}
+  in vec2 vUv;
+  in vec3 vMonde;
+  in vec3 vNormale;
+  out vec4 fragColor;
+  void main() {
+    float a = texture(uTexture, vUv).a * uLumiere;
+    vec3 pos = vMonde;
+    vec3 n = normalize(vNormale);
+    a *= miroir(pos, n);
+    vec3 l = eclairage(pos, n);
+    vec3 c = vec3(0.96, 0.95, 1.0) * (l - uAmbiance * 0.6);
+    if (a < 0.003) discard;
+    fragColor = vec4(c * a, a);
+  }
+`;
+
+// Carrés de désagrégation : une grille instanciée posée exactement sur l'écran (pose figée à p = 0,8).
+// Mode 0 : le front part du côté proche ; chaque carré se détache et s'envole vers l'extérieur et vers nous,
+//          en montant doucement comme une braise, en tournant, puis s'éteint dans la lumière.
+// Mode 1 (écran final) : les carrés quittent l'écran et vont former le bouton « Réserver ».
 export const carresVertex = /* glsl */ `
   precision highp float;
   in vec3 position;   // quad 0 → 1
   in vec2 aCase;      // colonne, ligne
-  in vec4 aHasard;    // x : décalage du front, y : rotation, z : sortie, w : scintillement
-  in vec4 aHasard2;   // xyz : axe de rotation, w : vertical / caméra
+  in vec4 aHasard;
+  in vec4 aHasard2;
   uniform mat4 modelMatrix;
   uniform mat4 viewMatrix;
   uniform mat4 projectionMatrix;
   uniform vec2 uGrille;
   uniform float uK;       // avancement de la désagrégation, 0 → 1
   uniform float uCote;    // −1 mur gauche, +1 mur droit
-  uniform float uPx;      // unités du monde par « px équivalent »
-  uniform vec4 uDepl;     // sortie min, sortie max, vertical, vers la caméra (px)
+  uniform float uGraine;  // propre à chaque site
+  uniform vec4 uEnvol;    // vers l'extérieur min, max, vers la caméra, montée (unités du monde)
   uniform vec3 uForme;    // rotation max (rad), échelle finale, part qui scintille
+  uniform float uMode;
+  uniform float uF;       // mode 1 : avancement de la formation du bouton
+  uniform vec4 uBouton;   // mode 1 : centre (x, y) et taille (l, h) du bouton, dans le plan z = uBoutonZ
+  uniform float uBoutonZ;
   out vec2 vUv;
   out vec3 vMonde;
   out vec3 vNormale;
@@ -128,6 +199,7 @@ export const carresVertex = /* glsl */ `
   out float vT;
   out float vScint;
   out float vGraine;
+  out vec2 vBouton;
 
   mat3 rotation(vec3 a, float t) {
     float c = cos(t), s = sin(t), k = 1.0 - c;
@@ -139,43 +211,65 @@ export const carresVertex = /* glsl */ `
   }
 
   void main() {
+    vec4 r = fract(aHasard + uGraine * vec4(0.137, 0.719, 0.379, 0.523));
+    vec4 r2 = fract(aHasard2 + uGraine * vec4(0.291, 0.613, 0.457, 0.883));
     vec2 uvCase = (aCase + position.xy) / uGrille;
     vec2 uvCentre = (aCase + 0.5) / uGrille;
     vec3 local = vec3((uvCase - 0.5) * vec2(1.6, 1.0), 0.0);
     vec3 centre = vec3((uvCentre - 0.5) * vec2(1.6, 1.0), 0.0);
-
-    // Le front part du côté proche de nous et traverse l'écran vers le fond.
     float uProche = uCote < 0.0 ? uvCentre.x : 1.0 - uvCentre.x;
-    float scint = step(aHasard.w, uForme.z);
-    float duree = scint > 0.5 ? 0.18 : 0.35;
-    float kd = uProche * 0.6 + aHasard.x * 0.05;
-    float t = clamp((uK - kd) / duree, 0.0, 1.0);
-    float e = t * t;
-
-    vec3 axe = normalize(aHasard2.xyz * 2.0 - 1.0 + vec3(1e-3));
-    mat3 r = rotation(axe, (aHasard.y * 2.0 - 1.0) * uForme.x * t);
-    float ech = mix(1.0, uForme.y, t);
-    vec4 monde = modelMatrix * vec4(centre + r * ((local - centre) * ech), 1.0);
-
-    float sortie = mix(uDepl.x, uDepl.y, aHasard.z) * e;
-    float vertical = (aHasard2.w * 2.0 - 1.0) * uDepl.z * e;
-    float camera = fract(aHasard2.w * 7.31 + aHasard.z * 3.7) * uDepl.w * e;
-    monde.xyz += vec3(uCote * sortie, vertical, camera) * uPx;
-
-    vMonde = monde.xyz;
-    vNormale = normalize(mat3(modelMatrix) * (r * vec3(0.0, 0.0, 1.0)));
     vUv = uvCase;
     vLocal = position.xy;
-    vT = t;
-    vScint = scint;
-    vGraine = aHasard.y;
-    gl_Position = projectionMatrix * viewMatrix * monde;
+    vGraine = r.y;
+    vBouton = vec2(0.0);
+    vec3 monde;
+
+    if (uMode < 0.5) {
+      float scint = step(r.w, uForme.z);
+      float duree = scint > 0.5 ? 0.2 : 0.38;
+      float kd = uProche * 0.58 + r.x * 0.04;
+      float t = clamp((uK - kd) / duree, 0.0, 1.0);
+      float e = t * t;                       // il part doucement puis accélère
+      float monte = 1.0 - (1.0 - t) * (1.0 - t); // la montée, elle, ralentit : une braise qui flotte
+      vec3 axe = normalize(r2.xyz * 2.0 - 1.0 + vec3(1e-3));
+      mat3 R = rotation(axe, (r.y * 2.0 - 1.0) * uForme.x * t);
+      float ech = mix(1.0, uForme.y, t);
+      vec3 base = (modelMatrix * vec4(centre, 1.0)).xyz;
+      vec3 offset = mat3(modelMatrix) * (R * ((local - centre) * ech));
+      float boucle = sin(t * 3.1416 * (1.0 + r2.w)) * 0.06 * r.z;
+      monde = base + offset + vec3(
+        uCote * mix(uEnvol.x, uEnvol.y, r.z) * e + boucle,
+        uEnvol.w * (0.3 + 0.7 * r2.w) * monte,
+        uEnvol.z * (0.2 + 0.8 * fract(r2.w * 7.31 + r.z * 3.7)) * e
+      );
+      vNormale = normalize(mat3(modelMatrix) * (R * vec3(0.0, 0.0, 1.0)));
+      vT = t;
+      vScint = scint;
+    } else {
+      // Formation du bouton : chaque coin glisse de sa place sur l'écran à sa place dans le bouton.
+      float fi = clamp((uF - (uProche * 0.3 + r.x * 0.12)) / 0.55, 0.0, 1.0);
+      float e = fi * fi * (3.0 - 2.0 * fi);
+      vec3 A = (modelMatrix * vec4(local, 1.0)).xyz;
+      vec3 B = vec3(uBouton.x + (uvCase.x - 0.5) * uBouton.z, uBouton.y + (uvCase.y - 0.5) * uBouton.w, uBoutonZ);
+      vec3 arc = vec3(0.0, sin(3.1416 * e) * (0.12 + 0.3 * r.z), sin(3.1416 * e) * 0.25 * r2.w);
+      monde = mix(A, B, e) + arc;
+      vNormale = normalize(mix(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0), e));
+      vT = e;
+      vScint = 0.0;
+      vBouton = (uvCentre - 0.5) * uBouton.zw;
+    }
+    vMonde = monde;
+    gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
   }
 `;
 
 export const carresFragment = /* glsl */ `
   precision highp float;
   ${ECRAN_GLSL}
+  uniform float uMode;
+  uniform float uF;
+  uniform vec4 uBouton;
+  uniform vec3 uCouleurBouton;
   in vec2 vUv;
   in vec3 vMonde;
   in vec3 vNormale;
@@ -183,6 +277,7 @@ export const carresFragment = /* glsl */ `
   in float vT;
   in float vScint;
   in float vGraine;
+  in vec2 vBouton;
   out vec4 fragColor;
   void main() {
     float eclat;
@@ -190,18 +285,28 @@ export const carresFragment = /* glsl */ `
     vec3 n = normalize(vNormale);
     if (!gl_FrontFacing) n = -n;
     vec4 c = ecran(vUv, vMonde, n, eclat, base);
-    if (vT > 0.0) {
-      // En se détachant, le carré s'allume de sa propre couleur (il ne dépend plus des projecteurs).
-      vec3 propre = (base * 1.1 + uSpotTeinte * 0.12 * c.a) * uLumiere;
-      c.rgb = mix(c.rgb, propre, smoothstep(0.0, 0.3, vT));
-      // Liseré de lumière sur les carrés qui se détachent
+    float detache = smoothstep(0.0, 0.25, vT);
+    float opacite = 1.0;
+    if (uMode < 0.5) {
+      // En s'envolant, le carré s'allume de sa propre couleur, puis devient lumière et s'éteint.
+      vec3 propre = (base * 1.15 + uSpotTeinte * 0.18 * c.a) * uLumiere;
+      c.rgb = mix(c.rgb, propre, detache);
+      c.rgb = mix(c.rgb, uSpotCouleur * c.a * uLumiere, smoothstep(0.45, 1.0, vT) * 0.6);
       vec2 b = min(vLocal, 1.0 - vLocal);
-      float bord = 1.0 - smoothstep(0.0, 0.14, min(b.x, b.y));
-      c.rgb += uSpotTeinte * bord * 0.6 * smoothstep(0.0, 0.12, vT) * c.a * uLumiere * (0.4 + eclat);
+      float bord = 1.0 - smoothstep(0.0, 0.16, min(b.x, b.y));
+      c.rgb += uSpotTeinte * bord * 0.7 * detache * c.a * uLumiere;
+      opacite = 1.0 - smoothstep(0.35, 1.0, vT);
+      // ~25 % s'éteignent plus vite, en scintillant
+      if (vScint > 0.5 && vT > 0.0) opacite *= mix(1.0, step(0.35, fract(vT * 9.0 + vGraine * 5.0)), smoothstep(0.0, 0.1, vT));
+    } else {
+      // Formation : couleur du bouton, forme de pilule, puis le vrai bouton HTML prend le relais.
+      vec3 propre = (base * 1.1 + uSpotTeinte * 0.12 * c.a) * uLumiere;
+      c.rgb = mix(c.rgb, propre, detache);
+      c.rgb = mix(c.rgb, uCouleurBouton * c.a, vT);
+      float d = boite(vBouton, uBouton.zw * 0.5, uBouton.w * 0.5);
+      opacite *= mix(1.0, 1.0 - smoothstep(-0.002, 0.004, d), vT);
+      opacite *= 1.0 - smoothstep(0.96, 1.0, uF);
     }
-    float opacite = 1.0 - vT;
-    // ~25 % s'éteignent plus vite, en scintillant (seulement une fois détachés)
-    if (vScint > 0.5 && vT > 0.0) opacite *= mix(1.0, step(0.35, fract(vT * 9.0 + vGraine * 5.0)), smoothstep(0.0, 0.08, vT)) * (1.0 - vT);
     c *= opacite;
     if (c.a < 0.002) discard;
     fragColor = c;
@@ -228,6 +333,110 @@ export const haloFragment = /* glsl */ `
     vec2 bord = min(vUv, 1.0 - vUv);
     float a = exp(-d * 12.0) * smoothstep(0.0, 0.18, min(bord.x, bord.y)) * uForce;
     fragColor = vec4(uCouleur * a, a * 0.6);
+  }
+`;
+
+// Flaque de lumière au sol, sous le site éclairé.
+export const flaqueFragment = /* glsl */ `
+  precision highp float;
+  in vec2 vUv;
+  in vec3 vMonde;
+  in vec3 vNormale;
+  uniform float uForce;
+  uniform vec3 uCouleur;
+  out vec4 fragColor;
+  void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+    float a = exp(-dot(p, p) * 3.2) * uForce;
+    fragColor = vec4(uCouleur * a, a * 0.5);
+  }
+`;
+
+// Poussière dans les faisceaux + quelques formes de l'accueil qui flottent (une seule passe de points).
+export const poussiereVertex = /* glsl */ `
+  precision highp float;
+  in vec3 position;
+  in vec4 aGraine;
+  in float aType;     // 0 poussière, 1 rond, 2 carré, 3 triangle
+  in vec3 aCouleur;
+  uniform mat4 viewMatrix;
+  uniform mat4 projectionMatrix;
+  uniform float uTemps;
+  uniform float uEchellePx;
+  uniform vec3 uBoiteMin;
+  uniform vec3 uBoiteMax;
+  uniform vec3 uSpotPos[4];
+  uniform vec3 uSpotDir[4];
+  uniform float uSpotI[4];
+  uniform vec2 uSpotCone;
+  out float vEclat;
+  out float vType;
+  out vec3 vCouleur;
+  out float vAngle;
+  void main() {
+    vec3 p = position;
+    float t = uTemps;
+    float lent = aType < 0.5 ? 1.0 : 0.6;
+    p += vec3(sin(t * 0.13 * lent + aGraine.x * 6.2832) * 0.18,
+              t * 0.025 * lent * (0.4 + aGraine.y),
+              cos(t * 0.11 * lent + aGraine.z * 6.2832) * 0.18);
+    vec3 taille = uBoiteMax - uBoiteMin;
+    p = uBoiteMin + mod(p - uBoiteMin, taille);
+    float e = 0.0;
+    for (int i = 0; i < 4; i++) {
+      vec3 v = p - uSpotPos[i];
+      float d = length(v);
+      e += uSpotI[i] * smoothstep(uSpotCone.x, uSpotCone.y, dot(v / d, uSpotDir[i])) / (1.0 + 0.05 * d * d);
+    }
+    vEclat = e;
+    vType = aType;
+    vCouleur = aCouleur;
+    vAngle = aGraine.w * 6.2832 + t * (aGraine.x - 0.5) * 0.8;
+    vec4 vue = viewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * vue;
+    float px = aType < 0.5 ? mix(2.5, 6.0, aGraine.w) : mix(14.0, 22.0, aGraine.w);
+    gl_PointSize = px * uEchellePx / max(-vue.z, 0.4);
+  }
+`;
+
+export const poussiereFragment = /* glsl */ `
+  precision highp float;
+  in float vEclat;
+  in float vType;
+  in vec3 vCouleur;
+  in float vAngle;
+  uniform vec3 uSpotCouleur;
+  uniform float uPresence;
+  uniform float uOpaciteFormes;
+  out vec4 fragColor;
+  float triangle(vec2 p, float r) {
+    const float k = 1.7320508;
+    p.x = abs(p.x) - r;
+    p.y = p.y + r / k;
+    if (p.x + k * p.y > 0.0) p = vec2(p.x - k * p.y, -k * p.x - p.y) / 2.0;
+    p.x -= clamp(p.x, -2.0 * r, 0.0);
+    return -length(p) * sign(p.y);
+  }
+  void main() {
+    vec2 q = gl_PointCoord * 2.0 - 1.0;
+    float a;
+    vec3 c;
+    if (vType < 0.5) {
+      a = smoothstep(1.0, 0.0, length(q)) * min(vEclat, 1.2) * 0.9;
+      c = uSpotCouleur;
+    } else {
+      float cs = cos(vAngle), sn = sin(vAngle);
+      q = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y);
+      float d;
+      if (vType < 1.5) d = length(q) - 0.62;
+      else if (vType < 2.5) { vec2 b = abs(q) - vec2(0.52); d = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0); }
+      else d = triangle(q, 0.62);
+      a = clamp(0.5 - d / max(fwidth(d), 1e-3), 0.0, 1.0) * uOpaciteFormes * (0.35 + 0.65 * min(vEclat, 1.0));
+      c = vCouleur;
+    }
+    a *= uPresence;
+    if (a < 0.003) discard;
+    fragColor = vec4(c * a, a);
   }
 `;
 
@@ -300,6 +509,7 @@ export const seuilFragment = /* glsl */ `
   }
 `;
 
+// Flou séparable (couleur et alpha : sert au bloom et au reflet du sol).
 export const flouFragment = /* glsl */ `
   precision highp float;
   in vec2 vUv;
@@ -307,12 +517,12 @@ export const flouFragment = /* glsl */ `
   uniform vec2 uPas;
   out vec4 fragColor;
   void main() {
-    vec3 c = texture(uSource, vUv).rgb * 0.227027;
-    c += texture(uSource, vUv + uPas * 1.3846153).rgb * 0.3162162;
-    c += texture(uSource, vUv - uPas * 1.3846153).rgb * 0.3162162;
-    c += texture(uSource, vUv + uPas * 3.2307692).rgb * 0.0702703;
-    c += texture(uSource, vUv - uPas * 3.2307692).rgb * 0.0702703;
-    fragColor = vec4(c, 1.0);
+    vec4 c = texture(uSource, vUv) * 0.227027;
+    c += texture(uSource, vUv + uPas * 1.3846153) * 0.3162162;
+    c += texture(uSource, vUv - uPas * 1.3846153) * 0.3162162;
+    c += texture(uSource, vUv + uPas * 3.2307692) * 0.0702703;
+    c += texture(uSource, vUv - uPas * 3.2307692) * 0.0702703;
+    fragColor = c;
   }
 `;
 
@@ -325,5 +535,16 @@ export const compositionFragment = /* glsl */ `
   void main() {
     vec3 c = texture(uSource, vUv).rgb * uForce;
     fragColor = vec4(c, max(max(c.r, c.g), c.b));
+  }
+`;
+
+// Composition du reflet flouté (alpha prémultiplié).
+export const refletFragment = /* glsl */ `
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uSource;
+  out vec4 fragColor;
+  void main() {
+    fragColor = texture(uSource, vUv);
   }
 `;

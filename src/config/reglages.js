@@ -121,11 +121,11 @@ export const DEFAUTS = {
     // murs : deux écrans, un par mur (§7.1). centre : un écran à la fois, centré, qui avance du fond
     // (alternative du §8 : en portrait, deux écrans muraux se chevauchent ou deviennent des lamelles).
     disposition: { desktop: 'murs', tablette: 'murs', mobile: 'centre' },
-    largeurCentre: 0.86, // disposition centre : largeur de l'écran à p = 0,5, × largeur de la fenêtre
+    largeurCentre: 0.94, // disposition centre : largeur de l'écran à p = 0,5, × largeur de la fenêtre
     fov: { desktop: 60, tablette: 60, mobile: 70 }, // champ de vision vertical, degrés
-    rotationDeg: { desktop: 70, tablette: 70, mobile: 52 }, // murs : écran tourné vers l'axe du couloir
-    ecartMur: { desktop: 0.66, tablette: 0.66, mobile: 0.36 }, // centre de l'écran ↔ axe, × hauteur d'un écran
-    profondeurMilieu: { desktop: 2.2, tablette: 2.2, mobile: 2.4 }, // murs : distance du centre à p = 0,5 (× hauteur d'écran) ; centre : déduite de largeurCentre
+    rotationDeg: { desktop: 62, tablette: 62, mobile: 52 }, // murs : écran tourné vers l'axe du couloir (plus bas = plus de face)
+    ecartMur: { desktop: 0.64, tablette: 0.64, mobile: 0.36 }, // centre de l'écran ↔ axe, × hauteur d'un écran
+    profondeurMilieu: { desktop: 1.95, tablette: 1.95, mobile: 2.4 }, // murs : distance du centre à p = 0,5 (× hauteur d'écran) ; centre : déduite de largeurCentre
     profondeurFond: { desktop: 9, tablette: 9, mobile: 9 }, // distance à p = 0 : petit, près du point de fuite
     virageFin: 0.22, // virage d'entrée sur p ∈ [0, 0,22]
     virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur
@@ -134,6 +134,7 @@ export const DEFAUTS = {
     sortieDebut: 0.8, // désagrégation à partir de p = 0,8 (le côté proche touche alors le bord)
     coins: 0.012, // × largeur
     cadre: 0.016, // × largeur
+    sol: -0.72, // hauteur du sol (le centre des écrans est à 0, leur bas à −0,5)
   },
 
   // §7.5 — les 4 lumières
@@ -156,18 +157,37 @@ export const DEFAUTS = {
     haloEcran: 0.3, // halo autour de l'écran le plus éclairé
     bloom: 0.35, // bloom à mi-résolution (desktop) ; 0 = coupé
     bloomSeuil: 0.85, // seuil de luminosité du bloom
+    teinteSite: 0.35, // la lumière prend la couleur du site éclairé (idée 11)
   },
 
-  // §7.6 — désagrégation en minuscules carrés
+  // §7.6 — désagrégation en minuscules carrés, qui s'envolent comme des braises
   desagregation: {
     grille: { desktop: [48, 30], tablette: [48, 30], mobile: [32, 20] },
-    exterieurMin: 80, // px équivalents
-    exterieurMax: 600,
-    vertical: 150, // ± px
-    versCamera: 260,
-    rotationDeg: 90, // ±
-    echelleFin: 0.5,
-    partScintille: 0.25, // s'éteignent plus vite
+    sortieMin: 0.15, // vers l'extérieur de l'écran (unités du monde, en fin de course)
+    sortieMax: 1.1,
+    versCamera: 0.9, // vers nous
+    montee: 0.45, // ils montent doucement en s'envolant
+    rotationDeg: 120, // ± en tournant sur eux-mêmes
+    echelleFin: 0.4,
+    partScintille: 0.25, // s'éteignent plus vite, en scintillant
+  },
+
+  // Décor du couloir (idées 12, 13, 15, 16)
+  decor: {
+    reflet: 0.34, // sol réfléchissant (0 = pas de reflet)
+    flaque: 0.22, // flaque de lumière au sol sous le site éclairé
+    poussiere: { desktop: 900, tablette: 700, mobile: 350 }, // grains dans les faisceaux
+    formes: { desktop: 24, tablette: 18, mobile: 10 }, // formes de l'accueil qui flottent (très léger)
+    formesOpacite: 0.25,
+    logoLargeur: 0.62, // « echo » au fond : part de la largeur de l'écran
+    logoRecul: 1.5, // derrière le point d'apparition des écrans
+    logoLumiere: 0.85, // les projecteurs l'éclairent avant le premier écran et après le dernier
+  },
+
+  // Interaction avec les écrans (idées 18 et 19)
+  interaction: {
+    inclinaisonDeg: 6, // l'écran éclairé s'incline vers le curseur au survol
+    zoomDuree: 0.9, // s : l'écran vient en grand au clic, puis repart
   },
 
   rendu: {

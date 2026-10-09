@@ -13,11 +13,17 @@ for (const [nom, vue] of [['desktop', { width: 1440, height: 900 }], ['mobile', 
     const gl = t.renderer.getContext();
     const el = document.getElementById('realisations');
     const cases = el.offsetHeight / innerHeight - 1;
+    // La première image laisse les projecteurs rejoindre leur cible ; la seconde ne fait passer
+    // aucun temps (dt = 0) : seule change la position dans la galerie (poussière, pages qui défilent
+    // et lumières restent identiques).
+    let premiere = true;
     const lire = async (tg) => {
       scrollTo(0, el.offsetTop + (tg / cases) * (el.offsetHeight - innerHeight));
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       window.__echo.etat.galerie.S = tg / cases; // valeur exacte, sans arrondi au pixel de défilement
-      for (let i = 0; i < 120; i++) t.avancer(1 / 60);
+      if (premiere) for (let i = 0; i < 120; i++) t.avancer(1 / 60);
+      else t.avancer(0);
+      premiere = false;
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
       const px = new Uint8Array(w * h * 4);
       gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
