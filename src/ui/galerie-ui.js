@@ -92,78 +92,81 @@ export function initGalerieUI({ galerie, defilement }) {
       return b;
     });
 
-  // --- Serpents dorés de la fin : des plaques des tableaux jusqu'au bouton Réserver -------------------
+  // --- Ruban de la fin (comme lusion.co) : un seul trait épais aux bouts ronds, bleu → violet, qui se
+  // dessine au fil du défilement. Il part de la plaque dorée d'un tableau, fait une grande boucle
+  // derrière la phrase de fin et vient se poser contre le bouton Réserver.
   const NS = 'http://www.w3.org/2000/svg';
-  const serpents = document.createElementNS(NS, 'svg');
-  serpents.classList.add('serpents');
-  serpents.setAttribute('aria-hidden', 'true');
-  serpents.innerHTML =
-    '<defs><linearGradient id="or-serpent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1D98E"/><stop offset="0.5" stop-color="#C9A04E"/><stop offset="1" stop-color="#F3E2A8"/></linearGradient></defs>';
-  const traces = [];
+  const ruban = document.createElementNS(NS, 'svg');
+  ruban.classList.add('ruban');
+  ruban.setAttribute('aria-hidden', 'true');
+  ruban.innerHTML =
+    '<defs><linearGradient id="degrade-ruban" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B5BFF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path class="ruban__trait"/>';
+  const trait = ruban.querySelector('path');
+  const degrade = ruban.querySelector('linearGradient');
   const vueGalerie = document.querySelector('.galerie__vue');
+  const finSection = document.querySelector('.fin');
+  const finTitre = document.querySelector('.fin__titre');
+  let depart = null; // position de la plaque (dans la vue épinglée), relevée une fois
 
-  document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures, serpents);
+  document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures, ruban);
 
-  /** Trait ondulant de A vers B, dessiné jusqu'à t (0 → 1) ; renvoie le chemin et la tête. */
-  function serpent(A, B, t, phase, sens) {
-    const r = reglages.serpents;
-    const n = 64;
-    const dx = B.x - A.x;
-    const dy = B.y - A.y;
-    const longueur = Math.max(1, Math.hypot(dx, dy));
-    const nx = -dy / longueur;
-    const ny = dx / longueur;
-    let d = '';
-    let tete = A;
-    for (let k = 0; k <= n; k++) {
-      const u = (t * k) / n;
-      const e = u * u * (3 - 2 * u);
-      const onde = sens * r.amplitude * Math.sin(Math.PI * 2 * r.ondes * u - phase) * Math.sin(Math.PI * u);
-      const x = A.x + dx * e + nx * onde;
-      const y = A.y + dy * u + ny * onde;
-      d += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-      tete = { x, y };
+  /** Spline de Catmull-Rom (en courbes de Bézier) passant par les points. */
+  function spline(pts) {
+    let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+      const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+      d += `C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
     }
-    return { d, tete };
+    return d;
   }
 
-  let tempsSerpents = 0;
-  function dessinerSerpents(dt) {
+  function dessinerRuban() {
     const g = etat.galerie;
-    const r = reglages.serpents;
-    const ancres = g.F > 0 && g.F < 1 ? galerie.plaques?.() ?? [] : [];
-    const opacite = lisse(0, 0.06, g.F) * (1 - lisse(0.92, 1, g.F));
-    serpents.style.opacity = ancres.length ? opacite.toFixed(3) : '0';
-    if (!ancres.length) return;
-    tempsSerpents += dt;
-    const bouton = boutonFin?.getBoundingClientRect();
-    const B = bouton
-      ? { x: bouton.left + bouton.width / 2, y: bouton.top + 2 }
-      : { x: window.innerWidth / 2, y: window.innerHeight * 1.1 };
-    const t = Math.min(1, g.F / r.fin);
-    // Quand la galerie remonte (fin de l'épinglage), les départs remontent avec elle.
-    const decalage = Math.min(0, vueGalerie?.getBoundingClientRect().top ?? 0);
-    for (const a of ancres) a.y += decalage;
-    while (traces.length < ancres.length) {
-      const gr = document.createElementNS(NS, 'g');
-      gr.innerHTML = '<path class="serpent__lueur"/><path class="serpent__trait"/><circle class="serpent__tete" r="2.4"/>';
-      serpents.append(gr);
-      traces.push(gr);
+    const r = reglages.ruban;
+    if (g.F <= 0 || !boutonFin) {
+      ruban.style.opacity = '0';
+      if (g.F <= 0) depart = null;
+      return;
     }
-    traces.forEach((gr, i) => {
-      const a = ancres[i];
-      gr.style.display = a ? '' : 'none';
-      if (!a) return;
-      // Chaque trait part avec un léger décalage : ils n'arrivent pas tous en même temps.
-      const ti = Math.min(1, Math.max(0, t * 1.08 - i * 0.025));
-      const { d, tete } = serpent(a, B, ti, tempsSerpents * r.vitesse + i * 1.3, i % 2 ? 1 : -1);
-      gr.children[0].setAttribute('d', d);
-      gr.children[1].setAttribute('d', d);
-      gr.children[1].setAttribute('stroke-width', r.epaisseur);
-      gr.children[2].setAttribute('cx', tete.x.toFixed(1));
-      gr.children[2].setAttribute('cy', tete.y.toFixed(1));
-      gr.children[2].style.opacity = ti > 0 && ti < 1 ? '1' : '0';
-    });
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const epaisseur = W < 768 ? r.epaisseurMobile : r.epaisseur;
+    // Départ : la plaque du tableau le plus à gauche (relevée tant qu'elle est visible), sinon le bord gauche.
+    if (!depart) {
+      const plaques = galerie.plaques?.() ?? [];
+      const p = plaques.filter((a) => a.x > -50 && a.x < W + 50).sort((a, b) => a.x - b.x)[0];
+      depart = p ? { x: p.x, y: p.y + 6 } : { x: -epaisseur, y: H * 0.45 };
+    }
+    const haut = Math.min(0, vueGalerie?.getBoundingClientRect().top ?? 0);
+    const f = finSection.getBoundingClientRect();
+    const t = finTitre.getBoundingClientRect();
+    const b = boutonFin.getBoundingClientRect();
+    const pts = [
+      { x: depart.x, y: depart.y + haut },
+      { x: W * 0.05, y: f.top - H * 0.12 },
+      { x: W * 0.4, y: t.top - H * 0.06 },
+      { x: W * 0.93, y: t.top + t.height * 0.55 },
+      { x: W * 0.62, y: b.bottom + Math.min(90, H * 0.1) },
+      { x: b.left - epaisseur * 1.2, y: b.top + b.height / 2 + 14 },
+      { x: b.left - epaisseur * 0.35, y: b.top + b.height / 2 },
+    ];
+    trait.setAttribute('d', spline(pts));
+    trait.setAttribute('stroke-width', epaisseur);
+    degrade.setAttribute('x1', pts[0].x);
+    degrade.setAttribute('y1', pts[0].y);
+    degrade.setAttribute('x2', pts[pts.length - 1].x);
+    degrade.setAttribute('y2', pts[pts.length - 1].y);
+    const L = trait.getTotalLength();
+    const avance = Math.min(1, g.F / r.fin);
+    const e = 1 - (1 - avance) ** 1.6;
+    trait.style.strokeDasharray = `${L} ${L}`;
+    trait.style.strokeDashoffset = `${(L * (1 - e)).toFixed(1)}`;
+    ruban.style.opacity = '1';
   }
 
   // Liste accessible de la galerie : chaque entrée ouvre le projet (visible au clavier).
@@ -305,7 +308,7 @@ export function initGalerieUI({ galerie, defilement }) {
       etiquette.style.transform = `translate3d(${pointeur.x + 18}px, ${pointeur.y + 18}px, 0)`;
     }
 
-    dessinerSerpents(gsap.ticker.deltaRatio() / 60);
+    dessinerRuban();
 
     // Bouton de fin : il apparaît quand les carrés de l'écran final l'ont formé (#24)
     if (boutonFin) boutonFin.style.setProperty('--apparition', lisse(0.88, 1, g.F).toFixed(3));
