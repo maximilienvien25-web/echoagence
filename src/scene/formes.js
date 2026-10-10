@@ -5,7 +5,9 @@
 //   posée   → elle flotte, le curseur l'attire (de loin : la pile s'étire vers lui) ;
 //   tombe   → la zone noire l'a touchée (ou le curseur l'y a tirée) : la gravité la prend, jusqu'au bout ;
 //   sortie  → passée sous l'écran, plus dessinée ;
-//   revient → la zone noire est redescendue sous sa place : elle retombe du haut et s'y repose.
+//   revient → la zone noire est redescendue sous sa place : elle retombe du haut et s'y repose ;
+//   pluie   → à l'arrivée, une partie de la pile (la couche du dessus) tombe du haut de l'écran, touche la
+//             pente de la pile (en bas ou sur les côtés), rebondit selon cette pente, puis se pose à sa place.
 import {
   BufferAttribute,
   DoubleSide,
@@ -21,7 +23,7 @@ import { parPalier } from '../config/reglages.js';
 import { bruit2 } from '../lib/bruit.js';
 import { hasard } from '../lib/hasard.js';
 import { pointeur } from '../lib/pointeur.js';
-import { genererPile } from './pile.js';
+import { genererPile, profils } from './pile.js';
 
 const vertexShader = /* glsl */ `
   precision highp float;
@@ -112,6 +114,7 @@ const POSEE = 0;
 const TOMBE = 1;
 const SORTIE = 2;
 const REVIENT = 3;
+const PLUIE = 4;
 
 /**
  * zoneNoire() : position (px, dans la fenêtre) du haut de la section sombre qui monte par le bas.
@@ -151,7 +154,10 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
   let flotte, tPose, rebondi; // flottement (0 → 1 après un retour)
   let excT0, excDuree, excPart, excCourbe, excTour; // allers-retours vers le curseur
   let enExcursion; // 1 pendant un aller-retour
-  let statut; // POSEE | TOMBE | SORTIE | REVIENT
+  let statut; // POSEE | TOMBE | SORTIE | REVIENT | PLUIE
+  let plX, plY, plVX, plVY, plR, plW, plDepart, plImpact, plPose, plSX, plSY, plDecal; // pluie d'arrivée
+  let profil = null;
+  let pluieFaite = false; // une seule pluie, à la première arrivée
 
   let premiere = true; // première image : ce que la zone noire couvre déjà est simplement absent
   let tPret = -1;
@@ -163,6 +169,7 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
     [affX, affY, affR, affA, vitX, vitY, attX, attY, attVX, attVY] = Array.from({ length: 10 }, f32);
     [chX, chY, chVX, chVY, chR, chW, depart, hauteurChute, flotte, tPose, rebondi] = Array.from({ length: 11 }, f32);
     [excT0, excDuree, excPart, excCourbe, excTour] = Array.from({ length: 5 }, f32);
+    [plX, plY, plVX, plVY, plR, plW, plDepart, plImpact, plPose, plSX, plSY, plDecal] = Array.from({ length: 12 }, f32);
     enExcursion = new Uint8Array(n);
     statut = new Uint8Array(n);
     flotte.fill(1);
@@ -257,6 +264,128 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
     mesh.frustumCulled = false;
     scene.add(mesh);
     premiere = true; // après un redimensionnement, pas de chute en masse : on repart propre
+    profil = profils({ W, H, Hh, pile: reglages.pile });
+    if (!pluieFaite && !etat.reduit && !etat.immobile && reglages.pluie.part > 0) preparerPluie();
+    pluieFaite = true;
+  }
+
+  // --- Pluie d'arrivée -----------------------------------------------------------------------
+  // Seules 60 % des formes sont là à l'arrivée ; les autres (la couche du dessus de chaque pile)
+  // tombent en pluie. Chacune a sa propre « colline » : la surface de la pile de départ, décalée pour
+  // passer par sa place ; elle y tombe, rebondit selon la pente, puis se pose.
+  function preparerPluie() {
+    const pl = reglages.pluie;
+    for (const zone of [0, 1, 2]) {
+      const ids = [];
+      for (let i = 0; i < n; i++) if (formes[i].zone === zone) ids.push(i);
+      ids.sort((a, b) => formes[a].couche - formes[b].couche);
+      const seuilIndex = Math.floor(ids.length * (1 - pl.part));
+      const seuil = ids.length ? formes[ids[Math.min(seuilIndex, ids.length - 1)]].couche : 1;
+      for (let k = seuilIndex; k < ids.length; k++) {
+        const i = ids[k];
+        const f = formes[i];
+        statut[i] = PLUIE;
+        affA[i] = 0;
+        // Décalage de la colline propre à cette forme (≥ 0) : elle tombe pile sur sa place.
+        if (zone === 2) plDecal[i] = H - profil.hmax(f.x) * seuil - f.y;
+        else plDecal[i] = (zone === 0 ? f.x : W - f.x) - profil.dmax(f.y) * seuil;
+        plDecal[i] = Math.max(0, plDecal[i]);
+        plX[i] = zone === 2 ? f.x + (Math.random() * 2 - 1) * 6 : f.x + (zone === 0 ? 1 : -1) * Math.random() * 4;
+        plY[i] = -f.taille - Math.random() * H * 0.12;
+        plVX[i] = 0;
+        plVY[i] = Math.random() * 60;
+        plR[i] = f.rotation;
+        plW[i] = (Math.random() * 2 - 1) * 2;
+        // Départs étalés : une petite pluie, plus dense au début.
+        plDepart[i] = pl.delai + pl.duree * Math.random() ** 1.35;
+        plImpact[i] = -1;
+        plPose[i] = -1;
+      }
+      formes.seuils ??= [];
+      formes.seuils[zone] = seuil;
+    }
+  }
+
+  /** Distance signée à la colline de la forme i (> 0 : en l'air) et normale sortante. */
+  function colline(i, x, y) {
+    const f = formes[i];
+    const seuil = formes.seuils[f.zone];
+    const h = 2;
+    if (f.zone === 2) {
+      const s = (xx) => H - profil.hmax(xx) * seuil - plDecal[i];
+      const pente = (s(x + h) - s(x - h)) / (2 * h);
+      const g = Math.hypot(pente, 1);
+      return [(s(x) - y) / g, pente / g, -1 / g];
+    }
+    const sens = f.zone === 0 ? 1 : -1;
+    const s = (yy) => profil.dmax(yy) * seuil + plDecal[i];
+    const pente = (s(y + h) - s(y - h)) / (2 * h);
+    const g = Math.hypot(1, pente);
+    const dx = f.zone === 0 ? x - s(y) : W - s(y) - x;
+    return [dx / g, sens / g, -pente / g];
+  }
+
+  function pleuvoir(i, dt) {
+    const pl = reglages.pluie;
+    const f = formes[i];
+    const t = temps - (tPret < 0 ? temps : tPret);
+    if (t < plDepart[i]) {
+      affA[i] = 0;
+      return;
+    }
+    // Posée : elle glisse en douceur à sa place exacte, puis reprend la vie de la pile.
+    if (plPose[i] >= 0) {
+      const u = Math.min(1, (temps - plPose[i]) / pl.stabilisation);
+      const e = u * u * (3 - 2 * u);
+      affX[i] = plSX[i] + (f.x - plSX[i]) * e;
+      affY[i] = plSY[i] + (f.y - plSY[i]) * e;
+      affR[i] = plR[i] + (f.rotation - plR[i]) * e;
+      affA[i] = 1;
+      if (u >= 1) {
+        statut[i] = POSEE;
+        flotte[i] = 0;
+        tPose[i] = temps;
+      }
+      return;
+    }
+    const g = pl.gravite * H;
+    const vMax = pl.vitesseMax * (H / 900);
+    const pas = Math.max(1, Math.ceil(dt / (1 / 120)));
+    const hdt = dt / pas;
+    for (let s = 0; s < pas; s++) {
+      plVY[i] = Math.min(plVY[i] + g * hdt, vMax);
+      plX[i] += plVX[i] * hdt;
+      plY[i] += plVY[i] * hdt;
+      plR[i] += plW[i] * hdt;
+      const [d, nx, ny] = colline(i, plX[i], plY[i]);
+      if (d < 0) {
+        // Contact : on la ressort de la colline, rebond selon la pente, frottement le long de la pente.
+        plX[i] -= nx * d;
+        plY[i] -= ny * d;
+        const vn = plVX[i] * nx + plVY[i] * ny;
+        if (vn < 0) {
+          const tx = plVX[i] - vn * nx;
+          const ty = plVY[i] - vn * ny;
+          plVX[i] = tx * pl.frottement - vn * pl.restitution * nx;
+          plVY[i] = ty * pl.frottement - vn * pl.restitution * ny;
+          plW[i] = plW[i] * 0.5 + ((tx * -ny + ty * nx) / Math.max(f.taille, 1)) * 0.6;
+          if (plImpact[i] < 0) plImpact[i] = temps;
+        }
+      }
+    }
+    affX[i] = plX[i];
+    affY[i] = plY[i];
+    affR[i] = plR[i];
+    affA[i] = 1;
+    // Elle ne rebondit presque plus (ou c'est assez long) : elle se pose.
+    if (plImpact[i] >= 0) {
+      const lent = Math.hypot(plVX[i], plVY[i]) < pl.vitesseRepos * (H / 900);
+      if ((lent && temps - plImpact[i] > 0.15) || temps - plImpact[i] > pl.dureeMaxSol) {
+        plPose[i] = temps;
+        plSX[i] = plX[i];
+        plSY[i] = plY[i];
+      }
+    }
   }
 
   // --- Posée : flottement + attraction + tirage par la zone noire --------------------------
@@ -461,6 +590,15 @@ export function creerFormes({ reglages, etat, bus, zoneNoire }) {
             flotte[i] = 1;
             affA[i] = 1;
           } else lancerRetour(i);
+        }
+      } else if (st === PLUIE) {
+        pleuvoir(i, dt);
+        // La zone noire arrive pendant la pluie : la forme tombe avec les autres (ou ne tombe jamais).
+        if (zoneVisible && haut < H * 0.9 && affA[i] === 0) statut[i] = SORTIE;
+        else if (zoneVisible && affA[i] > 0 && affY[i] + f.taille / 2 >= haut) {
+          chVX[i] = plVX[i];
+          chVY[i] = plVY[i];
+          lancerChute(i, 0, true);
         }
       } else if (st === REVIENT) {
         revenir(i, dt);

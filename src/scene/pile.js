@@ -5,6 +5,17 @@ import { hexVersRgb } from '../lib/couleur.js';
 
 export const TYPES = { rond: 0, carre: 1, triangle: 2 };
 
+/** Profils de la pile : profondeur max d'une pile latérale à la hauteur y, hauteur max de la pile du bas en x. */
+export function profils({ W, H, Hh, pile: p }) {
+  return {
+    dmax: (y) => {
+      const t = Math.min(1, Math.max(0, (y - Hh) / (H - Hh)));
+      return p.profondeurHaut * W + p.profondeurBas * W * t ** p.profondeurExpo;
+    },
+    hmax: (x) => p.hauteurCentre * H + p.hauteurMurs * H * Math.min(1, Math.abs(x - W / 2) / (W / 2)) ** p.hauteurExpo,
+  };
+}
+
 export function genererPile({ W, H, Hh, nombre, formes: f, pile: p, couleurs }) {
   const r = hasard(f.graine);
   const palette = couleurs.palette.map(hexVersRgb);
@@ -24,7 +35,11 @@ export function genererPile({ W, H, Hh, nombre, formes: f, pile: p, couleurs }) 
 
     let x;
     let y;
+    let zone; // 0 : pile de gauche, 1 : de droite, 2 : du bas
+    let couche; // 0 au fond de la pile → 1 à sa surface
     if (i < nLaterales) {
+      zone = i % 2;
+      couche = v ** p.serrageParoi;
       // Piles latérales : plus de formes en bas, serrées contre la paroi.
       y = Hh + (H - Hh) * u ** p.expoHauteur;
       const t = (y - Hh) / (H - Hh);
@@ -33,6 +48,8 @@ export function genererPile({ W, H, Hh, nombre, formes: f, pile: p, couleurs }) 
       x = i % 2 === 0 ? d : W - d;
     } else {
       // Pile du bas en U : plus haute près des murs.
+      zone = 2;
+      couche = v ** p.serrageSol;
       x = W * u;
       const hmax = p.hauteurCentre * H + p.hauteurMurs * H * (Math.abs(x - W / 2) / (W / 2)) ** p.hauteurExpo;
       y = H - hmax * v ** p.serrageSol;
@@ -43,7 +60,7 @@ export function genererPile({ W, H, Hh, nombre, formes: f, pile: p, couleurs }) 
     x = Math.min(W - demi, Math.max(demi, x));
     y = Math.min(H - demi, Math.max(Hh + demi, y));
 
-    liste.push({ x, y, taille, type, contour, rotation, couleur, flottement, hauteur: (y - Hh) / (H - Hh) });
+    liste.push({ x, y, taille, type, contour, rotation, couleur, flottement, zone, couche, hauteur: (y - Hh) / (H - Hh) });
   }
   return liste;
 }

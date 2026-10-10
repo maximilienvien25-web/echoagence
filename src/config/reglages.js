@@ -50,6 +50,21 @@ export const DEFAUTS = {
     serrageSol: 1.5, // y = H − hmax·v^1.5
   },
 
+  // Arrivée : seules 60 % des formes sont là ; les autres tombent en petite pluie sur la pile,
+  // rebondissent sur sa pente (gravité, rebond, frottement) et se posent à leur place.
+  pluie: {
+    part: 0.4, // part des formes qui tombent (la couche du dessus de chaque pile)
+    delai: 0.35, // s avant les premières gouttes
+    duree: 3.2, // s sur lesquelles les départs s'étalent (plus serrés au début)
+    gravite: 2.4, // × hauteur d'écran par s²
+    vitesseMax: 1100, // px/s (pour 900 px de haut) : la résistance de l'air
+    restitution: 0.38, // rebond (0 : aucun, 1 : parfait)
+    frottement: 0.78, // vitesse gardée le long de la pente à chaque contact
+    vitesseRepos: 70, // px/s : en dessous, elle se pose
+    dureeMaxSol: 0.9, // s après le premier contact, au plus
+    stabilisation: 0.35, // s pour glisser à sa place exacte
+  },
+
   // §3 — flottement (plus vivant que « à peine » : demande du 9 octobre)
   flottement: {
     amplitudeMin: 3, // px
