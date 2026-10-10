@@ -37,6 +37,7 @@ Ce qui a changé pour que ça fasse moins « image générée » :
 - [ ] Écrans plus tournés vers le centre (46° au lieu de 62°) : ils prennent plus de place.
 - [ ] Projecteurs : quand le site regardé est sur un mur, ceux de ce côté s'éteignent et ceux d'en face l'éclairent
   (`lumieres.extinctionCote`).
+- [ ] Le site qui se défait part aussi sur le côté (`galerie.sortieLaterale`), s'assombrit et s'efface plus vite : on regarde le site suivant, pas les confettis.
 - [ ] Carrés de la désagrégation plus petits (grille 80 × 50) et moins étalés ; confettis qui restent : ~1 %, plus petits.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.
 - [ ] **Désagrégation au passage d'une zone** (demande du 10 octobre) : après le milieu, l'écran ne s'arrête plus,

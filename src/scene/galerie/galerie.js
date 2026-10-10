@@ -305,6 +305,7 @@ export function creerGalerie({ reglages, etat }) {
             uZone: { value: 1 },
             uPente: { value: 0 },
             uPoseX: { value: 0 },
+            uLateral: { value: 0 },
             uRotY: { value: 0 },
             uReste: { value: 0 },
             uDureeReste: { value: 1 },
@@ -460,7 +461,7 @@ export function creerGalerie({ reglages, etat }) {
     const { desagregation: dz } = reglages;
     const zone = parPalier(dz.zone, etat.palier);
     const pente = parPalier(dz.pente, etat.palier);
-    const apres = pose(P, 0.95, cote);
+    const apres = pose(P, 0.5, cote); // après le virage, avant la sortie latérale
     const coins = [-1, 1].flatMap((sx) => [-0.5, 0.5].map((y) => passage((sx * LARGEUR) / 2, y, apres.rotY, zone, pente)));
     const debut = Math.min(...coins);
     const fin = Math.max(...coins);
@@ -492,6 +493,7 @@ export function creerGalerie({ reglages, etat }) {
       cu.uZone.value = bornes.zone;
       cu.uPente.value = bornes.pente;
       cu.uPoseX.value = bornes.apres.x;
+      cu.uLateral.value = P.lateral;
       cu.uRotY.value = bornes.apres.rotY;
       cu.uReste.value = dz.reste;
       cu.uDureeReste.value = dz.dureeReste;

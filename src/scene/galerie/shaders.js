@@ -206,7 +206,8 @@ export const carresVertex = /* glsl */ `
   uniform float uVitesse;
   uniform float uZone;    // distance de la zone de désagrégation (plan z = −uZone)
   uniform float uPente;   // inclinaison de la zone (le haut de l'écran la traverse plus tôt)
-  uniform float uPoseX;   // pose de l'écran après le virage : x du centre et rotation autour de y
+  uniform float uPoseX;   // pose de l'écran après le virage (à p = 0,5) : x du centre et rotation autour de y
+  uniform float uLateral; // après le milieu, l'écran part aussi sur le côté : + uLateral·(p − 0,5)²
   uniform float uRotY;
   uniform float uReste;   // part des carrés qui restent à flotter
   uniform float uDureeReste; // leur durée de vie, en unités de p
@@ -255,7 +256,7 @@ export const carresVertex = /* glsl */ `
       float D = uZone + zOff + uPente * centre.y; // distance du centre de l'écran quand le carré est sur la zone (zone inclinée : le haut d'abord)
       float pd = D > 0.12 ? 0.5 + (uDMilieu - D) / uVitesse : 99.0;
       float reste = step(r2.z, uReste);         // quelques-uns restent à flotter dans l'air
-      float duree = reste > 0.5 ? uDureeReste : 0.22;
+      float duree = reste > 0.5 ? uDureeReste : 0.15;
       float t = clamp((uP - pd - r.x * 0.012) / duree, 0.0, 1.0);
       vT = t;
       vScint = reste;
@@ -265,7 +266,8 @@ export const carresVertex = /* glsl */ `
         vNormale = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0));
       } else {
         mat3 Ry = mat3(cR, 0.0, -sR, 0.0, 1.0, 0.0, sR, 0.0, cR);
-        vec3 depart = vec3(uPoseX, 0.0, -D) + Ry * centre;
+        float ecartEnPlus = uLateral * pow(max(pd - 0.5, 0.0), 2.0); // il glissait aussi vers son mur
+        vec3 depart = vec3(uPoseX + uCote * ecartEnPlus, 0.0, -D) + Ry * centre;
         vec3 axe = normalize(r2.xyz * 2.0 - 1.0 + vec3(1e-3));
         float e = t * t;
         float monte = 1.0 - (1.0 - t) * (1.0 - t);
@@ -342,7 +344,7 @@ export const carresFragment = /* glsl */ `
     float opacite = 1.0;
     if (uMode < 0.5) {
       // En s'envolant, le carré garde sa couleur (mate, sans lueur) et s'efface.
-      c.rgb = mix(c.rgb, base * c.a * uLumiere, detache);
+      c.rgb = mix(c.rgb, base * c.a * uLumiere, detache) * (1.0 - 0.5 * smoothstep(0.0, 0.6, vT) * (1.0 - vScint));
       opacite = vScint > 0.5 ? 0.9 * (1.0 - smoothstep(0.75, 1.0, vT)) : 1.0 - smoothstep(0.4, 1.0, vT);
     } else {
       // Formation : couleur du bouton, forme de pilule, puis le vrai bouton HTML prend le relais.

@@ -49,7 +49,8 @@ export function parametres(reglages, palier, aspect) {
   const b = 4 * (s1 - s0) - pente;
   const c = 2 * pente - 4 * (s1 - s0);
 
-  return { fov, tanV, tanH, rotation, ecartMur, dFond, dMilieu, dBord, dSortie, vitesse, centre, courbe: [s0, b, c], g };
+  const lateral = parPalier(g.sortieLaterale, palier);
+  return { fov, tanV, tanH, rotation, ecartMur, dFond, dMilieu, dBord, dSortie, vitesse, lateral, centre, courbe: [s0, b, c], g };
 }
 
 /** Distance du centre de l'écran à la caméra pour une progression p. */
@@ -78,6 +79,8 @@ export function pose(P, p, cote) {
     ecart = P.ecartMur * (g.virageEcart + (1 - g.virageEcart) * u);
     angle = g.virageRotationDeg * DEG + (P.rotation - g.virageRotationDeg * DEG) * u;
   }
+  // Après le milieu, il part aussi sur le côté (vers son mur) : il libère le centre pour le site suivant.
+  ecart += sortieLaterale(P, p);
   const lumiere = borner(p / g.eclaircissementFin);
   return {
     x: cote * ecart,
@@ -86,6 +89,11 @@ export function pose(P, p, cote) {
     rotY: -cote * angle,
     lumiere: lumiere * lumiere * (3 - 2 * lumiere),
   };
+}
+
+/** Écart latéral ajouté après le milieu : sortieLaterale · (p − 0,5)². */
+export function sortieLaterale(P, p) {
+  return P.lateral * Math.max(0, p - 0.5) ** 2;
 }
 
 /** Intensité des lumières sur un écran : 0,15 + 0,85·exp(−((p − 0,5) / 0,26)²). */

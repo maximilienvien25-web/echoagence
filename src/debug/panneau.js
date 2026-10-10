@@ -80,6 +80,7 @@ const BORNES = [
   [/^decor\.vitesseLettres$/, 0, 6, 0.05],
   [/^desagregation\.pente\./, -2, 2, 0.01],
   [/^galerie\.profondeurSortie\./, 0.12, 3, 0.01],
+  [/^galerie\.sortieLaterale\./, 0, 10, 0.05],
   [/^desagregation\./, 0, 1, 0.01],
   [/^galerie\.sol$/, -2, -0.5, 0.01],
   [/^decor\.(poussiere|formes)\./, 0, 3000, 10],

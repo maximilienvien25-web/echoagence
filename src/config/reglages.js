@@ -131,7 +131,8 @@ export const DEFAUTS = {
     virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur
     virageRotationDeg: 12, // presque face à nous au départ
     eclaircissementFin: 0.12, // luminosité de 0 à 1 sur p ∈ [0, 0,12]
-    profondeurSortie: { desktop: 0.55, tablette: 0.55, mobile: 1.2 }, // après le milieu, l'écran glisse vers nous : distance à p = 1
+    profondeurSortie: { desktop: 0.55, tablette: 0.55, mobile: 1.7 }, // après le milieu, l'écran glisse vers nous : distance à p = 1
+    sortieLaterale: { desktop: 3.2, tablette: 3.2, mobile: 9 }, // après le milieu, il part aussi sur le côté : + valeur·(p − 0,5)²
     sortieDebut: 0.62, // écran final : ses carrés partent former le bouton à partir de ce p
     coins: 0.012, // × largeur
     cadre: 0.016, // × largeur
