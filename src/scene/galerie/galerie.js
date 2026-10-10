@@ -127,6 +127,7 @@ export function creerGalerie({ reglages, etat }) {
   const uniformesEcran = () => ({
     ...communs,
     ...sol,
+    uOpacite: { value: 1 },
     uTexture: { value: null },
     uLumiere: { value: 0 },
     uReflet: { value: 0 },
@@ -300,6 +301,7 @@ export function creerGalerie({ reglages, etat }) {
           {
             ...communs,
             uTexture: { value: null },
+            uOpacite: { value: 1 },
             uLumiere: { value: 1 },
             uReflet: { value: 0 },
             uDefil: { value: 0 },
@@ -513,7 +515,7 @@ export function creerGalerie({ reglages, etat }) {
     const z = q0.z + (cible.z - q0.z) * k;
     const rotY = q0.rotY + (cible.rotY - q0.rotY) * k;
     const s = 1 + (cible.echelle - 1) * k;
-    const lumiere = (1 + (cible.lumiere - 1) * k) * (1 - sortie / 0.6);
+    const lumiere = 1 + (cible.lumiere - 1) * k;
     e.mesh.visible = true;
     e.mesh.position.set(x, y, z);
     e.mesh.rotation.set(0, rotY, 0);
@@ -523,12 +525,13 @@ export function creerGalerie({ reglages, etat }) {
     if (um.uAmbiance === communs.uAmbiance) um.uAmbiance = { value: l.ambiance };
     um.uAmbiance.value = l.ambiance + (cible.propre - l.ambiance) * k;
     um.uLumiere.value = lumiere;
+    um.uOpacite.value = 1 - lisse(0, 0.6, sortie);
     um.uReflet.value = 0.5;
     um.uDefil.value = defil;
     um.uFenetre.value = e.fenetre;
     // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
     e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - k);
-    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) : 0;
+    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
     e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;
@@ -659,6 +662,7 @@ export function creerGalerie({ reglages, etat }) {
       e.halo.visible = false;
       e.mesh.scale.set(1, 1, 1);
       e.doree.material.uniforms.uLumiere.value = 0;
+      e.mesh.material.uniforms.uOpacite.value = 1;
       if (e.mesh.material.uniforms.uAmbiance !== communs.uAmbiance) e.mesh.material.uniforms.uAmbiance = communs.uAmbiance;
       // Après le milieu, au lieu de se désagréger (galerie.apresPassage) : mur, miniature ou orbite
       if (g.apresPassage !== 'desagregation' && !e.site.final && p > 0.5) {

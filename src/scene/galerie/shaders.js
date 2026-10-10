@@ -4,6 +4,7 @@
 export const ECRAN_GLSL = /* glsl */ `
   uniform sampler2D uTexture;
   uniform float uLumiere;   // apparition (sortie de l'ombre), 0 → 1
+  uniform float uOpacite;   // effacement (tableaux du mur à la fin de la galerie)
   uniform float uAmbiance;
   uniform float uGain;
   uniform float uReflet;    // position du reflet qui glisse
@@ -70,6 +71,7 @@ export const ECRAN_GLSL = /* glsl */ `
     c += uSpotTeinte * lisere * (0.12 + 0.7 * eclat);
 
     c *= uLumiere;
+    alpha *= uOpacite;
     base *= alpha;
     return vec4(c * alpha, alpha);
   }
