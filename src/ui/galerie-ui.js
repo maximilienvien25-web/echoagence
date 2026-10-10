@@ -11,6 +11,7 @@ import { reglages } from '../config/reglages.js';
 import { etat } from '../etat.js';
 import { pointeur } from '../lib/pointeur.js';
 import { pointeurFin } from '../lib/ecran.js';
+import { creerTraits } from './traits.js';
 import './galerie-ui.css';
 
 const lisse = (a, b, v) => {
@@ -92,82 +93,10 @@ export function initGalerieUI({ galerie, defilement }) {
       return b;
     });
 
-  // --- Ruban de la fin (comme lusion.co) : un seul trait épais aux bouts ronds, bleu → violet, qui se
-  // dessine au fil du défilement. Il part de la plaque dorée d'un tableau, fait une grande boucle
-  // derrière la phrase de fin et vient se poser contre le bouton Réserver.
-  const NS = 'http://www.w3.org/2000/svg';
-  const ruban = document.createElementNS(NS, 'svg');
-  ruban.classList.add('ruban');
-  ruban.setAttribute('aria-hidden', 'true');
-  ruban.innerHTML =
-    '<defs><linearGradient id="degrade-ruban" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B5BFF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path class="ruban__trait"/>';
-  const trait = ruban.querySelector('path');
-  const degrade = ruban.querySelector('linearGradient');
-  const vueGalerie = document.querySelector('.galerie__vue');
-  const finSection = document.querySelector('.fin');
-  const finTitre = document.querySelector('.fin__titre');
-  let depart = null; // position de la plaque (dans la vue épinglée), relevée une fois
+  document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures);
 
-  document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures, ruban);
-
-  /** Spline de Catmull-Rom (en courbes de Bézier) passant par les points. */
-  function spline(pts) {
-    let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[Math.min(pts.length - 1, i + 2)];
-      const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
-      const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
-      d += `C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-    }
-    return d;
-  }
-
-  function dessinerRuban() {
-    const g = etat.galerie;
-    const r = reglages.ruban;
-    if (g.F <= 0 || !boutonFin) {
-      ruban.style.opacity = '0';
-      if (g.F <= 0) depart = null;
-      return;
-    }
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const epaisseur = W < 768 ? r.epaisseurMobile : r.epaisseur;
-    // Départ : la plaque du tableau le plus à gauche (relevée tant qu'elle est visible), sinon le bord gauche.
-    if (!depart) {
-      const plaques = galerie.plaques?.() ?? [];
-      const p = plaques.filter((a) => a.x > -50 && a.x < W + 50).sort((a, b) => a.x - b.x)[0];
-      depart = p ? { x: p.x, y: p.y + 6 } : { x: -epaisseur, y: H * 0.45 };
-    }
-    const haut = Math.min(0, vueGalerie?.getBoundingClientRect().top ?? 0);
-    const f = finSection.getBoundingClientRect();
-    const t = finTitre.getBoundingClientRect();
-    const b = boutonFin.getBoundingClientRect();
-    const pts = [
-      { x: depart.x, y: depart.y + haut },
-      { x: W * 0.05, y: f.top - H * 0.12 },
-      { x: W * 0.4, y: t.top - H * 0.06 },
-      { x: W * 0.93, y: t.top + t.height * 0.55 },
-      { x: W * 0.62, y: b.bottom + Math.min(90, H * 0.1) },
-      { x: b.left - epaisseur * 1.2, y: b.top + b.height / 2 + 14 },
-      { x: b.left - epaisseur * 0.35, y: b.top + b.height / 2 },
-    ];
-    trait.setAttribute('d', spline(pts));
-    trait.setAttribute('stroke-width', epaisseur);
-    degrade.setAttribute('x1', pts[0].x);
-    degrade.setAttribute('y1', pts[0].y);
-    degrade.setAttribute('x2', pts[pts.length - 1].x);
-    degrade.setAttribute('y2', pts[pts.length - 1].y);
-    const L = trait.getTotalLength();
-    const avance = Math.min(1, g.F / r.fin);
-    const e = 1 - (1 - avance) ** 1.6;
-    trait.style.strokeDasharray = `${L} ${L}`;
-    trait.style.strokeDashoffset = `${(L * (1 - e)).toFixed(1)}`;
-    ruban.style.opacity = '1';
-  }
+  // Fin de la galerie : les plaques se défont en petites formes qui deviennent des traits (ui/traits.js)
+  const traits = creerTraits({ galerie });
 
   // Liste accessible de la galerie : chaque entrée ouvre le projet (visible au clavier).
   document.querySelectorAll('.galerie__liste li').forEach((li, i) => {
@@ -308,7 +237,7 @@ export function initGalerieUI({ galerie, defilement }) {
       etiquette.style.transform = `translate3d(${pointeur.x + 18}px, ${pointeur.y + 18}px, 0)`;
     }
 
-    dessinerRuban();
+    traits.mettreAJour(gsap.ticker.deltaRatio() / 60);
 
     // Bouton de fin : il apparaît quand les carrés de l'écran final l'ont formé (#24)
     if (boutonFin) boutonFin.style.setProperty('--apparition', lisse(0.88, 1, g.F).toFixed(3));

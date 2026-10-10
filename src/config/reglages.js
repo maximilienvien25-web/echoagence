@@ -226,12 +226,19 @@ export const DEFAUTS = {
     zoomDuree: 0.9, // s : l'écran vient en grand au clic, puis repart
   },
 
-  // Fin de la galerie : un ruban épais (comme lusion.co), bleu → violet, se dessine au fil du défilement,
-  // de la plaque d'un tableau jusqu'au bouton Réserver (horloge F, celle du bouton).
-  ruban: {
-    epaisseur: 24, // px
-    epaisseurMobile: 14,
-    fin: 0.9, // horloge F à laquelle il touche le bouton
+  // Fin de la galerie : chaque plaque dorée se défait en petites formes (comme les confettis de l'accueil),
+  // qui prennent la couleur de leur trait et le construisent ; le trait file ensuite en courbes souples.
+  // Horloge F (celle du bouton Réserver).
+  traits: {
+    couleurs: ['#3B5BFF', '#8B5CF6', '#FF4FA0', '#FFC531'],
+    epaisseur: 3, // px
+    epaisseurMobile: 2.5,
+    particules: 110, // par plaque
+    longueur: 2.6, // longueur d'un trait (× hauteur d'écran)
+    amorce: 0.22, // début du trait construit par les particules (× hauteur d'écran)
+    desagregation: 0.12, // F : la plaque se défait
+    reconstruction: 0.34, // F : les formes ont rejoint le trait
+    fin: 1, // F : le trait est entier
   },
 
   rendu: {

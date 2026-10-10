@@ -38,6 +38,7 @@ Ce qui a changé pour que ça fasse moins « image générée » :
 - [ ] Projecteurs : quand le site regardé est sur un mur, ceux de ce côté s'éteignent et ceux d'en face l'éclairent
   (`lumieres.extinctionCote`).
 - [ ] Le site qui se défait part aussi sur le côté (`galerie.sortieLaterale`), s'assombrit et s'efface plus vite : on regarde le site suivant, pas les confettis.
+- [ ] **Fin** (10–11 octobre) : chaque plaque dorée se défait en petites formes (comme les confettis), qui prennent la couleur de leur trait et le construisent ; 4 traits fins (bleu, violet, rose, jaune) filent ensuite en courbes souples avec une boucle, au fil du défilement (`traits`). Ils ne vont pas au bouton.
 - [ ] **Mur d'expo** (choisi le 10 octobre) : chaque site arrive vite du bord de l'écran, file au fond, avance, puis recule et s'accroche au mur (plus petit, `galerie.murEchelle`) avec une petite plaque dorée à son nom. « Votre site ici » descend d'en haut, centré, et se défait depuis la gauche et la droite pour former le bouton. Écrans avec test de profondeur (plus d'écran qui passe sous un autre puis dessus). Autres choix possibles : `galerie.apresPassage` = `miniature`, `orbite`, `desagregation`.
 - [ ] Carrés de la désagrégation plus petits (grille 80 × 50) et moins étalés ; confettis qui restent : ~1 %, plus petits.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.

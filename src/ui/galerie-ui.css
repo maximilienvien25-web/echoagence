@@ -539,21 +539,12 @@
   }
 }
 
-/* --- Ruban de la fin (derrière les textes de la fin de page, devant la toile) ---------------- */
-.ruban {
+/* --- Traits de la fin (derrière les textes de la fin de page, devant la toile) ---------------- */
+.traits {
   position: fixed;
   inset: 0;
   z-index: 1;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0;
-  overflow: visible;
-}
-
-.ruban__trait {
-  fill: none;
-  stroke: url(#degrade-ruban);
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }

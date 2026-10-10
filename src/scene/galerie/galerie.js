@@ -531,7 +531,9 @@ export function creerGalerie({ reglages, etat }) {
     um.uFenetre.value = e.fenetre;
     // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
     e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - k);
-    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) : 0;
+    // La plaque se défait en petites formes à la fin (ui/traits.js) : elle s'éteint à ce moment-là.
+    const defaite = 1 - lisse(0, reglages.traits.desagregation * 0.5, etat.galerie.F);
+    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * defaite : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
     e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;
