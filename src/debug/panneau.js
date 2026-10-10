@@ -81,6 +81,7 @@ const BORNES = [
   [/^traits\.epaisseur/, 0.5, 20, 0.5],
   [/^traits\.particules$/, 0, 400, 1],
   [/^traits\.amorce$/, 0, 2, 0.01],
+  [/^traits\.suivi$/, 1, 30, 0.5],
   [/^traits\.vitre/, 2, 80, 1],
   [/^traits\./, 0, 1, 0.01],
   [/^pluie\.(delai|duree|dureeMaxSol|stabilisation)$/, 0, 8, 0.05],
