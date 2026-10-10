@@ -10,7 +10,7 @@
 //   couleurs    les 2 couleurs de l'écran provisoire (et de la teinte des projecteurs)
 const vide = { titre: null, metier: null, ville: null, annee: null, prestations: [], url: null, image: null, pagePleine: null };
 
-// ⚠ EXEMPLES TEMPORAIRES : ces 3 sites ne sont PAS des réalisations d'echo. Ce sont de beaux sites existants,
+// ⚠ EXEMPLES TEMPORAIRES : ces 4 sites ne sont PAS des réalisations d'echo. Ce sont de beaux sites existants,
 // capturés pour montrer le rendu (scripts/captures-exemples.mjs). À remplacer avant toute mise en ligne
 // (voir TODO.md) ; tant que `exemple` vaut true, l'étiquette « Exemple » s'affiche à côté du nom.
 export const sites = [
@@ -43,6 +43,16 @@ export const sites = [
     ville: 'Paris',
     pagePleine: '/sites/exemples/pierreherme.webp',
     couleurs: ['#B7735A', '#F1E4DC'],
+  },
+  {
+    id: 'tartine',
+    ...vide,
+    exemple: true,
+    titre: 'Tartine',
+    metier: 'Boulangerie',
+    ville: 'San Francisco',
+    pagePleine: '/sites/exemples/tartine.webp',
+    couleurs: ['#5A4636', '#EFE8DD'],
   },
 ];
 

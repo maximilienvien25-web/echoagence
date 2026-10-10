@@ -7,6 +7,7 @@ import {
   dessinerLogo,
   dessinerNumero,
   dessinerPageProvisoire,
+  dessinerPlaqueDoree,
 } from './provisoire.js';
 
 const PAGES_PROVISOIRES = 3.2;
@@ -54,6 +55,10 @@ export function textureEcran(site, { largeur = 1280, anisotropie = 4 } = {}) {
 
 export function textureNumero(n, anisotropie = 4) {
   return preparer(new CanvasTexture(dessinerNumero(n)), anisotropie);
+}
+
+export function texturePlaqueDoree(titre, anisotropie = 4) {
+  return preparer(new CanvasTexture(dessinerPlaqueDoree(titre)), anisotropie);
 }
 
 export function textureLogo(anisotropie = 4) {

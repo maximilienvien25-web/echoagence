@@ -143,6 +143,8 @@ export const DEFAUTS = {
     ecartMur: { desktop: 0.64, tablette: 0.64, mobile: 0.36 }, // centre de l'écran ↔ axe, × hauteur d'un écran
     profondeurMilieu: { desktop: 1.95, tablette: 1.95, mobile: 2.4 }, // murs : distance du centre à p = 0,5 (× hauteur d'écran) ; centre : déduite de largeurCentre
     profondeurFond: { desktop: 9, tablette: 9, mobile: 9 }, // distance à p = 0 : petit, près du point de fuite
+    entreeDuree: 0.12, // entrée : il arrive vite du bord de l'écran et file au fond sur p ∈ [0, 0,12]
+    entreeProfondeur: 2.4, // entrée : distance du point de départ, au bord de l'écran
     virageFin: 0.22, // virage d'entrée sur p ∈ [0, 0,22]
     virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur
     virageRotationDeg: 12, // presque face à nous au départ
@@ -152,9 +154,10 @@ export const DEFAUTS = {
     sortieDebut: 0.62,
     // Après le milieu, chaque site (sauf « Votre site ici ») : 'desagregation' (il se défait en carrés),
     // 'mur' (il s'accroche au mur), 'miniature' (il se range dans la barre du bas), 'orbite' (autour de « echo »)
-    apresPassage: 'desagregation',
+    apresPassage: 'mur',
     murProfondeur: 2.9, // mur : distance du premier tableau
-    murEcart: 1.9, // mur : écart entre deux tableaux d'un même mur
+    murEcart: 1.6, // mur : écart entre deux tableaux d'un même mur
+    murEchelle: 0.6, // mur : taille des tableaux (× taille d'un écran)
     murRecul: 0.85, // mur : plus loin de l'axe que les écrans qui arrivent
     orbiteRayon: 0.62, // orbite : rayon × largeur du logo
     orbiteVitesse: 0.12, // orbite : tours (rad) par seconde

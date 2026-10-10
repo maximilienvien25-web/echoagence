@@ -176,6 +176,42 @@ export function dessinerNumero(n) {
   return c;
 }
 
+/** Petite plaque dorée de musée, avec le nom du site gravé. */
+export function dessinerPlaqueDoree(titre) {
+  const [c, ctx] = toile(640, 160);
+  const g = ctx.createLinearGradient(0, 0, 640, 160);
+  g.addColorStop(0, '#8A6A2E');
+  g.addColorStop(0.35, '#E6C874');
+  g.addColorStop(0.55, '#B98F3E');
+  g.addColorStop(0.8, '#F1D98E');
+  g.addColorStop(1, '#9C7733');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.roundRect(4, 4, 632, 152, 10);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(70, 48, 14, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, 612, 132, 6);
+  ctx.stroke();
+  const texte = String(titre ?? '').toUpperCase();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let taille = 54;
+  ctx.font = `700 ${taille}px ${POLICE}`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+  while (ctx.measureText(texte).width > 560 && taille > 24) {
+    taille -= 2;
+    ctx.font = `700 ${taille}px ${POLICE}`;
+  }
+  // gravure : reflet clair en bas, creux sombre au-dessus
+  ctx.fillStyle = 'rgba(255, 244, 205, 0.6)';
+  ctx.fillText(texte, 320, 83);
+  ctx.fillStyle = 'rgba(52, 34, 8, 0.88)';
+  ctx.fillText(texte, 320, 80);
+  return c;
+}
+
 /** Logo « echo » en grand, pour le fond du couloir. */
 export function dessinerLogo() {
   const [c, ctx] = toile(2048, 640);

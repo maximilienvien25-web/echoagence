@@ -82,11 +82,43 @@ export function pose(P, p, cote) {
   // Après le milieu, il part aussi sur le côté (vers son mur) : il libère le centre pour le site suivant.
   ecart += sortieLaterale(P, p);
   const lumiere = borner(p / g.eclaircissementFin);
-  return {
+  const regulier = {
     x: cote * ecart,
     y: 0,
     z: -d,
     rotY: -cote * angle,
+    lumiere: lumiere * lumiere * (3 - 2 * lumiere),
+  };
+  // Entrée : il arrive vite du bord de l'écran (son côté), file au fond, puis avance normalement.
+  const pE = g.entreeDuree;
+  if (pE > 0 && p < pE) {
+    const fin = pose(P, pE, cote);
+    const dB = g.entreeProfondeur;
+    const u = borner(p / pE);
+    const e = 1 - (1 - u) ** 3;
+    const xB = cote * (P.tanH * dB + 1.1);
+    return {
+      x: xB + (fin.x - xB) * e,
+      y: 0,
+      z: -dB + (fin.z + dB) * e,
+      rotY: -cote * 70 * DEG + (fin.rotY + cote * 70 * DEG) * e,
+      lumiere: 0.55 + (fin.lumiere - 0.55) * e,
+    };
+  }
+  return regulier;
+}
+
+/** Écran final (« Votre site ici ») : il descend d'en haut, centré et de face, puis reste au milieu. */
+export function poseFinale(P, p) {
+  const d = p <= 0.5 ? profondeur(P, p) : P.dMilieu;
+  const u = borner(p / 0.5);
+  const e = 1 - (1 - u) ** 3;
+  const lumiere = borner(p / P.g.eclaircissementFin);
+  return {
+    x: 0,
+    y: (1 - e) * P.tanV * d * 1.35,
+    z: -d,
+    rotY: 0,
     lumiere: lumiere * lumiere * (3 - 2 * lumiere),
   };
 }

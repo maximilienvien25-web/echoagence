@@ -17,7 +17,7 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 
 ## ⚠ Avant toute mise en ligne : les 3 sites d'exemple
 
-Les écrans montrent **Poilâne**, **Floret** et **Pierre Hermé** : ce ne sont PAS des réalisations d'echo, mais de beaux
+Les écrans montrent **Poilâne**, **Floret**, **Pierre Hermé** et **Tartine** : ce ne sont PAS des réalisations d'echo, mais de beaux
 sites existants capturés le 9 octobre pour montrer le rendu (`public/sites/exemples/`, `src/data/sites.js`,
 `exemple: true` → étiquette « Exemple » dans le panneau, pas de lien « Voir le site »). Les présenter en ligne comme
 des réalisations serait trompeur.
@@ -38,7 +38,7 @@ Ce qui a changé pour que ça fasse moins « image générée » :
 - [ ] Projecteurs : quand le site regardé est sur un mur, ceux de ce côté s'éteignent et ceux d'en face l'éclairent
   (`lumieres.extinctionCote`).
 - [ ] Le site qui se défait part aussi sur le côté (`galerie.sortieLaterale`), s'assombrit et s'efface plus vite : on regarde le site suivant, pas les confettis.
-- [ ] **À choisir** : que devient un site après son passage ? `galerie.apresPassage` = `desagregation` (actuel), `mur` (il s'accroche au mur, la collection en enfilade), `miniature` (il se range dans une barre de miniatures cliquables en bas), `orbite` (il tourne autour de « echo »). Essai direct : `?apres=mur` dans l'adresse. L'écran final forme toujours le bouton.
+- [ ] **Mur d'expo** (choisi le 10 octobre) : chaque site arrive vite du bord de l'écran, file au fond, avance, puis recule et s'accroche au mur (plus petit, `galerie.murEchelle`) avec une petite plaque dorée à son nom. « Votre site ici » descend d'en haut, centré, et se défait depuis la gauche et la droite pour former le bouton. Écrans avec test de profondeur (plus d'écran qui passe sous un autre puis dessus). Autres choix possibles : `galerie.apresPassage` = `miniature`, `orbite`, `desagregation`.
 - [ ] Carrés de la désagrégation plus petits (grille 80 × 50) et moins étalés ; confettis qui restent : ~1 %, plus petits.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.
 - [ ] **Désagrégation au passage d'une zone** (demande du 10 octobre) : après le milieu, l'écran ne s'arrête plus,

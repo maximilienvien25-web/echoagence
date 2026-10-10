@@ -300,7 +300,9 @@ export const carresVertex = /* glsl */ `
       }
     } else {
       // Formation du bouton : chaque coin glisse de sa place sur l'écran à sa place dans le bouton.
-      float fi = clamp((uF - (uProche * 0.3 + r.x * 0.12)) / 0.55, 0.0, 1.0);
+      // depuis les bords gauche et droit vers le centre
+      float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;
+      float fi = clamp((uF - (bord * 0.3 + r.x * 0.12)) / 0.55, 0.0, 1.0);
       float e = fi * fi * (3.0 - 2.0 * fi);
       vec3 A = (modelMatrix * vec4(local, 1.0)).xyz;
       vec3 B = vec3(uBouton.x + (uvCase.x - 0.5) * uBouton.z, uBouton.y + (uvCase.y - 0.5) * uBouton.w, uBoutonZ);

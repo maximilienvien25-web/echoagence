@@ -36,9 +36,9 @@ import { hexVersRgb } from '../../lib/couleur.js';
 import { hasard } from '../../lib/hasard.js';
 import { pointeur } from '../../lib/pointeur.js';
 import { pointeurFin } from '../../lib/ecran.js';
-import { LARGEUR, intensite, parametres, pose, progressions } from './geometrie.js';
+import { LARGEUR, intensite, parametres, pose, poseFinale, progressions } from './geometrie.js';
 import * as GLSL from './shaders.js';
-import { textureEcran, textureLogo, textureNumero } from './textures.js';
+import { textureEcran, textureLogo, textureNumero, texturePlaqueDoree } from './textures.js';
 
 const DEG = Math.PI / 180;
 const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -57,6 +57,10 @@ const additif = {
   blendDstAlpha: OneFactor,
 };
 const transparent = { transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, side: DoubleSide };
+// Écrans : test de profondeur (un écran qui arrive passe devant ou derrière un autre selon sa vraie place,
+// sans basculer d'un coup selon l'ordre de tri).
+const solide = { ...transparent, depthTest: true, depthWrite: true };
+const surSolide = { ...transparent, depthTest: true };
 
 /** La page défile dans l'écran comme si quelqu'un naviguait : descente, pause, descente…, retour en haut. */
 function defilementPage(t) {
@@ -87,6 +91,7 @@ export function creerGalerie({ reglages, etat }) {
   const sceneReflets = new Scene(); // reflets sur le sol, rendus à part puis floutés
   const plan = new PlaneGeometry(LARGEUR, 1);
   const planPlaque = new PlaneGeometry(0.42, 0.105);
+  const planDoree = new PlaneGeometry(0.44, 0.11);
   const raycaster = new Raycaster();
   const miroirSol = new Matrix4();
   let W = 1;
@@ -147,7 +152,7 @@ export function creerGalerie({ reglages, etat }) {
 
   // --- Les écrans, avec leur halo, leur numéro gravé et leur reflet ------------------------------
   const ecrans = ecransGalerie.map((site, i) => {
-    const mesh = new Mesh(plan, materiau(GLSL.ecranFragment, uniformesEcran()));
+    const mesh = new Mesh(plan, materiau(GLSL.ecranFragment, uniformesEcran(), solide));
     mesh.rotation.order = 'YXZ'; // la rotation du mur d'abord, puis l'inclinaison vers le curseur
     mesh.visible = false;
     const halo = new Mesh(
@@ -159,16 +164,24 @@ export function creerGalerie({ reglages, etat }) {
     halo.renderOrder = -1;
     const plaque = new Mesh(
       planPlaque,
-      materiau(GLSL.plaqueFragment, { ...communs, uTexture: { value: null }, uLumiere: { value: 0 }, uDefil: { value: 0 }, uFenetre: { value: 1 }, uReflet: { value: 0 }, uAttenuation: { value: 0.08 } }),
+      materiau(GLSL.plaqueFragment, { ...communs, uTexture: { value: null }, uLumiere: { value: 0 }, uDefil: { value: 0 }, uFenetre: { value: 1 }, uReflet: { value: 0 }, uAttenuation: { value: 0.08 } }, surSolide),
     );
     plaque.position.set(0, -0.5 - 0.1, 0.001);
-    mesh.add(halo, plaque);
+    // Plaque dorée de musée, sous le tableau quand il est au mur
+    const doree = new Mesh(
+      planDoree,
+      materiau(GLSL.plaqueFragment, { ...communs, uAmbiance: { value: 0.6 }, uTexture: { value: null }, uLumiere: { value: 0 }, uDefil: { value: 0 }, uFenetre: { value: 1 }, uReflet: { value: 0 }, uAttenuation: { value: 0.08 } }, surSolide),
+    );
+    doree.position.set(0, -0.5 - 0.13, 0.002);
+    doree.visible = !site.final;
+    mesh.add(halo, plaque, doree);
     scene.add(mesh);
     return {
       site,
       mesh,
       halo,
       plaque,
+      doree,
       reflet: reflet(mesh),
       carres: null,
       cote: i % 2 === 0 ? -1 : 1,
@@ -315,7 +328,7 @@ export function creerGalerie({ reglages, etat }) {
             uBoutonZ: { value: -1.9 },
             uCouleurBouton: { value: new Vector3(0.96, 0.96, 0.97) },
           },
-          transparent,
+          surSolide,
           GLSL.carresVertex,
         ),
       );
@@ -385,7 +398,10 @@ export function creerGalerie({ reglages, etat }) {
       // Les textes dessinés attendent Mona Sans : on les redessine une fois la police prête.
       document.fonts?.ready.then(() => {
         poserLogo(textureLogo(aniso));
-        ecrans.forEach((e, k) => (e.plaque.material.uniforms.uTexture.value = textureNumero(k + 1, aniso)));
+        ecrans.forEach((e, k) => {
+          e.plaque.material.uniforms.uTexture.value = textureNumero(k + 1, aniso);
+          if (!e.site.final) e.doree.material.uniforms.uTexture.value = texturePlaqueDoree(e.site.titre, aniso);
+        });
       });
     }
   }
@@ -436,7 +452,7 @@ export function creerGalerie({ reglages, etat }) {
     const g = reglages.galerie;
     const rang = ecrans.slice(0, i).filter((o) => o.cote === e.cote && !o.site.final).length;
     const d = g.murProfondeur + g.murEcart * rang;
-    return { x: e.cote * (P.ecartMur + g.murRecul), y: 0, z: -d, rotY: -e.cote * 86 * DEG, echelle: P.centre ? 0.8 : 1, lumiere: 1, propre: 0.62, arc: 0 };
+    return { x: e.cote * (P.ecartMur + g.murRecul), y: 0.08, z: -d, rotY: -e.cote * 86 * DEG, echelle: g.murEchelle, lumiere: 1, propre: 0.62, arc: 0 };
   }
 
   function poseMiniature(i) {
@@ -510,7 +526,9 @@ export function creerGalerie({ reglages, etat }) {
     um.uReflet.value = 0.5;
     um.uDefil.value = defil;
     um.uFenetre.value = e.fenetre;
-    e.plaque.material.uniforms.uLumiere.value = lumiere * (mode === 'mur' ? 1 : 1 - k);
+    // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
+    e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - k);
+    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
     e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;
@@ -571,7 +589,7 @@ export function creerGalerie({ reglages, etat }) {
     const c = e.carres;
     const cu = c.material.uniforms;
     if (e.site.final) {
-      const qf = pose(P, g.sortieDebut, e.cote);
+      const qf = poseFinale(P, g.sortieDebut);
       c.position.set(qf.x, qf.y, qf.z);
       c.rotation.set(0, qf.rotY, 0);
       cu.uLumiere.value = qf.lumiere;
@@ -640,6 +658,7 @@ export function creerGalerie({ reglages, etat }) {
       e.carres.visible = false;
       e.halo.visible = false;
       e.mesh.scale.set(1, 1, 1);
+      e.doree.material.uniforms.uLumiere.value = 0;
       if (e.mesh.material.uniforms.uAmbiance !== communs.uAmbiance) e.mesh.material.uniforms.uAmbiance = communs.uAmbiance;
       // Après le milieu, au lieu de se désagréger (galerie.apresPassage) : mur, miniature ou orbite
       if (g.apresPassage !== 'desagregation' && !e.site.final && p > 0.5) {
@@ -661,7 +680,7 @@ export function creerGalerie({ reglages, etat }) {
         }
         return;
       }
-      const q = pose(P, p, e.cote);
+      const q = e.site.final ? poseFinale(P, p) : pose(P, p, e.cote);
       let { x, y, z, rotY } = q;
       let lumiere = q.lumiere;
       if (zoom.index === i && ez > 0) {
