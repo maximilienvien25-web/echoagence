@@ -15,7 +15,8 @@ export const DEFAUTS = {
     encre: '#0B0B12', // textes, bouton
     fondSombre: '#121110', // galerie : anthracite chaud (salle d'exposition, pas un vide bleu-noir)
     // Palette des formes (et seulement elle)
-    palette: ['#2F4BFF', '#3B82F6', '#4C6FFF', '#6A5CFF', '#8B5CF6', '#A78BFA', '#C4B5FD'],
+    // Confettis multicolores (demande du 10 octobre) : jaune, rose, orange, vert, bleu, violet.
+    palette: ['#FFC531', '#FF4FA0', '#FF7A33', '#22C58B', '#2F7BFF', '#8B5CF6', '#00B8D9', '#FF5A5A'],
     vuDe: '#3B5BFF', // dégradé du mot « vu »
     vuA: '#8B5CF6',
     spot: '#FFF4E4', // lumière des spots : blanc chaud de musée
