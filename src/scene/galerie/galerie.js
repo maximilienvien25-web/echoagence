@@ -761,7 +761,16 @@ export function creerGalerie({ reglages, etat }) {
         actuel = i;
       }
     });
-    if (actuel < 0) actuel = ecrans.findIndex((e) => e.p > 0 && e.p < 1);
+    if (actuel < 0) {
+      // Aucun écran éclairé (l'écran final se défait, par exemple) : celui qui est le plus près du milieu.
+      let ecart = Infinity;
+      ecrans.forEach((e, i) => {
+        if (e.p > 0 && e.p < 1.05 && Math.abs(e.p - 0.5) < ecart) {
+          ecart = Math.abs(e.p - 0.5);
+          actuel = i;
+        }
+      });
+    }
     etat.galerie.actuel = Math.max(0, actuel);
     etat.galerie.intensite = actuel >= 0 ? intensite(reglages, ecrans[actuel].p) : 0;
 
