@@ -222,8 +222,18 @@ export const DEFAUTS = {
 
   // Interaction avec les écrans (idées 18 et 19)
   interaction: {
-    inclinaisonDeg: 6, // l'écran éclairé s'incline vers le curseur au survol
+    inclinaisonDeg: 0, // l'écran éclairé s'incline vers le curseur au survol (0 = non : retiré le 10 octobre)
     zoomDuree: 0.9, // s : l'écran vient en grand au clic, puis repart
+  },
+
+  // Fin de la galerie : des traits dorés ondulent depuis les plaques des tableaux jusqu'au bouton Réserver,
+  // dessinés au fil du défilement (horloge F, celle du bouton).
+  serpents: {
+    epaisseur: 1.5, // px
+    amplitude: 26, // px : ondulation de côté
+    ondes: 3.2, // nombre d'ondulations sur le trajet
+    vitesse: 2.2, // l'ondulation glisse le long du trait (rad/s)
+    fin: 0.8, // horloge F à laquelle les traits atteignent le bouton
   },
 
   rendu: {

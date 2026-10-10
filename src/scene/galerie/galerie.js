@@ -957,6 +957,20 @@ export function creerGalerie({ reglages, etat }) {
     dessiner,
     viser,
     /** Position de défilement (px) où le site i est au milieu (p = 0,5). */
+    /** Position à l'écran (px) des plaques dorées des tableaux accrochés au mur (null sinon). */
+    plaques() {
+      if (!P || reglages.galerie.apresPassage !== 'mur') return [];
+      const v = new Vector3();
+      return ecrans
+        .filter((e) => !e.site.final && e.p > 0.5 + 0.42 * 0.7)
+        .map((e) => {
+          e.doree.updateWorldMatrix(true, false);
+          e.doree.getWorldPosition(v);
+          v.y -= 0.06 * e.mesh.scale.y;
+          v.project(camera);
+          return { x: (v.x * 0.5 + 0.5) * W, y: (0.5 - v.y * 0.5) * Hc, cote: e.cote };
+        });
+    },
     defilementPour(i) {
       const el = document.getElementById('realisations');
       const cases = (ecrans.length - 1) * reglages.galerie.decalage + 1;

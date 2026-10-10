@@ -538,3 +538,35 @@
     height: 40px;
   }
 }
+
+/* --- Serpents dorés de la fin --------------------------------------------------------------------- */
+.serpents {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  overflow: visible;
+}
+
+.serpent__trait {
+  fill: none;
+  stroke: url(#or-serpent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.serpent__lueur {
+  fill: none;
+  stroke: rgb(233 196 106 / 0.18);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.serpent__tete {
+  fill: #fff4d0;
+  filter: drop-shadow(0 0 4px rgb(241 217 142 / 0.9));
+}

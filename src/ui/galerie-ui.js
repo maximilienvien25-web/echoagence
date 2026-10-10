@@ -92,7 +92,79 @@ export function initGalerieUI({ galerie, defilement }) {
       return b;
     });
 
-  document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures);
+  // --- Serpents dorés de la fin : des plaques des tableaux jusqu'au bouton Réserver -------------------
+  const NS = 'http://www.w3.org/2000/svg';
+  const serpents = document.createElementNS(NS, 'svg');
+  serpents.classList.add('serpents');
+  serpents.setAttribute('aria-hidden', 'true');
+  serpents.innerHTML =
+    '<defs><linearGradient id="or-serpent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1D98E"/><stop offset="0.5" stop-color="#C9A04E"/><stop offset="1" stop-color="#F3E2A8"/></linearGradient></defs>';
+  const traces = [];
+  const vueGalerie = document.querySelector('.galerie__vue');
+
+  document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures, serpents);
+
+  /** Trait ondulant de A vers B, dessiné jusqu'à t (0 → 1) ; renvoie le chemin et la tête. */
+  function serpent(A, B, t, phase, sens) {
+    const r = reglages.serpents;
+    const n = 64;
+    const dx = B.x - A.x;
+    const dy = B.y - A.y;
+    const longueur = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy / longueur;
+    const ny = dx / longueur;
+    let d = '';
+    let tete = A;
+    for (let k = 0; k <= n; k++) {
+      const u = (t * k) / n;
+      const e = u * u * (3 - 2 * u);
+      const onde = sens * r.amplitude * Math.sin(Math.PI * 2 * r.ondes * u - phase) * Math.sin(Math.PI * u);
+      const x = A.x + dx * e + nx * onde;
+      const y = A.y + dy * u + ny * onde;
+      d += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+      tete = { x, y };
+    }
+    return { d, tete };
+  }
+
+  let tempsSerpents = 0;
+  function dessinerSerpents(dt) {
+    const g = etat.galerie;
+    const r = reglages.serpents;
+    const ancres = g.F > 0 && g.F < 1 ? galerie.plaques?.() ?? [] : [];
+    const opacite = lisse(0, 0.06, g.F) * (1 - lisse(0.92, 1, g.F));
+    serpents.style.opacity = ancres.length ? opacite.toFixed(3) : '0';
+    if (!ancres.length) return;
+    tempsSerpents += dt;
+    const bouton = boutonFin?.getBoundingClientRect();
+    const B = bouton
+      ? { x: bouton.left + bouton.width / 2, y: bouton.top + 2 }
+      : { x: window.innerWidth / 2, y: window.innerHeight * 1.1 };
+    const t = Math.min(1, g.F / r.fin);
+    // Quand la galerie remonte (fin de l'épinglage), les départs remontent avec elle.
+    const decalage = Math.min(0, vueGalerie?.getBoundingClientRect().top ?? 0);
+    for (const a of ancres) a.y += decalage;
+    while (traces.length < ancres.length) {
+      const gr = document.createElementNS(NS, 'g');
+      gr.innerHTML = '<path class="serpent__lueur"/><path class="serpent__trait"/><circle class="serpent__tete" r="2.4"/>';
+      serpents.append(gr);
+      traces.push(gr);
+    }
+    traces.forEach((gr, i) => {
+      const a = ancres[i];
+      gr.style.display = a ? '' : 'none';
+      if (!a) return;
+      // Chaque trait part avec un léger décalage : ils n'arrivent pas tous en même temps.
+      const ti = Math.min(1, Math.max(0, t * 1.08 - i * 0.025));
+      const { d, tete } = serpent(a, B, ti, tempsSerpents * r.vitesse + i * 1.3, i % 2 ? 1 : -1);
+      gr.children[0].setAttribute('d', d);
+      gr.children[1].setAttribute('d', d);
+      gr.children[1].setAttribute('stroke-width', r.epaisseur);
+      gr.children[2].setAttribute('cx', tete.x.toFixed(1));
+      gr.children[2].setAttribute('cy', tete.y.toFixed(1));
+      gr.children[2].style.opacity = ti > 0 && ti < 1 ? '1' : '0';
+    });
+  }
 
   // Liste accessible de la galerie : chaque entrée ouvre le projet (visible au clavier).
   document.querySelectorAll('.galerie__liste li').forEach((li, i) => {
@@ -232,6 +304,8 @@ export function initGalerieUI({ galerie, defilement }) {
       etiquette.textContent = ecransGalerie[g.survol].final ? 'Réserver un appel' : 'Voir le projet';
       etiquette.style.transform = `translate3d(${pointeur.x + 18}px, ${pointeur.y + 18}px, 0)`;
     }
+
+    dessinerSerpents(gsap.ticker.deltaRatio() / 60);
 
     // Bouton de fin : il apparaît quand les carrés de l'écran final l'ont formé (#24)
     if (boutonFin) boutonFin.style.setProperty('--apparition', lisse(0.88, 1, g.F).toFixed(3));
