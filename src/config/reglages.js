@@ -156,10 +156,11 @@ export const DEFAUTS = {
     // 'mur' (il s'accroche au mur), 'miniature' (il se range dans la barre du bas), 'orbite' (autour de « echo »)
     apresPassage: 'mur',
     murProfondeur: 2.1, // mur : distance du premier tableau (plus près = plus grand)
-    murEcart: 1.3, // mur : écart entre deux tableaux d'un même mur
+    murEcart: 0.22, // mur : espace entre deux tableaux d'un même mur (ils sont accrochés côte à côte)
     murEchelle: 0.72, // mur : taille des tableaux (× taille d'un écran)
-    murRotationDeg: 70, // mur : angle des tableaux (90 = plaqués au mur de profil, moins = plus tournés vers nous)
-    murRecul: 0.5, // mur : plus loin de l'axe que les écrans qui arrivent
+    murEffacement: 0.85, // mur : les tableaux s'effacent quand un site passe devant de leur côté
+    murRotationDeg: 72, // mur : angle des tableaux (90 = plaqués au mur de profil, moins = plus tournés vers nous)
+    murRecul: 0.55, // mur : plus loin de l'axe que les écrans qui arrivent
     orbiteRayon: 0.62, // orbite : rayon × largeur du logo
     orbiteVitesse: 0.12, // orbite : tours (rad) par seconde
     orbiteEchelle: 1.25, // orbite : taille des écrans autour du logo // écran final : ses carrés partent former le bouton à partir de ce p

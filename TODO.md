@@ -39,6 +39,7 @@ Ce qui a changé pour que ça fasse moins « image générée » :
   (`lumieres.extinctionCote`).
 - [ ] Le site qui se défait part aussi sur le côté (`galerie.sortieLaterale`), s'assombrit et s'efface plus vite : on regarde le site suivant, pas les confettis.
 - [ ] **Fin** (11 octobre) : plus de traits de couleur ; le bouton Réserver s'entoure d'une lueur violette quand les carrés l'ont formé.
+- [ ] Tableaux du mur (11 octobre) : accrochés côte à côte sur un même plan (jamais l'un sur l'autre), plus grands et plus proches ; ils s'effacent quand un site passe devant de leur côté (`galerie.murEffacement`) ; sur mobile, pas de tableaux : le site part sur le côté en s'effaçant.
 - [ ] **Mur d'expo** (choisi le 10 octobre) : chaque site arrive vite du bord de l'écran, file au fond, avance, puis recule et s'accroche au mur (plus petit, `galerie.murEchelle`) avec une petite plaque dorée à son nom. « Votre site ici » descend d'en haut, centré, et se défait depuis la gauche et la droite pour former le bouton. Écrans avec test de profondeur (plus d'écran qui passe sous un autre puis dessus). Autres choix possibles : `galerie.apresPassage` = `miniature`, `orbite`, `desagregation`.
 - [ ] Carrés de la désagrégation plus petits (grille 80 × 50) et moins étalés ; confettis qui restent : ~1 %, plus petits.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.

@@ -451,10 +451,38 @@ export function creerGalerie({ reglages, etat }) {
   const sitesHorsFinal = () => ecrans.filter((e) => !e.site.final);
 
   function poseMur(e, i) {
+    // Les tableaux d'un même mur sont accrochés sur un même plan, côte à côte : ils ne se chevauchent jamais.
     const g = reglages.galerie;
     const rang = ecrans.slice(0, i).filter((o) => o.cote === e.cote && !o.site.final).length;
-    const d = g.murProfondeur + g.murEcart * rang;
-    return { x: e.cote * (P.ecartMur + g.murRecul), y: 0.08, z: -d, rotY: -e.cote * g.murRotationDeg * DEG, echelle: g.murEchelle, lumiere: 1, propre: 0.62, arc: 0 };
+    const r = g.murRotationDeg * DEG;
+    const pasMur = LARGEUR * g.murEchelle + g.murEcart; // largeur d'un tableau + l'espace entre deux
+    return {
+      x: e.cote * (P.ecartMur + g.murRecul) - e.cote * Math.cos(r) * pasMur * rang,
+      y: 0.08,
+      z: -g.murProfondeur - Math.sin(r) * pasMur * rang,
+      rotY: -e.cote * r,
+      echelle: g.murEchelle,
+      lumiere: 1,
+      propre: 0.62,
+      arc: 0,
+    };
+  }
+
+  /** Un site passe en ce moment de ce côté (0 → 1) : les tableaux de ce mur s'effacent pour lui laisser la place. */
+  function coteOccupe(cote, sauf) {
+    let v = 0;
+    for (const o of ecrans) {
+      if (o === sauf) continue;
+      // « Votre site ici », au centre, déborde un peu sur les deux murs : ils s'estompent à moitié.
+      if (o.site.final) {
+        v = Math.max(v, 0.5 * lisse(0.25, 0.45, o.p));
+        continue;
+      }
+      if (o.cote !== cote) continue;
+      // de son entrée jusqu'à ce qu'il soit lui-même accroché (fin du trajet vers le mur, p ≈ 0,92)
+      v = Math.max(v, lisse(0.08, 0.3, o.p) * (1 - lisse(0.86, 0.95, o.p)));
+    }
+    return v;
   }
 
   function poseMiniature(i) {
@@ -509,6 +537,7 @@ export function creerGalerie({ reglages, etat }) {
     // À la fin de la galerie, tout s'éteint avec les lumières.
     const sortie = etat.galerie.sortie;
     if (etat.galerie.arrivees[i] || sortie > 0.6) return;
+    if (P.centre && mode === 'mur' && u >= 0.56 && etat.galerie.zoom.index !== i) return; // écran étroit : parti
     const q0 = pose(P, 0.5, e.cote);
     let x = q0.x + (cible.x - q0.x) * k;
     let y = q0.y + (cible.y - q0.y) * k + cible.arc * Math.sin(Math.PI * k);
@@ -541,13 +570,17 @@ export function creerGalerie({ reglages, etat }) {
     const ouvert = zoom.index === i ? ez : 0;
     um.uAmbiance.value += (0.9 - um.uAmbiance.value) * ouvert;
     um.uLumiere.value = lumiere;
-    um.uOpacite.value = 1 - lisse(0, 0.6, sortie);
+    // Tableau au mur : il s'efface quand un site passe devant de son côté (plus de chevauchement visible).
+    const place = mode === 'mur' ? 1 - reglages.galerie.murEffacement * coteOccupe(e.cote, e) * k * (1 - ouvert) : 1;
+    // Sur écran étroit, le couloir n'a pas la place pour des tableaux : le site part sur le côté en s'effaçant.
+    const trajet = P.centre ? 1 - lisse(0, 0.55, k) * (1 - ouvert) : 1;
+    um.uOpacite.value = (1 - lisse(0, 0.6, sortie)) * place * trajet;
     um.uReflet.value = 0.5;
     um.uDefil.value = defil;
     um.uFenetre.value = e.fenetre;
     // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
     e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - k);
-    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) * (1 - ouvert) : 0;
+    e.doree.material.uniforms.uLumiere.value = mode === 'mur' && !P.centre ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) * (1 - ouvert) * place : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
     e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;

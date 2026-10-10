@@ -87,6 +87,7 @@ const BORNES = [
   [/^galerie\.sortieLaterale\./, 0, 10, 0.05],
   [/^galerie\.(murProfondeur|murEcart|murRecul|murEchelle|entreeProfondeur)$/, 0, 8, 0.05],
   [/^galerie\.murRotationDeg$/, 0, 90, 1],
+  [/^galerie\.murEffacement$/, 0, 1, 0.01],
   [/^galerie\.entreeDuree$/, 0, 0.4, 0.01],
   [/^galerie\.orbite(Rayon|Vitesse|Echelle)$/, 0, 3, 0.01],
   [/^desagregation\./, 0, 1, 0.01],
