@@ -131,7 +131,8 @@ export const DEFAUTS = {
     virageEcart: 2.3, // écart latéral de départ = 2,3 × l'écart du mur
     virageRotationDeg: 12, // presque face à nous au départ
     eclaircissementFin: 0.12, // luminosité de 0 à 1 sur p ∈ [0, 0,12]
-    sortieDebut: 0.8, // désagrégation à partir de p = 0,8 (le côté proche touche alors le bord)
+    profondeurSortie: { desktop: 0.55, tablette: 0.55, mobile: 1.2 }, // après le milieu, l'écran glisse vers nous : distance à p = 1
+    sortieDebut: 0.62, // écran final : ses carrés partent former le bouton à partir de ce p
     coins: 0.012, // × largeur
     cadre: 0.016, // × largeur
     sol: -0.72, // hauteur du sol (le centre des écrans est à 0, leur bas à −0,5)
@@ -150,33 +151,37 @@ export const DEFAUTS = {
     gain: 1.0, // force des projecteurs sur les écrans (avant saturation douce)
     coneDeg: 34, // demi-angle du cône
     coneInterieurDeg: 4, // pleine lumière en dessous de cet angle
-    opaciteMin: 0, // faisceaux visibles dans l'air (coupés : effet « IA »)
-    opaciteMax: 0,
+    opaciteMin: 0.1, // faisceaux visibles dans l'air (discrets, blanc chaud)
+    opaciteMax: 0.2,
     faisceauDemiAngleDeg: 9, // ouverture des faisceaux à l'écran
-    halo: 0, // halo dans chaque coin (coupé)
-    haloEcran: 0, // halo autour de l'écran le plus éclairé (coupé)
-    bloom: 0, // bloom à mi-résolution (desktop) ; 0 = coupé
+    halo: 0.18, // halo dans chaque coin
+    haloEcran: 0.14, // halo autour de l'écran le plus éclairé
+    bloom: 0.18, // bloom à mi-résolution (desktop) ; 0 = coupé
     bloomSeuil: 0.85, // seuil de luminosité du bloom
     teinteSite: 0.1, // la lumière prend (un peu) la couleur du site éclairé (idée 11)
   },
 
-  // §7.6 — désagrégation en minuscules carrés, qui s'envolent comme des braises
+  // §7.6 — désagrégation en minuscules carrés : chaque carré se détache quand il traverse la zone
+  // (un plan à distance fixe de la caméra), pendant que l'écran continue de glisser vers nous
   desagregation: {
     grille: { desktop: [48, 30], tablette: [48, 30], mobile: [32, 20] },
-    sortieMin: 0.15, // vers l'extérieur de l'écran (unités du monde, en fin de course)
-    sortieMax: 1.1,
-    versCamera: 0.9, // vers nous
-    montee: 0.45, // ils montent doucement en s'envolant
+    sortieMin: 0.1, // vers l'extérieur de l'écran (unités du monde, en fin de course)
+    sortieMax: 0.6,
+    versCamera: 0.12, // vers nous
+    montee: 0.35, // ils montent doucement en s'envolant
     rotationDeg: 120, // ± en tournant sur eux-mêmes
-    echelleFin: 0.4,
-    partScintille: 0, // s'éteignent plus vite, en scintillant (coupé)
+    echelleFin: 0.3,
+    zone: { desktop: 1.15, tablette: 1.15, mobile: 2.1 }, // distance de la zone que l'écran traverse (plan z = −zone)
+    pente: { desktop: 0.25, tablette: 0.25, mobile: 0.8 }, // zone inclinée : le haut de l'écran la traverse un peu plus tôt
+    reste: 0.035, // part des carrés qui restent à flotter dans l'air, discrets
+    dureeReste: 1.1, // leur durée de vie (unités de p : ~2 sites plus loin)
   },
 
   // Décor du couloir (idées 12, 13, 15, 16)
   decor: {
-    reflet: 0.12, // sol mat, à peine réfléchissant (0 = pas de reflet)
+    reflet: 0.22, // sol satiné (0 = pas de reflet)
     flaque: 0.14, // flaque de lumière au sol sous le site éclairé
-    poussiere: { desktop: 0, tablette: 0, mobile: 0 }, // grains dans les faisceaux (coupés)
+    poussiere: { desktop: 500, tablette: 400, mobile: 200 }, // grains dans les faisceaux
     formes: { desktop: 0, tablette: 0, mobile: 0 }, // formes de l'accueil qui flottent (coupées)
     formesOpacite: 0.25,
     logoLargeur: 0, // « echo » au fond : part de la largeur de l'écran (0 = pas de logo)

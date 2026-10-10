@@ -29,10 +29,15 @@ des réalisations serait trompeur.
 
 Retour au couloir après l'essai du parcours rue → livre → atelier → télé (gardé : `git checkout parcours-rue-livre`).
 Ce qui a changé pour que ça fasse moins « image générée » :
-- [ ] Lumière blanc chaud de musée au lieu du lavande ; plus de faisceaux visibles dans l'air, de halos, de bloom.
-- [ ] Fond anthracite chaud (#121110) au lieu du bleu-noir ; sol mat (reflet 0,12).
-- [ ] Plus de poussière ni de formes qui flottent dans le couloir, plus de « echo » géant au fond.
+- [ ] Lumière blanc chaud de musée au lieu du lavande. Faisceaux, halos, bloom et poussière remis le 10 octobre (demande), en plus discret et en blanc chaud.
+- [ ] Fond anthracite chaud (#121110) au lieu du bleu-noir ; sol satiné (reflet 0,22).
+- [ ] Plus de formes de l'accueil qui flottent dans le couloir, plus de « echo » géant au fond.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.
+- [ ] **Désagrégation au passage d'une zone** (demande du 10 octobre) : après le milieu, l'écran ne s'arrête plus,
+  il continue de glisser vers nous et sort sur le côté (`galerie.profondeurSortie`) ; chaque carré se détache quand il
+  traverse une zone fixe du couloir (`desagregation.zone`, un peu inclinée : `pente`). Le front de désagrégation balaie
+  donc l'écran pendant qu'il passe. ~3,5 % des carrés restent à flotter dans l'air, discrets, sur environ deux sites
+  (`desagregation.reste`, `dureeReste`).
 - [ ] Interface en aplat : compteur et pastilles en texte et filets, étiquette du curseur et panneau en carte claire
   (plus de verre liquide ni de reflets violets).
 - [ ] « Votre site ici » : une page vierge en pointillés sur papier, au lieu du violet quadrillé.

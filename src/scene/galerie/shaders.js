@@ -187,7 +187,17 @@ export const carresVertex = /* glsl */ `
   uniform float uCote;    // −1 mur gauche, +1 mur droit
   uniform float uGraine;  // propre à chaque site
   uniform vec4 uEnvol;    // vers l'extérieur min, max, vers la caméra, montée (unités du monde)
-  uniform vec3 uForme;    // rotation max (rad), échelle finale, part qui scintille
+  uniform vec3 uForme;    // rotation max (rad), échelle finale
+  uniform float uP;       // progression actuelle de l'écran
+  uniform float uDMilieu; // distance à p = 0,5, puis l'écran avance de uVitesse par unité de p
+  uniform float uVitesse;
+  uniform float uZone;    // distance de la zone de désagrégation (plan z = −uZone)
+  uniform float uPente;   // inclinaison de la zone (le haut de l'écran la traverse plus tôt)
+  uniform float uPoseX;   // pose de l'écran après le virage : x du centre et rotation autour de y
+  uniform float uRotY;
+  uniform float uReste;   // part des carrés qui restent à flotter
+  uniform float uDureeReste; // leur durée de vie, en unités de p
+  uniform float uTemps;
   uniform float uMode;
   uniform float uF;       // mode 1 : avancement de la formation du bouton
   uniform vec4 uBouton;   // mode 1 : centre (x, y) et taille (l, h) du bouton, dans le plan z = uBoutonZ
@@ -225,26 +235,54 @@ export const carresVertex = /* glsl */ `
     vec3 monde;
 
     if (uMode < 0.5) {
-      float scint = step(r.w, uForme.z);
-      float duree = scint > 0.5 ? 0.2 : 0.38;
-      float kd = uProche * 0.58 + r.x * 0.04;
-      float t = clamp((uK - kd) / duree, 0.0, 1.0);
-      float e = t * t;                       // il part doucement puis accélère
-      float monte = 1.0 - (1.0 - t) * (1.0 - t); // la montée, elle, ralentit : une braise qui flotte
-      vec3 axe = normalize(r2.xyz * 2.0 - 1.0 + vec3(1e-3));
-      mat3 R = rotation(axe, (r.y * 2.0 - 1.0) * uForme.x * t);
-      float ech = mix(1.0, uForme.y, t);
-      vec3 base = (modelMatrix * vec4(centre, 1.0)).xyz;
-      vec3 offset = mat3(modelMatrix) * (R * ((local - centre) * ech));
-      float boucle = sin(t * 3.1416 * (1.0 + r2.w)) * 0.06 * r.z;
-      monde = base + offset + vec3(
-        uCote * mix(uEnvol.x, uEnvol.y, r.z) * e + boucle,
-        uEnvol.w * (0.3 + 0.7 * r2.w) * monte,
-        uEnvol.z * (0.2 + 0.8 * fract(r2.w * 7.31 + r.z * 3.7)) * e
-      );
-      vNormale = normalize(mat3(modelMatrix) * (R * vec3(0.0, 0.0, 1.0)));
+      // Désagrégation au passage d'une zone : chaque carré se détache quand il traverse le plan
+      // z = −uZone (l'écran, lui, continue d'avancer à vitesse constante après le milieu).
+      float cR = cos(uRotY), sR = sin(uRotY);
+      float zOff = -centre.x * sR;               // décalage en z du carré par rapport au centre de l'écran
+      float D = uZone + zOff + uPente * centre.y; // distance du centre de l'écran quand le carré est sur la zone (zone inclinée : le haut d'abord)
+      float pd = D > 0.12 ? 0.5 + (uDMilieu - D) / uVitesse : 99.0;
+      float reste = step(r2.z, uReste);         // quelques-uns restent à flotter dans l'air
+      float duree = reste > 0.5 ? uDureeReste : 0.3;
+      float t = clamp((uP - pd - r.x * 0.012) / duree, 0.0, 1.0);
       vT = t;
-      vScint = scint;
+      vScint = reste;
+      if (t <= 0.0) {
+        // encore accroché à l'écran, qui avance
+        monde = (modelMatrix * vec4(local, 1.0)).xyz;
+        vNormale = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0));
+      } else {
+        mat3 Ry = mat3(cR, 0.0, -sR, 0.0, 1.0, 0.0, sR, 0.0, cR);
+        vec3 depart = vec3(uPoseX, 0.0, -D) + Ry * centre;
+        vec3 axe = normalize(r2.xyz * 2.0 - 1.0 + vec3(1e-3));
+        float e = t * t;
+        float monte = 1.0 - (1.0 - t) * (1.0 - t);
+        vec3 vol;
+        float angle;
+        float ech;
+        if (reste > 0.5) {
+          // Confetti qui reste : il s'éloigne à peine, monte lentement et se balance (temps réel).
+          float ph = r.y * 6.2832;
+          vol = vec3(
+            uCote * (0.08 + 0.35 * r.z) * monte + sin(uTemps * (0.35 + 0.3 * r.x) + ph) * 0.05,
+            (0.1 + 0.35 * r2.w) * monte + sin(uTemps * (0.5 + 0.3 * r2.w) + ph * 1.7) * 0.035,
+            (0.15 + 0.35 * r2.y) * monte
+          );
+          angle = (r.y * 2.0 - 1.0) * uForme.x * monte + uTemps * (r.w - 0.5) * 0.9;
+          ech = 1.0;
+        } else {
+          float boucle = sin(t * 3.1416 * (1.0 + r2.w)) * 0.06 * r.z;
+          vol = vec3(
+            uCote * mix(uEnvol.x, uEnvol.y, r.z) * e + boucle,
+            uEnvol.w * (0.3 + 0.7 * r2.w) * monte,
+            uEnvol.z * (0.2 + 0.8 * fract(r2.w * 7.31 + r.z * 3.7)) * e
+          );
+          angle = (r.y * 2.0 - 1.0) * uForme.x * t;
+          ech = mix(1.0, uForme.y, t);
+        }
+        mat3 R = rotation(axe, angle);
+        monde = depart + Ry * (R * ((local - centre) * ech)) + vol;
+        vNormale = normalize(Ry * (R * vec3(0.0, 0.0, 1.0)));
+      }
     } else {
       // Formation du bouton : chaque coin glisse de sa place sur l'écran à sa place dans le bouton.
       float fi = clamp((uF - (uProche * 0.3 + r.x * 0.12)) / 0.55, 0.0, 1.0);
@@ -260,6 +298,8 @@ export const carresVertex = /* glsl */ `
     }
     vMonde = monde;
     gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
+    // carré éteint : hors du champ, rien à dessiner
+    if (uMode < 0.5 && vT >= 1.0 && vScint < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
 
@@ -290,9 +330,7 @@ export const carresFragment = /* glsl */ `
     if (uMode < 0.5) {
       // En s'envolant, le carré garde sa couleur (mate, sans lueur) et s'efface.
       c.rgb = mix(c.rgb, base * c.a * uLumiere, detache);
-      opacite = 1.0 - smoothstep(0.4, 1.0, vT);
-      // ~25 % s'éteignent plus vite, en scintillant
-      if (vScint > 0.5 && vT > 0.0) opacite *= mix(1.0, step(0.35, fract(vT * 9.0 + vGraine * 5.0)), smoothstep(0.0, 0.1, vT));
+      opacite = vScint > 0.5 ? 0.9 * (1.0 - smoothstep(0.75, 1.0, vT)) : 1.0 - smoothstep(0.4, 1.0, vT);
     } else {
       // Formation : couleur du bouton, forme de pilule, puis le vrai bouton HTML prend le relais.
       vec3 propre = (base * 1.1 + uSpotTeinte * 0.12 * c.a) * uLumiere;

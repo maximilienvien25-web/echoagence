@@ -1,12 +1,10 @@
 // Géométrie de la galerie (§7.2 à §7.4) — fonctions pures de p, donc réversibles.
 // Unités : hauteur d'un écran = 1 (16:10 → largeur 1,6). Caméra à l'origine, regard vers −z.
 //
-// Profondeur : la taille apparente (1 / distance) suit une courbe douce qui passe par trois repères :
+// Profondeur : jusqu'au milieu, la taille apparente (1 / distance) grandit doucement :
 //   p = 0   → petit, près du point de fuite (profondeurFond)
-//   p = 0,5 → grand, éclairé : côté proche ≈ 60 % de la hauteur d'écran (profondeurMilieu)
-//   p = 0,8 → le côté proche touche le bord de l'écran (calculé)
-// Une profondeur strictement linéaire ne peut pas tenir ces trois cibles à la fois
-// (l'écran ferait encore ~30 % de haut à p = 0) ; la taille apparente, elle, grandit presque régulièrement.
+//   p = 0,5 → grand, éclairé (profondeurMilieu)
+// puis l'écran continue de glisser vers nous à vitesse constante et sort sur le côté (profondeurSortie à p = 1).
 import { parPalier } from '../../config/reglages.js';
 
 export const LARGEUR = 1.6;
@@ -39,24 +37,26 @@ export function parametres(reglages, palier, aspect) {
   }
   dBord = Math.min(dBord, dMilieu * 0.92);
 
-  // Courbe de taille apparente s(p) = a + b·p + c·p² par (0, 1/dFond), (0,5, 1/dMilieu), (pb, 1/dBord).
-  const pb = g.sortieDebut;
+  // Avant le milieu : taille apparente s(p) = a + b·p + c·p², de (0, 1/dFond) à (0,5, 1/dMilieu).
+  // Après le milieu : l'écran continue d'avancer vers nous à vitesse constante (profondeur linéaire,
+  // dSortie à p = 1) et sort sur le côté ; il se défait en traversant la zone (desagregation.zone).
+  // Les deux morceaux se raccordent sans à-coup (même vitesse à p = 0,5).
+  const dSortie = parPalier(g.profondeurSortie, palier);
+  const vitesse = (dMilieu - dSortie) / 0.5;
   const s0 = 1 / dFond;
   const s1 = 1 / dMilieu;
-  const s2 = 1 / dBord;
-  const c = ((s2 - s0) / pb - (s1 - s0) / 0.5) / (pb - 0.5);
-  const b = (s1 - s0) / 0.5 - c * 0.5;
+  const pente = vitesse / (dMilieu * dMilieu);
+  const b = 4 * (s1 - s0) - pente;
+  const c = 2 * pente - 4 * (s1 - s0);
 
-  return { fov, tanV, tanH, rotation, ecartMur, dFond, dMilieu, dBord, centre, courbe: [s0, b, c], g };
+  return { fov, tanV, tanH, rotation, ecartMur, dFond, dMilieu, dBord, dSortie, vitesse, centre, courbe: [s0, b, c], g };
 }
 
 /** Distance du centre de l'écran à la caméra pour une progression p. */
 export function profondeur(P, p) {
+  if (p > 0.5) return Math.max(0.12, P.dMilieu - P.vitesse * (p - 0.5));
   const [a, b, c] = P.courbe;
-  const pp = Math.min(p, 1.2);
-  // Au-delà de 1 la courbe pourrait redescendre : on prolonge par la tangente.
-  const s = pp <= 1 ? a + b * pp + c * pp * pp : a + b + c + (b + 2 * c) * (pp - 1);
-  return 1 / Math.max(s, 1e-3);
+  return 1 / Math.max(a + b * p + c * p * p, 1e-3);
 }
 
 /**

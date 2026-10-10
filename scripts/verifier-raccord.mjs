@@ -1,4 +1,4 @@
-// Vérifie que le remplacement écran → carrés (p = 0,8) est invisible : on compare les pixels
+// Vérifie que le remplacement écran → carrés (début de la désagrégation) est invisible : on compare les pixels
 // juste avant (écran) et juste après (grille de carrés, rien de détaché).
 import puppeteer from 'puppeteer-core';
 const base = process.argv[2] ?? 'http://localhost:5180';
@@ -30,13 +30,15 @@ for (const [nom, vue] of [['desktop', { width: 1440, height: 900 }], ['mobile', 
       return { px, w, h };
     };
     // Les captures des sites se chargent en arrière-plan : on attend qu'elles soient là.
-    scrollTo(0, el.offsetTop + (1.7 / cases) * (el.offsetHeight - innerHeight));
+    scrollTo(0, el.offsetTop + (1.6 / cases) * (el.offsetHeight - innerHeight));
     for (let i = 0; i < 60; i++) {
       t.avancer(1 / 60);
       await new Promise((r) => setTimeout(r, 50));
     }
-    const a = await lire(1.8 - 1e-5);
-    const c = await lire(1.8);
+    // site 2 (p = t − 1) : début de sa désagrégation, quand son bord proche touche la zone
+    const tg = 1 + t.galerie.debutDesagregation(2);
+    const a = await lire(tg - 1e-5);
+    const c = await lire(tg);
     let somme = 0, max = 0, n = 0, differents = 0;
     for (let i = 0; i < a.px.length; i += 4) {
       const d = Math.max(Math.abs(a.px[i] - c.px[i]), Math.abs(a.px[i + 1] - c.px[i + 1]), Math.abs(a.px[i + 2] - c.px[i + 2]));

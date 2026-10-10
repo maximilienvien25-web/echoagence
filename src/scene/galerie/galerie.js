@@ -297,6 +297,16 @@ export function creerGalerie({ reglages, etat }) {
             uEnvol: { value: [0, 0, 0, 0] },
             uForme: { value: new Vector3() },
             uMode: { value: e.site.final ? 1 : 0 },
+            uP: { value: 0 },
+            uDMilieu: { value: 2 },
+            uVitesse: { value: 3 },
+            uZone: { value: 1 },
+            uPente: { value: 0 },
+            uPoseX: { value: 0 },
+            uRotY: { value: 0 },
+            uReste: { value: 0 },
+            uDureeReste: { value: 1 },
+            uTemps: { value: 0 },
             uF: { value: 0 },
             uBouton: { value: [0, 0, 0.3, 0.1] },
             uBoutonZ: { value: -1.9 },
@@ -425,23 +435,65 @@ export function creerGalerie({ reglages, etat }) {
     return touche ? { index: i, uv: touche.uv } : { index: -1 };
   }
 
-  /** Carrés d'un écran : pose figée à p = 0,8, d'où ils s'envolent. */
+  /**
+   * Zone de désagrégation : un plan à distance fixe de la caméra (desagregation.zone).
+   * Chaque carré se détache quand il le traverse ; renvoie le p où ça arrive pour un point de l'écran
+   * situé à x (repère de l'écran), la pose après le virage étant fixe (même calcul que le shader).
+   */
+  function passage(xLocal, yLocal, rotY, zone, pente) {
+    const D = zone - xLocal * Math.sin(rotY) + pente * yLocal;
+    return D > 0.12 ? 0.5 + (P.dMilieu - D) / P.vitesse : 99;
+  }
+
+  /** Début (bord le plus proche sur la zone) et fin (bord éloigné + confettis qui restent) pour un côté. */
+  function bornesDesagregation(cote) {
+    const { desagregation: dz } = reglages;
+    const zone = parPalier(dz.zone, etat.palier);
+    const pente = parPalier(dz.pente, etat.palier);
+    const apres = pose(P, 0.95, cote);
+    const coins = [-1, 1].flatMap((sx) => [-0.5, 0.5].map((y) => passage((sx * LARGEUR) / 2, y, apres.rotY, zone, pente)));
+    const debut = Math.min(...coins);
+    const fin = Math.max(...coins);
+    return { zone, pente, apres, debut, fin: fin + Math.max(0.32, dz.reste > 0 ? dz.dureeReste : 0) + 0.02 };
+  }
+
+  /** Carrés d'un écran. Écran final : pose figée à p = sortieDebut (ils forment le bouton). Les autres : ils
+   *  suivent l'écran et se détachent un à un en traversant la zone. */
   function preparerCarres(e, p, defil) {
     const { galerie: g, desagregation: dz } = reglages;
     const c = e.carres;
-    const qf = pose(P, g.sortieDebut, e.cote);
-    c.visible = true;
-    c.position.set(qf.x, qf.y, qf.z);
-    c.rotation.set(0, qf.rotY, 0);
     const cu = c.material.uniforms;
+    if (e.site.final) {
+      const qf = pose(P, g.sortieDebut, e.cote);
+      c.position.set(qf.x, qf.y, qf.z);
+      c.rotation.set(0, qf.rotY, 0);
+      cu.uLumiere.value = qf.lumiere;
+      cu.uReflet.value = g.sortieDebut * 1.5 - 0.25;
+    } else {
+      const q = pose(P, Math.min(p, 1.2), e.cote);
+      const bornes = bornesDesagregation(e.cote);
+      c.position.set(q.x, q.y, q.z);
+      c.rotation.set(0, q.rotY, 0);
+      cu.uLumiere.value = q.lumiere;
+      cu.uReflet.value = Math.min(p, 1) * 1.5 - 0.25;
+      cu.uP.value = p;
+      cu.uDMilieu.value = P.dMilieu;
+      cu.uVitesse.value = P.vitesse;
+      cu.uZone.value = bornes.zone;
+      cu.uPente.value = bornes.pente;
+      cu.uPoseX.value = bornes.apres.x;
+      cu.uRotY.value = bornes.apres.rotY;
+      cu.uReste.value = dz.reste;
+      cu.uDureeReste.value = dz.dureeReste;
+      cu.uTemps.value = temps;
+    }
+    c.visible = true;
     cu.uTexture.value = e.mesh.material.uniforms.uTexture.value;
-    cu.uLumiere.value = qf.lumiere;
-    cu.uReflet.value = g.sortieDebut * 1.5 - 0.25;
     cu.uDefil.value = defil;
     cu.uFenetre.value = e.fenetre;
     cu.uK.value = borner((p - g.sortieDebut) / (1 - g.sortieDebut));
     cu.uEnvol.value = [dz.sortieMin, dz.sortieMax, dz.versCamera, dz.montee];
-    cu.uForme.value.set(dz.rotationDeg * DEG, dz.echelleFin, dz.partScintille);
+    cu.uForme.value.set(dz.rotationDeg * DEG, dz.echelleFin, 0);
   }
 
   function mettreAJour(dt) {
@@ -466,8 +518,11 @@ export function creerGalerie({ reglages, etat }) {
       e.p = p;
       const tex = textures?.[i];
       e.fenetre = tex ? tex.fenetre : 1;
+      // Zone de désagrégation : début (le bord proche la touche) et fin (confettis compris)
+      const bornes = e.site.final ? { debut: g.sortieDebut, fin: 1 } : bornesDesagregation(e.cote);
+      const pDeb = bornes.debut;
       // La page défile dans l'écran tant qu'il avance (figée avant la désagrégation : le raccord reste exact)
-      if ((p > 0 && p < 0.75) || zoom.index === i) e.horloge += dt;
+      if ((p > 0 && p < pDeb - 0.03) || zoom.index === i) e.horloge += dt;
       const defil = defilementPage(e.horloge) * (1 - e.fenetre);
       if (tex) e.teinte = tex.teinte;
 
@@ -475,6 +530,12 @@ export function creerGalerie({ reglages, etat }) {
       e.mesh.visible = false;
       e.reflet.visible = false;
       e.carres.visible = false;
+      e.halo.visible = false;
+      // Après la zone : il ne reste que quelques confettis qui flottent
+      if (!e.site.final && p >= 1 && p < bornes.fin) {
+        preparerCarres(e, p, defil);
+        return;
+      }
       if (!visible) {
         // Après la fin de la galerie, l'écran final continue de former le bouton.
         const formation = e.site.final && p >= 1 && etat.galerie.F > 0 && etat.galerie.F < 1;
@@ -502,7 +563,7 @@ export function creerGalerie({ reglages, etat }) {
       if (vise.index === i && vise.uv) e.inclineVoulue.set(-(vise.uv.y - 0.5), vise.uv.x - 0.5).multiplyScalar(2 * it.inclinaisonDeg * DEG);
       else e.inclineVoulue.set(0, 0);
       e.incline.lerp(e.inclineVoulue, 1 - (1 - 0.14) ** (dt * 60));
-      const fondu = lisse(0.78, 0.7, p);
+      const fondu = lisse(pDeb - 0.02, pDeb - 0.1, p);
       e.mesh.position.set(x, y, z);
       e.mesh.rotation.set(e.incline.x * fondu, rotY + e.incline.y * fondu, 0);
 
@@ -511,22 +572,23 @@ export function creerGalerie({ reglages, etat }) {
       u.uReflet.value = p * 1.5 - 0.25;
       u.uDefil.value = defil;
       u.uFenetre.value = e.fenetre;
-      e.plaque.material.uniforms.uLumiere.value = lumiere * lisse(0.8, 0.72, p) * (1 - ez);
+      e.plaque.material.uniforms.uLumiere.value = lumiere * lisse(pDeb, pDeb - 0.08, p) * (1 - ez);
 
       const I = zoom.index === i ? 1 : intensite(reglages, p);
       vus.push({ p, x, y, z, I, lumiere, teinte: e.teinte, poids: zoom.index === i ? 1e6 * ez + I ** l.nettete * lumiere : I ** l.nettete * lumiere });
 
       // Halo : seulement l'écran bien éclairé
-      const force = presence * Math.max(0, (I - 0.45) / 0.55) ** 2 * l.haloEcran * lumiere;
+      // (il s'éteint avant la désagrégation : il est attaché à l'écran, qui laisse alors place aux carrés)
+      const force = presence * Math.max(0, (I - 0.45) / 0.55) ** 2 * l.haloEcran * lumiere * lisse(pDeb, pDeb - 0.06, p);
       e.halo.material.uniforms.uForce.value = force;
       e.halo.visible = force > 0.002;
 
-      const k = (p - g.sortieDebut) / (1 - g.sortieDebut);
+      const k = (p - pDeb) / (1 - pDeb);
       e.reflet.material.uniforms.uFonduReflet.value = 1 - lisse(0, 0.35, k);
       e.reflet.visible = decor.reflet > 0 && k < 0.35;
-      if (p >= g.sortieDebut) {
-        // Désagrégation : la grille prend la place exacte de l'écran (pose figée à p = 0,8),
-        // et le reflet de l'écran s'estompe pendant que les carrés s'envolent.
+      if (p >= pDeb) {
+        // Désagrégation : la grille prend la place exacte de l'écran, et le reflet de l'écran
+        // s'estompe pendant que les carrés s'envolent.
         preparerCarres(e, p, defil);
         if (e.site.final) formationVisible = etat.galerie.F < 1;
       } else {
@@ -657,7 +719,7 @@ export function creerGalerie({ reglages, etat }) {
     logoReflet.matrix.multiplyMatrices(miroirSol, logo.matrixWorld);
     logoReflet.matrixWorldNeedsUpdate = true;
 
-    rendu = { presence, visibles: ecrans.some((e) => e.p > 0 && e.p < 1), formationVisible };
+    rendu = { presence, visibles: ecrans.some((e) => (e.p > 0 && e.p < 1) || e.carres.visible), formationVisible };
   }
 
   function passePleinEcran(renderer, mat, cible) {
@@ -737,6 +799,8 @@ export function creerGalerie({ reglages, etat }) {
     },
     mettreAJour,
     actif: () => !!rendu && (rendu.presence > 0.002 || rendu.visibles || rendu.formationVisible),
+    /** p où commence la désagrégation d'un écran (son bord proche touche la zone). */
+    debutDesagregation: (i) => (P ? bornesDesagregation(ecrans[i].cote).debut : 0.8),
     dessiner,
     viser,
     /** Position de défilement (px) où le site i est au milieu (p = 0,5). */
