@@ -454,7 +454,7 @@ export function creerGalerie({ reglages, etat }) {
     const g = reglages.galerie;
     const rang = ecrans.slice(0, i).filter((o) => o.cote === e.cote && !o.site.final).length;
     const d = g.murProfondeur + g.murEcart * rang;
-    return { x: e.cote * (P.ecartMur + g.murRecul), y: 0.08, z: -d, rotY: -e.cote * 86 * DEG, echelle: g.murEchelle, lumiere: 1, propre: 0.62, arc: 0 };
+    return { x: e.cote * (P.ecartMur + g.murRecul), y: 0.08, z: -d, rotY: -e.cote * g.murRotationDeg * DEG, echelle: g.murEchelle, lumiere: 1, propre: 0.62, arc: 0 };
   }
 
   function poseMiniature(i) {
