@@ -38,6 +38,7 @@ Ce qui a changé pour que ça fasse moins « image générée » :
 - [ ] Projecteurs : quand le site regardé est sur un mur, ceux de ce côté s'éteignent et ceux d'en face l'éclairent
   (`lumieres.extinctionCote`).
 - [ ] Le site qui se défait part aussi sur le côté (`galerie.sortieLaterale`), s'assombrit et s'efface plus vite : on regarde le site suivant, pas les confettis.
+- [ ] **À choisir** : que devient un site après son passage ? `galerie.apresPassage` = `desagregation` (actuel), `mur` (il s'accroche au mur, la collection en enfilade), `miniature` (il se range dans une barre de miniatures cliquables en bas), `orbite` (il tourne autour de « echo »). Essai direct : `?apres=mur` dans l'adresse. L'écran final forme toujours le bouton.
 - [ ] Carrés de la désagrégation plus petits (grille 80 × 50) et moins étalés ; confettis qui restent : ~1 %, plus petits.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.
 - [ ] **Désagrégation au passage d'une zone** (demande du 10 octobre) : après le milieu, l'écran ne s'arrête plus,

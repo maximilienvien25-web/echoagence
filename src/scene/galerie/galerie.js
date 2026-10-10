@@ -425,6 +425,102 @@ export function creerGalerie({ reglages, etat }) {
     u.uLettreFin.value = b[4];
   }
 
+  // --- Après le passage, sans désagrégation (galerie.apresPassage) ----------------------------------
+  //   mur       : il recule et s'accroche au mur, éclairé doucement ; à la fin, toute la collection en enfilade ;
+  //   miniature : il rapetisse et file se ranger dans la barre de miniatures en bas de l'écran ;
+  //   orbite    : il rapetisse et part tourner lentement autour du grand « echo » du fond.
+  const lisse01 = (u) => u * u * (3 - 2 * u);
+  const sitesHorsFinal = () => ecrans.filter((e) => !e.site.final);
+
+  function poseMur(e, i) {
+    const g = reglages.galerie;
+    const rang = ecrans.slice(0, i).filter((o) => o.cote === e.cote && !o.site.final).length;
+    const d = g.murProfondeur + g.murEcart * rang;
+    return { x: e.cote * (P.ecartMur + g.murRecul), y: 0, z: -d, rotY: -e.cote * 86 * DEG, echelle: P.centre ? 0.8 : 1, lumiere: 1, propre: 0.62, arc: 0 };
+  }
+
+  function poseMiniature(i) {
+    const el = document.querySelector(`.miniature[data-i="${i}"]`);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const d = 1.4;
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    return {
+      x: ((cx / W) * 2 - 1) * P.tanH * d,
+      y: (1 - (cy / Hc) * 2) * P.tanV * d,
+      z: -d,
+      rotY: 0,
+      echelle: ((r.width / W) * 2 * P.tanH * d) / LARGEUR,
+      lumiere: 1,
+      propre: 0.95,
+      arc: 0.25,
+    };
+  }
+
+  function poseOrbite(i) {
+    const { galerie: g, decor } = reglages;
+    const autres = sitesHorsFinal();
+    const k = autres.indexOf(ecrans[i]);
+    const dLogo = P.dFond + decor.logoRecul;
+    const R = Math.max(decor.logoLargeur, 0.3) * 2 * P.tanH * dLogo * g.orbiteRayon;
+    const a = (k / autres.length) * Math.PI * 2 + temps * g.orbiteVitesse;
+    return {
+      x: R * Math.cos(a),
+      y: 0.05 + R * 0.1 * Math.sin(a),
+      z: -dLogo + R * 0.32 * Math.sin(a),
+      rotY: -0.25 * Math.cos(a),
+      echelle: g.orbiteEchelle,
+      lumiere: 1,
+      propre: 0.72,
+      arc: 1.2,
+    };
+  }
+
+  function apresPassage(e, i, p, defil, vus, presence) {
+    const { galerie: g, decor, lumieres: l } = reglages;
+    const mode = g.apresPassage;
+    const cible = mode === 'mur' ? poseMur(e, i) : mode === 'miniature' ? poseMiniature(i) : poseOrbite(i);
+    etat.galerie.arrivees ??= [];
+    if (!cible) return;
+    const duree = mode === 'orbite' ? 0.6 : mode === 'mur' ? 0.42 : 0.32;
+    const u = Math.min(1, (p - 0.5) / duree);
+    const k = lisse01(u);
+    // L'écran est arrivé dans la barre : la miniature HTML prend le relais.
+    etat.galerie.arrivees[i] = mode === 'miniature' && u >= 1;
+    // À la fin de la galerie, tout s'éteint avec les lumières.
+    const sortie = etat.galerie.sortie;
+    if (etat.galerie.arrivees[i] || sortie > 0.6) return;
+    const q0 = pose(P, 0.5, e.cote);
+    const x = q0.x + (cible.x - q0.x) * k;
+    const y = q0.y + (cible.y - q0.y) * k + cible.arc * Math.sin(Math.PI * k);
+    const z = q0.z + (cible.z - q0.z) * k;
+    const rotY = q0.rotY + (cible.rotY - q0.rotY) * k;
+    const s = 1 + (cible.echelle - 1) * k;
+    const lumiere = (1 + (cible.lumiere - 1) * k) * (1 - sortie / 0.6);
+    e.mesh.visible = true;
+    e.mesh.position.set(x, y, z);
+    e.mesh.rotation.set(0, rotY, 0);
+    e.mesh.scale.set(s, s, 1);
+    const um = e.mesh.material.uniforms;
+    // Sa propre lumière douce (les projecteurs, eux, suivent le site actuel)
+    if (um.uAmbiance === communs.uAmbiance) um.uAmbiance = { value: l.ambiance };
+    um.uAmbiance.value = l.ambiance + (cible.propre - l.ambiance) * k;
+    um.uLumiere.value = lumiere;
+    um.uReflet.value = 0.5;
+    um.uDefil.value = defil;
+    um.uFenetre.value = e.fenetre;
+    e.plaque.material.uniforms.uLumiere.value = lumiere * (mode === 'mur' ? 1 : 1 - k);
+    e.halo.material.uniforms.uForce.value = 0;
+    e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
+    e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;
+    if (u < 0.6) {
+      const I = intensite(reglages, p) * (1 - u);
+      vus.push({ p, x, y, z, I, lumiere, cote: e.cote, teinte: e.teinte, poids: I ** l.nettete * lumiere });
+    }
+    void presence;
+  }
+
   /** Pose « en grand » d'un écran ouvert au clic (#19). */
   function poseZoom() {
     if (etat.palier === 'mobile') {
@@ -543,6 +639,14 @@ export function creerGalerie({ reglages, etat }) {
       e.reflet.visible = false;
       e.carres.visible = false;
       e.halo.visible = false;
+      e.mesh.scale.set(1, 1, 1);
+      if (e.mesh.material.uniforms.uAmbiance !== communs.uAmbiance) e.mesh.material.uniforms.uAmbiance = communs.uAmbiance;
+      // Après le milieu, au lieu de se désagréger (galerie.apresPassage) : mur, miniature ou orbite
+      if (g.apresPassage !== 'desagregation' && !e.site.final && p > 0.5) {
+        apresPassage(e, i, p, defil, vus, presence);
+        return;
+      }
+      if (etat.galerie.arrivees) etat.galerie.arrivees[i] = false;
       // Après la zone : il ne reste que quelques confettis qui flottent
       if (!e.site.final && p >= 1 && p < bornes.fin) {
         preparerCarres(e, p, defil);
@@ -740,7 +844,7 @@ export function creerGalerie({ reglages, etat }) {
     logoReflet.matrix.multiplyMatrices(miroirSol, logo.matrixWorld);
     logoReflet.matrixWorldNeedsUpdate = true;
 
-    rendu = { presence, visibles: ecrans.some((e) => (e.p > 0 && e.p < 1) || e.carres.visible), formationVisible };
+    rendu = { presence, visibles: ecrans.some((e) => e.mesh.visible || e.carres.visible), formationVisible };
   }
 
   function passePleinEcran(renderer, mat, cible) {

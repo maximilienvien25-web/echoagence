@@ -14,6 +14,9 @@ etat.immobile = capture && parametres.has('immobile'); // pile sans flottement (
 etat.palier = palier();
 window.addEventListener('resize', () => (etat.palier = palier()));
 
+// ?apres=mur|miniature|orbite|desagregation : ce que devient un site après son passage (comparaisons).
+if (parametres.get('apres')) reglages.galerie.apresPassage = parametres.get('apres');
+
 const defilement = initDefilement({ reduit: etat.reduit || capture });
 initSequence();
 initReserver({ defilement });

@@ -85,6 +85,8 @@ const BORNES = [
   [/^desagregation\.pente\./, -2, 2, 0.01],
   [/^galerie\.profondeurSortie\./, 0.12, 3, 0.01],
   [/^galerie\.sortieLaterale\./, 0, 10, 0.05],
+  [/^galerie\.(murProfondeur|murEcart|murRecul)$/, 0, 8, 0.05],
+  [/^galerie\.orbite(Rayon|Vitesse|Echelle)$/, 0, 3, 0.01],
   [/^desagregation\./, 0, 1, 0.01],
   [/^galerie\.sol$/, -2, -0.5, 0.01],
   [/^decor\.(poussiere|formes)\./, 0, 3000, 10],
@@ -137,6 +139,8 @@ function construire(dossier, objet, chemin) {
       controle = dossier.add(objet, cle, ['murs', 'centre']);
     } else if (ici === 'lumieres.cible') {
       controle = dossier.add(objet, cle, ['actuel', 'murs']);
+    } else if (ici === 'galerie.apresPassage') {
+      controle = dossier.add(objet, cle, ['desagregation', 'mur', 'miniature', 'orbite']);
     } else {
       controle = dossier.add(objet, cle);
     }

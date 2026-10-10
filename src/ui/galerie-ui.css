@@ -478,3 +478,63 @@
 .detail__site[hidden] {
   display: none;
 }
+
+/* --- Barre de miniatures (après le passage : « miniature ») ------------------------------------- */
+.miniatures {
+  position: fixed;
+  left: 50%;
+  bottom: 62px;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+  translate: -50% 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.miniatures.est-visible {
+  translate: -50% 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.miniature {
+  width: 96px;
+  height: 60px;
+  padding: 0;
+  border: 1px dashed rgb(242 237 228 / 0.28);
+  border-radius: 4px;
+  background: transparent center top / cover no-repeat;
+  background-image: none !important;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.miniature.est-arrivee {
+  border: 1px solid rgb(242 237 228 / 0.5);
+  background-image: var(--image) !important;
+}
+
+.miniature:hover {
+  border-color: #f2ede4;
+}
+
+.miniature:focus-visible {
+  outline: 2px solid var(--focus-sombre);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .miniatures {
+    bottom: 92px;
+    gap: 8px;
+  }
+
+  .miniature {
+    width: 64px;
+    height: 40px;
+  }
+}

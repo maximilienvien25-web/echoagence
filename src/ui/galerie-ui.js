@@ -75,7 +75,24 @@ export function initGalerieUI({ galerie, defilement }) {
   detail.setAttribute('aria-labelledby', 'detail-titre');
   detail.setAttribute('data-lenis-prevent', '');
 
-  document.body.append(compteur, pastilles, indication, etiquette, detail);
+  // --- Barre de miniatures (après le passage : « miniature ») ---------------------------------------
+  // Chaque site passé file s'y ranger ; un clic y ramène.
+  const miniatures = el('nav', 'miniatures');
+  miniatures.setAttribute('aria-label', 'Réalisations vues');
+  const cases = ecransGalerie
+    .map((site, i) => ({ site, i }))
+    .filter(({ site }) => !site.final)
+    .map(({ site, i }) => {
+      const b = el('button', 'miniature', `<span class="sr-only">${nomAccessible(site, i)}</span>`);
+      b.type = 'button';
+      b.dataset.i = i;
+      if (site.pagePleine || site.image) b.style.setProperty('--image', `url(${site.pagePleine ?? site.image})`);
+      b.addEventListener('click', () => aller(i));
+      miniatures.append(b);
+      return b;
+    });
+
+  document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures);
 
   // Liste accessible de la galerie : chaque entrée ouvre le projet (visible au clavier).
   document.querySelectorAll('.galerie__liste li').forEach((li, i) => {
@@ -201,6 +218,11 @@ export function initGalerieUI({ galerie, defilement }) {
       if (actif) p.setAttribute('aria-current', 'true');
       else p.removeAttribute('aria-current');
     });
+
+    // Barre de miniatures : seulement en mode « miniature » ; chaque case se remplit quand son site y arrive
+    const modeMini = reglages.galerie.apresPassage === 'miniature';
+    visible(miniatures, modeMini && dansGalerie && !zoom);
+    if (modeMini) cases.forEach((c) => c.classList.toggle('est-arrivee', !!g.arrivees?.[+c.dataset.i]));
 
     // Étiquette du curseur
     const survol = g.survol >= 0 && pointeurFin() && dansGalerie && !zoom;

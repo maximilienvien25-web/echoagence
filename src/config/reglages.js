@@ -149,7 +149,16 @@ export const DEFAUTS = {
     eclaircissementFin: 0.12, // luminosité de 0 à 1 sur p ∈ [0, 0,12]
     profondeurSortie: { desktop: 0.55, tablette: 0.55, mobile: 1.7 }, // après le milieu, l'écran glisse vers nous : distance à p = 1
     sortieLaterale: { desktop: 3.2, tablette: 3.2, mobile: 9 }, // après le milieu, il part aussi sur le côté : + valeur·(p − 0,5)²
-    sortieDebut: 0.62, // écran final : ses carrés partent former le bouton à partir de ce p
+    sortieDebut: 0.62,
+    // Après le milieu, chaque site (sauf « Votre site ici ») : 'desagregation' (il se défait en carrés),
+    // 'mur' (il s'accroche au mur), 'miniature' (il se range dans la barre du bas), 'orbite' (autour de « echo »)
+    apresPassage: 'desagregation',
+    murProfondeur: 2.9, // mur : distance du premier tableau
+    murEcart: 1.9, // mur : écart entre deux tableaux d'un même mur
+    murRecul: 0.85, // mur : plus loin de l'axe que les écrans qui arrivent
+    orbiteRayon: 0.62, // orbite : rayon × largeur du logo
+    orbiteVitesse: 0.12, // orbite : tours (rad) par seconde
+    orbiteEchelle: 1.25, // orbite : taille des écrans autour du logo // écran final : ses carrés partent former le bouton à partir de ce p
     coins: 0.012, // × largeur
     cadre: 0.016, // × largeur
     sol: -0.72, // hauteur du sol (le centre des écrans est à 0, leur bas à −0,5)
