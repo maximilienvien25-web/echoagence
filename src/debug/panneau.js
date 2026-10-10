@@ -77,6 +77,7 @@ const BORNES = [
   [/^desagregation\.rotationDeg$/, 0, 360, 1],
   [/^desagregation\.dureeReste$/, 0.3, 3, 0.05],
   [/^desagregation\.zone\./, 0.2, 4, 0.01],
+  [/^decor\.vitesseLettres$/, 0, 6, 0.05],
   [/^desagregation\.pente\./, -2, 2, 0.01],
   [/^galerie\.profondeurSortie\./, 0.12, 3, 0.01],
   [/^desagregation\./, 0, 1, 0.01],

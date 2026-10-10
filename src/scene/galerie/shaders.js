@@ -153,6 +153,10 @@ export const logoFragment = /* glsl */ `
   precision highp float;
   ${ECRAN_GLSL}
   ${MIROIR_GLSL}
+  uniform vec4 uLettres;     // début des lettres 1 à 4 (0 → 1)
+  uniform float uLettreFin;  // fin de la dernière lettre
+  uniform float uTemps;
+  uniform float uVitesseLettres;
   in vec2 vUv;
   in vec3 vMonde;
   in vec3 vNormale;
@@ -163,7 +167,16 @@ export const logoFragment = /* glsl */ `
     vec3 n = normalize(vNormale);
     a *= miroir(pos, n);
     vec3 l = eclairage(pos, n);
-    vec3 c = vec3(0.96, 0.95, 1.0) * (l - uAmbiance * 0.6);
+    // Violet comme au début : le logo est lavande, éclairé par les projecteurs.
+    vec3 c = vec3(0.5, 0.4, 0.95) * min(l - uAmbiance * 0.6, vec3(0.9)) + vec3(0.12, 0.08, 0.3) * uLumiere;
+    // Une couleur (le dégradé du « vu » de l'accueil) traverse le mot lettre par lettre, puis une pause.
+    float u = vUv.x;
+    float lettre = u < uLettres.y ? 0.0 : u < uLettres.z ? 1.0 : u < uLettres.w ? 2.0 : 3.0;
+    float phase = mod(uTemps * uVitesseLettres, 6.0);
+    float passe = exp(-pow((phase - lettre - 0.5) * 1.5, 2.0));
+    float g = clamp((u - uLettres.x) / max(uLettreFin - uLettres.x, 1e-3), 0.0, 1.0);
+    vec3 vu = mix(vec3(0.231, 0.357, 1.0), vec3(0.545, 0.361, 0.965), g);
+    c = mix(c, vu * (0.75 + 0.5 * uLumiere), passe * 0.92);
     if (a < 0.003) discard;
     fragColor = vec4(c * a, a);
   }
@@ -242,7 +255,7 @@ export const carresVertex = /* glsl */ `
       float D = uZone + zOff + uPente * centre.y; // distance du centre de l'écran quand le carré est sur la zone (zone inclinée : le haut d'abord)
       float pd = D > 0.12 ? 0.5 + (uDMilieu - D) / uVitesse : 99.0;
       float reste = step(r2.z, uReste);         // quelques-uns restent à flotter dans l'air
-      float duree = reste > 0.5 ? uDureeReste : 0.3;
+      float duree = reste > 0.5 ? uDureeReste : 0.22;
       float t = clamp((uP - pd - r.x * 0.012) / duree, 0.0, 1.0);
       vT = t;
       vScint = reste;
@@ -263,12 +276,12 @@ export const carresVertex = /* glsl */ `
           // Confetti qui reste : il s'éloigne à peine, monte lentement et se balance (temps réel).
           float ph = r.y * 6.2832;
           vol = vec3(
-            uCote * (0.08 + 0.35 * r.z) * monte + sin(uTemps * (0.35 + 0.3 * r.x) + ph) * 0.05,
-            (0.1 + 0.35 * r2.w) * monte + sin(uTemps * (0.5 + 0.3 * r2.w) + ph * 1.7) * 0.035,
-            (0.15 + 0.35 * r2.y) * monte
+            uCote * (0.04 + 0.16 * r.z) * monte + sin(uTemps * (0.35 + 0.3 * r.x) + ph) * 0.03,
+            (0.06 + 0.2 * r2.w) * monte + sin(uTemps * (0.5 + 0.3 * r2.w) + ph * 1.7) * 0.02,
+            (0.05 + 0.12 * r2.y) * monte
           );
           angle = (r.y * 2.0 - 1.0) * uForme.x * monte + uTemps * (r.w - 0.5) * 0.9;
-          ech = 1.0;
+          ech = mix(1.0, 0.6, monte);
         } else {
           float boucle = sin(t * 3.1416 * (1.0 + r2.w)) * 0.06 * r.z;
           vol = vec3(

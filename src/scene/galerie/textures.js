@@ -57,5 +57,8 @@ export function textureNumero(n, anisotropie = 4) {
 }
 
 export function textureLogo(anisotropie = 4) {
-  return preparer(new CanvasTexture(dessinerLogo()), anisotropie);
+  const { toile, lettres } = dessinerLogo();
+  const t = preparer(new CanvasTexture(toile), anisotropie);
+  t.userData.lettres = lettres;
+  return t;
 }

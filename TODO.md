@@ -31,7 +31,13 @@ Retour au couloir après l'essai du parcours rue → livre → atelier → tél�
 Ce qui a changé pour que ça fasse moins « image générée » :
 - [ ] Lumière blanc chaud de musée au lieu du lavande. Faisceaux, halos, bloom et poussière remis le 10 octobre (demande), en plus discret et en blanc chaud.
 - [ ] Fond anthracite chaud (#121110) au lieu du bleu-noir ; sol satiné (reflet 0,22).
-- [ ] Plus de formes de l'accueil qui flottent dans le couloir, plus de « echo » géant au fond.
+- [ ] Plus de formes de l'accueil qui flottent dans le couloir.
+- [ ] « echo » au fond, violet (demande du 10 octobre) ; le dégradé du « vu » le traverse lettre par lettre, puis une
+  pause (`decor.vitesseLettres`).
+- [ ] Écrans plus tournés vers le centre (46° au lieu de 62°) : ils prennent plus de place.
+- [ ] Projecteurs : quand le site regardé est sur un mur, ceux de ce côté s'éteignent et ceux d'en face l'éclairent
+  (`lumieres.extinctionCote`).
+- [ ] Carrés de la désagrégation plus petits (grille 80 × 50) et moins étalés ; confettis qui restent : ~1 %, plus petits.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.
 - [ ] **Désagrégation au passage d'une zone** (demande du 10 octobre) : après le milieu, l'écran ne s'arrête plus,
   il continue de glisser vers nous et sort sur le côté (`galerie.profondeurSortie`) ; chaque carré se détache quand il

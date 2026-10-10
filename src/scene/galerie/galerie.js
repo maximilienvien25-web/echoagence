@@ -27,6 +27,7 @@ import {
   Scene,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderTarget,
 } from 'three';
 import { parPalier } from '../../config/reglages.js';
@@ -93,6 +94,7 @@ export function creerGalerie({ reglages, etat }) {
   let P = null;
   let textures = null;
   let rendu = null;
+  let coteLisse = 0; // côté du site regardé (−1 gauche, +1 droite), lissé
   let temps = 0;
   let partLogo = 1;
 
@@ -182,7 +184,7 @@ export function creerGalerie({ reglages, etat }) {
   // --- Logo « echo » au fond, et son reflet -------------------------------------------------------
   const logo = new Mesh(
     new PlaneGeometry(1, 640 / 2048),
-    materiau(GLSL.logoFragment, { ...communs, ...sol, uTexture: { value: null }, uLumiere: { value: 0 }, uDefil: { value: 0 }, uFenetre: { value: 1 }, uReflet: { value: 0 }, uAttenuation: { value: 0.004 }, uMiroir: { value: 0 }, uFonduReflet: { value: 1 } }),
+    materiau(GLSL.logoFragment, { ...communs, ...sol, uLettres: { value: new Vector4(0.2, 0.4, 0.6, 0.8) }, uLettreFin: { value: 0.95 }, uTemps: { value: 0 }, uVitesseLettres: { value: 1.6 }, uTexture: { value: null }, uLumiere: { value: 0 }, uDefil: { value: 0 }, uFenetre: { value: 1 }, uReflet: { value: 0 }, uAttenuation: { value: 0.004 }, uMiroir: { value: 0 }, uFonduReflet: { value: 1 } }),
   );
   logo.renderOrder = -2;
   sceneDecor.add(logo);
@@ -377,11 +379,11 @@ export function creerGalerie({ reglages, etat }) {
     ecrans[i].plaque.material.uniforms.uTexture.value = textureNumero(i + 1, aniso);
     r.initTexture(t.texture);
     if (i === 0) {
-      logo.material.uniforms.uTexture.value = textureLogo(aniso);
+      poserLogo(textureLogo(aniso));
       r.initTexture(logo.material.uniforms.uTexture.value);
       // Les textes dessinés attendent Mona Sans : on les redessine une fois la police prête.
       document.fonts?.ready.then(() => {
-        logo.material.uniforms.uTexture.value = textureLogo(aniso);
+        poserLogo(textureLogo(aniso));
         ecrans.forEach((e, k) => (e.plaque.material.uniforms.uTexture.value = textureNumero(k + 1, aniso)));
       });
     }
@@ -412,6 +414,14 @@ export function creerGalerie({ reglages, etat }) {
     miroirSol.makeScale(1, -1, 1).premultiply(new Matrix4().makeTranslation(0, 2 * g.sol, 0));
     construireCarres();
     construirePoussiere();
+  }
+
+  function poserLogo(t) {
+    const u = logo.material.uniforms;
+    u.uTexture.value = t;
+    const b = t.userData.lettres;
+    u.uLettres.value.set(b[0], b[1], b[2], b[3]);
+    u.uLettreFin.value = b[4];
   }
 
   /** Pose « en grand » d'un écran ouvert au clic (#19). */
@@ -575,7 +585,7 @@ export function creerGalerie({ reglages, etat }) {
       e.plaque.material.uniforms.uLumiere.value = lumiere * lisse(pDeb, pDeb - 0.08, p) * (1 - ez);
 
       const I = zoom.index === i ? 1 : intensite(reglages, p);
-      vus.push({ p, x, y, z, I, lumiere, teinte: e.teinte, poids: zoom.index === i ? 1e6 * ez + I ** l.nettete * lumiere : I ** l.nettete * lumiere });
+      vus.push({ p, x, y, z, I, lumiere, cote: e.cote, teinte: e.teinte, poids: zoom.index === i ? 1e6 * ez + I ** l.nettete * lumiere : I ** l.nettete * lumiere });
 
       // Halo : seulement l'écran bien éclairé
       // (il s'éteint avant la désagrégation : il est attaché à l'écran, qui laisse alors place aux carrés)
@@ -616,7 +626,7 @@ export function creerGalerie({ reglages, etat }) {
     // Projecteurs : les 4 suivent le site actuel (moyenne pondérée, le logo du fond quand il n'y a rien).
     const dLogo = P.dFond + decor.logoRecul;
     const poidsLogo = 0.5 ** l.nettete;
-    vus.push({ x: 0, y: 0.05, z: -dLogo, I: decor.logoLumiere, teinte: [1, 0.95, 0.88], poids: poidsLogo });
+    vus.push({ x: 0, y: 0.05, z: -dLogo, I: decor.logoLumiere, cote: 0, teinte: [0.72, 0.64, 1], poids: poidsLogo });
     let actuel = -1;
     let meilleur = 0;
     ecrans.forEach((e, i) => {
@@ -635,8 +645,10 @@ export function creerGalerie({ reglages, etat }) {
     let I = 0;
     const centre = [0, 0, 0];
     const teinte = [0, 0, 0];
+    let cote = 0;
     for (const v of vus) {
       poids += v.poids;
+      cote += v.poids * v.cote;
       I += v.poids * v.I;
       for (let k = 0; k < 3; k++) teinte[k] += v.poids * v.teinte[k];
       centre[0] += v.poids * v.x;
@@ -666,6 +678,11 @@ export function creerGalerie({ reglages, etat }) {
       teinteLissee[k] += (voulue - teinteLissee[k]) * lissage;
     }
     communs.uSpotCouleur.value.fromArray(teinteLissee);
+
+    // Le site regardé est sur un mur : les projecteurs de ce côté s'éteignent, ceux d'en face l'éclairent.
+    const coteVoulu = P.centre || zoom.index >= 0 ? 0 : cote / poids;
+    coteLisse += (coteVoulu - coteLisse) * lissage;
+    const eteint = (sx) => Math.min(1, Math.max(0, 1 - sx * coteLisse * l.extinctionCote));
     faisceaux.uniforms.uCouleur.value.fromArray(teinteLissee);
 
     const dl = 0.4;
@@ -680,12 +697,12 @@ export function creerGalerie({ reglages, etat }) {
     coins.forEach(([sx, sy], k) => {
       spotPos[k].set(sx * P.tanH * dl * 0.92, sy * P.tanV * dl * 0.92, -dl);
       spotDir[k].copy(cibleLissee[sx]).sub(spotPos[k]).normalize();
-      spotI[k] = intensiteMur[sx];
+      spotI[k] = intensiteMur[sx] * eteint(sx);
       fu.uCoin.value[k].set(sx < 0 ? 0 : W, sy > 0 ? 0 : Hc);
       projete.copy(cibleLissee[sx]).project(camera);
       fu.uCible.value[k].set((projete.x * 0.5 + 0.5) * W, (0.5 - projete.y * 0.5) * Hc);
       const norm = Math.max(0, (intensiteMur[sx] / Math.max(presence, 1e-4) - l.base) / (1 - l.base));
-      fu.uOpacite.value[k] = presence * (l.opaciteMin + (l.opaciteMax - l.opaciteMin) * Math.min(norm, 1));
+      fu.uOpacite.value[k] = presence * (l.opaciteMin + (l.opaciteMax - l.opaciteMin) * Math.min(norm, 1)) * eteint(sx);
     });
     fu.uHalo.value = presence * l.halo * 0.25;
 
@@ -697,6 +714,8 @@ export function creerGalerie({ reglages, etat }) {
     // Le logo n'est vraiment éclairé que quand les projecteurs sont sur lui (avant le premier écran, après le dernier).
     partLogo += (poidsLogo / poids - partLogo) * lissage;
     logo.material.uniforms.uLumiere.value = presence * (0.18 + 0.82 * partLogo);
+    logo.material.uniforms.uTemps.value = temps;
+    logo.material.uniforms.uVitesseLettres.value = decor.vitesseLettres;
     logoReflet.visible = logo.visible && decor.reflet > 0 && presence > 0.002;
     const cible = cibleLissee[-1];
     flaque.position.set(cible.x, g.sol + 0.002, Math.max(cible.z, -12));

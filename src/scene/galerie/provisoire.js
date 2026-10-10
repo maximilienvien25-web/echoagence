@@ -186,7 +186,13 @@ export function dessinerLogo() {
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.045 * 560}px`;
   ctx.fillText('echo', 1024, 300);
-  return c;
+  // Bornes des 4 lettres (0 → 1 sur la largeur de la texture) : la couleur les traverse une à une.
+  const mot = 'echo';
+  const total = ctx.measureText(mot).width;
+  const x0 = 1024 - total / 2;
+  const lettres = [0, 1, 2, 3, 4].map((i) => (x0 + (i ? ctx.measureText(mot.slice(0, i)).width : 0)) / 2048);
+  lettres[4] = (x0 + total) / 2048;
+  return { toile: c, lettres };
 }
 
 /** Couleur moyenne d'une image ou d'une toile, un peu plus saturée (teinte des projecteurs). */

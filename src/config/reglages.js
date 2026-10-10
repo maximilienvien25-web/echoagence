@@ -123,7 +123,7 @@ export const DEFAUTS = {
     disposition: { desktop: 'murs', tablette: 'murs', mobile: 'centre' },
     largeurCentre: 0.94, // disposition centre : largeur de l'écran à p = 0,5, × largeur de la fenêtre
     fov: { desktop: 60, tablette: 60, mobile: 70 }, // champ de vision vertical, degrés
-    rotationDeg: { desktop: 62, tablette: 62, mobile: 52 }, // murs : écran tourné vers l'axe du couloir (plus bas = plus de face)
+    rotationDeg: { desktop: 46, tablette: 46, mobile: 52 }, // murs : écran tourné vers l'axe du couloir (plus bas = plus de face)
     ecartMur: { desktop: 0.64, tablette: 0.64, mobile: 0.36 }, // centre de l'écran ↔ axe, × hauteur d'un écran
     profondeurMilieu: { desktop: 1.95, tablette: 1.95, mobile: 2.4 }, // murs : distance du centre à p = 0,5 (× hauteur d'écran) ; centre : déduite de largeurCentre
     profondeurFond: { desktop: 9, tablette: 9, mobile: 9 }, // distance à p = 0 : petit, près du point de fuite
@@ -159,21 +159,22 @@ export const DEFAUTS = {
     bloom: 0.18, // bloom à mi-résolution (desktop) ; 0 = coupé
     bloomSeuil: 0.85, // seuil de luminosité du bloom
     teinteSite: 0.1, // la lumière prend (un peu) la couleur du site éclairé (idée 11)
+    extinctionCote: 1, // le site regardé est sur un mur : les projecteurs de ce côté s'éteignent (0 = jamais)
   },
 
   // §7.6 — désagrégation en minuscules carrés : chaque carré se détache quand il traverse la zone
   // (un plan à distance fixe de la caméra), pendant que l'écran continue de glisser vers nous
   desagregation: {
-    grille: { desktop: [48, 30], tablette: [48, 30], mobile: [32, 20] },
-    sortieMin: 0.1, // vers l'extérieur de l'écran (unités du monde, en fin de course)
-    sortieMax: 0.6,
-    versCamera: 0.12, // vers nous
-    montee: 0.35, // ils montent doucement en s'envolant
+    grille: { desktop: [80, 50], tablette: [64, 40], mobile: [48, 30] },
+    sortieMin: 0.04, // vers l'extérieur de l'écran (unités du monde, en fin de course)
+    sortieMax: 0.28,
+    versCamera: 0.05, // vers nous
+    montee: 0.2, // ils montent doucement en s'envolant
     rotationDeg: 120, // ± en tournant sur eux-mêmes
-    echelleFin: 0.3,
+    echelleFin: 0.25,
     zone: { desktop: 1.15, tablette: 1.15, mobile: 2.1 }, // distance de la zone que l'écran traverse (plan z = −zone)
     pente: { desktop: 0.25, tablette: 0.25, mobile: 0.8 }, // zone inclinée : le haut de l'écran la traverse un peu plus tôt
-    reste: 0.035, // part des carrés qui restent à flotter dans l'air, discrets
+    reste: 0.012, // part des carrés qui restent à flotter dans l'air, discrets
     dureeReste: 1.1, // leur durée de vie (unités de p : ~2 sites plus loin)
   },
 
@@ -184,7 +185,8 @@ export const DEFAUTS = {
     poussiere: { desktop: 500, tablette: 400, mobile: 200 }, // grains dans les faisceaux
     formes: { desktop: 0, tablette: 0, mobile: 0 }, // formes de l'accueil qui flottent (coupées)
     formesOpacite: 0.25,
-    logoLargeur: 0, // « echo » au fond : part de la largeur de l'écran (0 = pas de logo)
+    logoLargeur: 0.62, // « echo » au fond : part de la largeur de l'écran (0 = pas de logo)
+    vitesseLettres: 1.6, // la couleur traverse « echo » lettre par lettre (lettres par seconde)
     logoRecul: 1.5, // derrière le point d'apparition des écrans
     logoLumiere: 0.85, // les projecteurs l'éclairent avant le premier écran et après le dernier
   },
