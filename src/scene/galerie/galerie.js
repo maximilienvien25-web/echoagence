@@ -510,12 +510,26 @@ export function creerGalerie({ reglages, etat }) {
     const sortie = etat.galerie.sortie;
     if (etat.galerie.arrivees[i] || sortie > 0.6) return;
     const q0 = pose(P, 0.5, e.cote);
-    const x = q0.x + (cible.x - q0.x) * k;
-    const y = q0.y + (cible.y - q0.y) * k + cible.arc * Math.sin(Math.PI * k);
-    const z = q0.z + (cible.z - q0.z) * k;
-    const rotY = q0.rotY + (cible.rotY - q0.rotY) * k;
-    const s = 1 + (cible.echelle - 1) * k;
-    const lumiere = 1 + (cible.lumiere - 1) * k;
+    let x = q0.x + (cible.x - q0.x) * k;
+    let y = q0.y + (cible.y - q0.y) * k + cible.arc * Math.sin(Math.PI * k);
+    let z = q0.z + (cible.z - q0.z) * k;
+    let rotY = q0.rotY + (cible.rotY - q0.rotY) * k;
+    let s = 1 + (cible.echelle - 1) * k;
+    let lumiere = 1 + (cible.lumiere - 1) * k;
+    // Ouvert au clic : il quitte le mur et vient en grand, puis y retourne.
+    const zoom = etat.galerie.zoom;
+    const ez = zoom.t * zoom.t * (3 - 2 * zoom.t);
+    if (zoom.index === i && ez > 0) {
+      const zp = poseZoom();
+      x += (zp.x - x) * ez;
+      y += (zp.y - y) * ez;
+      z += (zp.z - z) * ez;
+      rotY *= 1 - ez;
+      s += (1 - s) * ez;
+      lumiere += (1 - lumiere) * ez;
+    } else if (zoom.index >= 0) {
+      lumiere *= 1 - 0.75 * ez;
+    }
     e.mesh.visible = true;
     e.mesh.position.set(x, y, z);
     e.mesh.rotation.set(0, rotY, 0);
@@ -524,6 +538,8 @@ export function creerGalerie({ reglages, etat }) {
     // Sa propre lumière douce (les projecteurs, eux, suivent le site actuel)
     if (um.uAmbiance === communs.uAmbiance) um.uAmbiance = { value: l.ambiance };
     um.uAmbiance.value = l.ambiance + (cible.propre - l.ambiance) * k;
+    const ouvert = zoom.index === i ? ez : 0;
+    um.uAmbiance.value += (0.9 - um.uAmbiance.value) * ouvert;
     um.uLumiere.value = lumiere;
     um.uOpacite.value = 1 - lisse(0, 0.6, sortie);
     um.uReflet.value = 0.5;
@@ -531,7 +547,7 @@ export function creerGalerie({ reglages, etat }) {
     um.uFenetre.value = e.fenetre;
     // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
     e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - k);
-    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) : 0;
+    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) * (1 - ouvert) : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
     e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;
@@ -554,13 +570,14 @@ export function creerGalerie({ reglages, etat }) {
 
   /** Écran visé par le curseur (le site actuel seulement) : index ou −1, et le point touché (uv). */
   function viser(x, y) {
-    const i = etat.galerie.zoom.index >= 0 ? etat.galerie.zoom.index : etat.galerie.actuel;
-    const e = ecrans[i];
-    if (!e || !e.mesh.visible) return { index: -1 };
-    if (etat.galerie.zoom.index < 0 && (e.p < 0.15 || e.p > 0.75)) return { index: -1 };
+    // Tous les écrans visibles comptent (celui qui arrive, celui du milieu, les tableaux au mur) : le plus proche gagne.
+    const zi = etat.galerie.zoom.index;
+    const candidats = ecrans.filter((e, i) => e.mesh.visible && (zi < 0 || i === zi)).map((e) => e.mesh);
+    if (!candidats.length) return { index: -1 };
     raycaster.setFromCamera({ x: (x / W) * 2 - 1, y: -(y / Hc) * 2 + 1 }, camera);
-    const touche = raycaster.intersectObject(e.mesh, false)[0];
-    return touche ? { index: i, uv: touche.uv } : { index: -1 };
+    const touche = raycaster.intersectObjects(candidats, false)[0];
+    if (!touche) return { index: -1 };
+    return { index: ecrans.findIndex((e) => e.mesh === touche.object), uv: touche.uv };
   }
 
   /**
