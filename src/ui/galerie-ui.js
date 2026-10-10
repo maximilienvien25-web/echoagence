@@ -11,7 +11,6 @@ import { reglages } from '../config/reglages.js';
 import { etat } from '../etat.js';
 import { pointeur } from '../lib/pointeur.js';
 import { pointeurFin } from '../lib/ecran.js';
-import { creerTraits } from './traits.js';
 import './galerie-ui.css';
 
 const lisse = (a, b, v) => {
@@ -95,8 +94,6 @@ export function initGalerieUI({ galerie, defilement }) {
 
   document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures);
 
-  // Fin de la galerie : les plaques se défont en petites formes qui deviennent des traits (ui/traits.js)
-  const traits = creerTraits({ galerie });
 
   // Liste accessible de la galerie : chaque entrée ouvre le projet (visible au clavier).
   document.querySelectorAll('.galerie__liste li').forEach((li, i) => {
@@ -237,10 +234,11 @@ export function initGalerieUI({ galerie, defilement }) {
       etiquette.style.transform = `translate3d(${pointeur.x + 18}px, ${pointeur.y + 18}px, 0)`;
     }
 
-    traits.mettreAJour(gsap.ticker.deltaRatio() / 60);
 
     // Bouton de fin : il apparaît quand les carrés de l'écran final l'ont formé (#24)
     if (boutonFin) boutonFin.style.setProperty('--apparition', lisse(0.88, 1, g.F).toFixed(3));
+    // Lueur violette autour du bouton, qui s'allume quand il est formé
+    if (boutonFin) boutonFin.style.setProperty('--lueur', lisse(0.9, 1, g.F).toFixed(3));
   });
   racine.classList.add('galerie-3d');
 }

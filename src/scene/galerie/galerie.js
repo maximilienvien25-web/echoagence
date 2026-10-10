@@ -531,9 +531,7 @@ export function creerGalerie({ reglages, etat }) {
     um.uFenetre.value = e.fenetre;
     // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
     e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - k);
-    // La plaque se défait en petites formes à la fin (ui/traits.js) : elle s'éteint à ce moment-là.
-    const defaite = 1 - lisse(0, reglages.traits.desagregation * 0.35, etat.galerie.F);
-    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * defaite : 0;
+    e.doree.material.uniforms.uLumiere.value = mode === 'mur' ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
     e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;
@@ -963,28 +961,6 @@ export function creerGalerie({ reglages, etat }) {
     dessiner,
     viser,
     /** Position de défilement (px) où le site i est au milieu (p = 0,5). */
-    /** Écran final (« Votre site ici ») à l'écran : centre et rayon (px), là où ses carrés partent. */
-    nuageFinal() {
-      if (!P) return null;
-      const q = poseFinale(P, reglages.galerie.sortieDebut);
-      const v = new Vector3(q.x, q.y, q.z).project(camera);
-      const d = -q.z;
-      return { x: (v.x * 0.5 + 0.5) * W, y: (0.5 - v.y * 0.5) * Hc, r: (0.94 / (P.tanV * d)) * (Hc / 2) };
-    },
-    /** Position à l'écran (px) des plaques dorées des tableaux accrochés au mur (null sinon). */
-    plaques() {
-      if (!P || reglages.galerie.apresPassage !== 'mur') return [];
-      const v = new Vector3();
-      return ecrans
-        .filter((e) => !e.site.final && e.p > 0.5 + 0.42 * 0.7)
-        .map((e) => {
-          e.doree.updateWorldMatrix(true, false);
-          e.doree.getWorldPosition(v);
-          v.y -= 0.06 * e.mesh.scale.y;
-          v.project(camera);
-          return { x: (v.x * 0.5 + 0.5) * W, y: (0.5 - v.y * 0.5) * Hc, cote: e.cote };
-        });
-    },
     defilementPour(i) {
       const el = document.getElementById('realisations');
       const cases = (ecrans.length - 1) * reglages.galerie.decalage + 1;

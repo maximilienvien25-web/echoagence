@@ -38,7 +38,7 @@ Ce qui a changé pour que ça fasse moins « image générée » :
 - [ ] Projecteurs : quand le site regardé est sur un mur, ceux de ce côté s'éteignent et ceux d'en face l'éclairent
   (`lumieres.extinctionCote`).
 - [ ] Le site qui se défait part aussi sur le côté (`galerie.sortieLaterale`), s'assombrit et s'efface plus vite : on regarde le site suivant, pas les confettis.
-- [ ] **Fin** (11 octobre) : les plaques éclatent en petites formes qui dérivent puis construisent le départ de 4 traits ; les traits (tracés du dessin envoyé, redessinés en courbes régulières et boucles rondes) se dessinent à mesure qu'ils entrent dans l'écran ; derrière la phrase, fondu, et léger glacis de couleur sur les lettres ; le trait rose traverse le bouton (bord rose vif + lueur). Réglages `traits`.
+- [ ] **Fin** (11 octobre) : plus de traits de couleur ; le bouton Réserver s'entoure d'une lueur violette quand les carrés l'ont formé.
 - [ ] **Mur d'expo** (choisi le 10 octobre) : chaque site arrive vite du bord de l'écran, file au fond, avance, puis recule et s'accroche au mur (plus petit, `galerie.murEchelle`) avec une petite plaque dorée à son nom. « Votre site ici » descend d'en haut, centré, et se défait depuis la gauche et la droite pour former le bouton. Écrans avec test de profondeur (plus d'écran qui passe sous un autre puis dessus). Autres choix possibles : `galerie.apresPassage` = `miniature`, `orbite`, `desagregation`.
 - [ ] Carrés de la désagrégation plus petits (grille 80 × 50) et moins étalés ; confettis qui restent : ~1 %, plus petits.
 - [ ] Les carrés de la désagrégation gardent leur couleur et s'effacent, sans lueur ni scintillement.
