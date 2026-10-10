@@ -234,7 +234,7 @@ export const DEFAUTS = {
     epaisseur: 3, // px
     epaisseurMobile: 2.5,
     particules: 110, // par plaque
-    longueur: 2.6, // longueur d'un trait (× hauteur d'écran)
+    longueur: 3.2, // longueur d'un trait (× hauteur d'écran)
     amorce: 0.22, // début du trait construit par les particules (× hauteur d'écran)
     desagregation: 0.12, // F : la plaque se défait
     reconstruction: 0.34, // F : les formes ont rejoint le trait

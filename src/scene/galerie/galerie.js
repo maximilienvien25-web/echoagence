@@ -963,6 +963,14 @@ export function creerGalerie({ reglages, etat }) {
     dessiner,
     viser,
     /** Position de défilement (px) où le site i est au milieu (p = 0,5). */
+    /** Écran final (« Votre site ici ») à l'écran : centre et rayon (px), là où ses carrés partent. */
+    nuageFinal() {
+      if (!P) return null;
+      const q = poseFinale(P, reglages.galerie.sortieDebut);
+      const v = new Vector3(q.x, q.y, q.z).project(camera);
+      const d = -q.z;
+      return { x: (v.x * 0.5 + 0.5) * W, y: (0.5 - v.y * 0.5) * Hc, r: (0.94 / (P.tanV * d)) * (Hc / 2) };
+    },
     /** Position à l'écran (px) des plaques dorées des tableaux accrochés au mur (null sinon). */
     plaques() {
       if (!P || reglages.galerie.apresPassage !== 'mur') return [];
