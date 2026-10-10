@@ -1,9 +1,12 @@
-// Fin de la galerie : les plaques dorées des tableaux se défont en petites formes (comme les confettis de
-// l'accueil), qui prennent la couleur de leur trait, se rassemblent et construisent un trait fin ; chaque
-// trait se prolonge au fil du défilement en courbes souples (une boucle), comme un geste de stylo.
+// Fin de la galerie : chaque plaque dorée se défait en petites formes (comme les confettis de l'accueil),
+// qui prennent la couleur de leur trait et le construisent ; le trait file ensuite au fil du défilement,
+// selon le dessin validé (4 traits : violet avec une boucle à gauche, jaune vers la droite, bleu et rose
+// qui passent derrière la phrase de fin, rose qui traverse le bouton Réserver).
 //
-// Tout est piloté par l'horloge F (celle du bouton Réserver) ; les chemins sont fixes.
-// Coordonnées « de la vue » : celles de la galerie épinglée, qui remontent avec elle quand elle s'en va.
+// Derrière la phrase, le trait s'efface en fondu ; les lettres, elles, prennent sa couleur, comme une
+// vitre teintée : une 2e toile au-dessus du texte, où la trace du trait est découpée à la forme des
+// lettres (la phrase redessinée en masque, mot par mot, à la place exacte du texte HTML). Là où un trait traverse le bouton : bord vif et lueur de sa
+// couleur. Les chemins sont fixes ; seule l'horloge F (celle du bouton) fait avancer leur tracé.
 import { reglages } from '../config/reglages.js';
 import { etat } from '../etat.js';
 import { hasard } from '../lib/hasard.js';
@@ -16,146 +19,210 @@ const lisse = (a, b, v) => {
 const OR = [230, 200, 116];
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/**
- * Chemin d'un trait, tracé « à la tortue » : la direction tourne doucement (ondulations) et, à un endroit,
- * fait un tour complet (une boucle). La courbure ne saute jamais : le trait reste fluide.
- */
-function chemin(depart, cap0, graine, W, H, longueur, { repousseurs = [], evite = [], cible = null } = {}) {
-  const r = hasard(graine);
-  const pas = 4;
-  const n = Math.round(longueur / pas);
-  const P1 = 520 + 420 * r();
-  const P2 = 1200 + 700 * r();
-  const A1 = (0.0026 + 0.002 * r()) * (r() < 0.5 ? -1 : 1);
-  const A2 = 0.0016 + 0.0012 * r();
-  const ph1 = r() * 6.28;
-  const ph2 = r() * 6.28;
-  const boucles = [longueur * (0.18 + 0.2 * r()), longueur * (0.55 + 0.25 * r())];
-  const sigma = 60 + 35 * r();
-  const sens = [r() < 0.5 ? -1 : 1, r() < 0.5 ? -1 : 1];
-  const tour = (2 * Math.PI) / (sigma * Math.sqrt(2 * Math.PI));
-  const pts = new Float32Array((n + 1) * 2);
-  const tension = new Float32Array(n + 1); // 0 → 1 : proximité d'un repousseur (vibration, étincelles)
-  let x = depart.x;
-  let y = depart.y;
-  let cap = cap0;
-  pts[0] = x;
-  pts[1] = y;
-  const bord = W * 0.025;
-  let traverse = cible ? -1 : null; // distance où le trait entre dans la cible (le bouton)
-  let presTexte = 0; // proximité d'un texte (au pas précédent)
-  let atteinte = false;
-  let ressort = -1; // distance où il ressort du bouton
-  for (let i = 1; i <= n; i++) {
-    const s = i * pas;
-    let k = A1 * Math.sin((2 * Math.PI * s) / P1 + ph1) + A2 * Math.sin((2 * Math.PI * s) / P2 + ph2);
-    let calme = 1;
-    for (let b = 0; b < 2; b++) {
-      k += sens[b] * tour * Math.exp(-0.5 * ((s - boucles[b]) / sigma) ** 2);
-      calme *= 1 - Math.exp(-0.5 * ((s - boucles[b]) / (sigma * 2.2)) ** 2);
+// Le dessin, relevé sur une capture 1440 × 900 où le bouton Réserver est centré en (720, 651).
+// De gauche à droite au départ : un trait par plaque (triées de gauche à droite).
+const DESSIN = [
+  {
+    couleur: '#8B5CF6',
+    points: [
+      [297, -20], [297, 40], [310, 120], [326, 200], [331, 290], [322, 348], [300, 392], [262, 445], [222, 495],
+      [175, 528], [120, 525], [70, 497], [48, 456], [62, 418], [115, 396], [163, 405], [188, 440], [198, 490],
+      [203, 550], [193, 612], [170, 690], [140, 780], [105, 880], [92, 940],
+    ],
+  },
+  {
+    couleur: '#FFC531',
+    points: [
+      [496, -20], [505, 80], [516, 124], [548, 156], [605, 184], [700, 214], [850, 250], [975, 274], [1040, 295],
+      [1100, 352], [1147, 412], [1160, 480], [1170, 545], [1192, 600], [1245, 645], [1300, 676], [1365, 694],
+      [1428, 735], [1480, 780],
+    ],
+  },
+  {
+    couleur: '#3B5BFF',
+    points: [
+      [615, -20], [614, 50], [594, 96], [553, 168], [516, 240], [502, 300], [505, 338], [540, 372], [600, 432],
+      [656, 480], [716, 528], [790, 570], [860, 604], [929, 672], [979, 732], [1030, 816], [1066, 888], [1090, 945],
+    ],
+  },
+  {
+    couleur: '#FF4FA0',
+    points: [
+      [1117, -20], [1117, 80], [1111, 140], [1088, 168], [1040, 186], [990, 190], [948, 178], [925, 152], [925, 124],
+      [940, 104], [968, 95], [1000, 106], [1027, 132], [1043, 160], [1053, 200], [1054, 240], [1040, 266],
+      [1000, 308], [951, 336], [903, 362], [866, 396], [836, 432], [805, 468], [771, 516], [742, 562], [727, 600],
+      [721, 651], [719, 708], [708, 756], [683, 804], [656, 852], [633, 890], [612, 940],
+    ],
+  },
+];
+const BOUTON_DESSIN = [720, 651];
+
+/** Spline de Catmull-Rom centripète, échantillonnée finement, lissée, puis rééchantillonnée tous les `pas` px. */
+function courbe(points, pas) {
+  const fin = [];
+  const p = [points[0], ...points, points[points.length - 1]];
+  const d = (a, b) => Math.max(1e-3, Math.hypot(b[0] - a[0], b[1] - a[1]) ** 0.5);
+  for (let i = 1; i < p.length - 2; i++) {
+    const [p0, p1, p2, p3] = [p[i - 1], p[i], p[i + 1], p[i + 2]];
+    const t1 = d(p0, p1);
+    const t2 = t1 + d(p1, p2);
+    const t3 = t2 + d(p2, p3);
+    for (let k = 0; k < 24; k++) {
+      const t = t1 + ((t2 - t1) * k) / 24;
+      const m = (a, b, ta, tb) => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
+      const A1 = m(p0, p1, 0, t1);
+      const A2 = m(p1, p2, t1, t2);
+      const A3 = m(p2, p3, t2, t3);
+      const B1 = m(A1, A2, 0, t2);
+      const B2 = m(A2, A3, t1, t3);
+      fin.push(m(B1, B2, t1, t2));
     }
-    // Il descend la page sans se presser, et rebondit sur les bords de l'écran.
-    k += 0.0009 * Math.sin(Math.PI / 2 - cap) * calme * (1 - presTexte);
-    if (x < bord) k += 0.012 * Math.sin(0 - cap);
-    if (x > W - bord) k += 0.012 * Math.sin(Math.PI - cap);
-    // Incompatibles : en approchant du nuage de carrés ou du bouton, il est repoussé (comme deux aimants).
-    let t = 0;
-    for (const q of repousseurs) {
-      const dx = x - q.x;
-      const dy = y - q.y;
-      const d = Math.hypot(dx, dy);
-      const portee = q.r * 2.1;
-      if (d < portee) {
-        const f = (1 - d / portee) ** 2;
-        k += 0.05 * f * Math.sin(Math.atan2(dy, dx) - cap);
-        t = Math.max(t, borner((q.r * 1.8 - d) / (q.r * 0.8)));
-      }
-    }
-    // Les textes : le trait les contourne en glissant le long (comme l'eau autour d'un rocher), jamais dessus.
-    let pres = 0;
-    for (const z of evite) {
-      const nx = Math.max(z.l, Math.min(x, z.r));
-      const ny = Math.max(z.t, Math.min(y, z.b));
-      const dx = x - nx;
-      const dy = y - ny;
-      const d = Math.hypot(dx, dy);
-      const marge = 90;
-      if (d < marge) {
-        const dedans = d < 0.01;
-        const a = dedans ? (y - (z.t + z.b) / 2 < 0 ? -Math.PI / 2 : Math.PI / 2) : Math.atan2(dy, dx);
-        // tangente la plus proche de la direction actuelle ; tout près, on s'écarte franchement
-        const t1 = a + Math.PI / 2;
-        const t2 = a - Math.PI / 2;
-        const tangente = Math.cos(t1 - cap) > Math.cos(t2 - cap) ? t1 : t2;
-        const u = 1 - d / marge;
-        const voulu = u > 0.75 || dedans ? a : tangente;
-        k += 0.05 * u * Math.sin(voulu - cap);
-        pres = Math.max(pres, u);
-      }
-    }
-    presTexte = pres;
-    // La cible (le bouton) : il y va, la traverse, puis repart.
-    if (cible && !atteinte) {
-      const dx = cible.x - x;
-      const dy = cible.y - y;
-      const d = Math.hypot(dx, dy);
-      if (d < H * 1.1) k += 0.012 * Math.min(1, (H * 1.1 - d) / (H * 0.4)) * Math.sin(Math.atan2(dy, dx) - cap);
-      if (Math.abs(dx) < cible.l / 2 && Math.abs(dy) < cible.h / 2) {
-        if (traverse < 0) traverse = s;
-      } else if (traverse >= 0) {
-        atteinte = true;
-        ressort = s;
-      }
-    }
-    cap += k * pas;
-    x += Math.cos(cap) * pas;
-    y += Math.sin(cap) * pas;
-    pts[i * 2] = x;
-    pts[i * 2 + 1] = y;
-    tension[i] = t;
   }
-  return { pts, pas, tension, traverse, ressort };
+  fin.push(points[points.length - 1]);
+  // lissage léger (moyenne glissante), pour gommer les petites cassures du relevé
+  for (let passe = 0; passe < 3; passe++) {
+    for (let i = 1; i < fin.length - 1; i++) {
+      fin[i] = [(fin[i - 1][0] + 2 * fin[i][0] + fin[i + 1][0]) / 4, (fin[i - 1][1] + 2 * fin[i][1] + fin[i + 1][1]) / 4];
+    }
+  }
+  // rééchantillonnage à pas constant (longueur d'arc)
+  const sortie = [fin[0]];
+  let [ax, ay] = fin[0];
+  let reste = pas;
+  for (let i = 1; i < fin.length; i++) {
+    const [bx, by] = fin[i];
+    let l = Math.hypot(bx - ax, by - ay);
+    while (l >= reste) {
+      const u = reste / l;
+      ax += (bx - ax) * u;
+      ay += (by - ay) * u;
+      sortie.push([ax, ay]);
+      l -= reste;
+      reste = pas;
+    }
+    reste -= l;
+    [ax, ay] = [bx, by];
+  }
+  return sortie;
 }
 
 export function creerTraits({ galerie }) {
-  const toile = document.createElement('canvas');
-  toile.className = 'traits';
-  toile.setAttribute('aria-hidden', 'true');
-  document.body.append(toile);
+  const creer = (classe) => {
+    const c = document.createElement('canvas');
+    c.className = classe;
+    c.setAttribute('aria-hidden', 'true');
+    document.body.append(c);
+    return c;
+  };
+  const toile = creer('traits'); // sous les textes
+  const vitre = creer('traits traits--vitre'); // au-dessus de la phrase, en « produit »
   const ctx = toile.getContext('2d');
+  const cv = vitre.getContext('2d');
   const vue = document.querySelector('.galerie__vue');
+  const finSection = document.querySelector('.fin');
+  const titre = document.querySelector('.fin__titre');
+  const bouton = document.querySelector('.fin .bouton--grand');
 
   let W = 0;
   let H = 0;
   let dpr = 1;
+  let lignes = null;
+  let efface = true;
+  let masque = null;
+  const tampon = document.createElement('canvas'); // trace sur la phrase, avant découpe aux lettres
+  const ct = tampon.getContext('2d');
+
   function dimensionner() {
     W = window.innerWidth;
     H = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    toile.width = Math.round(W * dpr);
-    toile.height = Math.round(H * dpr);
+    for (const c of [toile, vitre]) {
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+    }
   }
   dimensionner();
   window.addEventListener('resize', () => {
     dimensionner();
     lignes = null;
-    chemins = null;
   });
 
-  let lignes = null; // une par plaque : départ, cap, couleur, particules
-  let efface = true;
+  /** Rectangle d'un élément de la fin de page, dans la mise en page finale (coordonnées de la vue). */
+  function rectFinal(el) {
+    const f = finSection.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    // Une fois la galerie partie, le haut de la fin de page est au bas de la vue : y = H.
+    return { l: r.left, r: r.right, t: H + (r.top - f.top), b: H + (r.bottom - f.top) };
+  }
+
+  /** Masque des lettres de la phrase (même police, même place que le texte HTML), en px de la toile. */
+  function masqueTitre() {
+    const r0 = titre.getBoundingClientRect();
+    const m = document.createElement('canvas');
+    m.width = Math.ceil(r0.width * dpr) + 2;
+    m.height = Math.ceil(r0.height * dpr) + 2;
+    const c = m.getContext('2d');
+    const st = getComputedStyle(titre);
+    c.scale(dpr, dpr);
+    c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+    if ('fontStretch' in c) c.fontStretch = 'semi-expanded';
+    if ('letterSpacing' in c) c.letterSpacing = st.letterSpacing;
+    c.fillStyle = '#fff';
+    c.textBaseline = 'alphabetic';
+    const range = document.createRange();
+    const marcheur = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
+    for (let noeud = marcheur.nextNode(); noeud; noeud = marcheur.nextNode()) {
+      const texte = noeud.textContent;
+      const re = /\S+/g;
+      for (let mot = re.exec(texte); mot; mot = re.exec(texte)) {
+        range.setStart(noeud, mot.index);
+        range.setEnd(noeud, mot.index + mot[0].length);
+        const r = range.getBoundingClientRect();
+        const metrique = c.measureText(mot[0]);
+        c.fillText(mot[0], r.left - r0.left, r.top - r0.top + metrique.fontBoundingBoxAscent);
+      }
+    }
+    return m;
+  }
 
   function preparer() {
     const t = reglages.traits;
-    const plaques = (galerie.plaques?.() ?? []).slice(0, 4);
-    if (!plaques.length) return null;
-    return plaques.map((p, k) => {
-      const depart = { x: borner(p.x, 24, W - 24), y: p.y };
-      const gauche = depart.x < W / 2;
+    masque = masqueTitre();
+    tampon.width = masque.width;
+    tampon.height = masque.height;
+    const plaques = (galerie.plaques?.() ?? []).sort((a, b) => a.x - b.x);
+    const B = rectFinal(bouton);
+    const T = rectFinal(titre);
+    const bx = (B.l + B.r) / 2;
+    const by = (B.t + B.b) / 2;
+    const sx = Math.min(1, W / 1440);
+    const sy = Math.min(1, H / 900);
+    const pas = 3;
+    return DESSIN.map((dessin, k) => {
+      const pts = dessin.points.map(([x, y]) => [bx + (x - BOUTON_DESSIN[0]) * sx, by + (y - BOUTON_DESSIN[1]) * sy]);
+      // Avant le dessin : il part de sa plaque (ou d'un peu plus haut s'il n'y en a pas).
+      const p = plaques.length ? plaques[Math.round((k * (plaques.length - 1)) / 3)] : null;
+      const haut = pts[0];
+      const depart = p ? [borner(p.x, 16, W - 16), p.y] : [haut[0], haut[1] - H * 0.3];
+      const milieu = [(depart[0] + haut[0]) / 2 + (k < 2 ? -1 : 1) * 30 * sx, (depart[1] + haut[1]) / 2];
+      const chemin = courbe([depart, milieu, ...pts], pas);
+      const n = chemin.length;
+      // Par point : proximité de la phrase (fondu du trait), et passage dans le bouton.
+      const fondu = new Float32Array(n);
+      let entree = -1;
+      let sortie = -1;
+      chemin.forEach(([x, y], i) => {
+        const dx = Math.max(T.l - x, 0, x - T.r);
+        const dy = Math.max(T.t - y, 0, y - T.b);
+        fondu[i] = lisse(0, 46, Math.hypot(dx, dy));
+        const dans = x > B.l && x < B.r && y > B.t && y < B.b;
+        if (dans && entree < 0) entree = i;
+        if (!dans && entree >= 0 && sortie < 0) sortie = i;
+      });
       const r = hasard(97 + k * 31);
       const particules = Array.from({ length: t.particules }, (_, i) => ({
-        x: depart.x + (r() - 0.5) * 46,
-        y: depart.y + (r() - 0.5) * 11,
+        x: depart[0] + (r() - 0.5) * 46,
+        y: depart[1] + (r() - 0.5) * 11,
         dx: (r() - 0.5) * 2,
         dy: (r() - 0.5) * 2 - 0.6,
         envol: 18 + 50 * r(),
@@ -163,19 +230,10 @@ export function creerTraits({ galerie }) {
         taille: 2 + 2.6 * r(),
         rot: r() * 6.28,
         tourne: (r() - 0.5) * 9,
-        place: i / t.particules, // sa place le long du début du trait
+        place: i / t.particules,
         retard: r() * 0.06,
       }));
-      // Deux partent vers le bord de leur côté, deux vers le milieu : les traits vont partout.
-      const versLeBord = k % 2 === 0;
-      return {
-        depart,
-        cap: Math.PI / 2 + (gauche === versLeBord ? 1 : -1) * (versLeBord ? 1.05 : 0.45),
-        couleur: rgb(t.couleurs[k % t.couleurs.length]),
-        graine: 11 + k * 7,
-        traverse: k % 2 === 1,
-        particules,
-      };
+      return { couleur: rgb(dessin.couleur), chemin, pas, fondu, entree, sortie, particules, titre: T };
     });
   }
 
@@ -196,179 +254,134 @@ export function creerTraits({ galerie }) {
     }
   }
 
-  /** Point du chemin à la distance s (interpolé). */
-  function point({ pts, pas }, s) {
-    const n = pts.length / 2 - 1;
-    const f = borner(s / pas, 0, n);
-    const i = Math.min(n - 1, Math.floor(f));
-    const u = f - i;
-    return { x: pts[i * 2] + (pts[i * 2 + 2] - pts[i * 2]) * u, y: pts[i * 2 + 1] + (pts[i * 2 + 3] - pts[i * 2 + 1]) * u };
-  }
-
-  const bouton = document.querySelector('.fin .bouton--grand');
-  const textes = [...document.querySelectorAll('.fin__titre, .pied__liens, .pied .logo')];
-
-  let chemins = null;
-
-  /** Chemins des traits, dans la mise en page finale (coordonnées de la vue). */
-  function calculerChemins(longueur) {
-    const fin = document.querySelector('.fin')?.getBoundingClientRect();
-    const b = bouton?.getBoundingClientRect();
-    // Une fois la galerie partie, le haut de la fin de page est au bas de la vue : y = H.
-    const vers = (r) => ({ l: r.left, r: r.right, t: H + (r.top - fin.top), b: H + (r.bottom - fin.top) });
-    const evite = textes
-      .map((el) => el.getBoundingClientRect())
-      .filter((r) => r.width > 0)
-      .map((r) => {
-        const z = vers(r);
-        return { l: z.l - 6, r: z.r + 6, t: z.t - 6, b: z.b + 6 };
-      });
-    let cible = null;
-    if (b && fin) {
-      const z = vers(b);
-      cible = { x: (z.l + z.r) / 2, y: (z.t + z.b) / 2, l: b.width, h: b.height };
-    }
-    return lignes.map((ligne) => {
-      const traverse = ligne.traverse && cible;
-      const autour = cible ? { l: cible.x - cible.l / 2 - 14, r: cible.x + cible.l / 2 + 14, t: cible.y - cible.h / 2 - 14, b: cible.y + cible.h / 2 + 14 } : null;
-      return chemin(ligne.depart, ligne.cap, ligne.graine, W, H, longueur, {
-        evite: traverse ? evite : [...evite, autour].filter(Boolean),
-        cible: traverse ? cible : null,
-      });
-    });
-  }
-
-  /** Marque fixe à l'entrée / la sortie du bouton : anneau, point, éclats réguliers dans l'axe du trait. */
-  function marque(x, y, angle, v, [r, g, b]) {
-    const e = 1 - (1 - v) ** 3;
-    ctx.save();
-    ctx.translate(x, y);
-    const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 34 * e);
-    halo.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
-    halo.addColorStop(1, `rgba(${r},${g},${b},0)`);
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(0, 0, 34 * e, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = `rgb(${r},${g},${b})`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 11 * e, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(0, 0, 3 * e, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.rotate(angle);
-    ctx.lineWidth = 1.5;
-    ctx.lineCap = 'round';
-    for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) {
-      const l = (a === 0 ? 14 : 9) * e;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * 16 * e, Math.sin(a) * 16 * e);
-      ctx.lineTo(Math.cos(a) * (16 * e + l), Math.sin(a) * (16 * e + l));
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  /** Aura de la couleur des traits qui traversent le bouton. */
+  /** Aura du bouton : bord vif et lueur de la couleur des traits qui le traversent. */
   function aura(liste) {
     if (!bouton) return;
-    const ombres = liste
+    bouton.style.boxShadow = liste
       .filter((a) => a.force > 0.01)
-      .map((a, i) => {
-        const [r, g, b] = a.couleur;
-        const f = a.force;
-        return [
-          `0 0 0 ${(2 + 1.5 * i) * f}px rgb(${r} ${g} ${b} / ${f.toFixed(3)})`,
-          `0 0 ${24 + 16 * i}px ${(8 + 6 * i) * f}px rgb(${r} ${g} ${b} / ${(0.75 * f).toFixed(3)})`,
-          `0 0 ${90 + 30 * i}px ${(24 + 10 * i) * f}px rgb(${r} ${g} ${b} / ${(0.4 * f).toFixed(3)})`,
-        ].join(', ');
-      });
-    bouton.style.boxShadow = ombres.join(', ');
+      .map(({ couleur: [r, g, b], force: f }) =>
+        [
+          `0 0 0 ${(2.5 * f).toFixed(2)}px rgb(${r} ${g} ${b} / ${f.toFixed(3)})`,
+          `0 0 ${(18 * f).toFixed(1)}px ${(5 * f).toFixed(1)}px rgb(${r} ${g} ${b} / ${(0.85 * f).toFixed(3)})`,
+          `0 0 ${(70 * f).toFixed(1)}px ${(22 * f).toFixed(1)}px rgb(${r} ${g} ${b} / ${(0.45 * f).toFixed(3)})`,
+        ].join(', '),
+      )
+      .join(', ');
+  }
+
+  function effacer() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, toile.width, toile.height);
+    cv.setTransform(1, 0, 0, 1, 0, 0);
+    cv.clearRect(0, 0, vitre.width, vitre.height);
   }
 
   return {
-    /** À chaque image (dt en s). */
-    mettreAJour(dt) {
+    mettreAJour() {
       const F = etat.galerie.F;
       const t = reglages.traits;
       if (F <= 0) {
         if (lignes) aura([]);
         lignes = null;
-        chemins = null;
-        if (!efface) ctx.clearRect(0, 0, toile.width, toile.height);
+        if (!efface) effacer();
         efface = true;
         return;
       }
       lignes ??= preparer();
-      if (!lignes) return;
       efface = false;
       const haut = Math.min(0, vue?.getBoundingClientRect().top ?? 0);
-      const longueur = t.longueur * H;
-      const debut = t.amorce * H; // le début du trait, construit par les particules
-      // Phases : la plaque se défait (0 → d), les formes se rassemblent en trait (d → r), le trait file (r → 1).
       const d = t.desagregation;
       const rec = t.reconstruction;
-      const tete =
-        F < rec ? debut * lisse(d * 0.6, rec, F) : debut + (longueur - debut) * (1 - (1 - borner((F - rec) / (t.fin - rec))) ** 1.7);
+      const mobile = W < 768;
+      const epaisseur = mobile ? t.epaisseurMobile : t.epaisseur;
+      const epaisseurVitre = mobile ? t.vitreMobile : t.vitre;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      const epaisseur = W < 768 ? t.epaisseurMobile : t.epaisseur;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      // Repousseurs (en coordonnées de la vue) : le nuage de carrés de « Votre site ici » qui va vers le
-      // bouton, et le bouton lui-même.
-      // Les chemins sont calculés une seule fois, dans la mise en page finale (fin de page arrivée) :
-      // ils ne bougent plus ensuite, seul leur tracé avance.
-      chemins ??= calculerChemins(longueur);
+      cv.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cv.clearRect(0, 0, W, H);
+      ctx.lineCap = cv.lineCap = 'round';
+      ctx.lineJoin = cv.lineJoin = 'round';
       const auras = [];
+      ct.setTransform(1, 0, 0, 1, 0, 0);
+      ct.clearRect(0, 0, tampon.width, tampon.height);
 
-      for (const [n0, ligne] of lignes.entries()) {
-        const c = chemins[n0];
-        const traverse = ligne.traverse && c.traverse >= 0;
-        if (traverse) auras.push({ couleur: ligne.couleur, force: lisse(c.traverse - 30, c.traverse + 120, tete) });
-        const [cr, cg, cb] = ligne.couleur;
-        // Le trait, jusqu'à sa tête
-        if (tete > 1) {
+      for (const ligne of lignes) {
+        const { chemin, pas, fondu, couleur } = ligne;
+        const [cr, cg, cb] = couleur;
+        const n = chemin.length - 1;
+        const amorce = Math.min(n, Math.round((t.amorce * H) / pas)); // début construit par les particules
+        // Où en est la tête du trait (en points) : construite par les particules, puis elle file.
+        const tete =
+          F < rec
+            ? amorce * lisse(d * 0.6, rec, F)
+            : amorce + (n - amorce) * (1 - (1 - borner((F - rec) / (t.fin - rec))) ** 1.6);
+        const fin = Math.min(n, Math.floor(tete));
+
+        // 1. Le trait, sous les textes (son fondu derrière la phrase est fait plus bas, d'un seul geste).
+        ctx.strokeStyle = `rgb(${cr},${cg},${cb})`;
+        ctx.lineWidth = epaisseur;
+        if (fin > 0) {
           ctx.beginPath();
-          const n = Math.min(c.pts.length / 2 - 1, Math.floor(tete / c.pas));
-          ctx.moveTo(c.pts[0], c.pts[1] + haut);
-          for (let i = 1; i <= n; i++) ctx.lineTo(c.pts[i * 2], c.pts[i * 2 + 1] + haut);
-          const fin = point(c, tete);
-          ctx.lineTo(fin.x, fin.y + haut);
-          ctx.strokeStyle = `rgb(${cr},${cg},${cb})`;
-          ctx.lineWidth = epaisseur;
+          ctx.moveTo(chemin[0][0], chemin[0][1] + haut);
+          for (let k = 1; k <= fin; k++) ctx.lineTo(chemin[k][0], chemin[k][1] + haut);
           ctx.stroke();
-          // Là où il entre dans le bouton et où il en ressort : une marque fixe (anneau + éclats réguliers)
-          if (traverse) {
-            for (const [s0, sens] of [[c.traverse, -1], [c.ressort, 1]]) {
-              if (s0 < 0) continue;
-              const v = lisse(s0 - 10, s0 + 90, tete);
-              if (v <= 0) continue;
-              const q = point(c, s0);
-              const q2 = point(c, s0 + sens * 8);
-              marque(q.x, q.y + haut, Math.atan2(q2.y - q.y, q2.x - q.x), v, ligne.couleur);
-            }
+        }
+
+        // 2. La vitre : sur la phrase, un trait large de sa couleur (dessiné dans le tampon, découpé plus bas).
+        const T = ligne.titre;
+        ct.setTransform(dpr, 0, 0, dpr, -T.l * dpr, -T.t * dpr);
+        ct.lineCap = 'round';
+        ct.lineJoin = 'round';
+        ct.strokeStyle = `rgb(${cr},${cg},${cb})`;
+        ct.lineWidth = epaisseurVitre;
+        ct.filter = `blur(${(epaisseurVitre * 0.12).toFixed(1)}px)`; // bords doux : une vitre, pas un aplat
+        ct.beginPath();
+        let ouvert = false;
+        let trace = false;
+        for (let k = 0; k <= fin; k++) {
+          if (fondu[k] < 1) {
+            if (ouvert) ct.lineTo(chemin[k][0], chemin[k][1]);
+            else ct.moveTo(chemin[k][0], chemin[k][1]);
+            ouvert = true;
+            trace = true;
+          } else ouvert = false;
+        }
+        if (trace) ct.stroke();
+        ct.filter = 'none';
+
+        // 3. Le bouton : lueurs fixes là où le trait entre et ressort, et aura.
+        if (ligne.entree >= 0) {
+          auras.push({ couleur, force: lisse(ligne.entree - 6, ligne.entree + 50, tete) });
+          for (const k of [ligne.entree, ligne.sortie]) {
+            if (k < 0) continue;
+            const v = lisse(k - 6, k + 40, tete);
+            if (v <= 0) continue;
+            const [x, y] = chemin[k];
+            const r = 46 * v;
+            const g = ctx.createRadialGradient(x, y + haut, 0, x, y + haut, r);
+            g.addColorStop(0, `rgba(${cr},${cg},${cb},0.75)`);
+            g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y + haut, r, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
-        // Les particules : la plaque se défait, elles prennent la couleur du trait, puis rejoignent leur place
+
+        // 4. Les particules : la plaque se défait, elles prennent la couleur du trait et rejoignent leur place.
         for (const p of ligne.particules) {
-          const cible = p.place * debut;
-          if (cible <= tete - 2) continue; // déjà fondue dans le trait
+          const place = p.place * amorce;
+          if (place <= tete - 1) continue; // déjà fondue dans le trait
           const e1 = 1 - (1 - lisse(0, d, F - p.retard)) ** 2;
           const e2 = lisse(d * 0.6 + p.place * (rec - d) * 0.9, rec + p.retard, F);
           const ex = p.x + p.dx * p.envol * e1;
           const ey = p.y + p.dy * p.envol * e1;
-          const q = point(c, cible);
-          const x = ex + (q.x - ex) * e2;
-          const y = ey + (q.y - ey) * e2 + haut;
+          const q = chemin[Math.min(n, Math.round(place))];
+          const x = ex + (q[0] - ex) * e2;
+          const y = ey + (q[1] - ey) * e2 + haut;
           const m = lisse(d * 0.3, d, F);
-          const col = [OR[0] + (cr - OR[0]) * m, OR[1] + (cg - OR[1]) * m, OR[2] + (cb - OR[2]) * m];
-          ctx.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`;
+          ctx.fillStyle = `rgb(${(OR[0] + (cr - OR[0]) * m) | 0},${(OR[1] + (cg - OR[1]) * m) | 0},${(OR[2] + (cb - OR[2]) * m) | 0})`;
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(p.rot + p.tourne * e1 * (1 - e2));
@@ -376,6 +389,27 @@ export function creerTraits({ galerie }) {
           ctx.restore();
         }
       }
+      // Fondu des traits derrière la phrase : on gomme sa zone avec un bord très doux.
+      {
+        const T = lignes[0].titre;
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.filter = 'blur(16px)';
+        ctx.fillStyle = '#000';
+        ctx.fillRect(T.l - 6, T.t - 6 + haut, T.r - T.l + 12, T.b - T.t + 12);
+        ctx.restore();
+      }
+
+      // La vitre : la trace découpée à la forme des lettres, posée sur la phrase (semi-translucide).
+      ct.setTransform(1, 0, 0, 1, 0, 0);
+      ct.globalCompositeOperation = 'destination-in';
+      ct.drawImage(masque, 0, 0);
+      ct.globalCompositeOperation = 'source-over';
+      const T = lignes[0].titre;
+      cv.setTransform(1, 0, 0, 1, 0, 0);
+      cv.globalAlpha = reglages.traits.opaciteVitre;
+      cv.drawImage(tampon, Math.round(T.l * dpr), Math.round((T.t + haut) * dpr));
+      cv.globalAlpha = 1;
       aura(auras);
     },
   };

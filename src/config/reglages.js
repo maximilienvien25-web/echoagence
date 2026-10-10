@@ -230,16 +230,18 @@ export const DEFAUTS = {
   // qui prennent la couleur de leur trait et le construisent ; le trait file ensuite en courbes souples.
   // Horloge F (celle du bouton Réserver).
   traits: {
-    couleurs: ['#3B5BFF', '#8B5CF6', '#FF4FA0', '#FFC531'],
-    epaisseur: 3, // px
-    epaisseurMobile: 2.5,
+    epaisseur: 9, // px : le trait
+    epaisseurMobile: 5,
+    vitre: 30, // px : sa trace colorée sur les lettres de la phrase de fin
+    vitreMobile: 16,
+    opaciteVitre: 0.88, // les lettres prennent la couleur du trait, un peu translucide
     particules: 110, // par plaque
-    longueur: 3.2, // longueur d'un trait (× hauteur d'écran)
     amorce: 0.22, // début du trait construit par les particules (× hauteur d'écran)
     desagregation: 0.12, // F : la plaque se défait
     reconstruction: 0.34, // F : les formes ont rejoint le trait
     fin: 1, // F : le trait est entier
   },
+
 
   rendu: {
     dprMax: { desktop: 2, tablette: 2, mobile: 1.5 },
