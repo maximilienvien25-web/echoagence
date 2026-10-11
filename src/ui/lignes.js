@@ -195,26 +195,31 @@ export function creerLignes() {
       const n = chemin.length;
       const trace = new Path2D();
       chemin.forEach(([x, y], i) => (i ? trace.lineTo(x, y) : trace.moveTo(x, y)));
-      const plusBas = new Float32Array(n);
-      chemin.forEach(([, y], i) => (plusBas[i] = Math.max(i ? plusBas[i - 1] : -Infinity, y)));
+      // Avancée le long du trait : la descente compte, et les passages qui remontent ou vont de côté (la boucle)
+      // comptent aussi, à 60 % de leur longueur : ils se dessinent au fil du défilement au lieu d'apparaître d'un coup.
+      const avancee = new Float32Array(n);
+      for (let i = 1; i < n; i++) {
+        const dy = chemin[i][1] - chemin[i - 1][1];
+        avancee[i] = avancee[i - 1] + Math.max(dy, 0.6 * Math.hypot(chemin[i][0] - chemin[i - 1][0], dy));
+      }
       const [x0, y0] = chemin[0];
       const [x1, y1] = chemin[n - 1];
       const degrade = ctx.createLinearGradient(x0, y0, x1, y1);
       degrade.addColorStop(0, dessin.couleurs[0]);
       degrade.addColorStop(1, dessin.couleurs[1]);
-      return { chemin, trace, plusBas, longueur: n * pas, degrade };
+      return { chemin, trace, avancee, longueur: n * pas, degrade };
     });
     const nAmorce = Math.round((t.amorce * H) / pas);
     return { lignes, epaisseur, pas, nAmorce };
   }
 
-  function jusquA(plusBas, y) {
-    if (plusBas[0] > y) return 0;
+  function jusquA(avancee, u) {
+    if (avancee[0] > u) return 0;
     let a = 0;
-    let b = plusBas.length - 1;
+    let b = avancee.length - 1;
     while (a < b) {
       const m = (a + b + 1) >> 1;
-      if (plusBas[m] <= y) a = m;
+      if (avancee[m] <= u) a = m;
       else b = m - 1;
     }
     return a;
@@ -254,13 +259,12 @@ export function creerLignes() {
 
       lignes.forEach((ligne, k) => {
         const n = ligne.chemin.length - 1;
-        const yDebut = ligne.chemin[0][1];
-        const g = (ligne.plusBas[n] - yDebut) / (sFin - sDebut); // px de trait (en hauteur) par px de défilement
-        const iTete = parcouru >= sFin - sDebut ? n : window.scrollY <= sDebut ? 0 : jusquA(ligne.plusBas, yDebut + parcouru * g);
+        const g = ligne.avancee[n - 1] / (sFin - sDebut); // avancée du trait par px de défilement
+        const iTete = parcouru >= sFin - sDebut ? n : window.scrollY <= sDebut ? 0 : jusquA(ligne.avancee, parcouru * g);
         const longueur = iTete * pas;
         // Horloge F où la tête part, et durée pour parcourir le départ : les particules s'y posent juste à temps.
         arrivee[k * 2] = t.depart;
-        arrivee[k * 2 + 1] = (ligne.chemin[nAmorce][1] - yDebut) / g / Math.max(1, s1 - s0);
+        arrivee[k * 2 + 1] = ligne.avancee[nAmorce] / g / Math.max(1, s1 - s0);
         tete[k] = borner(iTete / nAmorce);
         if (longueur > 0.5) {
           ctx.save();

@@ -320,7 +320,11 @@ export const carresVertex = /* glsl */ `
         (uvCentre.y - 0.5) * uBouton.w * 1.4 + (r2.y - 0.5) * uBouton.w * 1.5,
         (r2.z - 0.5) * 0.12
       );
-      vec3 vol = mix(nuage, autour, f2) + vec3(0.0, sin(3.1416 * f2) * (0.04 + 0.08 * r.z), 0.0);
+      // le nuage ne s'arrête jamais : chaque carré tourne doucement sur lui-même (en temps réel) jusqu'à l'assemblage
+      float ph = r.w * 6.2832;
+      float amp = (0.012 + 0.03 * r2.w) * f1 * (1.0 - f3);
+      vec3 remous = vec3(sin(uTemps * (0.9 + 0.8 * r.x) + ph), cos(uTemps * (0.7 + 0.9 * r2.x) + ph * 1.3), 0.0) * amp;
+      vec3 vol = mix(nuage, autour, f2) + vec3(0.0, sin(3.1416 * f2) * (0.04 + 0.08 * r.z), 0.0) + remous;
       vec3 centreMonde = mix(vol, Bc, f3);
       vec3 coin = mat3(modelMatrix) * (local - centre) * (1.0 - 0.25 * f1);
       vec3 coinBouton = vec3((position.xy - 0.5) * uBouton.zw / uGrille, 0.0);
@@ -657,7 +661,7 @@ export const logoParticulesVertex = /* glsl */ `
     float place = r.z;
     // le logo se défait de gauche à droite, le nuage descend doucement
     float tDep = aUv.x * 0.05 + r.x * 0.03;
-    float e1 = smoothstep(tDep, tDep + 0.22, uF);
+    float e1 = smoothstep(tDep, tDep + 0.2, uF);
     // puis chaque particule part à temps pour se poser à sa place quand la tête du trait y passe
     vec2 arr = trait < 0.5 ? uArrivee.xy : uArrivee.zw;
     float tArr = arr.x + place * arr.y - 0.004;
@@ -665,7 +669,7 @@ export const logoParticulesVertex = /* glsl */ `
     float fi = clamp((uF - tVol) / (tArr - tVol), 0.0, 1.0);
     float e2 = fi * fi * fi * (fi * (fi * 6.0 - 15.0) + 10.0);
     vec3 depart = (modelMatrix * vec4((aUv.x - 0.5), (0.5 - aUv.y) * 0.3125, 0.0, 1.0)).xyz;
-    vec3 nuage = depart + vec3((r.y - 0.5) * 0.9, -uDescente * 2.2 * (0.5 + 0.5 * r.w), (r.x - 0.5) * 0.8) * e1;
+    vec3 nuage = depart + vec3((r.y - 0.5) * 0.9, -uDescente * 6.5 * (0.65 + 0.35 * r.w), (r.x - 0.5) * 0.8) * e1;
     vec3 cible = pointLigne(trait, place);
     vec3 centre = mix(nuage, cible, e2) + vec3(0.0, sin(3.1416 * e2) * 0.08 * (r.z - 0.5), 0.0);
     float echelleLogo = length(modelMatrix[0].xyz);
@@ -677,7 +681,8 @@ export const logoParticulesVertex = /* glsl */ `
     vT = max(e1 * 0.35, e2);
     vTrait = trait;
     vPlace = place;
-    vApparition = smoothstep(0.0, 0.03, uF);
+    // elle n'apparaît (devant le nuage blanc) qu'en se détachant ; avant, c'est le logo, derrière l'écran
+    vApparition = smoothstep(tDep + 0.06, tDep + 0.16, uF);
     gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
   }
 `;

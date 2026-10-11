@@ -243,7 +243,7 @@ export function creerGalerie({ reglages, etat }) {
   );
   particulesLogo.frustumCulled = false;
   particulesLogo.visible = false;
-  particulesLogo.renderOrder = 0; // avant les carrés de « Votre site ici », qui passent devant
+  particulesLogo.renderOrder = 3; // devant le nuage blanc : le nuage bleu se voit descendre
   scene.add(particulesLogo);
 
   /** Échantillonne les lettres du logo (pixels opaques) en petits carrés. */
@@ -716,6 +716,7 @@ export function creerGalerie({ reglages, etat }) {
       cu.uTemps.value = temps;
     }
     c.visible = true;
+    cu.uTemps.value = temps;
     cu.uTexture.value = e.mesh.material.uniforms.uTexture.value;
     cu.uDefil.value = defil;
     cu.uFenetre.value = e.fenetre;
@@ -979,10 +980,10 @@ export function creerGalerie({ reglages, etat }) {
     particulesLogo.scale.copy(logo.scale);
     // Le logo n'est vraiment éclairé que quand les projecteurs sont sur lui (avant le premier écran, après le dernier).
     partLogo += (poidsLogo / poids - partLogo) * lissage;
-    logo.material.uniforms.uLumiere.value = presence * (0.18 + 0.82 * partLogo) * (1 - lisse(0, 0.06, etat.galerie.F));
+    logo.material.uniforms.uLumiere.value = presence * (0.18 + 0.82 * partLogo) * (1 - lisse(0.02, 0.13, etat.galerie.F));
     logo.material.uniforms.uTemps.value = temps;
     logo.material.uniforms.uVitesseLettres.value = decor.vitesseLettres;
-    logoReflet.visible = logo.visible && decor.reflet > 0 && presence > 0.002 && etat.galerie.F < 0.06;
+    logoReflet.visible = logo.visible && decor.reflet > 0 && presence > 0.002 && etat.galerie.F < 0.13;
     const cible = cibleLissee[-1];
     flaque.position.set(cible.x, g.sol + 0.002, Math.max(cible.z, -12));
     const pr = Math.max(0.6, -cible.z * 0.35);
