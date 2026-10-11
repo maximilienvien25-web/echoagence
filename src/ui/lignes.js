@@ -10,39 +10,36 @@ import { etat } from '../etat.js';
 
 const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-// Repère du dessin : écran de fin 1440 × 900, bouton Réserver centré en (720, 651). Tracé relevé point par
-// point sur la capture validée (11 octobre) : le bleu entre par le bord gauche, ondule et ressort en bas ; le
-// cyan entre par le haut, fait une boucle, part en grande courbe sur la droite et ressort en bas.
+// Repère du dessin : écran de fin 1440 × 900, bouton Réserver centré en (720, 651). Tracé de la capture validée
+// (11 octobre) : le bleu entre par le bord gauche, ondule et ressort en bas ; le cyan entre par le haut, fait une
+// boucle, part en grande courbe sur la droite et ressort en bas.
+// Chaque trait est une B-spline cubique (points de contrôle ajustés sur le tracé, courbure continue) : des courbes
+// parfaitement fluides, sans les petites ondulations d'un tracé à la main.
 // En largeur, le dessin suit la largeur de l'écran ; en hauteur, il est en px autour du bouton (réduit sous 900 px).
-// Avant le premier point visible, une amorce hors champ part d'au-dessus de l'écran de fin, là où flotte le nuage du
-// logo ; le dernier point est prolongé jusque sous la barre du bas de page.
-// Points de passage, et { boucle: [...] } : des points qui gardent leurs proportions sur un écran étroit.
+// Le début de chaque trait est une amorce hors champ, au-dessus de l'écran de fin, là où flotte le nuage du logo ;
+// le dernier point est prolongé jusque sous la barre du bas de page.
+// { boucle: [...] } : des points de contrôle qui gardent leurs proportions sur un écran étroit.
 const DESSIN = [
   {
     couleurs: ['#3442F2', '#3B4BF6'],
-    trace: [
-      [320, -300], [190, -210], [50, -120], [-80, -10], [-110, 110], [-60, 180], // amorce, hors champ
-      [-2, 206], [78, 235], [153, 275], [197, 325], [210, 390], [186, 460], [149, 518], [128, 583], [135, 647], [170, 685],
-      [240, 718], [326, 737], [401, 763], [453, 800], [491, 860], [514, 930], [521, 975],
-    ],
+    controle: [[320, -300], [280, -271], [198, -215], [78, -138], [-51, -60], [-136, 79], [-54, 205], [106, 233], [229, 334], [179, 477], [99, 622], [212, 725], [375, 739], [489, 823], [519, 926], [521, 975]],
   },
   {
     couleurs: ['#3FD8EE', '#3A9DF0'],
-    trace: [
-      [640, -300], [625, -200], [660, -115], [735, -55], // amorce, au-dessus de l'écran
-      [814, -22], [904, 16], [1002, 51], [1056, 92],
-      { boucle: [[1095, 140], [1124, 191], [1132, 227], [1128, 269], [1107, 298], [1075, 305], [1041, 295], [1008, 268], [991, 218], [1002, 169], [1030, 136], [1068, 111]] },
-      [1113, 97], [1158, 93], [1237, 125], [1299, 197], [1336, 287], [1350, 390], [1329, 493], [1258, 595], [1194, 680], [1156, 763], [1141, 853], [1132, 930], [1132, 975],
+    controle: [
+      [640, -300], [627, -267], [618, -198], [657, -106], [742, -47], [836, -11], [931, 23], [1025, 59],
+      { boucle: [[1097, 128], [1149, 230], [1096, 323], [988, 271], [990, 159], [1079, 95]] },
+      [1184, 88], [1270, 145], [1322, 233], [1350, 330], [1353, 432], [1316, 526], [1251, 604], [1187, 682], [1149, 777], [1137, 875], [1131, 942], [1132, 975],
     ],
   },
 ];
 const BOUTON_DESSIN = [720, 651];
 const POINTS_AMORCE = 32; // points du départ de chaque trait, visés par les carrés (scene/galerie)
 
-/** Points de passage posés sur l'écran ; une boucle garde ses proportions (échelle eb autour de son centre). */
-function developper(trace, vers, eb) {
+/** Points de contrôle posés sur l'écran ; une boucle garde ses proportions (échelle eb autour de son centre). */
+function developper(controle, vers, eb) {
   const pts = [];
-  for (const e of trace) {
+  for (const e of controle) {
     if (Array.isArray(e)) pts.push(vers(e));
     else {
       const n = e.boucle.length;
@@ -55,27 +52,27 @@ function developper(trace, vers, eb) {
   return pts;
 }
 
-/** Spline de Catmull-Rom centripète (points denses). */
-function spline(points) {
-  const p = [points[0], ...points, points[points.length - 1]];
-  const d = (a, b) => Math.max(1e-3, Math.hypot(b[0] - a[0], b[1] - a[1]) ** 0.5);
-  const dense = [];
-  for (let i = 1; i < p.length - 2; i++) {
-    const [p0, p1, p2, p3] = [p[i - 1], p[i], p[i + 1], p[i + 2]];
-    const t1 = d(p0, p1);
-    const t2 = t1 + d(p1, p2);
-    const t3 = t2 + d(p2, p3);
-    const n = Math.max(8, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 2));
-    for (let k = 0; k < n; k++) {
-      const t = t1 + ((t2 - t1) * k) / n;
-      const m = (a, b, ta, tb) => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
-      const B1 = m(m(p0, p1, 0, t1), m(p1, p2, t1, t2), 0, t2);
-      const B2 = m(m(p1, p2, t1, t2), m(p2, p3, t2, t3), t1, t3);
-      dense.push(m(B1, B2, t1, t2));
+/** B-spline cubique serrée (nœuds uniformes) : passe par le premier et le dernier point, approche les autres. */
+function bspline(P, echantillons) {
+  const K = P.length;
+  const n = K - 3;
+  const noeuds = [0, 0, 0, ...Array.from({ length: n + 1 }, (_, i) => i / n), 1, 1, 1];
+  const sortie = [];
+  for (let s = 0; s <= echantillons; s++) {
+    const t = s / echantillons;
+    const k = Math.min(n - 1, Math.floor(t * n)) + 3; // intervalle [noeuds[k], noeuds[k + 1]]
+    // de Boor
+    const d = [0, 1, 2, 3].map((j) => [...P[j + k - 3]]);
+    for (let r = 1; r <= 3; r++) {
+      for (let j = 3; j >= r; j--) {
+        const i = j + k - 3;
+        const a = (t - noeuds[i]) / (noeuds[i + 4 - r] - noeuds[i] || 1);
+        d[j] = [(1 - a) * d[j - 1][0] + a * d[j][0], (1 - a) * d[j - 1][1] + a * d[j][1]];
+      }
     }
+    sortie.push(d[3]);
   }
-  dense.push(points[points.length - 1]);
-  return dense;
+  return sortie;
 }
 
 /** Polyligne rééchantillonnée à pas constant. */
@@ -98,26 +95,6 @@ function reechantillonner(dense, pas) {
     [ax, ay] = [bx, by];
   }
   return sortie;
-}
-
-/** Lissage gaussien le long du trait (sigma en échantillons) : aucun angle, des virages réguliers. Bouts fixes. */
-function lisser(pts, sigma) {
-  const R = Math.ceil(sigma * 2.5);
-  const poids = Array.from({ length: 2 * R + 1 }, (_, k) => Math.exp(-((k - R) ** 2) / (2 * sigma * sigma)));
-  const n = pts.length;
-  return pts.map((p, i) => {
-    const r = Math.min(R, i, n - 1 - i); // fenêtre symétrique qui se resserre vers les bouts
-    let x = 0;
-    let y = 0;
-    let w = 0;
-    for (let k = -r; k <= r; k++) {
-      const q = pts[i + k];
-      x += q[0] * poids[k + R];
-      y += q[1] * poids[k + R];
-      w += poids[k + R];
-    }
-    return [x / w, y / w];
-  });
 }
 
 /** Écarts libres entre les contacts de la barre du bas : le trait y passe sans toucher un texte. */
@@ -183,8 +160,7 @@ export function creerLignes() {
     const sortie = piedHaut + (pied?.offsetHeight ?? 0) + epaisseur * 2;
     const marge = epaisseur / 2 + 16;
     const traces = DESSIN.map((dessin) => {
-      // tracé fidèle au dessin, à peine lissé (gaussien, ~8 px)
-      const pts = lisser(reechantillonner(spline(developper(dessin.trace, vers, eb)), pas), 4 * Math.max(sx, 0.45));
+      const pts = reechantillonner(bspline(developper(dessin.controle, vers, eb), 2000), pas);
       // prolongé dans sa direction jusqu'en bas de la barre du bas de page
       const [ax, ay] = pts[pts.length - 2];
       const [px, py] = pts[pts.length - 1];
