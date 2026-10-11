@@ -201,7 +201,7 @@ export function creerGalerie({ reglages, etat }) {
   // --- Logo « echo » au fond, et son reflet -------------------------------------------------------
   const logo = new Mesh(
     new PlaneGeometry(1, 640 / 2048),
-    materiau(GLSL.logoFragment, { ...communs, ...sol, uLettres: { value: new Vector4(0.2, 0.4, 0.6, 0.8) }, uLettreFin: { value: 0.95 }, uTemps: { value: 0 }, uVitesseLettres: { value: 1.6 }, uTexture: { value: null }, uLumiere: { value: 0 }, uDefil: { value: 0 }, uFenetre: { value: 1 }, uReflet: { value: 0 }, uAttenuation: { value: 0.004 }, uMiroir: { value: 0 }, uFonduReflet: { value: 1 } }),
+    materiau(GLSL.logoFragment, { ...communs, ...sol, uLettres: { value: new Vector4(0.2, 0.4, 0.6, 0.8) }, uLettreFin: { value: 0.95 }, uTemps: { value: 0 }, uVitesseLettres: { value: 1.6 }, uBalayage: { value: 0 }, uTexture: { value: null }, uLumiere: { value: 0 }, uDefil: { value: 0 }, uFenetre: { value: 1 }, uReflet: { value: 0 }, uAttenuation: { value: 0.004 }, uMiroir: { value: 0 }, uFonduReflet: { value: 1 } }),
   );
   logo.renderOrder = -2;
   sceneDecor.add(logo);
@@ -234,6 +234,7 @@ export function creerGalerie({ reglages, etat }) {
         uTeteAmorce: teteAmorce,
         uArrivee: arrivee,
         uApproche: { value: 0.14 },
+        uLogo: { value: new Vector2(0.24, 0.14) },
         uTaille: { value: 0.006 },
         uF: { value: 0 },
         uCouleurLogo: { value: new Vector3(0.45, 0.36, 0.92) },
@@ -980,10 +981,15 @@ export function creerGalerie({ reglages, etat }) {
     particulesLogo.scale.copy(logo.scale);
     // Le logo n'est vraiment éclairé que quand les projecteurs sont sur lui (avant le premier écran, après le dernier).
     partLogo += (poidsLogo / poids - partLogo) * lissage;
-    logo.material.uniforms.uLumiere.value = presence * (0.18 + 0.82 * partLogo) * (1 - lisse(0.02, 0.13, etat.galerie.F));
+    // Fin : le nuage blanc découvre le logo, qui s'éclaire puis se défait de gauche à droite en particules.
+    const { logoDebut, logoDuree } = reglages.lignes;
+    const Fl = etat.galerie.F;
+    logo.material.uniforms.uLumiere.value = Math.max(presence * (0.18 + 0.82 * partLogo), 0.95 * lisse(0, logoDebut, Fl) * (Fl < 1 ? 1 : 0));
+    logo.material.uniforms.uBalayage.value = Fl > 0 ? borner((Fl - logoDebut) / logoDuree) : 0;
+    particulesLogo.material.uniforms.uLogo.value.set(logoDebut, logoDuree);
     logo.material.uniforms.uTemps.value = temps;
     logo.material.uniforms.uVitesseLettres.value = decor.vitesseLettres;
-    logoReflet.visible = logo.visible && decor.reflet > 0 && presence > 0.002 && etat.galerie.F < 0.13;
+    logoReflet.visible = logo.visible && decor.reflet > 0 && presence > 0.002 && etat.galerie.F < reglages.lignes.logoDebut;
     const cible = cibleLissee[-1];
     flaque.position.set(cible.x, g.sol + 0.002, Math.max(cible.z, -12));
     const pr = Math.max(0.6, -cible.z * 0.35);

@@ -159,12 +159,14 @@ export const logoFragment = /* glsl */ `
   uniform float uLettreFin;  // fin de la dernière lettre
   uniform float uTemps;
   uniform float uVitesseLettres;
+  uniform float uBalayage;   // fin : le logo se défait de gauche à droite (0 → 1), ses morceaux deviennent des particules
   in vec2 vUv;
   in vec3 vMonde;
   in vec3 vNormale;
   out vec4 fragColor;
   void main() {
     float a = texture(uTexture, vUv).a * uLumiere;
+    a *= smoothstep(uBalayage * 1.04 - 0.02, uBalayage * 1.04, vUv.x);
     vec3 pos = vMonde;
     vec3 n = normalize(vNormale);
     a *= miroir(pos, n);
@@ -303,28 +305,31 @@ export const carresVertex = /* glsl */ `
         vNormale = normalize(Ry * (R * vec3(0.0, 0.0, 1.0)));
       }
     } else {
-      // Formation du bouton, en trois temps : les carrés se détachent en nuage ; le nuage entier vole jusqu'à
-      // la place définitive du bouton ; là seulement, tous arrivés, ils se serrent en bouton.
+      // Formation du bouton : un seul mouvement continu, sans arrêt. Le nuage se détache de l'écran et file tout de
+      // suite vers le bas (il découvre le logo du fond), arrive autour de la place définitive du bouton, s'y resserre
+      // lentement en tournoyant, puis, tous arrivés, les carrés se serrent en bouton.
       float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;
-      float f1 = smoothstep(0.0, 1.0, clamp((uF - (bord * 0.12 + r.x * 0.1)) / 0.22, 0.0, 1.0));
-      float f2 = clamp((uF - (0.34 + r.y * 0.06)) / 0.44, 0.0, 1.0);
-      f2 = f2 * f2 * f2 * (f2 * (f2 * 6.0 - 15.0) + 10.0);
+      float s1 = clamp((uF - (bord * 0.05 + r.x * 0.05)) / (0.58 - bord * 0.05 - r.x * 0.05), 0.0, 1.0);
+      float e = 1.0 - pow(1.0 - s1, 3.0) * (1.0 + 3.0 * s1);   // départ doux, rapide au début, arrivée douce
+      float f1 = smoothstep(0.0, 0.15, s1);                     // détaché de l'écran
+      float resserre = smoothstep(0.5, 0.86, uF);
       float f3 = clamp((uF - (0.84 + r.z * 0.02)) / 0.09, 0.0, 1.0);
       f3 = f3 * f3 * f3 * (f3 * (f3 * 6.0 - 15.0) + 10.0);
       vec3 depart = (modelMatrix * vec4(centre, 1.0)).xyz;
-      vec3 nuage = depart + vec3((r2.x - 0.5) * 0.35, -0.05 - 0.12 * r.y, (r2.y - 0.5) * 0.3) * f1;
-      // sa case dans le bouton, et sa place dans le nuage posé autour du bouton
+      // sa case dans le bouton, et sa place dans le nuage posé autour du bouton (qui se resserre)
       vec3 Bc = vec3(uBouton.x + (uvCentre.x - 0.5) * uBouton.z, uBouton.y + (uvCentre.y - 0.5) * uBouton.w, uBoutonZ);
       vec3 autour = Bc + vec3(
         (uvCentre.x - 0.5) * uBouton.z * 0.5 + (r2.x - 0.5) * uBouton.z * 0.45,
         (uvCentre.y - 0.5) * uBouton.w * 1.4 + (r2.y - 0.5) * uBouton.w * 1.5,
         (r2.z - 0.5) * 0.12
-      );
-      // le nuage ne s'arrête jamais : chaque carré tourne doucement sur lui-même (en temps réel) jusqu'à l'assemblage
+      ) * vec3(1.0 - 0.45 * resserre, 1.0 - 0.45 * resserre, 1.0) + Bc * vec3(0.45 * resserre, 0.45 * resserre, 0.0);
+      // trajet courbe : le nuage gonfle en route (point de passage écarté au hasard)
+      vec3 passage = mix(depart, autour, 0.35) + vec3((r2.x - 0.5) * 0.6, (r.y - 0.5) * 0.3, (r2.y - 0.5) * 0.5);
+      vec3 vol = (1.0 - e) * (1.0 - e) * depart + 2.0 * e * (1.0 - e) * passage + e * e * autour;
+      // et il ne s'arrête jamais : chaque carré tournoie (en temps réel) jusqu'à l'assemblage
       float ph = r.w * 6.2832;
-      float amp = (0.012 + 0.03 * r2.w) * f1 * (1.0 - f3);
-      vec3 remous = vec3(sin(uTemps * (0.9 + 0.8 * r.x) + ph), cos(uTemps * (0.7 + 0.9 * r2.x) + ph * 1.3), 0.0) * amp;
-      vec3 vol = mix(nuage, autour, f2) + vec3(0.0, sin(3.1416 * f2) * (0.04 + 0.08 * r.z), 0.0) + remous;
+      float amp = (0.015 + 0.035 * r2.w) * f1 * (1.0 - f3);
+      vol += vec3(sin(uTemps * (0.9 + 0.8 * r.x) + ph), cos(uTemps * (0.7 + 0.9 * r2.x) + ph * 1.3), 0.0) * amp;
       vec3 centreMonde = mix(vol, Bc, f3);
       vec3 coin = mat3(modelMatrix) * (local - centre) * (1.0 - 0.25 * f1);
       vec3 coinBouton = vec3((position.xy - 0.5) * uBouton.zw / uGrille, 0.0);
@@ -643,6 +648,7 @@ export const logoParticulesVertex = /* glsl */ `
   uniform float uF;
   uniform vec4 uArrivee;      // par trait : F où la tête du trait part, durée (F) pour parcourir le départ
   uniform float uApproche;    // durée du vol d'une particule (F)
+  uniform vec2 uLogo;         // F où le logo commence à se défaire, et durée du balayage gauche → droite
   out float vT;
   out float vTrait;
   out float vPlace;
@@ -660,7 +666,7 @@ export const logoParticulesVertex = /* glsl */ `
     float trait = aUv.x < 0.5 ? 0.0 : 1.0;
     float place = r.z;
     // le logo se défait de gauche à droite, le nuage descend doucement
-    float tDep = aUv.x * 0.05 + r.x * 0.03;
+    float tDep = uLogo.x + aUv.x * uLogo.y;                   // le balayage du logo passe ici
     float e1 = smoothstep(tDep, tDep + 0.2, uF);
     // puis chaque particule part à temps pour se poser à sa place quand la tête du trait y passe
     vec2 arr = trait < 0.5 ? uArrivee.xy : uArrivee.zw;
@@ -681,8 +687,8 @@ export const logoParticulesVertex = /* glsl */ `
     vT = max(e1 * 0.35, e2);
     vTrait = trait;
     vPlace = place;
-    // elle n'apparaît (devant le nuage blanc) qu'en se détachant ; avant, c'est le logo, derrière l'écran
-    vApparition = smoothstep(tDep + 0.06, tDep + 0.16, uF);
+    // elle apparaît à l'instant où le balayage efface ce morceau du logo
+    vApparition = smoothstep(tDep - 0.004, tDep + 0.004, uF);
     gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
   }
 `;

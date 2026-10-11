@@ -235,7 +235,9 @@ export const DEFAUTS = {
     epaisseur: 18, // px
     epaisseurMobile: 10,
     amorce: 0.3, // départ des traits, construit par les particules du logo (× hauteur d'écran)
-    depart: 0.4, // horloge F : les traits commencent ; ils avancent ensuite avec le défilement jusqu'en bas de page
+    logoDebut: 0.22, // horloge F : le logo du fond (découvert par le nuage blanc) commence à se défaire, de gauche à droite
+    logoDuree: 0.16, // durée de ce balayage
+    depart: 0.48, // horloge F : les traits commencent ; ils avancent ensuite avec le défilement jusqu'en bas de page
     approche: 0.1, // durée du vol d'une particule jusqu'à sa place sur le trait (horloge F)
   },
 
