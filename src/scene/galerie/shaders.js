@@ -216,8 +216,9 @@ export const carresVertex = /* glsl */ `
   uniform float uTemps;
   uniform float uMode;
   uniform float uF;       // mode 1 : avancement de la formation du bouton
-  uniform vec4 uBouton;   // mode 1 : centre (x, y) et taille (l, h) du bouton, dans le plan z = uBoutonZ
-  uniform float uBoutonZ;
+  uniform vec3 uLigne[64];        // mode 1 : départ des 2 traits, 32 points chacun (monde)
+  uniform float uEpaisseurLigne;  // épaisseur du trait (monde)
+  uniform float uDescente;        // le nuage descend un peu avant de se rassembler
   out vec2 vUv;
   out vec3 vMonde;
   out vec3 vNormale;
@@ -226,6 +227,13 @@ export const carresVertex = /* glsl */ `
   out float vScint;
   out float vGraine;
   out vec2 vBouton;
+
+  vec3 pointLigne(float trait, float u) {
+    float f = clamp(u, 0.0, 1.0) * 31.0;
+    int i = int(min(floor(f), 30.0));
+    int base = int(trait) * 32;
+    return mix(uLigne[base + i], uLigne[base + i + 1], f - float(i));
+  }
 
   mat3 rotation(vec3 a, float t) {
     float c = cos(t), s = sin(t), k = 1.0 - c;
@@ -301,19 +309,27 @@ export const carresVertex = /* glsl */ `
         vNormale = normalize(Ry * (R * vec3(0.0, 0.0, 1.0)));
       }
     } else {
-      // Formation du bouton : chaque coin glisse de sa place sur l'écran à sa place dans le bouton.
-      // depuis les bords gauche et droit vers le centre
-      float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;
-      float fi = clamp((uF - (bord * 0.3 + r.x * 0.12)) / 0.55, 0.0, 1.0);
-      float e = fi * fi * (3.0 - 2.0 * fi);
-      vec3 A = (modelMatrix * vec4(local, 1.0)).xyz;
-      vec3 B = vec3(uBouton.x + (uvCase.x - 0.5) * uBouton.z, uBouton.y + (uvCase.y - 0.5) * uBouton.w, uBoutonZ);
-      vec3 arc = vec3(0.0, sin(3.1416 * e) * (0.12 + 0.3 * r.z), sin(3.1416 * e) * 0.25 * r2.w);
-      monde = mix(A, B, e) + arc;
-      vNormale = normalize(mix(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0), e));
-      vT = e;
-      vScint = 0.0;
-      vBouton = (uvCentre - 0.5) * uBouton.zw;
+      // Fin : le carré se détache, le nuage descend un peu, puis il vient se poser sur le départ d'un trait
+      // bleu (gauche de l'écran → 1er trait, droite → 2e), là où le trait dessiné à la toile 2D le relaie.
+      float trait = uvCentre.x < 0.5 ? 0.0 : 1.0;
+      float place = r.z;                                     // sa place le long du départ du trait
+      float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;        // depuis les bords gauche et droit
+      float fi = clamp((uF - (bord * 0.06 + place * 0.12 + r.x * 0.03)) / 0.4, 0.0, 1.0);
+      float e1 = smoothstep(0.0, 0.5, fi);                   // détachement et descente
+      float e2 = smoothstep(0.3, 1.0, fi);                   // rassemblement sur le trait
+      e2 = e2 * e2 * (3.0 - 2.0 * e2);
+      vec3 depart = (modelMatrix * vec4(centre, 1.0)).xyz;
+      vec3 nuage = depart + vec3((r2.x - 0.5) * 0.5, -uDescente * (0.55 + 0.45 * r.y), (r2.y - 0.5) * 0.35) * e1;
+      vec3 cible = pointLigne(trait, place);
+      vec3 ondule = vec3(sin(3.1416 * e2) * (r2.z - 0.5) * 0.25, sin(3.1416 * e2) * 0.12, 0.0);
+      vec3 centreMonde = mix(nuage, cible, e2) + ondule;
+      vec3 coin = mat3(modelMatrix) * (local - centre);
+      vec3 coinTrait = vec3((position.xy - 0.5) * uEpaisseurLigne, 0.0);
+      monde = centreMonde + mix(coin * (1.0 - 0.3 * e1), coinTrait, e2);
+      vNormale = normalize(mix(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0), e2));
+      vT = e2;
+      vScint = trait;
+      vBouton = vec2(place, 0.0);
     }
     vMonde = monde;
     gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
@@ -327,8 +343,9 @@ export const carresFragment = /* glsl */ `
   ${ECRAN_GLSL}
   uniform float uMode;
   uniform float uF;
-  uniform vec4 uBouton;
-  uniform vec3 uCouleurBouton;
+  uniform vec3 uCouleurLigne0;
+  uniform vec3 uCouleurLigne1;
+  uniform float uTeteAmorce;
   in vec2 vUv;
   in vec3 vMonde;
   in vec3 vNormale;
@@ -351,12 +368,12 @@ export const carresFragment = /* glsl */ `
       c.rgb = mix(c.rgb, base * c.a * uLumiere, detache) * (1.0 - 0.5 * smoothstep(0.0, 0.6, vT) * (1.0 - vScint));
       opacite = vScint > 0.5 ? 0.9 * (1.0 - smoothstep(0.75, 1.0, vT)) : 1.0 - smoothstep(0.4, 1.0, vT);
     } else {
-      // Formation : couleur du bouton, forme de pilule, puis le vrai bouton HTML prend le relais.
+      // Fin : il prend la couleur de son trait en s'y posant, puis s'efface quand le trait l'a recouvert.
       vec3 propre = (base * 1.1 + uSpotTeinte * 0.12 * c.a) * uLumiere;
       c.rgb = mix(c.rgb, propre, detache);
-      c.rgb = mix(c.rgb, uCouleurBouton * c.a, vT);
-      float d = boite(vBouton, uBouton.zw * 0.5, uBouton.w * 0.5);
-      opacite *= mix(1.0, 1.0 - smoothstep(-0.002, 0.004, d), vT);
+      vec3 bleu = vScint < 0.5 ? uCouleurLigne0 : uCouleurLigne1;
+      c.rgb = mix(c.rgb, bleu * c.a, smoothstep(0.2, 0.9, vT));
+      opacite *= 1.0 - smoothstep(vBouton.x - 0.04, vBouton.x + 0.01, uTeteAmorce) * step(0.98, vT);
       opacite *= 1.0 - smoothstep(0.96, 1.0, uF);
     }
     c *= opacite;
@@ -598,5 +615,82 @@ export const refletFragment = /* glsl */ `
   out vec4 fragColor;
   void main() {
     fragColor = texture(uSource, vUv);
+  }
+`;
+
+// Particules du logo « echo » : à la fin, le logo se défait en petits carrés violets qui descendent avec le
+// nuage et vont se poser sur le départ des deux traits bleus.
+export const logoParticulesVertex = /* glsl */ `
+  precision highp float;
+  in vec3 position;
+  in vec2 aUv;        // place dans le logo (0 → 1)
+  in vec4 aHasard;
+  uniform mat4 modelMatrix;
+  uniform mat4 viewMatrix;
+  uniform mat4 projectionMatrix;
+  uniform vec3 uLigne[64];
+  uniform float uEpaisseurLigne;
+  uniform float uTaille;      // côté d'un carré dans le logo (monde, avant l'échelle du logo)
+  uniform float uDescente;
+  uniform float uF;
+  out float vT;
+  out float vTrait;
+  out float vPlace;
+  out float vApparition;
+
+  vec3 pointLigne(float trait, float u) {
+    float f = clamp(u, 0.0, 1.0) * 31.0;
+    int i = int(min(floor(f), 30.0));
+    int base = int(trait) * 32;
+    return mix(uLigne[base + i], uLigne[base + i + 1], f - float(i));
+  }
+
+  void main() {
+    vec4 r = aHasard;
+    float trait = aUv.x < 0.5 ? 0.0 : 1.0;
+    float place = r.z;
+    // le logo se défait de gauche à droite, puis tout descend et rejoint les traits
+    float fi = clamp((uF - (aUv.x * 0.05 + place * 0.12 + r.x * 0.03)) / 0.4, 0.0, 1.0);
+    float e1 = smoothstep(0.0, 0.5, fi);
+    float e2 = smoothstep(0.3, 1.0, fi);
+    e2 = e2 * e2 * (3.0 - 2.0 * e2);
+    vec3 depart = (modelMatrix * vec4((aUv.x - 0.5), (0.5 - aUv.y) * 0.3125, 0.0, 1.0)).xyz;
+    vec3 nuage = depart + vec3((r.y - 0.5) * 0.9, -uDescente * 2.2 * (0.5 + 0.5 * r.w), (r.x - 0.5) * 0.8) * e1;
+    vec3 cible = pointLigne(trait, place);
+    vec3 centre = mix(nuage, cible, e2) + vec3(0.0, sin(3.1416 * e2) * 0.2, 0.0);
+    float echelleLogo = length(modelMatrix[0].xyz);
+    float taille = mix(uTaille * echelleLogo, uEpaisseurLigne, e2);
+    float a = (r.w - 0.5) * 3.0 * e1 * (1.0 - e2);
+    vec2 q = position.xy * taille;
+    q = mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
+    vec3 monde = centre + vec3(q, 0.0);
+    vT = e2;
+    vTrait = trait;
+    vPlace = place;
+    vApparition = smoothstep(0.0, 0.03, uF);
+    gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
+  }
+`;
+
+export const logoParticulesFragment = /* glsl */ `
+  precision highp float;
+  in float vT;
+  in float vTrait;
+  in float vPlace;
+  in float vApparition;
+  uniform vec3 uCouleurLogo;
+  uniform vec3 uCouleurLigne0;
+  uniform vec3 uCouleurLigne1;
+  uniform float uTeteAmorce;
+  uniform float uF;
+  out vec4 fragColor;
+  void main() {
+    vec3 bleu = vTrait < 0.5 ? uCouleurLigne0 : uCouleurLigne1;
+    vec3 c = mix(uCouleurLogo, bleu, smoothstep(0.15, 0.85, vT));
+    float a = vApparition;
+    a *= 1.0 - smoothstep(vPlace - 0.04, vPlace + 0.01, uTeteAmorce) * step(0.98, vT);
+    a *= 1.0 - smoothstep(0.96, 1.0, uF);
+    if (a < 0.003) discard;
+    fragColor = vec4(c * a, a);
   }
 `;

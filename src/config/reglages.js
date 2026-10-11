@@ -231,6 +231,17 @@ export const DEFAUTS = {
 
 
 
+  // Fin : deux traits bleus (ui/lignes.js), nés du nuage de carrés de « Votre site ici » et du logo
+  lignes: {
+    epaisseur: 18, // px
+    epaisseurMobile: 10,
+    amorce: 0.3, // départ des traits, construit par les carrés (× hauteur d'écran)
+    departAmorce: 0.42, // horloge F : le départ commence à se tracer
+    finAmorce: 0.62, // horloge F : le départ est tracé, la suite suit le défilement
+    horizon: 0.88, // le trait se dessine jusqu'à cette hauteur de l'écran
+    suivi: 7, // douceur avec laquelle il rattrape le défilement (1/s)
+  },
+
   rendu: {
     dprMax: { desktop: 2, tablette: 2, mobile: 1.5 },
   },

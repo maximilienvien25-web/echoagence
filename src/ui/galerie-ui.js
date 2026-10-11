@@ -11,6 +11,7 @@ import { reglages } from '../config/reglages.js';
 import { etat } from '../etat.js';
 import { pointeur } from '../lib/pointeur.js';
 import { pointeurFin } from '../lib/ecran.js';
+import { creerLignes } from './lignes.js';
 import './galerie-ui.css';
 
 const lisse = (a, b, v) => {
@@ -93,6 +94,9 @@ export function initGalerieUI({ galerie, defilement }) {
     });
 
   document.body.append(compteur, pastilles, indication, etiquette, detail, miniatures);
+
+  // Fin : deux traits bleus, nés du nuage de carrés (ui/lignes.js)
+  const lignes = creerLignes();
 
 
   // Liste accessible de la galerie : chaque entrée ouvre le projet (visible au clavier).
@@ -237,6 +241,7 @@ export function initGalerieUI({ galerie, defilement }) {
 
     // Bouton de fin : il apparaît quand les carrés de l'écran final l'ont formé (#24)
     if (boutonFin) boutonFin.style.setProperty('--apparition', lisse(0.88, 1, g.F).toFixed(3));
+    lignes.mettreAJour(gsap.ticker.deltaRatio() / 60);
     // Lueur violette autour du bouton, qui s'allume quand il est formé
     if (boutonFin) boutonFin.style.setProperty('--lueur', lisse(0.9, 1, g.F).toFixed(3));
   });

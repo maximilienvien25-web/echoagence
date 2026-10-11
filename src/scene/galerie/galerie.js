@@ -204,6 +204,62 @@ export function creerGalerie({ reglages, etat }) {
   sceneDecor.add(logo);
   const logoReflet = reflet(logo);
 
+  // --- Fin : départ des deux traits bleus (ui/lignes.js), visé par les carrés et les particules du logo ----
+  const ligneMonde = { value: Array.from({ length: 64 }, () => new Vector3()) };
+  const epaisseurLigne = { value: 0.02 };
+  const descente = { value: 0.35 };
+  const couleurLigne0 = { value: new Vector3(0.21, 0.27, 0.95) };
+  const couleurLigne1 = { value: new Vector3(0.24, 0.73, 0.94) };
+  const teteAmorce = { value: 0 };
+
+  // Particules du logo « echo » : le logo se défait à la fin et rejoint les traits.
+  const particulesLogo = new Mesh(
+    new InstancedBufferGeometry(),
+    new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: GLSL.logoParticulesVertex,
+      fragmentShader: GLSL.logoParticulesFragment,
+      uniforms: {
+        uLigne: ligneMonde,
+        uEpaisseurLigne: epaisseurLigne,
+        uDescente: descente,
+        uCouleurLigne0: couleurLigne0,
+        uCouleurLigne1: couleurLigne1,
+        uTeteAmorce: teteAmorce,
+        uTaille: { value: 0.006 },
+        uF: { value: 0 },
+        uCouleurLogo: { value: new Vector3(0.45, 0.36, 0.92) },
+      },
+      ...transparent,
+    }),
+  );
+  particulesLogo.frustumCulled = false;
+  particulesLogo.visible = false;
+  particulesLogo.renderOrder = 0; // avant les carrés de « Votre site ici », qui passent devant
+  scene.add(particulesLogo);
+
+  /** Échantillonne les lettres du logo (pixels opaques) en petits carrés. */
+  function construireParticulesLogo(toile) {
+    const pas = 12;
+    const c = toile.getContext('2d', { willReadFrequently: true });
+    const { data } = c.getImageData(0, 0, toile.width, toile.height);
+    const uvs = [];
+    for (let y = pas / 2; y < toile.height; y += pas) {
+      for (let x = pas / 2; x < toile.width; x += pas) {
+        if (data[((y | 0) * toile.width + (x | 0)) * 4 + 3] > 128) uvs.push(x / toile.width, y / toile.height);
+      }
+    }
+    const n = uvs.length / 2;
+    const r = hasard(909);
+    const g = particulesLogo.geometry;
+    g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    g.setAttribute('aUv', new InstancedBufferAttribute(new Float32Array(uvs), 2));
+    g.setAttribute('aHasard', new InstancedBufferAttribute(Float32Array.from({ length: n * 4 }, () => r()), 4));
+    g.instanceCount = n;
+    particulesLogo.material.uniforms.uTaille.value = (pas / toile.width) * 0.92;
+  }
+
   // --- Flaque de lumière au sol ---------------------------------------------------------------------
   const flaque = new Mesh(new PlaneGeometry(2.4, 1.6), materiau(GLSL.flaqueFragment, { uForce: { value: 0 }, uCouleur: { value: new Vector3() } }, { ...additif, side: DoubleSide }));
   flaque.rotation.x = -Math.PI / 2;
@@ -326,9 +382,12 @@ export function creerGalerie({ reglages, etat }) {
             uDureeReste: { value: 1 },
             uTemps: { value: 0 },
             uF: { value: 0 },
-            uBouton: { value: [0, 0, 0.3, 0.1] },
-            uBoutonZ: { value: -1.9 },
-            uCouleurBouton: { value: new Vector3(0.96, 0.96, 0.97) },
+            uLigne: ligneMonde,
+            uEpaisseurLigne: epaisseurLigne,
+            uDescente: descente,
+            uCouleurLigne0: couleurLigne0,
+            uCouleurLigne1: couleurLigne1,
+            uTeteAmorce: teteAmorce,
           },
           surSolide,
           GLSL.carresVertex,
@@ -378,7 +437,6 @@ export function creerGalerie({ reglages, etat }) {
   const intensiteMur = { [-1]: 0, 1: 0 };
   const teinteLissee = [0.6, 0.55, 1];
   const projete = new Vector3();
-  const bouton = { el: null };
 
   // Textures préparées une par image dès que l'assombrissement commence (avant l'allumage
   // des projecteurs), puis envoyées au GPU tout de suite : aucun à-coup à l'apparition.
@@ -438,6 +496,7 @@ export function creerGalerie({ reglages, etat }) {
   function poserLogo(t) {
     const u = logo.material.uniforms;
     u.uTexture.value = t;
+    if (t.image) construireParticulesLogo(t.image);
     const b = t.userData.lettres;
     u.uLettres.value.set(b[0], b[1], b[2], b[3]);
     u.uLettreFin.value = b[4];
@@ -479,8 +538,8 @@ export function creerGalerie({ reglages, etat }) {
         continue;
       }
       if (o.cote !== cote) continue;
-      // de son entrée jusqu'à ce qu'il soit lui-même accroché (fin du trajet vers le mur, p ≈ 0,92)
-      v = Math.max(v, lisse(0.08, 0.3, o.p) * (1 - lisse(0.86, 0.95, o.p)));
+      // de son entrée jusqu'à ce qu'il soit lui-même accroché (fin du trajet vers le mur, p ≈ 0,8)
+      v = Math.max(v, lisse(0.08, 0.3, o.p) * (1 - lisse(0.72, 0.8, o.p)));
     }
     return v;
   }
@@ -529,14 +588,15 @@ export function creerGalerie({ reglages, etat }) {
     const cible = mode === 'mur' ? poseMur(e, i) : mode === 'miniature' ? poseMiniature(i) : poseOrbite(i);
     etat.galerie.arrivees ??= [];
     if (!cible) return;
-    const duree = mode === 'orbite' ? 0.6 : mode === 'mur' ? 0.42 : 0.32;
+    const duree = mode === 'orbite' ? 0.6 : mode === 'mur' ? 0.3 : 0.32;
     const u = Math.min(1, (p - 0.5) / duree);
     const k = lisse01(u);
     // L'écran est arrivé dans la barre : la miniature HTML prend le relais.
     etat.galerie.arrivees[i] = mode === 'miniature' && u >= 1;
     // À la fin de la galerie, tout s'éteint avec les lumières.
-    const sortie = etat.galerie.sortie;
-    if (etat.galerie.arrivees[i] || sortie > 0.6) return;
+    // À la fin, les tableaux s'éteignent vite : dès que « Votre site ici » commence à se défaire.
+    const sortie = Math.max(etat.galerie.sortie, lisse(0, 0.18, etat.galerie.F) * 0.6);
+    if (etat.galerie.arrivees[i] || sortie > 0.599) return;
     if (P.centre && mode === 'mur' && u >= 0.56 && etat.galerie.zoom.index !== i) return; // écran étroit : parti
     const q0 = pose(P, 0.5, e.cote);
     let x = q0.x + (cible.x - q0.x) * k;
@@ -575,11 +635,12 @@ export function creerGalerie({ reglages, etat }) {
     // Sur écran étroit, le couloir n'a pas la place pour des tableaux : le site part sur le côté en s'effaçant.
     const trajet = P.centre ? 1 - lisse(0, 0.55, k) * (1 - ouvert) : 1;
     um.uOpacite.value = (1 - lisse(0, 0.6, sortie)) * place * trajet;
+    e.mesh.material.depthWrite = um.uOpacite.value > 0.985;
     um.uReflet.value = 0.5;
     um.uDefil.value = defil;
     um.uFenetre.value = e.fenetre;
     // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
-    e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - k);
+    e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - lisse(0, 0.35, k));
     e.doree.material.uniforms.uLumiere.value = mode === 'mur' && !P.centre ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) * (1 - ouvert) * place : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
@@ -713,6 +774,7 @@ export function creerGalerie({ reglages, etat }) {
       e.mesh.scale.set(1, 1, 1);
       e.doree.material.uniforms.uLumiere.value = 0;
       e.mesh.material.uniforms.uOpacite.value = 1;
+      e.mesh.material.depthWrite = true;
       if (e.mesh.material.uniforms.uAmbiance !== communs.uAmbiance) e.mesh.material.uniforms.uAmbiance = communs.uAmbiance;
       // Après le milieu, au lieu de se désagréger (galerie.apresPassage) : mur, miniature ou orbite
       if (g.apresPassage !== 'desagregation' && !e.site.final && p > 0.5) {
@@ -785,22 +847,26 @@ export function creerGalerie({ reglages, etat }) {
       }
     });
 
-    // Écran final : ses carrés forment le bouton « Réserver » de la fin de page.
+    // Fin : les carrés de « Votre site ici » et les particules du logo vont se poser sur le départ des deux
+    // traits bleus (ui/lignes.js), dans un plan à distance fixe de la caméra.
     const final = ecrans[ecrans.length - 1];
-    if (final.carres.visible) {
-      final.carres.visible = etat.galerie.F < 1;
-      bouton.el ??= document.querySelector('.fin .bouton--grand');
-      if (bouton.el) {
-        const r = bouton.el.getBoundingClientRect();
-        const d = 1.9;
-        const cx = r.left + r.width / 2;
-        const cy = Math.min(r.top + r.height / 2, Hc - r.height / 2 - 24);
-        const fu = final.carres.material.uniforms;
-        fu.uF.value = etat.galerie.F;
-        fu.uBouton.value = [((cx / W) * 2 - 1) * P.tanH * d, (1 - (cy / Hc) * 2) * P.tanV * d, (r.width / W) * 2 * P.tanH * d, (r.height / Hc) * 2 * P.tanV * d];
-        fu.uBoutonZ.value = -d;
+    const F = etat.galerie.F;
+    const L = etat.galerie.lignes;
+    if (final.carres.visible) final.carres.visible = F < 1;
+    if (L?.pret && F > 0 && F < 1) {
+      const d = 1.9;
+      for (let k = 0; k < 64; k++) {
+        const px = L.amorce[k * 2];
+        const py = L.amorce[k * 2 + 1];
+        ligneMonde.value[k].set(((px / W) * 2 - 1) * P.tanH * d, (1 - (py / Hc) * 2) * P.tanV * d, -d);
       }
+      epaisseurLigne.value = ((L.epaisseur / Hc) * 2 * P.tanV * d) * 0.95;
+      teteAmorce.value = L.tete;
+      final.carres.material.uniforms.uF.value = F;
+      particulesLogo.material.uniforms.uF.value = F;
     }
+    particulesLogo.visible = !!L?.pret && F > 0 && F < 1 && logo.visible;
+    if (particulesLogo.visible) formationVisible = true;
 
     // Projecteurs : les 4 suivent le site actuel (moyenne pondérée, le logo du fond quand il n'y a rien).
     const dLogo = P.dFond + decor.logoRecul;
@@ -898,13 +964,15 @@ export function creerGalerie({ reglages, etat }) {
     const largeurLogo = decor.logoLargeur * 2 * P.tanH * dLogo;
     logo.visible = decor.logoLargeur > 0;
     logo.position.set(0, 0.05, -dLogo);
+    particulesLogo.position.copy(logo.position);
     logo.scale.set(largeurLogo, largeurLogo, 1);
+    particulesLogo.scale.copy(logo.scale);
     // Le logo n'est vraiment éclairé que quand les projecteurs sont sur lui (avant le premier écran, après le dernier).
     partLogo += (poidsLogo / poids - partLogo) * lissage;
-    logo.material.uniforms.uLumiere.value = presence * (0.18 + 0.82 * partLogo);
+    logo.material.uniforms.uLumiere.value = presence * (0.18 + 0.82 * partLogo) * (1 - lisse(0, 0.06, etat.galerie.F));
     logo.material.uniforms.uTemps.value = temps;
     logo.material.uniforms.uVitesseLettres.value = decor.vitesseLettres;
-    logoReflet.visible = logo.visible && decor.reflet > 0 && presence > 0.002;
+    logoReflet.visible = logo.visible && decor.reflet > 0 && presence > 0.002 && etat.galerie.F < 0.06;
     const cible = cibleLissee[-1];
     flaque.position.set(cible.x, g.sol + 0.002, Math.max(cible.z, -12));
     const pr = Math.max(0.6, -cible.z * 0.35);
