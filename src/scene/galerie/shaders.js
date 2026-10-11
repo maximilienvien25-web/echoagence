@@ -216,9 +216,8 @@ export const carresVertex = /* glsl */ `
   uniform float uTemps;
   uniform float uMode;
   uniform float uF;       // mode 1 : avancement de la formation du bouton
-  uniform vec3 uLigne[64];        // mode 1 : départ des 2 traits, 32 points chacun (monde)
-  uniform float uEpaisseurLigne;  // épaisseur du trait (monde)
-  uniform float uDescente;        // le nuage descend un peu avant de se rassembler
+  uniform vec4 uBouton;   // mode 1 : centre (x, y) et taille (l, h) du bouton, dans le plan z = uBoutonZ
+  uniform float uBoutonZ;
   out vec2 vUv;
   out vec3 vMonde;
   out vec3 vNormale;
@@ -227,13 +226,6 @@ export const carresVertex = /* glsl */ `
   out float vScint;
   out float vGraine;
   out vec2 vBouton;
-
-  vec3 pointLigne(float trait, float u) {
-    float f = clamp(u, 0.0, 1.0) * 31.0;
-    int i = int(min(floor(f), 30.0));
-    int base = int(trait) * 32;
-    return mix(uLigne[base + i], uLigne[base + i + 1], f - float(i));
-  }
 
   mat3 rotation(vec3 a, float t) {
     float c = cos(t), s = sin(t), k = 1.0 - c;
@@ -309,27 +301,19 @@ export const carresVertex = /* glsl */ `
         vNormale = normalize(Ry * (R * vec3(0.0, 0.0, 1.0)));
       }
     } else {
-      // Fin : le carré se détache, le nuage descend un peu, puis il vient se poser sur le départ d'un trait
-      // bleu (gauche de l'écran → 1er trait, droite → 2e), là où le trait dessiné à la toile 2D le relaie.
-      float trait = uvCentre.x < 0.5 ? 0.0 : 1.0;
-      float place = r.z;                                     // sa place le long du départ du trait
-      float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;        // depuis les bords gauche et droit
-      float fi = clamp((uF - (bord * 0.06 + place * 0.12 + r.x * 0.03)) / 0.4, 0.0, 1.0);
-      float e1 = smoothstep(0.0, 0.5, fi);                   // détachement et descente
-      float e2 = smoothstep(0.3, 1.0, fi);                   // rassemblement sur le trait
-      e2 = e2 * e2 * (3.0 - 2.0 * e2);
-      vec3 depart = (modelMatrix * vec4(centre, 1.0)).xyz;
-      vec3 nuage = depart + vec3((r2.x - 0.5) * 0.5, -uDescente * (0.55 + 0.45 * r.y), (r2.y - 0.5) * 0.35) * e1;
-      vec3 cible = pointLigne(trait, place);
-      vec3 ondule = vec3(sin(3.1416 * e2) * (r2.z - 0.5) * 0.25, sin(3.1416 * e2) * 0.12, 0.0);
-      vec3 centreMonde = mix(nuage, cible, e2) + ondule;
-      vec3 coin = mat3(modelMatrix) * (local - centre);
-      vec3 coinTrait = vec3((position.xy - 0.5) * uEpaisseurLigne, 0.0);
-      monde = centreMonde + mix(coin * (1.0 - 0.3 * e1), coinTrait, e2);
-      vNormale = normalize(mix(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0), e2));
-      vT = e2;
-      vScint = trait;
-      vBouton = vec2(place, 0.0);
+      // Formation du bouton : chaque coin glisse de sa place sur l'écran à sa place dans le bouton,
+      // depuis les bords gauche et droit vers le centre.
+      float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;
+      float fi = clamp((uF - (bord * 0.3 + r.x * 0.12)) / 0.55, 0.0, 1.0);
+      float e = fi * fi * (3.0 - 2.0 * fi);
+      vec3 A = (modelMatrix * vec4(local, 1.0)).xyz;
+      vec3 B = vec3(uBouton.x + (uvCase.x - 0.5) * uBouton.z, uBouton.y + (uvCase.y - 0.5) * uBouton.w, uBoutonZ);
+      vec3 arc = vec3(0.0, sin(3.1416 * e) * (0.12 + 0.3 * r.z), sin(3.1416 * e) * 0.25 * r2.w);
+      monde = mix(A, B, e) + arc;
+      vNormale = normalize(mix(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0), e));
+      vT = e;
+      vScint = 0.0;
+      vBouton = (uvCentre - 0.5) * uBouton.zw;
     }
     vMonde = monde;
     gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
@@ -343,9 +327,8 @@ export const carresFragment = /* glsl */ `
   ${ECRAN_GLSL}
   uniform float uMode;
   uniform float uF;
-  uniform vec3 uCouleurLigne0;
-  uniform vec3 uCouleurLigne1;
-  uniform float uTeteAmorce;
+  uniform vec4 uBouton;
+  uniform vec3 uCouleurBouton;
   in vec2 vUv;
   in vec3 vMonde;
   in vec3 vNormale;
@@ -368,12 +351,12 @@ export const carresFragment = /* glsl */ `
       c.rgb = mix(c.rgb, base * c.a * uLumiere, detache) * (1.0 - 0.5 * smoothstep(0.0, 0.6, vT) * (1.0 - vScint));
       opacite = vScint > 0.5 ? 0.9 * (1.0 - smoothstep(0.75, 1.0, vT)) : 1.0 - smoothstep(0.4, 1.0, vT);
     } else {
-      // Fin : il prend la couleur de son trait en s'y posant, puis s'efface quand le trait l'a recouvert.
+      // Formation : couleur du bouton, forme de pilule, puis le vrai bouton HTML prend le relais.
       vec3 propre = (base * 1.1 + uSpotTeinte * 0.12 * c.a) * uLumiere;
       c.rgb = mix(c.rgb, propre, detache);
-      vec3 bleu = vScint < 0.5 ? uCouleurLigne0 : uCouleurLigne1;
-      c.rgb = mix(c.rgb, bleu * c.a, smoothstep(0.2, 0.9, vT));
-      opacite *= 1.0 - smoothstep(vBouton.x - 0.04, vBouton.x + 0.01, uTeteAmorce) * step(0.98, vT);
+      c.rgb = mix(c.rgb, uCouleurBouton * c.a, vT);
+      float d = boite(vBouton, uBouton.zw * 0.5, uBouton.w * 0.5);
+      opacite *= mix(1.0, 1.0 - smoothstep(-0.002, 0.004, d), vT);
       opacite *= 1.0 - smoothstep(0.96, 1.0, uF);
     }
     c *= opacite;

@@ -158,7 +158,6 @@ export const DEFAUTS = {
     murProfondeur: 2.1, // mur : distance du premier tableau (plus près = plus grand)
     murEcart: 0.22, // mur : espace entre deux tableaux d'un même mur (ils sont accrochés côte à côte)
     murEchelle: 0.72, // mur : taille des tableaux (× taille d'un écran)
-    murEffacement: 0.85, // mur : les tableaux s'effacent quand un site passe devant de leur côté
     murRotationDeg: 72, // mur : angle des tableaux (90 = plaqués au mur de profil, moins = plus tournés vers nous)
     murRecul: 0.55, // mur : plus loin de l'axe que les écrans qui arrivent
     orbiteRayon: 0.62, // orbite : rayon × largeur du logo

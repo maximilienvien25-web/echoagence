@@ -57,9 +57,7 @@ const additif = {
   blendDstAlpha: OneFactor,
 };
 const transparent = { transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, side: DoubleSide };
-// Écrans : test de profondeur (un écran qui arrive passe devant ou derrière un autre selon sa vraie place,
-// sans basculer d'un coup selon l'ordre de tri).
-const solide = { ...transparent, depthTest: true, depthWrite: true };
+// Plaques et carrés : test de profondeur.
 const surSolide = { ...transparent, depthTest: true };
 
 /** La page défile dans l'écran comme si quelqu'un naviguait : descente, pause, descente…, retour en haut. */
@@ -152,8 +150,12 @@ export function creerGalerie({ reglages, etat }) {
   }
 
   // --- Les écrans, avec leur halo, leur numéro gravé et leur reflet ------------------------------
+  // Les écrans ne se cachent pas par la profondeur : ils se dessinent dans l'ordre d'arrivée, le plus récent
+  // par-dessus les anciens (un site qui arrive passe toujours devant les tableaux déjà accrochés).
+  const ordreEcran = (i) => 1 + i * 0.01;
   const ecrans = ecransGalerie.map((site, i) => {
-    const mesh = new Mesh(plan, materiau(GLSL.ecranFragment, uniformesEcran(), solide));
+    const mesh = new Mesh(plan, materiau(GLSL.ecranFragment, uniformesEcran(), transparent));
+    mesh.renderOrder = ordreEcran(i);
     mesh.rotation.order = 'YXZ'; // la rotation du mur d'abord, puis l'inclinaison vers le curseur
     mesh.visible = false;
     const halo = new Mesh(
@@ -175,6 +177,7 @@ export function creerGalerie({ reglages, etat }) {
     );
     doree.position.set(0, -0.5 - 0.13, 0.002);
     doree.visible = !site.final;
+    plaque.renderOrder = doree.renderOrder = ordreEcran(i) + 0.005; // juste après son écran
     mesh.add(halo, plaque, doree);
     scene.add(mesh);
     return {
@@ -208,6 +211,7 @@ export function creerGalerie({ reglages, etat }) {
   const ligneMonde = { value: Array.from({ length: 64 }, () => new Vector3()) };
   const epaisseurLigne = { value: 0.02 };
   const descente = { value: 0.35 };
+  const bouton = { el: null };
   const couleurLigne0 = { value: new Vector3(0.21, 0.27, 0.95) };
   const couleurLigne1 = { value: new Vector3(0.24, 0.73, 0.94) };
   const teteAmorce = { value: 0 };
@@ -382,12 +386,9 @@ export function creerGalerie({ reglages, etat }) {
             uDureeReste: { value: 1 },
             uTemps: { value: 0 },
             uF: { value: 0 },
-            uLigne: ligneMonde,
-            uEpaisseurLigne: epaisseurLigne,
-            uDescente: descente,
-            uCouleurLigne0: couleurLigne0,
-            uCouleurLigne1: couleurLigne1,
-            uTeteAmorce: teteAmorce,
+            uBouton: { value: [0, 0, 0.3, 0.1] },
+            uBoutonZ: { value: -1.9 },
+            uCouleurBouton: { value: new Vector3(0.96, 0.96, 0.97) },
           },
           surSolide,
           GLSL.carresVertex,
@@ -395,7 +396,7 @@ export function creerGalerie({ reglages, etat }) {
       );
       m.frustumCulled = false;
       m.visible = false;
-      m.renderOrder = 1;
+      m.renderOrder = 2; // par-dessus les écrans et les tableaux
       e.carres = m;
       scene.add(m);
     });
@@ -527,23 +528,6 @@ export function creerGalerie({ reglages, etat }) {
     };
   }
 
-  /** Un site passe en ce moment de ce côté (0 → 1) : les tableaux de ce mur s'effacent pour lui laisser la place. */
-  function coteOccupe(cote, sauf) {
-    let v = 0;
-    for (const o of ecrans) {
-      if (o === sauf) continue;
-      // « Votre site ici », au centre, déborde un peu sur les deux murs : ils s'estompent à moitié.
-      if (o.site.final) {
-        v = Math.max(v, 0.5 * lisse(0.25, 0.45, o.p));
-        continue;
-      }
-      if (o.cote !== cote) continue;
-      // de son entrée jusqu'à ce qu'il soit lui-même accroché (fin du trajet vers le mur, p ≈ 0,8)
-      v = Math.max(v, lisse(0.08, 0.3, o.p) * (1 - lisse(0.72, 0.8, o.p)));
-    }
-    return v;
-  }
-
   function poseMiniature(i) {
     const el = document.querySelector(`.miniature[data-i="${i}"]`);
     if (!el) return null;
@@ -630,18 +614,17 @@ export function creerGalerie({ reglages, etat }) {
     const ouvert = zoom.index === i ? ez : 0;
     um.uAmbiance.value += (0.9 - um.uAmbiance.value) * ouvert;
     um.uLumiere.value = lumiere;
-    // Tableau au mur : il s'efface quand un site passe devant de son côté (plus de chevauchement visible).
-    const place = mode === 'mur' ? 1 - reglages.galerie.murEffacement * coteOccupe(e.cote, e) * k * (1 - ouvert) : 1;
     // Sur écran étroit, le couloir n'a pas la place pour des tableaux : le site part sur le côté en s'effaçant.
     const trajet = P.centre ? 1 - lisse(0, 0.55, k) * (1 - ouvert) : 1;
-    um.uOpacite.value = (1 - lisse(0, 0.6, sortie)) * place * trajet;
-    e.mesh.material.depthWrite = um.uOpacite.value > 0.985;
+    um.uOpacite.value = (1 - lisse(0, 0.6, sortie)) * trajet;
+    // Ouvert au clic depuis le mur : il passe devant tout.
+    if (ouvert > 0) e.mesh.renderOrder = 1.9;
     um.uReflet.value = 0.5;
     um.uDefil.value = defil;
     um.uFenetre.value = e.fenetre;
     // Au mur : le numéro gravé laisse la place à la plaque dorée avec le nom du site.
     e.plaque.material.uniforms.uLumiere.value = lumiere * (1 - lisse(0, 0.35, k));
-    e.doree.material.uniforms.uLumiere.value = mode === 'mur' && !P.centre ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) * (1 - ouvert) * place : 0;
+    e.doree.material.uniforms.uLumiere.value = mode === 'mur' && !P.centre ? lumiere * lisse(0.6, 1, k) * (1 - lisse(0, 0.6, sortie)) * (1 - ouvert) : 0;
     e.halo.material.uniforms.uForce.value = 0;
     e.reflet.visible = decor.reflet > 0 && mode !== 'miniature' && (mode === 'mur' || k < 0.6);
     e.reflet.material.uniforms.uFonduReflet.value = mode === 'mur' ? 1 : 1 - k;
@@ -774,7 +757,7 @@ export function creerGalerie({ reglages, etat }) {
       e.mesh.scale.set(1, 1, 1);
       e.doree.material.uniforms.uLumiere.value = 0;
       e.mesh.material.uniforms.uOpacite.value = 1;
-      e.mesh.material.depthWrite = true;
+      e.mesh.renderOrder = zoom.index === i && ez > 0 ? 1.9 : ordreEcran(i);
       if (e.mesh.material.uniforms.uAmbiance !== communs.uAmbiance) e.mesh.material.uniforms.uAmbiance = communs.uAmbiance;
       // Après le milieu, au lieu de se désagréger (galerie.apresPassage) : mur, miniature ou orbite
       if (g.apresPassage !== 'desagregation' && !e.site.final && p > 0.5) {
@@ -847,12 +830,25 @@ export function creerGalerie({ reglages, etat }) {
       }
     });
 
-    // Fin : les carrés de « Votre site ici » et les particules du logo vont se poser sur le départ des deux
-    // traits bleus (ui/lignes.js), dans un plan à distance fixe de la caméra.
+    // Fin : les carrés de « Votre site ici » forment le bouton « Réserver » de la fin de page ;
+    // les particules du logo vont se poser sur le départ des deux traits bleus (ui/lignes.js).
     const final = ecrans[ecrans.length - 1];
     const F = etat.galerie.F;
     const L = etat.galerie.lignes;
-    if (final.carres.visible) final.carres.visible = F < 1;
+    if (final.carres.visible) {
+      final.carres.visible = F < 1;
+      bouton.el ??= document.querySelector('.fin .bouton--grand');
+      if (bouton.el) {
+        const r = bouton.el.getBoundingClientRect();
+        const d = 1.9;
+        const cx = r.left + r.width / 2;
+        const cy = Math.min(r.top + r.height / 2, Hc - r.height / 2 - 24);
+        const fu = final.carres.material.uniforms;
+        fu.uF.value = F;
+        fu.uBouton.value = [((cx / W) * 2 - 1) * P.tanH * d, (1 - (cy / Hc) * 2) * P.tanV * d, (r.width / W) * 2 * P.tanH * d, (r.height / Hc) * 2 * P.tanV * d];
+        fu.uBoutonZ.value = -d;
+      }
+    }
     if (L?.pret && F > 0 && F < 1) {
       const d = 1.9;
       for (let k = 0; k < 64; k++) {
@@ -862,7 +858,6 @@ export function creerGalerie({ reglages, etat }) {
       }
       epaisseurLigne.value = ((L.epaisseur / Hc) * 2 * P.tanV * d) * 0.95;
       teteAmorce.value = L.tete;
-      final.carres.material.uniforms.uF.value = F;
       particulesLogo.material.uniforms.uF.value = F;
     }
     particulesLogo.visible = !!L?.pret && F > 0 && F < 1 && logo.visible;
