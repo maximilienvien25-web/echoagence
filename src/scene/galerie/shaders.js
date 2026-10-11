@@ -305,30 +305,41 @@ export const carresVertex = /* glsl */ `
         vNormale = normalize(Ry * (R * vec3(0.0, 0.0, 1.0)));
       }
     } else {
-      // Formation du bouton : un seul mouvement continu, sans arrêt. Le nuage se détache de l'écran et file tout de
-      // suite vers le bas (il découvre le logo du fond), arrive autour de la place définitive du bouton, s'y resserre
-      // lentement en tournoyant, puis, tous arrivés, les carrés se serrent en bouton.
+      // Formation du bouton : une longue traînée qui descend. Les carrés quittent l'écran un à un (le centre d'abord,
+      // puis vers les bords) et suivent tous une même grande courbe en S, en ruban qui ondule ; ils arrivent dans une
+      // nuée ronde qui tourne autour de la place définitive du bouton et se resserre ; là seulement, ils se serrent en
+      // bouton.
       float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;
-      float s1 = clamp((uF - (bord * 0.05 + r.x * 0.05)) / (0.58 - bord * 0.05 - r.x * 0.05), 0.0, 1.0);
-      float e = 1.0 - pow(1.0 - s1, 3.0) * (1.0 + 3.0 * s1);   // départ doux, rapide au début, arrivée douce
-      float f1 = smoothstep(0.0, 0.15, s1);                     // détaché de l'écran
-      float resserre = smoothstep(0.5, 0.86, uF);
+      float dDepart = ((1.0 - bord) * 0.55 + r.x * 0.45) * 0.4;  // départs étalés : une file continue
+      float dVol = 0.36 + 0.06 * r.y;
+      float s1 = clamp((uF - dDepart) / dVol, 0.0, 1.0);
+      float e = mix(s1, s1 * s1 * (3.0 - 2.0 * s1), 0.6);         // presque à vitesse constante : la file reste régulière
+      float f1 = smoothstep(0.0, 0.1, s1);                      // détaché de l'écran
+      float resserre = smoothstep(0.45, 0.86, uF);
       float f3 = clamp((uF - (0.84 + r.z * 0.02)) / 0.09, 0.0, 1.0);
       f3 = f3 * f3 * f3 * (f3 * (f3 * 6.0 - 15.0) + 10.0);
       vec3 depart = (modelMatrix * vec4(centre, 1.0)).xyz;
-      // sa case dans le bouton, et sa place dans le nuage posé autour du bouton (qui se resserre)
       vec3 Bc = vec3(uBouton.x + (uvCentre.x - 0.5) * uBouton.z, uBouton.y + (uvCentre.y - 0.5) * uBouton.w, uBoutonZ);
-      vec3 autour = Bc + vec3(
-        (uvCentre.x - 0.5) * uBouton.z * 0.5 + (r2.x - 0.5) * uBouton.z * 0.45,
-        (uvCentre.y - 0.5) * uBouton.w * 1.4 + (r2.y - 0.5) * uBouton.w * 1.5,
-        (r2.z - 0.5) * 0.12
-      ) * vec3(1.0 - 0.45 * resserre, 1.0 - 0.45 * resserre, 1.0) + Bc * vec3(0.45 * resserre, 0.45 * resserre, 0.0);
-      // trajet courbe : le nuage gonfle en route (point de passage écarté au hasard)
-      vec3 passage = mix(depart, autour, 0.35) + vec3((r2.x - 0.5) * 0.6, (r.y - 0.5) * 0.3, (r2.y - 0.5) * 0.5);
-      vec3 vol = (1.0 - e) * (1.0 - e) * depart + 2.0 * e * (1.0 - e) * passage + e * e * autour;
-      // et il ne s'arrête jamais : chaque carré tournoie (en temps réel) jusqu'à l'assemblage
+      // nuée ronde autour du bouton : chaque carré y tourne sur son orbite, qui se resserre
+      float ang = r2.x * 6.2832 + uTemps * (0.35 + 0.4 * r.y) * (r.z < 0.5 ? 1.0 : -1.0);
+      float rayon = sqrt(r2.y) * (1.0 - 0.55 * resserre);
+      vec3 autour = vec3(uBouton.x + cos(ang) * rayon * uBouton.z * 0.85, uBouton.y + sin(ang) * rayon * uBouton.w * 1.9, uBoutonZ + (r2.z - 0.5) * 0.12);
+      // la grande vague en S, commune à tous (un ruban de faible largeur) : elle part du centre de l'écran, balance
+      // à gauche, puis à droite en plongeant, et remonte au centre dans la nuée du bouton
+      vec3 ecart = vec3((r2.x - 0.5) * 0.08, (r.w - 0.5) * 0.06, (r2.y - 0.5) * 0.06);
+      vec3 milieu = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+      vec3 ruban = vec3(
+        uBouton.x - 0.55 * sin(6.2832 * e) * (1.0 - 0.3 * e),
+        mix(milieu.y, uBouton.y, e) - 0.45 * sin(3.1416 * e),
+        mix(milieu.z, uBoutonZ, e)
+      ) + ecart;
+      vec3 vol = mix(depart, ruban, smoothstep(0.0, 0.2, e));   // il quitte sa place sur l'écran et rejoint le ruban
+      vol = mix(vol, autour, smoothstep(0.8, 1.0, e));          // puis se fond dans la nuée
+      // une vague parcourt le ruban
+      vol.x += sin(e * 6.2832 * 1.2 - uTemps * 1.6) * 0.04 * sin(3.1416 * e);
+      // et chaque carré tournoie (en temps réel) jusqu'à l'assemblage
       float ph = r.w * 6.2832;
-      float amp = (0.015 + 0.035 * r2.w) * f1 * (1.0 - f3);
+      float amp = (0.01 + 0.025 * r2.w) * f1 * (1.0 - f3);
       vol += vec3(sin(uTemps * (0.9 + 0.8 * r.x) + ph), cos(uTemps * (0.7 + 0.9 * r2.x) + ph * 1.3), 0.0) * amp;
       vec3 centreMonde = mix(vol, Bc, f3);
       vec3 coin = mat3(modelMatrix) * (local - centre) * (1.0 - 0.25 * f1);
