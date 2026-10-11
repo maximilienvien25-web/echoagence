@@ -239,9 +239,16 @@ export function initGalerieUI({ galerie, defilement }) {
     }
 
 
-    // Bouton de fin : il apparaît quand les carrés de l'écran final l'ont formé (#24)
-    if (boutonFin) boutonFin.style.setProperty('--apparition', lisse(0.88, 1, g.F).toFixed(3));
-    lignes.mettreAJour(gsap.ticker.deltaRatio() / 60);
+    // Bouton de fin : les carrés de l'écran final le forment à sa place définitive (celle qu'il a quand la
+    // formation s'achève) ; il y est tenu jusque-là, puis suit la page (#24).
+    if (boutonFin) {
+      const fin = g.plageF?.[1];
+      const decalage = fin !== undefined && g.F < 1 ? -Math.max(0, fin - window.scrollY) : 0;
+      g.boutonDecalage = decalage;
+      boutonFin.style.translate = decalage ? `0 ${decalage.toFixed(1)}px` : '';
+      boutonFin.style.setProperty('--apparition', lisse(0.9, 1, g.F).toFixed(3));
+    }
+    lignes.mettreAJour();
     // Lueur violette autour du bouton, qui s'allume quand il est formé
     if (boutonFin) boutonFin.style.setProperty('--lueur', lisse(0.9, 1, g.F).toFixed(3));
   });

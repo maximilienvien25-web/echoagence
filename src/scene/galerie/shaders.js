@@ -219,6 +219,7 @@ export const carresVertex = /* glsl */ `
   uniform vec4 uBouton;   // mode 1 : centre (x, y) et taille (l, h) du bouton, dans le plan z = uBoutonZ
   uniform float uBoutonZ;
   out vec2 vUv;
+  out vec2 vNdc;
   out vec3 vMonde;
   out vec3 vNormale;
   out vec2 vLocal;
@@ -318,6 +319,7 @@ export const carresVertex = /* glsl */ `
     vMonde = monde;
     gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
     // carré éteint : hors du champ, rien à dessiner
+    vNdc = gl_Position.xy / gl_Position.w;
     if (uMode < 0.5 && vT >= 1.0 && vScint < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
@@ -329,7 +331,9 @@ export const carresFragment = /* glsl */ `
   uniform float uF;
   uniform vec4 uBouton;
   uniform vec3 uCouleurBouton;
+  uniform vec4 uMasque;   // mode 1 : rectangle du titre de la fin (NDC) : les carrés y passent en retrait
   in vec2 vUv;
+  in vec2 vNdc;
   in vec3 vMonde;
   in vec3 vNormale;
   in vec2 vLocal;
@@ -357,6 +361,8 @@ export const carresFragment = /* glsl */ `
       c.rgb = mix(c.rgb, uCouleurBouton * c.a, vT);
       float d = boite(vBouton, uBouton.zw * 0.5, uBouton.w * 0.5);
       opacite *= mix(1.0, 1.0 - smoothstep(-0.002, 0.004, d), vT);
+      vec2 m = smoothstep(uMasque.xy - 0.02, uMasque.xy, vNdc) * (1.0 - smoothstep(uMasque.zw, uMasque.zw + 0.02, vNdc));
+      opacite *= 1.0 - 0.85 * m.x * m.y;
       opacite *= 1.0 - smoothstep(0.96, 1.0, uF);
     }
     c *= opacite;
@@ -601,8 +607,9 @@ export const refletFragment = /* glsl */ `
   }
 `;
 
-// Particules du logo « echo » : à la fin, le logo se défait en petits carrés violets qui descendent avec le
-// nuage et vont se poser sur le départ des deux traits bleus.
+// Particules du logo « echo » : à la fin, le logo se défait en petits carrés violets qui descendent en nuage,
+// puis chacun vole se poser sur le départ d'un des deux traits bleus, à sa place, juste au moment où la tête
+// du trait y arrive (ui/lignes.js donne ces instants) : le nuage nourrit le trait qui se dessine.
 export const logoParticulesVertex = /* glsl */ `
   precision highp float;
   in vec3 position;
@@ -616,6 +623,8 @@ export const logoParticulesVertex = /* glsl */ `
   uniform float uTaille;      // côté d'un carré dans le logo (monde, avant l'échelle du logo)
   uniform float uDescente;
   uniform float uF;
+  uniform vec4 uArrivee;      // par trait : F où la tête du trait part, durée (F) pour parcourir le départ
+  uniform float uApproche;    // durée du vol d'une particule (F)
   out float vT;
   out float vTrait;
   out float vPlace;
@@ -632,22 +641,26 @@ export const logoParticulesVertex = /* glsl */ `
     vec4 r = aHasard;
     float trait = aUv.x < 0.5 ? 0.0 : 1.0;
     float place = r.z;
-    // le logo se défait de gauche à droite, puis tout descend et rejoint les traits
-    float fi = clamp((uF - (aUv.x * 0.05 + place * 0.12 + r.x * 0.03)) / 0.4, 0.0, 1.0);
-    float e1 = smoothstep(0.0, 0.5, fi);
-    float e2 = smoothstep(0.3, 1.0, fi);
-    e2 = e2 * e2 * (3.0 - 2.0 * e2);
+    // le logo se défait de gauche à droite, le nuage descend doucement
+    float tDep = aUv.x * 0.05 + r.x * 0.03;
+    float e1 = smoothstep(tDep, tDep + 0.22, uF);
+    // puis chaque particule part à temps pour se poser à sa place quand la tête du trait y passe
+    vec2 arr = trait < 0.5 ? uArrivee.xy : uArrivee.zw;
+    float tArr = arr.x + place * arr.y - 0.004;
+    float tVol = tArr - uApproche * (0.7 + 0.6 * r.y);
+    float fi = clamp((uF - tVol) / (tArr - tVol), 0.0, 1.0);
+    float e2 = fi * fi * fi * (fi * (fi * 6.0 - 15.0) + 10.0);
     vec3 depart = (modelMatrix * vec4((aUv.x - 0.5), (0.5 - aUv.y) * 0.3125, 0.0, 1.0)).xyz;
     vec3 nuage = depart + vec3((r.y - 0.5) * 0.9, -uDescente * 2.2 * (0.5 + 0.5 * r.w), (r.x - 0.5) * 0.8) * e1;
     vec3 cible = pointLigne(trait, place);
-    vec3 centre = mix(nuage, cible, e2) + vec3(0.0, sin(3.1416 * e2) * 0.2, 0.0);
+    vec3 centre = mix(nuage, cible, e2) + vec3(0.0, sin(3.1416 * e2) * 0.08 * (r.z - 0.5), 0.0);
     float echelleLogo = length(modelMatrix[0].xyz);
-    float taille = mix(uTaille * echelleLogo, uEpaisseurLigne, e2);
+    float taille = mix(uTaille * echelleLogo, uEpaisseurLigne * 0.55, smoothstep(0.0, 0.5, e2)) * (1.0 - 0.35 * sin(3.1416 * e2));
     float a = (r.w - 0.5) * 3.0 * e1 * (1.0 - e2);
     vec2 q = position.xy * taille;
     q = mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
     vec3 monde = centre + vec3(q, 0.0);
-    vT = e2;
+    vT = max(e1 * 0.35, e2);
     vTrait = trait;
     vPlace = place;
     vApparition = smoothstep(0.0, 0.03, uF);
@@ -664,14 +677,16 @@ export const logoParticulesFragment = /* glsl */ `
   uniform vec3 uCouleurLogo;
   uniform vec3 uCouleurLigne0;
   uniform vec3 uCouleurLigne1;
-  uniform float uTeteAmorce;
+  uniform vec2 uTeteAmorce;
   uniform float uF;
   out vec4 fragColor;
   void main() {
     vec3 bleu = vTrait < 0.5 ? uCouleurLigne0 : uCouleurLigne1;
-    vec3 c = mix(uCouleurLogo, bleu, smoothstep(0.15, 0.85, vT));
+    vec3 c = mix(uCouleurLogo, bleu, smoothstep(0.1, 0.7, vT));
     float a = vApparition;
-    a *= 1.0 - smoothstep(vPlace - 0.04, vPlace + 0.01, uTeteAmorce) * step(0.98, vT);
+    // le trait la recouvre en passant : elle s'y fond
+    float tete = vTrait < 0.5 ? uTeteAmorce.x : uTeteAmorce.y;
+    a *= 1.0 - smoothstep(vPlace - 0.015, vPlace + 0.01, tete);
     a *= 1.0 - smoothstep(0.96, 1.0, uF);
     if (a < 0.003) discard;
     fragColor = vec4(c * a, a);

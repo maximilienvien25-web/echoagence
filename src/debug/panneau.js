@@ -98,7 +98,6 @@ const BORNES = [
   [/^interaction\.zoomDuree$/, 0.1, 3, 0.05],
   [/^lumieres\.teinteSite$/, 0, 1, 0.01],
   [/^lignes\.epaisseur/, 2, 60, 1],
-  [/^lignes\.suivi$/, 1, 30, 0.5],
   [/^lignes\./, 0, 1.5, 0.01],
   [/^rendu\.dprMax\./, 0.5, 3, 0.25],
 ];

@@ -108,6 +108,13 @@ function lisser(pts, sigma) {
   });
 }
 
+/** Écarts libres entre les contacts de la barre du bas : le trait y passe sans toucher un texte. */
+function decalageLibre([xa, xb], obstacles, min, max) {
+  const libre = (d) => xa + d >= min && xb + d <= max && obstacles.every(([g, h]) => xb + d <= g || xa + d >= h);
+  const essais = [0, ...obstacles.flatMap(([g, h]) => [g - xb, h - xa])].sort((u, v) => Math.abs(u) - Math.abs(v));
+  return essais.find(libre) ?? 0;
+}
+
 export function creerLignes() {
   const toile = document.createElement('canvas');
   toile.className = 'lignes';
@@ -124,9 +131,12 @@ export function creerLignes() {
   let dpr = 1;
   let scene = null;
   let efface = true;
-  // Départ des traits, en px de la fenêtre, pour les carrés WebGL : [x, y] × 32 × 2, et la part déjà tracée.
+  // Pour les particules WebGL (scene/galerie) : départ des traits en px de la fenêtre ([x, y] × 32 × 2),
+  // part tracée de ce départ pour chaque trait, et horloge F où le trait atteint le début et la fin de son départ.
   const amorce = new Float32Array(2 * POINTS_AMORCE * 2);
-  etat.galerie.lignes = { amorce, tete: 0, epaisseur: 18, pret: false };
+  const tete = new Float32Array(2);
+  const arrivee = new Float32Array(4);
+  etat.galerie.lignes = { amorce, tete, arrivee, epaisseur: 18, pret: false };
 
   function dimensionner() {
     W = window.innerWidth;
@@ -146,24 +156,41 @@ export function creerLignes() {
     const f = finSection.getBoundingClientRect();
     const b = bouton.getBoundingClientRect();
     // Une fois la galerie partie, le haut de la fin de page est au bas de la vue : y = H.
+    // (le bouton peut être tenu plus haut pendant sa formation : on retire ce décalage)
     const bx = b.left + b.width / 2;
-    const by = H + (b.top + b.height / 2 - f.top);
+    const by = H + (b.top - (etat.galerie.boutonDecalage ?? 0) + b.height / 2 - f.top);
     const sx = Math.min(1, W / 1440);
     const sy = Math.min(1, H / 900);
     const er = Math.max(sx, 0.45);
     const vers = ([x, y]) => [bx + (x - BOUTON_DESSIN[0]) * sx, by + (y - BOUTON_DESSIN[1]) * sy];
-    const epaisseur = epaisseurTrait(t);
+    const epaisseur = W < 768 ? t.epaisseurMobile : t.epaisseur;
     const pas = 2;
-    // Bas de la fin de page, barre du bas comprise : les traits sortent au-delà.
-    const finBas = H + f.height;
-    const sortie = finBas + (pied?.offsetHeight ?? 0) + epaisseurTrait(t) * 2;
+    // Barre du bas de page : les traits la traversent jusqu'en bas de l'écran, entre les contacts.
+    const piedHaut = H + f.height;
+    const sortie = piedHaut + (pied?.offsetHeight ?? 0) + epaisseur * 2;
+    const marge = epaisseur / 2 + 16;
+    const obstacles = pied
+      ? [...pied.querySelectorAll('.logo, li')].map((el) => el.getBoundingClientRect()).map((r) => [r.left - marge, r.right + marge])
+      : [];
     const lignes = DESSIN.map((dessin) => {
       // tracé lissé (gaussien, ~18 px sur grand écran)
       const pts = lisser(reechantillonner(spline(developper(dessin.trace, vers, er)), pas), 9 * er);
-      // prolongé dans sa direction jusque sous la barre du bas de page
+      // prolongé dans sa direction jusqu'en bas de la barre du bas de page
       const [ax, ay] = pts[pts.length - 2];
-      const [bx2, by2] = pts[pts.length - 1];
-      if (by2 > ay && by2 < sortie) pts.push([bx2 + ((bx2 - ax) * (sortie - by2)) / (by2 - ay), sortie]);
+      const [px, py] = pts[pts.length - 1];
+      const pente = py > ay ? (px - ax) / (py - ay) : 0;
+      if (py < sortie) pts.push([px + pente * (sortie - py), sortie]);
+      // passage dans la barre du bas : décalé en douceur s'il toucherait un contact
+      const xA = px + pente * (piedHaut - py);
+      const xB = px + pente * (sortie - py);
+      const d = decalageLibre([Math.min(xA, xB), Math.max(xA, xB)], obstacles, marge, W - marge);
+      if (d) {
+        const y0 = piedHaut - H * 0.6;
+        for (const q of pts) {
+          const u = borner((q[1] - y0) / (piedHaut - y0));
+          q[0] += d * u * u * (3 - 2 * u);
+        }
+      }
       const chemin = reechantillonner(pts, pas);
       const n = chemin.length;
       const trace = new Path2D();
@@ -175,14 +202,10 @@ export function creerLignes() {
       const degrade = ctx.createLinearGradient(x0, y0, x1, y1);
       degrade.addColorStop(0, dessin.couleurs[0]);
       degrade.addColorStop(1, dessin.couleurs[1]);
-      return { chemin, trace, plusBas, longueur: n * pas, degrade, tete: 0, translation: 0 };
+      return { chemin, trace, plusBas, longueur: n * pas, degrade };
     });
     const nAmorce = Math.round((t.amorce * H) / pas);
-    return { lignes, epaisseur, pas, nAmorce, finBas };
-  }
-
-  function epaisseurTrait(t) {
-    return W < 768 ? t.epaisseurMobile : t.epaisseur;
+    return { lignes, epaisseur, pas, nAmorce };
   }
 
   function jusquA(plusBas, y) {
@@ -198,10 +221,10 @@ export function creerLignes() {
   }
 
   return {
-    mettreAJour(dt = 1 / 60) {
+    mettreAJour() {
       const F = etat.galerie.F;
       const t = reglages.lignes;
-      if (F <= 0) {
+      if (F <= 0 || !etat.galerie.plageF) {
         scene = null;
         etat.galerie.lignes.pret = false;
         if (!efface) {
@@ -213,16 +236,14 @@ export function creerLignes() {
       }
       scene ??= preparer();
       efface = false;
-      const { lignes, epaisseur, pas, nAmorce, finBas } = scene;
+      const { lignes, epaisseur, pas, nAmorce } = scene;
       const haut = Math.min(0, vue?.getBoundingClientRect().top ?? 0);
-      const suivi = 1 - Math.exp(-dt * t.suivi);
-      // Le trait se dessine un peu au-dessus du bas de l'écran ; quand la fin de page arrive en entier,
-      // il file jusqu'au bout et sort par le bas.
-      const auBout = borner((H * 1.3 - (finBas + haut)) / (H * 0.3));
-      const horizon = H * (t.horizon + auBout) - haut;
-      // Le départ se trace à mesure que les carrés s'y posent (horloge F), le reste suit le défilement.
-      const teteAmorce = borner((F - t.departAmorce) / (t.finAmorce - t.departAmorce));
-      etat.galerie.lignes.tete = teteAmorce;
+      // La tête de chaque trait descend avec le défilement, sans à-coup : elle part du nuage (F = lignes.depart),
+      // reste à l'écran en descendant doucement, et sort par le bas tout en bas de la page.
+      const [s0, s1] = etat.galerie.plageF;
+      const sDebut = s0 + t.depart * (s1 - s0);
+      const sFin = Math.max(sDebut + 1, document.documentElement.scrollHeight - H);
+      const parcouru = Math.min(Math.max(0, window.scrollY - sDebut), sFin - sDebut);
       etat.galerie.lignes.epaisseur = epaisseur;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -233,9 +254,14 @@ export function creerLignes() {
 
       lignes.forEach((ligne, k) => {
         const n = ligne.chemin.length - 1;
-        const voulue = teteAmorce < 1 ? nAmorce * teteAmorce : Math.max(nAmorce, Math.min(n, jusquA(ligne.plusBas, horizon)));
-        ligne.tete += (voulue - ligne.tete) * (teteAmorce < 1 ? 1 : suivi);
-        const longueur = ligne.tete * pas;
+        const yDebut = ligne.chemin[0][1];
+        const g = (ligne.plusBas[n] - yDebut) / (sFin - sDebut); // px de trait (en hauteur) par px de défilement
+        const iTete = parcouru >= sFin - sDebut ? n : window.scrollY <= sDebut ? 0 : jusquA(ligne.plusBas, yDebut + parcouru * g);
+        const longueur = iTete * pas;
+        // Horloge F où la tête part, et durée pour parcourir le départ : les particules s'y posent juste à temps.
+        arrivee[k * 2] = t.depart;
+        arrivee[k * 2 + 1] = (ligne.chemin[nAmorce][1] - yDebut) / g / Math.max(1, s1 - s0);
+        tete[k] = borner(iTete / nAmorce);
         if (longueur > 0.5) {
           ctx.save();
           ctx.translate(0, haut);
@@ -244,7 +270,7 @@ export function creerLignes() {
           ctx.stroke(ligne.trace);
           ctx.restore();
         }
-        // Départ du trait, en px de la fenêtre, pour les carrés qui viennent s'y poser
+        // Départ du trait, en px de la fenêtre, pour les particules qui viennent s'y poser
         for (let i = 0; i < POINTS_AMORCE; i++) {
           const [x, y] = ligne.chemin[Math.min(n, Math.round((i / (POINTS_AMORCE - 1)) * nAmorce))];
           amorce[(k * POINTS_AMORCE + i) * 2] = x;

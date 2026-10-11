@@ -97,7 +97,11 @@ export function initSequence() {
     start: debutFormation,
     end: () => Math.max(debutFormation() + 1, fin.offsetTop - window.innerHeight * 0.15),
     onUpdate: (st) => (etat.galerie.F = st.progress),
-    onRefresh: (st) => (etat.galerie.F = st.progress),
+    onRefresh: (st) => {
+      etat.galerie.F = st.progress;
+      // positions de défilement (px) du début et de la fin de la formation, pour les traits (ui/lignes.js)
+      etat.galerie.plageF = [st.start, st.end];
+    },
   });
 
   appliquerLongueurGalerie();

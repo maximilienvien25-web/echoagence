@@ -212,9 +212,11 @@ export function creerGalerie({ reglages, etat }) {
   const epaisseurLigne = { value: 0.02 };
   const descente = { value: 0.35 };
   const bouton = { el: null };
+  const titre = { el: null };
   const couleurLigne0 = { value: new Vector3(0.21, 0.27, 0.95) };
   const couleurLigne1 = { value: new Vector3(0.24, 0.73, 0.94) };
-  const teteAmorce = { value: 0 };
+  const teteAmorce = { value: new Vector2() };
+  const arrivee = { value: new Vector4() };
 
   // Particules du logo « echo » : le logo se défait à la fin et rejoint les traits.
   const particulesLogo = new Mesh(
@@ -230,6 +232,8 @@ export function creerGalerie({ reglages, etat }) {
         uCouleurLigne0: couleurLigne0,
         uCouleurLigne1: couleurLigne1,
         uTeteAmorce: teteAmorce,
+        uArrivee: arrivee,
+        uApproche: { value: 0.14 },
         uTaille: { value: 0.006 },
         uF: { value: 0 },
         uCouleurLogo: { value: new Vector3(0.45, 0.36, 0.92) },
@@ -389,6 +393,7 @@ export function creerGalerie({ reglages, etat }) {
             uBouton: { value: [0, 0, 0.3, 0.1] },
             uBoutonZ: { value: -1.9 },
             uCouleurBouton: { value: new Vector3(0.96, 0.96, 0.97) },
+            uMasque: { value: new Vector4(2, 2, 2, 2) },
           },
           surSolide,
           GLSL.carresVertex,
@@ -837,16 +842,24 @@ export function creerGalerie({ reglages, etat }) {
     const L = etat.galerie.lignes;
     if (final.carres.visible) {
       final.carres.visible = F < 1;
+      const fu = final.carres.material.uniforms;
       bouton.el ??= document.querySelector('.fin .bouton--grand');
       if (bouton.el) {
+        // Sa place définitive : là où il sera quand la formation s'achève (le bouton HTML y est tenu).
         const r = bouton.el.getBoundingClientRect();
         const d = 1.9;
+        const fin = etat.galerie.plageF?.[1] ?? window.scrollY;
         const cx = r.left + r.width / 2;
-        const cy = Math.min(r.top + r.height / 2, Hc - r.height / 2 - 24);
-        const fu = final.carres.material.uniforms;
+        const cy = r.top - (etat.galerie.boutonDecalage ?? 0) + r.height / 2 - Math.max(0, fin - window.scrollY);
         fu.uF.value = F;
         fu.uBouton.value = [((cx / W) * 2 - 1) * P.tanH * d, (1 - (cy / Hc) * 2) * P.tanV * d, (r.width / W) * 2 * P.tanH * d, (r.height / Hc) * 2 * P.tanV * d];
         fu.uBoutonZ.value = -d;
+      }
+      // Le titre de la fin monte et passe devant le bouton en formation : les carrés s'effacent dessous.
+      titre.el ??= document.querySelector('.fin__titre');
+      if (titre.el) {
+        const t = titre.el.getBoundingClientRect();
+        fu.uMasque.value.set((t.left / W) * 2 - 1, 1 - (t.bottom / Hc) * 2, (t.right / W) * 2 - 1, 1 - (t.top / Hc) * 2);
       }
     }
     if (L?.pret && F > 0 && F < 1) {
@@ -857,7 +870,9 @@ export function creerGalerie({ reglages, etat }) {
         ligneMonde.value[k].set(((px / W) * 2 - 1) * P.tanH * d, (1 - (py / Hc) * 2) * P.tanV * d, -d);
       }
       epaisseurLigne.value = ((L.epaisseur / Hc) * 2 * P.tanV * d) * 0.95;
-      teteAmorce.value = L.tete;
+      teteAmorce.value.set(L.tete[0], L.tete[1]);
+      arrivee.value.fromArray(L.arrivee);
+      particulesLogo.material.uniforms.uApproche.value = reglages.lignes.approche;
       particulesLogo.material.uniforms.uF.value = F;
     }
     particulesLogo.visible = !!L?.pret && F > 0 && F < 1 && logo.visible;

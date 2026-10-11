@@ -230,15 +230,13 @@ export const DEFAUTS = {
 
 
 
-  // Fin : deux traits bleus (ui/lignes.js), nés du nuage de carrés de « Votre site ici » et du logo
+  // Fin : deux traits bleus (ui/lignes.js), nés des particules du logo « echo »
   lignes: {
     epaisseur: 18, // px
     epaisseurMobile: 10,
-    amorce: 0.3, // départ des traits, construit par les carrés (× hauteur d'écran)
-    departAmorce: 0.42, // horloge F : le départ commence à se tracer
-    finAmorce: 0.62, // horloge F : le départ est tracé, la suite suit le défilement
-    horizon: 0.88, // le trait se dessine jusqu'à cette hauteur de l'écran
-    suivi: 7, // douceur avec laquelle il rattrape le défilement (1/s)
+    amorce: 0.3, // départ des traits, construit par les particules du logo (× hauteur d'écran)
+    depart: 0.4, // horloge F : les traits commencent ; ils avancent ensuite avec le défilement jusqu'en bas de page
+    approche: 0.14, // durée du vol d'une particule jusqu'à sa place sur le trait (horloge F)
   },
 
   rendu: {
