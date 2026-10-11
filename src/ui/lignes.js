@@ -10,34 +10,46 @@ import { etat } from '../etat.js';
 
 const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-// Repère du dessin : écran de fin 1440 × 900, bouton Réserver centré en (720, 651). D'après le croquis validé :
-// le premier trait entre par le haut, fait un crochet et longe le bord gauche avant de ressortir en bas ;
-// le second longe le bord droit, fait une boucle à la hauteur du bouton et ressort en bas.
-// Les deux partent d'au-dessus de l'écran de fin (là où flotte le nuage du logo), et le dernier point est
-// prolongé jusque sous la barre du bas de page. Points de passage, et boucles
-// { boucle: [cx, cy, r, angle de départ, angle d'arrivée] } (degrés, 0 = droite, 90 = bas, sens horaire).
+// Repère du dessin : écran de fin 1440 × 900, bouton Réserver centré en (720, 651). Tracé relevé point par
+// point sur la capture validée (11 octobre) : le bleu entre par le bord gauche, ondule et ressort en bas ; le
+// cyan entre par le haut, fait une boucle, part en grande courbe sur la droite et ressort en bas.
+// En largeur, le dessin suit la largeur de l'écran ; en hauteur, il est en px autour du bouton (réduit sous 900 px).
+// Avant le premier point visible, une amorce hors champ part d'au-dessus de l'écran de fin, là où flotte le nuage du
+// logo ; le dernier point est prolongé jusque sous la barre du bas de page.
+// Points de passage, et { boucle: [...] } : des points qui gardent leurs proportions sur un écran étroit.
 const DESSIN = [
   {
     couleurs: ['#3442F2', '#3B4BF6'],
-    trace: [[300, -270], [335, -140], [372, -20], [392, 55], [375, 112], [315, 165], [230, 235], [160, 305], [122, 385], [118, 470], [150, 540], [225, 615], [310, 695], [375, 785], [412, 880], [425, 960]],
+    trace: [
+      [320, -300], [190, -210], [50, -120], [-80, -10], [-110, 110], [-60, 180], // amorce, hors champ
+      [-2, 206], [78, 235], [153, 275], [197, 325], [210, 390], [186, 460], [149, 518], [128, 583], [135, 647], [170, 685],
+      [240, 718], [326, 737], [401, 763], [453, 800], [491, 860], [514, 930], [521, 975],
+    ],
   },
   {
     couleurs: ['#3FD8EE', '#3A9DF0'],
-    trace: [[1060, -270], [1090, -130], [1110, 0], [1120, 95], [1150, 175], [1205, 255], [1272, 332], [1325, 400], [1346, 458], { boucle: [1248, 520, 62, 55, 370] }, [1306, 600], [1290, 668], [1248, 725], [1214, 782], [1194, 852], [1182, 925]],
+    trace: [
+      [640, -300], [625, -200], [660, -115], [735, -55], // amorce, au-dessus de l'écran
+      [814, -22], [904, 16], [1002, 51], [1056, 92],
+      { boucle: [[1095, 140], [1124, 191], [1132, 227], [1128, 269], [1107, 298], [1075, 305], [1041, 295], [1008, 268], [991, 218], [1002, 169], [1030, 136], [1068, 111]] },
+      [1113, 97], [1158, 93], [1237, 125], [1299, 197], [1336, 287], [1350, 390], [1329, 493], [1258, 595], [1194, 680], [1156, 763], [1141, 853], [1132, 930], [1132, 975],
+    ],
   },
 ];
 const BOUTON_DESSIN = [720, 651];
 const POINTS_AMORCE = 32; // points du départ de chaque trait, visés par les carrés (scene/galerie)
 
-/** Points de passage posés sur l'écran ; les boucles restent rondes (rayon × er) même sur un écran étroit. */
-function developper(trace, vers, er) {
+/** Points de passage posés sur l'écran ; une boucle garde ses proportions (échelle eb autour de son centre). */
+function developper(trace, vers, eb) {
   const pts = [];
   for (const e of trace) {
     if (Array.isArray(e)) pts.push(vers(e));
     else {
-      const [cx, cy, r, a0, a1] = e.boucle;
+      const n = e.boucle.length;
+      const cx = e.boucle.reduce((s, q) => s + q[0], 0) / n;
+      const cy = e.boucle.reduce((s, q) => s + q[1], 0) / n;
       const [x0, y0] = vers([cx, cy]);
-      for (let a = a0; a <= a1 + 0.01; a += 15) pts.push([x0 + Math.cos((a * Math.PI) / 180) * r * er, y0 + Math.sin((a * Math.PI) / 180) * r * er]);
+      for (const [x, y] of e.boucle) pts.push([x0 + (x - cx) * eb[0], y0 + (y - cy) * eb[1]]);
     }
   }
   return pts;
@@ -159,31 +171,53 @@ export function creerLignes() {
     // (le bouton peut être tenu plus haut pendant sa formation : on retire ce décalage)
     const bx = b.left + b.width / 2;
     const by = H + (b.top - (etat.galerie.boutonDecalage ?? 0) + b.height / 2 - f.top);
-    const sx = Math.min(1, W / 1440);
+    const sx = W / 1440;
     const sy = Math.min(1, H / 900);
-    const er = Math.max(sx, 0.45);
+    const etroit = W < 768;
+    const eb = etroit ? [Math.max(sx, 0.45), Math.max(sx, 0.45)] : [sx, sy];
     const vers = ([x, y]) => [bx + (x - BOUTON_DESSIN[0]) * sx, by + (y - BOUTON_DESSIN[1]) * sy];
-    const epaisseur = W < 768 ? t.epaisseurMobile : t.epaisseur;
+    const epaisseur = etroit ? t.epaisseurMobile : t.epaisseur;
     const pas = 2;
     // Barre du bas de page : les traits la traversent jusqu'en bas de l'écran, entre les contacts.
     const piedHaut = H + f.height;
     const sortie = piedHaut + (pied?.offsetHeight ?? 0) + epaisseur * 2;
     const marge = epaisseur / 2 + 16;
-    const obstacles = pied
-      ? [...pied.querySelectorAll('.logo, li')].map((el) => el.getBoundingClientRect()).map((r) => [r.left - marge, r.right + marge])
-      : [];
-    const lignes = DESSIN.map((dessin) => {
-      // tracé lissé (gaussien, ~18 px sur grand écran)
-      const pts = lisser(reechantillonner(spline(developper(dessin.trace, vers, er)), pas), 9 * er);
+    const traces = DESSIN.map((dessin) => {
+      // tracé fidèle au dessin, à peine lissé (gaussien, ~8 px)
+      const pts = lisser(reechantillonner(spline(developper(dessin.trace, vers, eb)), pas), 4 * Math.max(sx, 0.45));
       // prolongé dans sa direction jusqu'en bas de la barre du bas de page
       const [ax, ay] = pts[pts.length - 2];
       const [px, py] = pts[pts.length - 1];
       const pente = py > ay ? (px - ax) / (py - ay) : 0;
       if (py < sortie) pts.push([px + pente * (sortie - py), sortie]);
-      // passage dans la barre du bas : décalé en douceur s'il toucherait un contact
       const xA = px + pente * (piedHaut - py);
       const xB = px + pente * (sortie - py);
-      const d = decalageLibre([Math.min(xA, xB), Math.max(xA, xB)], obstacles, marge, W - marge);
+      return { pts, passage: [Math.min(xA, xB), Math.max(xA, xB)] };
+    });
+    // Les contacts se placent entre les traits (dans le plus grand espace libre où ils tiennent)…
+    const liens = pied?.querySelector('.pied__liens');
+    const logo = pied?.querySelector('.logo');
+    if (liens) {
+      liens.style.translate = '';
+      const rl = liens.getBoundingClientRect();
+      const bords = [marge, ...traces.flatMap((t) => [t.passage[0] - marge, t.passage[1] + marge]), W - marge].sort((u, v) => u - v);
+      const rlogo = logo?.getBoundingClientRect();
+      const finLogo = rlogo && rlogo.bottom > rl.top && rlogo.top < rl.bottom ? rlogo.right + 24 : 0; // logo sur la même ligne
+      let meilleur = null;
+      for (let i = 0; i + 1 < bords.length; i += 2) {
+        const g = Math.max(bords[i], finLogo);
+        const d = bords[i + 1];
+        if (d - g >= rl.width && (!meilleur || d - g > meilleur[1] - meilleur[0])) meilleur = [g, d];
+      }
+      if (meilleur) liens.style.translate = `${((meilleur[0] + meilleur[1]) / 2 - (rl.left + rl.width / 2)).toFixed(1)}px 0`;
+    }
+    // … et si un trait toucherait encore un contact (écran étroit), son passage se décale en douceur.
+    const obstacles = pied
+      ? [...pied.querySelectorAll('.logo, li')].map((el) => el.getBoundingClientRect()).map((r) => [r.left - marge, r.right + marge])
+      : [];
+    const lignes = DESSIN.map((dessin, k) => {
+      const { pts, passage } = traces[k];
+      const d = decalageLibre(passage, obstacles, marge, W - marge);
       if (d) {
         const y0 = piedHaut - H * 0.6;
         for (const q of pts) {
