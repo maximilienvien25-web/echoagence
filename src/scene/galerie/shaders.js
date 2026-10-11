@@ -187,7 +187,8 @@ export const logoFragment = /* glsl */ `
 // Carrés de désagrégation : une grille instanciée posée exactement sur l'écran (pose figée à p = 0,8).
 // Mode 0 : le front part du côté proche ; chaque carré se détache et s'envole vers l'extérieur et vers nous,
 //          en montant doucement comme une braise, en tournant, puis s'éteint dans la lumière.
-// Mode 1 (écran final) : les carrés quittent l'écran et vont former le bouton « Réserver ».
+// Mode 1 (écran final) : les carrés quittent l'écran en nuage, qui va se poser sur la place du bouton « Réserver »
+// avant de se serrer en bouton.
 export const carresVertex = /* glsl */ `
   precision highp float;
   in vec3 position;   // quad 0 → 1
@@ -302,18 +303,31 @@ export const carresVertex = /* glsl */ `
         vNormale = normalize(Ry * (R * vec3(0.0, 0.0, 1.0)));
       }
     } else {
-      // Formation du bouton : chaque coin glisse de sa place sur l'écran à sa place dans le bouton,
-      // depuis les bords gauche et droit vers le centre.
+      // Formation du bouton, en trois temps : les carrés se détachent en nuage ; le nuage entier vole jusqu'à
+      // la place définitive du bouton ; là seulement, tous arrivés, ils se serrent en bouton.
       float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;
-      float fi = clamp((uF - (bord * 0.3 + r.x * 0.12)) / 0.55, 0.0, 1.0);
-      float e = fi * fi * (3.0 - 2.0 * fi);
-      vec3 A = (modelMatrix * vec4(local, 1.0)).xyz;
-      vec3 B = vec3(uBouton.x + (uvCase.x - 0.5) * uBouton.z, uBouton.y + (uvCase.y - 0.5) * uBouton.w, uBoutonZ);
-      vec3 arc = vec3(0.0, sin(3.1416 * e) * (0.12 + 0.3 * r.z), sin(3.1416 * e) * 0.25 * r2.w);
-      monde = mix(A, B, e) + arc;
-      vNormale = normalize(mix(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0), e));
-      vT = e;
-      vScint = 0.0;
+      float f1 = smoothstep(0.0, 1.0, clamp((uF - (bord * 0.12 + r.x * 0.1)) / 0.22, 0.0, 1.0));
+      float f2 = clamp((uF - (0.34 + r.y * 0.06)) / 0.44, 0.0, 1.0);
+      f2 = f2 * f2 * f2 * (f2 * (f2 * 6.0 - 15.0) + 10.0);
+      float f3 = clamp((uF - (0.84 + r.z * 0.02)) / 0.09, 0.0, 1.0);
+      f3 = f3 * f3 * f3 * (f3 * (f3 * 6.0 - 15.0) + 10.0);
+      vec3 depart = (modelMatrix * vec4(centre, 1.0)).xyz;
+      vec3 nuage = depart + vec3((r2.x - 0.5) * 0.35, -0.05 - 0.12 * r.y, (r2.y - 0.5) * 0.3) * f1;
+      // sa case dans le bouton, et sa place dans le nuage posé autour du bouton
+      vec3 Bc = vec3(uBouton.x + (uvCentre.x - 0.5) * uBouton.z, uBouton.y + (uvCentre.y - 0.5) * uBouton.w, uBoutonZ);
+      vec3 autour = Bc + vec3(
+        (uvCentre.x - 0.5) * uBouton.z * 0.5 + (r2.x - 0.5) * uBouton.z * 0.45,
+        (uvCentre.y - 0.5) * uBouton.w * 1.4 + (r2.y - 0.5) * uBouton.w * 1.5,
+        (r2.z - 0.5) * 0.12
+      );
+      vec3 vol = mix(nuage, autour, f2) + vec3(0.0, sin(3.1416 * f2) * (0.04 + 0.08 * r.z), 0.0);
+      vec3 centreMonde = mix(vol, Bc, f3);
+      vec3 coin = mat3(modelMatrix) * (local - centre) * (1.0 - 0.25 * f1);
+      vec3 coinBouton = vec3((position.xy - 0.5) * uBouton.zw / uGrille, 0.0);
+      monde = centreMonde + mix(coin, coinBouton, f3);
+      vNormale = normalize(mix(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, 1.0), f1));
+      vT = f3;
+      vScint = f1;
       vBouton = (uvCentre - 0.5) * uBouton.zw;
     }
     vMonde = monde;
@@ -357,7 +371,7 @@ export const carresFragment = /* glsl */ `
     } else {
       // Formation : couleur du bouton, forme de pilule, puis le vrai bouton HTML prend le relais.
       vec3 propre = (base * 1.1 + uSpotTeinte * 0.12 * c.a) * uLumiere;
-      c.rgb = mix(c.rgb, propre, detache);
+      c.rgb = mix(c.rgb, propre, smoothstep(0.0, 1.0, vScint));
       c.rgb = mix(c.rgb, uCouleurBouton * c.a, vT);
       float d = boite(vBouton, uBouton.zw * 0.5, uBouton.w * 0.5);
       opacite *= mix(1.0, 1.0 - smoothstep(-0.002, 0.004, d), vT);

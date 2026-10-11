@@ -246,7 +246,7 @@ export function initGalerieUI({ galerie, defilement }) {
       const decalage = fin !== undefined && g.F < 1 ? -Math.max(0, fin - window.scrollY) : 0;
       g.boutonDecalage = decalage;
       boutonFin.style.translate = decalage ? `0 ${decalage.toFixed(1)}px` : '';
-      boutonFin.style.setProperty('--apparition', lisse(0.9, 1, g.F).toFixed(3));
+      boutonFin.style.setProperty('--apparition', lisse(0.95, 1, g.F).toFixed(3));
     }
     lignes.mettreAJour();
     // Lueur violette autour du bouton, qui s'allume quand il est formé
