@@ -12,6 +12,7 @@ import { etat } from '../etat.js';
 import { pointeur } from '../lib/pointeur.js';
 import { pointeurFin } from '../lib/ecran.js';
 import { creerLignes } from './lignes.js';
+import { initGuide } from '../scroll/guide.js';
 import './galerie-ui.css';
 
 const lisse = (a, b, v) => {
@@ -97,6 +98,8 @@ export function initGalerieUI({ galerie, defilement }) {
 
   // Fin : deux traits bleus, nés du nuage de carrés (ui/lignes.js)
   const lignes = creerLignes();
+  // Défilement guidé : un geste = un site (scroll/guide.js)
+  initGuide({ lenis: defilement.lenis, galerie, nombre: ecransGalerie.length });
 
 
   // Liste accessible de la galerie : chaque entrée ouvre le projet (visible au clavier).
