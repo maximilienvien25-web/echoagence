@@ -1,7 +1,8 @@
 // Défilement guidé dans la galerie : chaque geste (molette, pavé tactile) fait passer à l'étape suivante ou
 // précédente, avec une animation de durée réglée, au lieu de défiler de la distance du geste.
 // Étapes : chaque site au milieu, puis « Votre site ici » qui forme le bouton, puis le bas de page.
-// L'inertie du pavé (les petits défilements qui suivent un geste) est ignorée : un geste = une étape.
+// L'inertie du pavé (les petits défilements qui suivent un geste) est ignorée : un geste = une étape. Un nouveau geste
+// pendant une animation n'est pas perdu : il enchaîne aussitôt sur l'étape d'après.
 // Au-dessus de la galerie (accueil), le défilement reste libre. Au doigt (sans Lenis), il reste natif.
 import { reglages } from '../config/reglages.js';
 import { etat } from '../etat.js';
@@ -13,8 +14,10 @@ export function initGuide({ lenis, galerie, nombre }) {
   if (!lenis) return;
   const section = document.getElementById('realisations');
   let enCours = false;
+  let cibleEnCours = null;
   let dernierEvenement = 0;
-  let dernierEcart = 0;
+  let pic = 0; // élan le plus fort du geste en cours
+  let creux = 0; // élan le plus faible depuis ce pic
 
   /** Étapes (positions de défilement, px), recalculées à chaque geste : la page peut avoir changé de taille. */
   function etapes() {
@@ -42,19 +45,27 @@ export function initGuide({ lenis, galerie, nombre }) {
     // Un geste = une étape : l'inertie (même sens, élan qui retombe) est ignorée.
     const maintenant = performance.now();
     const ecart = Math.abs(deltaY);
-    const nouveauGeste = maintenant - dernierEvenement > g.pause * 1000 || ecart > dernierEcart * 1.8 + 4;
+    // Nouveau geste : après une pause, ou quand l'élan, retombé, repart nettement (un geste commence par monter,
+    // puis l'inertie retombe ; on ne compte pas la montée du même geste).
+    const nouveauGeste = maintenant - dernierEvenement > g.pause * 1000 || (creux < pic * 0.5 && ecart > creux * 2 + 6);
     dernierEvenement = maintenant;
-    dernierEcart = ecart;
+    if (nouveauGeste || ecart >= pic) {
+      pic = ecart;
+      creux = ecart;
+    } else creux = Math.min(creux, ecart);
     if (event.cancelable) event.preventDefault();
-    if (enCours || !nouveauGeste || ecart < 2) return false;
+    if (!nouveauGeste || ecart < 2) return false;
 
-    const cible = descend ? liste.find((e) => e.y > y + 4) : [...liste].reverse().find((e) => e.y < y - 4);
+    // depuis l'étape visée si une animation est en cours (le geste enchaîne), sinon depuis la position actuelle
+    const depuis = enCours && cibleEnCours ? cibleEnCours.y : y;
+    const cible = descend ? liste.find((e) => e.y > depuis + 4) : [...liste].reverse().find((e) => e.y < depuis - 4);
     if (!cible) return false;
     // Durée : le trajet « Votre site ici » ↔ bouton formé est long (la formation prend son temps), le reste est vif.
-    const ici = (type) => liste.some((e) => e.type === type && Math.abs(e.y - y) < 4);
+    const ici = (type) => liste.some((e) => e.type === type && Math.abs(e.y - depuis) < 4);
     const formation = descend ? cible.type === 'formation' : ici('formation');
     const bas = descend ? cible.type === 'bas' : ici('bas');
     enCours = true;
+    cibleEnCours = cible;
     lenis.scrollTo(cible.y, {
       duration: formation ? g.dureeFormation : bas ? g.dureeBas : g.duree,
       easing: formation ? tresDoux : doux,
@@ -62,6 +73,7 @@ export function initGuide({ lenis, galerie, nombre }) {
       force: true,
       onComplete: () => {
         enCours = false;
+        cibleEnCours = null;
       },
     });
     return false;

@@ -236,7 +236,7 @@ export const DEFAUTS = {
     duree: 1.5, // s : d'un site au suivant
     dureeFormation: 4.5, // s : de « Votre site ici » au bouton formé (la fin prend son temps)
     dureeBas: 1.2, // s : du bouton au bas de page
-    pause: 0.2, // s sans défilement pour qu'un nouveau geste compte (l'inertie du pavé est ignorée)
+    pause: 0.12, // s sans défilement pour qu’un nouveau geste compte (l’inertie du pavé est ignorée)
   },
 
   // Fin : deux traits bleus (ui/lignes.js), nés des particules du logo « echo »
