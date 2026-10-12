@@ -395,6 +395,7 @@ export function creerGalerie({ reglages, etat }) {
             uBoutonZ: { value: -1.9 },
             uCouleurBouton: { value: new Vector3(0.96, 0.96, 0.97) },
             uMasque: { value: new Vector4(2, 2, 2, 2) },
+            uDemiLargeur: { value: 1.76 },
           },
           surSolide,
           GLSL.carresVertex,
@@ -749,7 +750,8 @@ export function creerGalerie({ reglages, etat }) {
       const tex = textures?.[i];
       e.fenetre = tex ? tex.fenetre : 1;
       // Zone de désagrégation : début (le bord proche la touche) et fin (confettis compris)
-      const bornes = e.site.final ? { debut: g.sortieDebut, fin: 1 } : bornesDesagregation(e.cote);
+      // (sans désagrégation des sites — mur, miniature, orbite —, un site ne se défait jamais, même en arrivant)
+      const bornes = e.site.final ? { debut: g.sortieDebut, fin: 1 } : g.apresPassage !== 'desagregation' ? { debut: 99, fin: 99 } : bornesDesagregation(e.cote);
       const pDeb = bornes.debut;
       // La page défile dans l'écran tant qu'il avance (figée avant la désagrégation : le raccord reste exact)
       if ((p > 0 && p < pDeb - 0.03) || zoom.index === i) e.horloge += dt;
@@ -856,6 +858,7 @@ export function creerGalerie({ reglages, etat }) {
         fu.uF.value = F;
         fu.uBouton.value = [((cx / W) * 2 - 1) * P.tanH * d, (1 - (cy / Hc) * 2) * P.tanV * d, (r.width / W) * 2 * P.tanH * d, (r.height / Hc) * 2 * P.tanV * d];
         fu.uBoutonZ.value = -d;
+        fu.uDemiLargeur.value = P.tanH * d;
       }
       // Le titre de la fin monte et passe devant le bouton en formation : les carrés s'effacent dessous.
       titre.el ??= document.querySelector('.fin__titre');
@@ -973,7 +976,8 @@ export function creerGalerie({ reglages, etat }) {
     fu.uHalo.value = presence * l.halo * 0.25;
 
     // Décor
-    const largeurLogo = decor.logoLargeur * 2 * P.tanH * dLogo;
+    // sur un écran étroit, le logo prend presque toute la largeur (sinon il paraît tout petit au fond)
+    const largeurLogo = (etat.palier === 'mobile' ? decor.logoLargeurMobile : decor.logoLargeur) * 2 * P.tanH * dLogo;
     logo.visible = decor.logoLargeur > 0;
     logo.position.set(0, 0.05, -dLogo);
     particulesLogo.position.copy(logo.position);

@@ -22,10 +22,15 @@ const borner = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const DESSIN = [
   {
     couleurs: ['#3442F2', '#3B4BF6'],
+    // téléphone (repère 390 × 844, bouton en 195, 328) : un dessin à part, en hauteur — il longe le bord gauche,
+    // passe sous le bouton et ressort à droite
+    mobile: [[150, -360], [135, -250], [110, -120], [60, 20], [16, 130], [12, 260], [22, 380], [110, 450], [250, 470], [360, 530], [382, 640], [382, 760], [382, 860]],
     controle: [[320, -300], [280, -271], [198, -215], [78, -138], [-51, -60], [-136, 79], [-54, 205], [106, 233], [229, 334], [179, 477], [99, 622], [212, 725], [375, 739], [489, 823], [519, 926], [521, 975]],
   },
   {
     couleurs: ['#3FD8EE', '#3A9DF0'],
+    // téléphone : une boucle en haut à droite, le bord droit, sous le bouton, et ressort à gauche
+    mobile: [[230, -360], [238, -250], [244, -130], [250, -30], [282, 62], [306, 120], [266, 160], [212, 122], [226, 58], [288, 42], [356, 130], [382, 250], [378, 360], [290, 440], [140, 480], [30, 540], [8, 650], [8, 760], [8, 860]],
     controle: [
       [640, -300], [627, -267], [618, -198], [657, -106], [742, -47], [836, -11], [931, 23], [1025, 59],
       { boucle: [[1097, 128], [1149, 230], [1096, 323], [988, 271], [990, 159], [1079, 95]] },
@@ -34,6 +39,7 @@ const DESSIN = [
   },
 ];
 const BOUTON_DESSIN = [720, 651];
+const BOUTON_MOBILE = [195, 328]; // repère du dessin téléphone : écran 390 × 844
 const POINTS_AMORCE = 32; // points du départ de chaque trait, visés par les carrés (scene/galerie)
 
 /** Points de contrôle posés sur l'écran ; une boucle garde ses proportions (échelle eb autour de son centre). */
@@ -152,7 +158,9 @@ export function creerLignes() {
     const sy = Math.min(1, H / 900);
     const etroit = W < 768;
     const eb = etroit ? [Math.max(sx, 0.45), Math.max(sx, 0.45)] : [sx, sy];
-    const vers = ([x, y]) => [bx + (x - BOUTON_DESSIN[0]) * sx, by + (y - BOUTON_DESSIN[1]) * sy];
+    const vers = etroit
+      ? ([x, y]) => [bx + (x - BOUTON_MOBILE[0]) * (W / 390), by + (y - BOUTON_MOBILE[1])]
+      : ([x, y]) => [bx + (x - BOUTON_DESSIN[0]) * sx, by + (y - BOUTON_DESSIN[1]) * sy];
     const epaisseur = etroit ? t.epaisseurMobile : t.epaisseur;
     const pas = 2;
     // Barre du bas de page : les traits la traversent jusqu'en bas de l'écran, entre les contacts.
@@ -160,7 +168,7 @@ export function creerLignes() {
     const sortie = piedHaut + (pied?.offsetHeight ?? 0) + epaisseur * 2;
     const marge = epaisseur / 2 + 16;
     const traces = DESSIN.map((dessin) => {
-      const pts = reechantillonner(bspline(developper(dessin.controle, vers, eb), 2000), pas);
+      const pts = reechantillonner(bspline(developper(etroit ? dessin.mobile : dessin.controle, vers, eb), 2000), pas);
       // prolongé dans sa direction jusqu'en bas de la barre du bas de page
       const [ax, ay] = pts[pts.length - 2];
       const [px, py] = pts[pts.length - 1];

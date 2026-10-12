@@ -216,6 +216,7 @@ export const DEFAUTS = {
     formes: { desktop: 0, tablette: 0, mobile: 0 }, // formes de l'accueil qui flottent (coupées)
     formesOpacite: 0.25,
     logoLargeur: 0.62, // « echo » au fond : part de la largeur de l'écran (0 = pas de logo)
+    logoLargeurMobile: 0.94, // sur téléphone
     vitesseLettres: 1.6, // la couleur traverse « echo » lettre par lettre (lettres par seconde)
     logoRecul: 1.5, // derrière le point d'apparition des écrans
     logoLumiere: 0.85, // les projecteurs l'éclairent avant le premier écran et après le dernier
