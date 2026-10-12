@@ -657,6 +657,7 @@ export const logoParticulesVertex = /* glsl */ `
   uniform vec4 uArrivee;      // par trait : F où la tête du trait part, durée (F) pour parcourir le départ
   uniform float uApproche;    // durée du vol d'une particule (F)
   uniform vec2 uLogo;         // F où le logo commence à se défaire, et durée du balayage gauche → droite
+  uniform float uSansTraits;  // 1 : pas de traits (téléphone) — les particules descendent et s'éteignent
   out float vT;
   out float vTrait;
   out float vPlace;
@@ -681,7 +682,7 @@ export const logoParticulesVertex = /* glsl */ `
     float tArr = arr.x + place * arr.y - 0.004;
     float tVol = tArr - uApproche * (0.7 + 0.6 * r.y);
     float fi = clamp((uF - tVol) / (tArr - tVol), 0.0, 1.0);
-    float e2 = fi * fi * fi * (fi * (fi * 6.0 - 15.0) + 10.0);
+    float e2 = fi * fi * fi * (fi * (fi * 6.0 - 15.0) + 10.0) * (1.0 - uSansTraits);
     vec3 depart = (modelMatrix * vec4((aUv.x - 0.5), (0.5 - aUv.y) * 0.3125, 0.0, 1.0)).xyz;
     vec3 nuage = depart + vec3((r.y - 0.5) * 0.9, -uDescente * 6.5 * (0.65 + 0.35 * r.w), (r.x - 0.5) * 0.8) * e1;
     vec3 cible = pointLigne(trait, place);
@@ -696,7 +697,7 @@ export const logoParticulesVertex = /* glsl */ `
     vTrait = trait;
     vPlace = place;
     // elle apparaît à l'instant où le balayage efface ce morceau du logo
-    vApparition = smoothstep(tDep - 0.004, tDep + 0.004, uF);
+    vApparition = smoothstep(tDep - 0.004, tDep + 0.004, uF) * (1.0 - uSansTraits * smoothstep(tDep + 0.1, tDep + 0.34, uF));
     gl_Position = projectionMatrix * viewMatrix * vec4(monde, 1.0);
   }
 `;

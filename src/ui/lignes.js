@@ -257,6 +257,18 @@ export function creerLignes() {
         efface = true;
         return;
       }
+      // Téléphone : pas de traits (lignes.surTelephone).
+      if (W < 768 && !t.surTelephone) {
+        if (!efface) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, toile.width, toile.height);
+          efface = true;
+        }
+        etat.galerie.lignes.pret = false;
+        etat.galerie.lignes.sansTraits = true;
+        return;
+      }
+      etat.galerie.lignes.sansTraits = false;
       scene ??= preparer();
       efface = false;
       const { lignes, epaisseur, pas, nAmorce } = scene;

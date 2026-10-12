@@ -10,7 +10,7 @@ const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const p = await nav.newPage();
 p.on('pageerror', (e) => console.log('ERREUR', e.message));
 p.on('console', (m) => m.type() === 'error' && console.log('console', m.text()));
-await p.setViewport({ width: L, height: H, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+await p.setViewport({ width: L, height: H, deviceScaleFactor: mobile ? 3 : 1, isMobile: mobile, hasTouch: mobile });
 await p.goto(url, { waitUntil: 'networkidle0' });
 await p.waitForFunction(() => window.__echo?.pret, { timeout: 20000 });
 for (const s of positions) {

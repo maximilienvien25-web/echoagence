@@ -248,11 +248,12 @@ export const DEFAUTS = {
     logoDebut: 0.22, // horloge F : le logo du fond (découvert par le nuage blanc) commence à se défaire, de gauche à droite
     logoDuree: 0.16, // durée de ce balayage
     depart: 0.48, // horloge F : les traits commencent ; ils avancent ensuite avec le défilement jusqu'en bas de page
-    approche: 0.1, // durée du vol d'une particule jusqu'à sa place sur le trait (horloge F)
+    approche: 0.1,
+    surTelephone: false, // pas de traits sur téléphone : les particules du logo descendent et s'éteignent // durée du vol d'une particule jusqu'à sa place sur le trait (horloge F)
   },
 
   rendu: {
-    dprMax: { desktop: 2, tablette: 2, mobile: 1.5 },
+    dprMax: { desktop: 2, tablette: 2, mobile: 3 }, // téléphone : pleine résolution de l'écran (net)
   },
 
   // §8 — mouvement réduit

@@ -235,6 +235,7 @@ export function creerGalerie({ reglages, etat }) {
         uArrivee: arrivee,
         uApproche: { value: 0.14 },
         uLogo: { value: new Vector2(0.24, 0.14) },
+        uSansTraits: { value: 0 },
         uTaille: { value: 0.006 },
         uF: { value: 0 },
         uCouleurLogo: { value: new Vector3(0.45, 0.36, 0.92) },
@@ -455,7 +456,7 @@ export function creerGalerie({ reglages, etat }) {
     const aniso = r.capabilities.getMaxAnisotropy();
     textures ??= [];
     const i = textures.length;
-    const t = textureEcran(ecransGalerie[i], { largeur: etat.palier === 'mobile' ? 800 : 1280, anisotropie: aniso });
+    const t = textureEcran(ecransGalerie[i], { largeur: 1280, anisotropie: aniso });
     textures.push(t);
     ecrans[i].mesh.material.uniforms.uTexture.value = t.texture;
     ecrans[i].plaque.material.uniforms.uTexture.value = textureNumero(i + 1, aniso);
@@ -880,7 +881,11 @@ export function creerGalerie({ reglages, etat }) {
       particulesLogo.material.uniforms.uApproche.value = reglages.lignes.approche;
       particulesLogo.material.uniforms.uF.value = F;
     }
-    particulesLogo.visible = !!L?.pret && F > 0 && F < 1 && logo.visible;
+    // Sur téléphone, pas de traits : les particules du logo descendent et s'éteignent.
+    const sansTraits = !!L?.sansTraits;
+    particulesLogo.material.uniforms.uSansTraits.value = sansTraits ? 1 : 0;
+    particulesLogo.material.uniforms.uF.value = F;
+    particulesLogo.visible = (!!L?.pret || sansTraits) && F > 0 && F < 1 && logo.visible;
     if (particulesLogo.visible) formationVisible = true;
 
     // Projecteurs : les 4 suivent le site actuel (moyenne pondérée, le logo du fond quand il n'y a rien).
