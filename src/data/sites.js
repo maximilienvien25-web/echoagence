@@ -20,6 +20,7 @@ export const sites = [
     metier: 'Fauteuils cabriolets sur mesure',
     ville: 'Vesoul',
     annee: '2026',
+    prestations: ['Création 3D sur mesure', 'Vitrine', 'Configurateur 3D en direct', 'Page de paiement', 'Page de suivi', 'Devis automatique par mail'],
     url: 'https://racinginside.fr',
     pagePleine: '/sites/realisations/racinginside.webp',
     couleurs: ['#F4F4F5', '#111111'],
