@@ -1,6 +1,6 @@
 // Galerie au téléphone (< 768 px) : une vitrine verticale, sans 3D (le couloir est fait pour un écran large).
 //
-//   intro     « Nos projets » en grand et la liste des réalisations (un toucher y mène)
+//   intro     « Nos projets » en grand, puis directement le premier projet
 //   projets   chaque réalisation a sa scène épinglée : un iPhone arrive en se redressant, le site (capture en
 //             version téléphone) défile dedans avec la page, le nom se dévoile, puis les prestations et
 //             « Voir le site ↗ » ; il repart vers le haut pour laisser la place au suivant
@@ -60,13 +60,7 @@ function construire(conteneur) {
     'header',
     'gm-intro',
     `<p class="gm-intro__compte"><span>${deux(N)}</span></p>
-     <h2 class="gm-intro__titre"><span class="gm-masque"><span>Nos projets</span></span></h2>
-     <ol class="gm-intro__liste">${sites
-       .map((s, i) => {
-         const c = cartel(s);
-         return `<li><a href="#gm-projet-${i}"><span class="gm-intro__num">${deux(i + 1)}</span><span class="gm-intro__nom">${echapper(c.titre)}</span><span class="gm-intro__metier">${echapper(s.metier ?? c.ligne)}</span></a></li>`;
-       })
-       .join('')}</ol>`,
+     <h2 class="gm-intro__titre"><span class="gm-masque"><span>Nos projets</span></span></h2>`,
   );
   racine.append(intro);
 
@@ -224,11 +218,10 @@ function animer({ intro, projets, fin }) {
   const declencheurs = [];
   const scrub = 0.5; // un peu de douceur derrière le doigt
 
-  // Intro : « Nos projets » se dévoile, puis la liste, ligne par ligne.
+  // Intro : « Nos projets » se dévoile.
   const ti = gsap.timeline({ scrollTrigger: { trigger: intro, start: 'top 75%', end: 'top 15%', scrub } });
   ti.from(intro.querySelector('.gm-masque > span'), { yPercent: 110, ease: 'power3.out' }, 0)
-    .from(intro.querySelector('.gm-intro__compte'), { opacity: 0, x: 30, ease: 'power2.out' }, 0.1)
-    .from(intro.querySelectorAll('.gm-intro__liste li'), { opacity: 0, y: 40, stagger: 0.12, ease: 'power3.out' }, 0.25);
+    .from(intro.querySelector('.gm-intro__compte'), { opacity: 0, x: 30, ease: 'power2.out' }, 0.1);
   declencheurs.push(ti.scrollTrigger);
 
   // Scènes des projets
@@ -253,7 +246,7 @@ function animer({ intro, projets, fin }) {
 
   projets.forEach((projet, i) => {
     const { q, tel, tl } = scene(projet);
-    // la liste de l'intro s'efface quand le premier iPhone arrive
+    // « Nos projets » s'efface quand le premier iPhone arrive
     if (i === 0) tl.to(intro, { opacity: 0, y: -40, duration: 0.1, ease: 'power1.in' }, 0);
     const img = q('.gm-tel__ecran img');
     // le nom, la ligne, le grand numéro

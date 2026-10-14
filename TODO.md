@@ -33,7 +33,7 @@ Les anciens exemples (Poilâne, Floret, Pierre Hermé, Tartine) sont retirés. T
 ## Téléphone : vitrine verticale (14 octobre, carte blanche)
 
 Sous 768 px, le couloir 3D est remplacé par `ui/galerie-mobile.js` (+ `.css`), sans WebGL (la toile ne dessine plus
-que les formes de l'accueil) : intro « Nos projets » avec la liste des réalisations, puis une scène épinglée par
+que les formes de l'accueil) : intro « Nos projets » (sans liste : le premier projet arrive juste dessous), puis une scène épinglée par
 projet (un iPhone arrive en se redressant, le site en version téléphone défile dedans — captures
 `public/sites/realisations/*-mobile.webp`, champ `pageMobile` —, le nom se dévoile, les prestations et « Voir le
 site ↗ » arrivent), et la fin : l'iPhone « Votre site ici » s'éteint en dégradé, se resserre en bouton « Réserver »

@@ -44,7 +44,7 @@
   /* --- Intro ---------------------------------------------------------------------------------------- */
   .gm-intro {
     position: relative;
-    padding: 46svh 20px 10svh;
+    padding: 40svh 20px 0;
   }
 
   .gm-intro__compte {
@@ -66,51 +66,12 @@
   }
 
   .gm-intro__titre {
-    margin: 0 0 9svh;
+    margin: 0;
     font-stretch: 118%;
     font-weight: 780;
     font-size: clamp(54px, 17.5vw, 84px);
     letter-spacing: -0.055em;
     line-height: 0.88;
-  }
-
-  .gm-intro__liste {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid rgb(245 245 247 / 0.14);
-  }
-
-  .gm-intro__liste a {
-    display: grid;
-    grid-template-columns: 38px 1fr;
-    gap: 2px 8px;
-    padding: 20px 0;
-    border-bottom: 1px solid rgb(245 245 247 / 0.14);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .gm-intro__num {
-    grid-row: span 2;
-    padding-top: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: rgb(245 245 247 / 0.45);
-  }
-
-  .gm-intro__nom {
-    font-stretch: 112%;
-    font-weight: 720;
-    font-size: 26px;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-  }
-
-  .gm-intro__metier {
-    font-size: 14px;
-    color: rgb(245 245 247 / 0.55);
   }
 
   /* --- Scène d'un projet ------------------------------------------------------------------------------ */
@@ -119,18 +80,20 @@
     height: 290svh;
   }
 
+  /* La fin de page remonte sur le bas de la dernière scène (vide sous le bouton) : peu d'espace avant le pied */
   .gm-final {
     height: 330svh;
+    margin-bottom: -32svh;
   }
 
   /* Les scènes se chevauchent : la suivante s'épingle dès que la précédente se libère (aucun écran vide),
-     et la première arrive pendant que la liste de l'intro s'en va. */
+     et la première arrive juste sous « Nos projets », qui s'en va. */
   .gm-projet + .gm-projet {
     margin-top: -100svh;
   }
 
   .gm-intro + .gm-projet {
-    margin-top: -45svh;
+    margin-top: -40svh;
   }
 
   .gm-scene > * {
@@ -498,6 +461,11 @@
 
   html.gm-actif[data-fond='sombre']:not(.repli) .entete::before {
     opacity: 1;
+  }
+
+  /* le pied de page passe par-dessus le bas de la dernière scène (halo compris) */
+  html.gm-actif:not(.repli) .pied {
+    z-index: 3;
   }
 
   /* L'interface de la galerie de l'ordinateur n'a pas lieu d'être ici */
