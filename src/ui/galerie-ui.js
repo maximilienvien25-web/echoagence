@@ -218,6 +218,8 @@ export function initGalerieUI({ galerie, defilement }) {
     visible(indication, dansGalerie && !indicationVue && !zoom);
     visible(compteur, dansGalerie && indicationVue && !zoom);
     visible(pastilles, dansGalerie && !zoom);
+    // En-tête : « Nos projets » à la place de « echo » tant qu'on est dans la galerie
+    document.documentElement.classList.toggle('dans-galerie', dansGalerie);
     compteur.querySelector('b').textContent = deux(g.actuel + 1);
     compteur.querySelector('.compteur__piste i').style.transform = `scaleX(${g.S.toFixed(4)})`;
     points.forEach((p, i) => {

@@ -166,6 +166,34 @@ html[data-fond='sombre'] .entete .logo {
   color: var(--fond-clair);
 }
 
+/* Dans la galerie, « echo » laisse la place à « Nos projets » (classe posée par ui/galerie-ui.js) */
+.entete .logo {
+  display: inline-grid;
+}
+
+.entete .logo > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.logo__projets {
+  opacity: 0;
+  translate: 0 10px;
+}
+
+html.dans-galerie .entete .logo__mot {
+  opacity: 0;
+  translate: 0 -10px;
+}
+
+html.dans-galerie .entete .logo__projets {
+  opacity: 1;
+  translate: 0 0;
+}
+
 html[data-fond='sombre'] .entete .bouton {
   background: var(--fond-clair);
   color: var(--encre);
