@@ -27,7 +27,7 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 La galerie montre les deux réalisations d'echo : **Racing Inside** (racinginside.fr) et **Excellence Model Cars**
 (www.excellencemodelcars.com ; le domaine sans « s » n'existe pas), captures pleine page dans `public/sites/realisations/`.
 Les anciens exemples (Poilâne, Floret, Pierre Hermé, Tartine) sont retirés. Textes relevés sur les sites eux-mêmes.
-- [ ] À compléter dans `src/data/sites.js` : prestations, ville et année d’Excellence Model Cars (Racing Inside : fait le 14 octobre).
+- [ ] À compléter dans `src/data/sites.js` : ville et année d’Excellence Model Cars (prestations des deux sites faites le 14 octobre).
 - [ ] Écran « Votre site ici » redessiné : page claire (barre de navigateur « votre-site.fr », « ici » en dégradé, bouton « Réserver un appel », cartes vides).
 
 ## Couloir « moins IA » (demandé le 10 octobre)

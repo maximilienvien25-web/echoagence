@@ -30,6 +30,7 @@ export const sites = [
     ...vide,
     titre: 'Excellence Model Cars',
     metier: 'Miniatures automobiles haut de gamme',
+    prestations: ['Création vitrine collection', 'Redirection automatique (demande client)', 'Expérience utilisateur sur mesure'],
     url: 'https://www.excellencemodelcars.com',
     pagePleine: '/sites/realisations/excellencemodelcars.webp',
     couleurs: ['#141210', '#C8B68A'],
