@@ -10,49 +10,28 @@
 //   couleurs    les 2 couleurs de l'écran provisoire (et de la teinte des projecteurs)
 const vide = { titre: null, metier: null, ville: null, annee: null, prestations: [], url: null, image: null, pagePleine: null };
 
-// ⚠ EXEMPLES TEMPORAIRES : ces 4 sites ne sont PAS des réalisations d'echo. Ce sont de beaux sites existants,
-// capturés pour montrer le rendu (scripts/captures-exemples.mjs). À remplacer avant toute mise en ligne
-// (voir TODO.md) ; tant que `exemple` vaut true, l'étiquette « Exemple » s'affiche à côté du nom.
+// Réalisations d'echo. Textes relevés sur les sites eux-mêmes (rien d'inventé) ; ce qui manque reste
+// [À COMPLÉTER : …] à l'écran. Captures : scripts/captures-exemples.mjs.
 export const sites = [
   {
-    id: 'poilane',
+    id: 'racing-inside',
     ...vide,
-    exemple: true,
-    titre: 'Poilâne',
-    metier: 'Boulangerie',
-    ville: 'Paris',
-    pagePleine: '/sites/exemples/poilane.webp',
-    couleurs: ['#3E5C4E', '#C9B79A'],
+    titre: 'Racing Inside',
+    metier: 'Fauteuils cabriolets sur mesure',
+    ville: 'Vesoul',
+    annee: '2026',
+    url: 'https://racinginside.fr',
+    pagePleine: '/sites/realisations/racinginside.webp',
+    couleurs: ['#F4F4F5', '#111111'],
   },
   {
-    id: 'floret',
+    id: 'excellence-model-cars',
     ...vide,
-    exemple: true,
-    titre: 'Floret',
-    metier: 'Ferme florale',
-    ville: 'États-Unis',
-    pagePleine: '/sites/exemples/floret.webp',
-    couleurs: ['#8C5A33', '#E6DFD3'],
-  },
-  {
-    id: 'pierre-herme',
-    ...vide,
-    exemple: true,
-    titre: 'Pierre Hermé',
-    metier: 'Pâtisserie',
-    ville: 'Paris',
-    pagePleine: '/sites/exemples/pierreherme.webp',
-    couleurs: ['#B7735A', '#F1E4DC'],
-  },
-  {
-    id: 'tartine',
-    ...vide,
-    exemple: true,
-    titre: 'Tartine',
-    metier: 'Boulangerie',
-    ville: 'San Francisco',
-    pagePleine: '/sites/exemples/tartine.webp',
-    couleurs: ['#5A4636', '#EFE8DD'],
+    titre: 'Excellence Model Cars',
+    metier: 'Miniatures automobiles haut de gamme',
+    url: 'https://www.excellencemodelcars.com',
+    pagePleine: '/sites/realisations/excellencemodelcars.webp',
+    couleurs: ['#141210', '#C8B68A'],
   },
 ];
 

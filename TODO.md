@@ -15,15 +15,13 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 - [ ] **Vraies captures des sites** : lesquelles, et avec quel accord des clients ? (`src/data/sites.js`, webp 1600 × 1000 dans `public/sites/`, champ `image`).
 - [ ] **Fond de la galerie** : sombre (par défaut) ou clair comme `04b-galerie-50-variante-claire.png`.
 
-## ⚠ Avant toute mise en ligne : les 3 sites d'exemple
+## Réalisations (14 octobre)
 
-Les écrans montrent **Poilâne**, **Floret**, **Pierre Hermé** et **Tartine** : ce ne sont PAS des réalisations d'echo, mais de beaux
-sites existants capturés le 9 octobre pour montrer le rendu (`public/sites/exemples/`, `src/data/sites.js`,
-`exemple: true` → étiquette « Exemple » dans le panneau, pas de lien « Voir le site »). Les présenter en ligne comme
-des réalisations serait trompeur.
-
-- [ ] Remplacer par les vraies réalisations (nom, métier, ville, capture pleine page 1440 px de large :
-  `node scripts/captures-exemples.mjs <dossier> nom=https://…`), puis passer `exemple` à `false`.
+La galerie montre les deux réalisations d'echo : **Racing Inside** (racinginside.fr) et **Excellence Model Cars**
+(www.excellencemodelcars.com ; le domaine sans « s » n'existe pas), captures pleine page dans `public/sites/realisations/`.
+Les anciens exemples (Poilâne, Floret, Pierre Hermé, Tartine) sont retirés. Textes relevés sur les sites eux-mêmes.
+- [ ] À compléter dans `src/data/sites.js` : prestations des deux sites, ville et année d'Excellence Model Cars.
+- [ ] Écran « Votre site ici » redessiné : page claire (barre de navigateur « votre-site.fr », « ici » en dégradé, bouton « Réserver un appel », cartes vides).
 
 ## Couloir « moins IA » (demandé le 10 octobre)
 

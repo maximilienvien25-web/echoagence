@@ -1,4 +1,4 @@
-// Captures pleine page de sites existants (exemples TEMPORAIRES de la galerie, à remplacer par les vraies réalisations).
+// Captures pleine page des sites montrés dans la galerie (réalisations).
 // node scripts/captures-exemples.mjs <dossier> <nom>=<url> ...
 // Les bandeaux cookies ne sont ni acceptés ni refusés : ils sont seulement masqués sur la capture.
 import puppeteer from 'puppeteer-core';
@@ -9,7 +9,10 @@ const MASQUE = `
   [id*="cookie" i],[class*="cookie" i],[id*="consent" i],[class*="consent" i],[id*="didomi" i],[class*="didomi" i],
   [id*="onetrust" i],[class*="onetrust" i],[id*="axeptio" i],[class*="axeptio" i],[id*="gdpr" i],[class*="gdpr" i],
   [class*="newsletter-popup" i],[class*="orlinda" i],[id^="om-"],[aria-modal="true"],#CybotCookiebotDialog,.klaviyo-form,[class*="needsclick"] { display:none !important; }
-  html,body { overflow: visible !important; }`;
+  html,body { overflow: visible !important; }
+  /* sites dont le contenu défile dans un bloc plein écran (et non dans la page) : on déplie ce bloc */
+  html,body,#root,#app,#__next { height: auto !important; }
+  [class*="h-full"][class*="overflow-y-auto"] { height: auto !important; overflow: visible !important; }`;
 
 const nav = await puppeteer.launch({ executablePath: CHROME, headless: true });
 for (const paire of paires) {

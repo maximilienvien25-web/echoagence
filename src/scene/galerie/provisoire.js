@@ -125,35 +125,92 @@ export function dessinerEcranFinal(largeur) {
   const H = Math.round(largeur / 1.6);
   const k = L / 1600;
   const [c, ctx] = toile(L, H);
-  // Une page vierge, comme une maquette pas encore remplie : papier, pointillés, le texte au milieu.
-  ctx.fillStyle = '#F2EDE4';
-  ctx.fillRect(0, 0, L, H);
-  ctx.strokeStyle = 'rgba(60, 50, 40, 0.32)';
-  ctx.lineWidth = 3 * k;
-  ctx.setLineDash([14 * k, 11 * k]);
-  const cadre = (x, y, w, h, r) => {
-    ctx.beginPath();
-    ctx.roundRect(x * k, y * k, w * k, h * k, r * k);
-    ctx.stroke();
+  const police = (graisse, taille) => {
+    ctx.font = `${graisse} ${taille * k}px ${POLICE}`;
+    if ('fontStretch' in ctx) ctx.fontStretch = 'semi-expanded';
   };
-  cadre(90, 70, 200, 40, 8);
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath();
-    ctx.moveTo((1060 + i * 150) * k, 90 * k);
-    ctx.lineTo((1150 + i * 150) * k, 90 * k);
-    ctx.stroke();
+  // Une page claire qui n'attend plus que son contenu : papier chaud, reflets bleu et violet d'echo.
+  ctx.fillStyle = '#F6F4F0';
+  ctx.fillRect(0, 0, L, H);
+  for (const [x, y, r, couleur] of [
+    [0.12, 0.2, 0.6, 'rgba(59, 91, 255, 0.16)'],
+    [0.92, 0.85, 0.65, 'rgba(139, 92, 246, 0.16)'],
+  ]) {
+    const g = ctx.createRadialGradient(L * x, H * y, 0, L * x, H * y, L * r);
+    g.addColorStop(0, couleur);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, L, H);
   }
-  cadre(90, 760, 450, 150, 16);
-  cadre(575, 760, 450, 150, 16);
-  cadre(1060, 760, 450, 150, 16);
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#0B0B12';
+  // Barre de navigateur : trois points et l'adresse à venir
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillRect(0, 0, L, 64 * k);
+  ctx.fillStyle = 'rgba(11,11,18,0.08)';
+  ctx.fillRect(0, 64 * k, L, 1.5 * k);
+  ['#FF6159', '#FFBD2E', '#28C941'].forEach((teinte, i) => {
+    ctx.fillStyle = teinte;
+    ctx.beginPath();
+    ctx.arc((40 + i * 30) * k, 32 * k, 8 * k, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = 'rgba(11,11,18,0.06)';
+  arrondi(ctx, L / 2 - 230 * k, 16 * k, 460 * k, 32 * k, 16 * k);
+  ctx.fillStyle = 'rgba(11,11,18,0.5)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `800 ${150 * k}px ${POLICE}`;
-  if ('fontStretch' in ctx) ctx.fontStretch = 'semi-expanded';
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.04 * 150 * k}px`;
-  ctx.fillText('Votre site ici', L / 2, H / 2 - 20 * k);
+  police(500, 19);
+  ctx.fillText('votre-site.fr', L / 2, 33 * k);
+  // Menu esquissé
+  ctx.fillStyle = '#0B0B12';
+  arrondi(ctx, 90 * k, 110 * k, 120 * k, 30 * k, 15 * k);
+  ctx.fillStyle = 'rgba(11,11,18,0.16)';
+  for (let i = 0; i < 3; i++) arrondi(ctx, (1110 + i * 140) * k, 118 * k, 100 * k, 14 * k, 7 * k);
+  // Le titre : « ici » dans le dégradé du « vu » de l'accueil
+  police(800, 156);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.045 * 156 * k}px`;
+  const debut = 'Votre site ';
+  const lDebut = ctx.measureText(debut).width;
+  const lIci = ctx.measureText('ici').width;
+  const x0 = L / 2 - (lDebut + lIci) / 2;
+  const yTitre = H * 0.44;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0B0B12';
+  ctx.fillText(debut, x0, yTitre);
+  const vu = ctx.createLinearGradient(x0 + lDebut, 0, x0 + lDebut + lIci, 0);
+  vu.addColorStop(0, '#3B5BFF');
+  vu.addColorStop(1, '#8B5CF6');
+  ctx.fillStyle = vu;
+  ctx.fillText('ici', x0 + lDebut, yTitre);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  // Bouton
+  ctx.fillStyle = '#0B0B12';
+  arrondi(ctx, L / 2 - 170 * k, H * 0.44 + 110 * k, 340 * k, 76 * k, 38 * k);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  police(650, 26);
+  ctx.fillText('Réserver un appel  →', L / 2, H * 0.44 + 149 * k);
+  // Trois cartes vides, en verre clair
+  for (let i = 0; i < 3; i++) {
+    const x = (90 + i * 485) * k;
+    const y = 800 * k;
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    arrondi(ctx, x, y, 450 * k, 160 * k, 20 * k);
+    ctx.strokeStyle = 'rgba(11,11,18,0.08)';
+    ctx.lineWidth = 1.5 * k;
+    ctx.beginPath();
+    ctx.roundRect(x, y, 450 * k, 160 * k, 20 * k);
+    ctx.stroke();
+    const g = ctx.createLinearGradient(x, y, x + 120 * k, y + 120 * k);
+    g.addColorStop(0, 'rgba(59, 91, 255, 0.22)');
+    g.addColorStop(1, 'rgba(139, 92, 246, 0.22)');
+    ctx.fillStyle = g;
+    arrondi(ctx, x + 22 * k, y + 22 * k, 116 * k, 116 * k, 14 * k);
+    ctx.fillStyle = 'rgba(11,11,18,0.18)';
+    arrondi(ctx, x + 162 * k, y + 44 * k, 220 * k, 16 * k, 8 * k);
+    ctx.fillStyle = 'rgba(11,11,18,0.09)';
+    arrondi(ctx, x + 162 * k, y + 80 * k, 250 * k, 12 * k, 6 * k);
+    arrondi(ctx, x + 162 * k, y + 104 * k, 180 * k, 12 * k, 6 * k);
+  }
   return c;
 }
 
