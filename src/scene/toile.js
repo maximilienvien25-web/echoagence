@@ -37,6 +37,25 @@ export function initToile(canvas, { capture = false } = {}) {
     'position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
   document.body.append(sonde);
 
+  // Résolution adaptée à l'appareil : si la galerie tourne sous ~40 images/s pendant une seconde,
+  // la toile passe en résolution plus basse (une fois par palier, sans jamais descendre sous rendu.dprMin).
+  let plafondMesure = Infinity;
+  const mesure = { n: 0, total: 0 };
+  function surveiller(deltaMs) {
+    if (deltaMs > 100) return; // onglet masqué, chargement : ne compte pas
+    mesure.n += 1;
+    mesure.total += deltaMs;
+    if (mesure.n < 60) return;
+    const moyenne = mesure.total / mesure.n;
+    mesure.n = mesure.total = 0;
+    const actuel = renderer.getPixelRatio();
+    const plancher = parPalier(reglages.rendu.dprMin, etat.palier);
+    if (moyenne > 25 && actuel > plancher + 0.01) {
+      plafondMesure = Math.max(plancher, actuel - 0.5);
+      dimensionner(true);
+    }
+  }
+
   let largeur = 0;
   function dimensionner(force = false) {
     const W = window.innerWidth;
@@ -45,7 +64,7 @@ export function initToile(canvas, { capture = false } = {}) {
     const H = window.innerHeight;
     const Hc = Math.max(H, sonde.offsetHeight);
     etat.palier = palier(W);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, parPalier(reglages.rendu.dprMax, etat.palier)));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, parPalier(reglages.rendu.dprMax, etat.palier), plafondMesure));
     renderer.setSize(W, Hc, false);
     formes.redimensionner(W, H, Hc);
     galerie.redimensionner(W, Hc, renderer);
@@ -64,7 +83,7 @@ export function initToile(canvas, { capture = false } = {}) {
 
   let temps = 0;
   let aEffacer = true;
-  function image(dt) {
+  function image(dt, dtMs = 0) {
     renderer.info.reset();
     temps += dt;
     formes.mettreAJour(dt, temps);
@@ -79,13 +98,14 @@ export function initToile(canvas, { capture = false } = {}) {
       return;
     }
     aEffacer = true;
+    if (avecGalerie && dtMs) surveiller(dtMs);
     renderer.clear();
     if (avecGalerie) galerie.dessiner(renderer);
     if (avecFormes) renderer.render(formes.scene, camera);
   }
 
   // Une seule boucle pour tout le site (Lenis, ScrollTrigger, toile) ; mise en pause onglet masqué.
-  const tic = (_, deltaMs) => image(Math.min(deltaMs / 1000, 1 / 20));
+  const tic = (_, deltaMs) => image(Math.min(deltaMs / 1000, 1 / 20), deltaMs);
   if (!capture) gsap.ticker.add(tic);
 
   canvas.classList.add('toile--prete');

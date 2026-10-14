@@ -253,7 +253,8 @@ export const DEFAUTS = {
   },
 
   rendu: {
-    dprMax: { desktop: 2, tablette: 2, mobile: 3 }, // téléphone : pleine résolution de l'écran (net)
+    dprMax: { desktop: 2, tablette: 2, mobile: 2 }, // téléphone : 2 reste net (écrans en 1280 px) et deux fois moins de pixels qu'en 3
+    dprMin: { desktop: 1, tablette: 1, mobile: 1.5 }, // plancher si l'appareil n'arrive pas à suivre (toile.js)
   },
 
   // §8 — mouvement réduit

@@ -270,6 +270,7 @@ export function dessinerPlaqueDoree(titre) {
 }
 
 /** Logo « echo » en grand, pour le fond du couloir. */
+// Sert seulement à scripts/logo-texture.mjs, qui en fait public/textures/logo-echo.png (voir textures.js).
 export function dessinerLogo() {
   const [c, ctx] = toile(2048, 640);
   ctx.fillStyle = '#FFFFFF';

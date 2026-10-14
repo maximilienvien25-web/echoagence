@@ -222,6 +222,8 @@ export const carresVertex = /* glsl */ `
   uniform vec4 uBouton;   // mode 1 : centre (x, y) et taille (l, h) du bouton, dans le plan z = uBoutonZ
   uniform float uBoutonZ;
   uniform float uDemiLargeur; // mode 1 : demi-largeur de la vue dans ce plan (la traînée reste dans l'écran)
+  uniform vec3 uCreux;    // mode 1 : creux de la vague sous le bouton (< 0 : arche au-dessus), hauteur des boucles, largeur de la vague
+  uniform float uMasqueArrives; // 1 sur téléphone (voir le fragment)
   out vec2 vUv;
   out vec2 vNdc;
   out vec3 vMonde;
@@ -312,7 +314,7 @@ export const carresVertex = /* glsl */ `
       // prend sa case en arrivant, et le bouton se remplit.
       float bord = 1.0 - abs(uvCentre.x - 0.5) * 2.0;
       float rang = (1.0 - bord) * 0.55 + r.x * 0.45;              // 0 : tête de la traînée, 1 : queue
-      float longueur = mix(0.55, 0.18, smoothstep(0.6, 0.92, uF)); // la queue rattrape la tête à la fin
+      float longueur = mix(0.55, 0.18, smoothstep(mix(0.6, 0.8, uMasqueArrives), 0.92, uF)); // la queue rattrape la tête à la fin (téléphone : plus tard)
       float eb = uF * 1.45 - rang * longueur;                      // avancée le long de la spirale (> 1 : au bouton)
       float e = clamp(eb, 0.0, 1.0);
       float f1 = smoothstep(0.0, 0.06, eb);                        // détaché de l'écran
@@ -326,13 +328,13 @@ export const carresVertex = /* glsl */ `
       vec3 milieu = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
       float kL = clamp(uDemiLargeur / 1.76, 0.3, 1.0);           // écran étroit : vague et boucles moins larges
       vec3 ligne = vec3(
-        uBouton.x - 0.55 * kL * sin(6.2832 * e) * (1.0 - 0.3 * e),
-        mix(milieu.y, uBouton.y, e) - 0.45 * sin(3.1416 * e),
+        uBouton.x - 0.55 * kL * uCreux.z * sin(6.2832 * e) * (1.0 - 0.3 * e),
+        mix(milieu.y, uBouton.y, e) - uCreux.x * sin(3.1416 * e),
         mix(milieu.z, uBoutonZ, e)
       );
       float ang = 6.2832 * 3.5 * e;
       float ampleur = 0.16 * smoothstep(0.0, 0.1, e) * (1.0 - smoothstep(0.85, 1.0, e));
-      vec3 ruban = ligne + vec3(-sin(ang) * kL, cos(ang) - 1.0, cos(ang) * 0.6) * ampleur + ecart * vec3(kL, 1.0, 1.0) * (0.6 + 4.0 * ampleur);
+      vec3 ruban = ligne + vec3(-sin(ang) * kL, (cos(ang) - 1.0) * uCreux.y, cos(ang) * 0.6) * ampleur + ecart * vec3(kL, 1.0, 1.0) * (0.6 + 4.0 * ampleur);
       vec3 vol = mix(depart, ruban, smoothstep(0.0, 0.12, e));     // il quitte sa place sur l'écran et rejoint le ruban
       // chaque carré tournoie un peu (en temps réel) jusqu'à l'assemblage
       float ph = r.w * 6.2832;
@@ -363,6 +365,7 @@ export const carresFragment = /* glsl */ `
   uniform vec4 uBouton;
   uniform vec3 uCouleurBouton;
   uniform vec4 uMasque;   // mode 1 : rectangle du titre de la fin (NDC) : les carrés y passent en retrait
+  uniform float uMasqueArrives; // téléphone (toile devant le texte) : seuls les carrés arrivés au bouton passent derrière le titre
   in vec2 vUv;
   in vec2 vNdc;
   in vec3 vMonde;
@@ -393,7 +396,7 @@ export const carresFragment = /* glsl */ `
       float d = boite(vBouton, uBouton.zw * 0.5, uBouton.w * 0.5);
       opacite *= mix(1.0, 1.0 - smoothstep(-0.002, 0.004, d), vT);
       vec2 m = smoothstep(uMasque.xy - 0.02, uMasque.xy, vNdc) * (1.0 - smoothstep(uMasque.zw, uMasque.zw + 0.02, vNdc));
-      opacite *= 1.0 - 0.85 * m.x * m.y;
+      opacite *= 1.0 - mix(0.85, vT, uMasqueArrives) * m.x * m.y;
       opacite *= 1.0 - smoothstep(0.96, 1.0, uF);
     }
     c *= opacite;

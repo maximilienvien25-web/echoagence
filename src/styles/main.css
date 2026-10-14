@@ -103,6 +103,11 @@ html[data-fond='sombre'] :focus-visible,
   pointer-events: none;
 }
 
+/* Téléphone, fin de la galerie : le nuage blanc qui forme le bouton passe devant le titre (galerie-ui.js). */
+.formation-devant .toile {
+  z-index: 3;
+}
+
 /* --- Bouton pilule --------------------------------------------------------- */
 .bouton {
   display: inline-flex;

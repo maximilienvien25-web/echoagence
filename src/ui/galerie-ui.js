@@ -202,10 +202,24 @@ export function initGalerieUI({ galerie, defilement }) {
   let dansGalerie = false;
   let indicationVue = false;
   const boutonFin = document.querySelector('.fin .bouton--grand');
+  const compteurNumero = compteur.querySelector('b');
+  const compteurPiste = compteur.querySelector('.compteur__piste i');
 
+  // À chaque image, on n'écrit dans la page que ce qui change : une écriture, même identique, oblige le navigateur
+  // à recalculer la mise en page (sur téléphone, c'était autant de saccades pendant le défilement).
   function visible(e, oui) {
-    e.classList.toggle('est-visible', oui);
-    e.inert = !oui;
+    if (e.inert !== !oui) {
+      e.classList.toggle('est-visible', oui);
+      e.inert = !oui;
+    }
+  }
+  const ecrits = new WeakMap();
+  function ecrire(el, cle, valeur, appliquer) {
+    let m = ecrits.get(el);
+    if (!m) ecrits.set(el, (m = {}));
+    if (m[cle] === valeur) return;
+    m[cle] = valeur;
+    appliquer(valeur);
   }
 
   gsap.ticker.add(() => {
@@ -219,15 +233,17 @@ export function initGalerieUI({ galerie, defilement }) {
     visible(compteur, dansGalerie && indicationVue && !zoom);
     visible(pastilles, dansGalerie && !zoom);
     // En-tête : « Nos projets » à la place de « echo » tant qu'on est dans la galerie
-    document.documentElement.classList.toggle('dans-galerie', dansGalerie);
-    compteur.querySelector('b').textContent = deux(g.actuel + 1);
-    compteur.querySelector('.compteur__piste i').style.transform = `scaleX(${g.S.toFixed(4)})`;
-    points.forEach((p, i) => {
-      const actif = i === g.actuel;
-      p.classList.toggle('est-actuelle', actif);
-      if (actif) p.setAttribute('aria-current', 'true');
-      else p.removeAttribute('aria-current');
-    });
+    ecrire(racine, 'dans-galerie', dansGalerie, (v) => racine.classList.toggle('dans-galerie', v));
+    ecrire(compteurNumero, 'texte', deux(g.actuel + 1), (v) => (compteurNumero.textContent = v));
+    ecrire(compteurPiste, 'transform', `scaleX(${g.S.toFixed(3)})`, (v) => (compteurPiste.style.transform = v));
+    ecrire(compteur, 'actuel', g.actuel, () =>
+      points.forEach((p, i) => {
+        const actif = i === g.actuel;
+        p.classList.toggle('est-actuelle', actif);
+        if (actif) p.setAttribute('aria-current', 'true');
+        else p.removeAttribute('aria-current');
+      }),
+    );
 
     // Barre de miniatures : seulement en mode « miniature » ; chaque case se remplit quand son site y arrive
     const modeMini = reglages.galerie.apresPassage === 'miniature';
@@ -236,8 +252,10 @@ export function initGalerieUI({ galerie, defilement }) {
 
     // Étiquette du curseur
     const survol = g.survol >= 0 && pointeurFin() && dansGalerie && !zoom;
-    racine.classList.toggle('survol-ecran', survol);
-    etiquette.classList.toggle('est-visible', survol);
+    ecrire(racine, 'survol', survol, (v) => {
+      racine.classList.toggle('survol-ecran', v);
+      etiquette.classList.toggle('est-visible', v);
+    });
     if (survol) {
       etiquette.textContent = ecransGalerie[g.survol].final ? 'Réserver un appel' : 'Voir le projet';
       etiquette.style.transform = `translate3d(${pointeur.x + 18}px, ${pointeur.y + 18}px, 0)`;
@@ -250,12 +268,16 @@ export function initGalerieUI({ galerie, defilement }) {
       const fin = g.plageF?.[1];
       const decalage = fin !== undefined && g.F < 1 ? -Math.max(0, fin - window.scrollY) : 0;
       g.boutonDecalage = decalage;
-      boutonFin.style.translate = decalage ? `0 ${decalage.toFixed(1)}px` : '';
-      boutonFin.style.setProperty('--apparition', lisse(0.95, 1, g.F).toFixed(3));
+      ecrire(boutonFin, 'translate', decalage ? `0 ${decalage.toFixed(1)}px` : '', (v) => (boutonFin.style.translate = v));
+      ecrire(boutonFin, 'apparition', lisse(0.95, 1, g.F).toFixed(3), (v) => boutonFin.style.setProperty('--apparition', v));
     }
+    // Téléphone : pendant la formation, la toile passe devant le titre de la fin : le nuage blanc reste visible
+    // jusqu'au bouton au lieu de disparaître derrière le texte qui monte.
+    const devant = etat.palier === 'mobile' && g.F > 0 && g.F < 1;
+    ecrire(racine, 'formation-devant', devant, (v) => racine.classList.toggle('formation-devant', v));
     lignes.mettreAJour();
     // Lueur violette autour du bouton, qui s'allume quand il est formé
-    if (boutonFin) boutonFin.style.setProperty('--lueur', lisse(0.9, 1, g.F).toFixed(3));
+    if (boutonFin) ecrire(boutonFin, 'lueur', lisse(0.9, 1, g.F).toFixed(3), (v) => boutonFin.style.setProperty('--lueur', v));
   });
   racine.classList.add('galerie-3d');
 }

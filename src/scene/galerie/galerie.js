@@ -249,9 +249,13 @@ export function creerGalerie({ reglages, etat }) {
   scene.add(particulesLogo);
 
   /** Échantillonne les lettres du logo (pixels opaques) en petits carrés. */
-  function construireParticulesLogo(toile) {
+  function construireParticulesLogo(image) {
     const pas = 12;
+    const toile = document.createElement('canvas');
+    toile.width = image.width;
+    toile.height = image.height;
     const c = toile.getContext('2d', { willReadFrequently: true });
+    c.drawImage(image, 0, 0);
     const { data } = c.getImageData(0, 0, toile.width, toile.height);
     const uvs = [];
     for (let y = pas / 2; y < toile.height; y += pas) {
@@ -397,6 +401,8 @@ export function creerGalerie({ reglages, etat }) {
             uCouleurBouton: { value: new Vector3(0.96, 0.96, 0.97) },
             uMasque: { value: new Vector4(2, 2, 2, 2) },
             uDemiLargeur: { value: 1.76 },
+            uCreux: { value: new Vector3(0.45, 1, 1) },
+            uMasqueArrives: { value: 0 },
           },
           surSolide,
           GLSL.carresVertex,
@@ -456,17 +462,21 @@ export function creerGalerie({ reglages, etat }) {
     const aniso = r.capabilities.getMaxAnisotropy();
     textures ??= [];
     const i = textures.length;
-    const t = textureEcran(ecransGalerie[i], { largeur: 1280, anisotropie: aniso });
+    // Image du site chargée : envoyée au GPU tout de suite, pas au moment où l'écran apparaît (à-coup sur téléphone).
+    const t = textureEcran(ecransGalerie[i], { largeur: 1280, anisotropie: aniso, chargee: (tx) => r.initTexture(tx) });
     textures.push(t);
     ecrans[i].mesh.material.uniforms.uTexture.value = t.texture;
     ecrans[i].plaque.material.uniforms.uTexture.value = textureNumero(i + 1, aniso);
     r.initTexture(t.texture);
     if (i === 0) {
-      poserLogo(textureLogo(aniso));
-      r.initTexture(logo.material.uniforms.uTexture.value);
+      poserLogo(
+        textureLogo(aniso, (t) => {
+          construireParticulesLogo(t.image);
+          r.initTexture(t);
+        }),
+      );
       // Les textes dessinés attendent Mona Sans : on les redessine une fois la police prête.
       document.fonts?.ready.then(() => {
-        poserLogo(textureLogo(aniso));
         ecrans.forEach((e, k) => {
           e.plaque.material.uniforms.uTexture.value = textureNumero(k + 1, aniso);
           if (!e.site.final) e.doree.material.uniforms.uTexture.value = texturePlaqueDoree(e.site.titre, aniso);
@@ -505,7 +515,6 @@ export function creerGalerie({ reglages, etat }) {
   function poserLogo(t) {
     const u = logo.material.uniforms;
     u.uTexture.value = t;
-    if (t.image) construireParticulesLogo(t.image);
     const b = t.userData.lettres;
     u.uLettres.value.set(b[0], b[1], b[2], b[3]);
     u.uLettreFin.value = b[4];
@@ -861,6 +870,14 @@ export function creerGalerie({ reglages, etat }) {
         fu.uBoutonZ.value = -d;
         fu.uDemiLargeur.value = P.tanH * d;
       }
+      // Téléphone : le départ et le bouton sont proches ; la traînée fait donc une grande arche par le haut de l'écran
+      // (au lieu de plonger sous le bouton, derrière la barre de Safari) et traverse toute la largeur. La toile passe
+      // devant le texte pendant la formation (galerie-ui.js) : le nuage en vol reste visible sur le titre qui monte ;
+      // seuls les carrés déjà posés dans le bouton passent derrière lui.
+      const telephone = etat.palier === 'mobile';
+      if (telephone) fu.uCreux.value.set(-0.75, 0.6, 2.3);
+      else fu.uCreux.value.set(0.45, 1, 1);
+      fu.uMasqueArrives.value = telephone ? 1 : 0;
       // Le titre de la fin monte et passe devant le bouton en formation : les carrés s'effacent dessous.
       titre.el ??= document.querySelector('.fin__titre');
       if (titre.el) {
