@@ -19,7 +19,7 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 
 - Code sur GitHub, déployé par Vercel (`vercel.json` : Vite, en-têtes de cache). `netlify.toml` retiré.
 - Formulaire « Réserver un appel » → table Supabase `demandes` (`supabase/migrations/…_demandes.sql` : le site peut seulement ajouter une ligne). Variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (voir `.env.example`) à mettre dans Vercel. Sans elles, le formulaire affiche « Appelez-nous au 07 71 27 58 59 ».
-- [ ] Domaine echoagence.com (OVH) à brancher sur Vercel.
+- [x] Domaine echoagence.com (OVH) branché sur Vercel (DNS faits le 14 octobre, https OK).
 - [ ] Ancien site Netlify (zippy-kleicha-b79235) à supprimer une fois Vercel en place.
 
 ## Réalisations (14 octobre)
