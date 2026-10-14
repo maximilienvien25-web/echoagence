@@ -233,7 +233,7 @@ export const DEFAUTS = {
 
   // Défilement guidé dans la galerie (scroll/guide.js) : un geste = une étape (site suivant, bouton, bas de page)
   guide: {
-    actif: true,
+    actif: false, // retiré à la demande du 14 octobre : défilement libre partout (remettre true pour le réactiver)
     duree: 1.5, // s : d'un site au suivant
     dureeFormation: 4.5, // s : de « Votre site ici » au bouton formé (la fin prend son temps)
     dureeBas: 1.2, // s : du bouton au bas de page
