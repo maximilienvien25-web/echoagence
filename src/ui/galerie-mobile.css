@@ -1,0 +1,507 @@
+/* ---------------------------------------------------------------------------
+   Galerie au téléphone (ui/galerie-mobile.js) : vitrine verticale, scènes épinglées.
+   Au-dessus de 767 px, elle n'existe pas (le couloir 3D prend le relais).
+--------------------------------------------------------------------------- */
+
+.gm {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* Le couloir 3D et la fin de page de l'ordinateur laissent la place à la vitrine */
+  html.gm-actif:not(.repli) .galerie {
+    height: auto;
+  }
+
+  html.gm-actif:not(.repli) .galerie__vue,
+  html.gm-actif:not(.repli) .fin {
+    display: none;
+  }
+
+  html.gm-actif:not(.repli) .gm {
+    display: block;
+  }
+
+  .gm {
+    position: relative;
+    z-index: 2;
+    color: var(--fond-clair);
+    --haut: 96px; /* sous l'en-tête et son fondu */
+  }
+
+  .gm-masque {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+    vertical-align: bottom;
+  }
+
+  .gm-masque > span {
+    display: inline-block;
+  }
+
+  /* --- Intro ---------------------------------------------------------------------------------------- */
+  .gm-intro {
+    position: relative;
+    padding: 46svh 20px 10svh;
+  }
+
+  .gm-intro__compte {
+    position: absolute;
+    top: 30svh;
+    right: 20px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgb(245 245 247 / 0.5);
+  }
+
+  .gm-intro__compte span {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid rgb(245 245 247 / 0.18);
+    border-radius: 999px;
+  }
+
+  .gm-intro__titre {
+    margin: 0 0 9svh;
+    font-stretch: 118%;
+    font-weight: 780;
+    font-size: clamp(54px, 17.5vw, 84px);
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+  }
+
+  .gm-intro__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgb(245 245 247 / 0.14);
+  }
+
+  .gm-intro__liste a {
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    gap: 2px 8px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgb(245 245 247 / 0.14);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .gm-intro__num {
+    grid-row: span 2;
+    padding-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: rgb(245 245 247 / 0.45);
+  }
+
+  .gm-intro__nom {
+    font-stretch: 112%;
+    font-weight: 720;
+    font-size: 26px;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .gm-intro__metier {
+    font-size: 14px;
+    color: rgb(245 245 247 / 0.55);
+  }
+
+  /* --- Scène d'un projet ------------------------------------------------------------------------------ */
+  .gm-projet {
+    position: relative;
+    height: 290svh;
+  }
+
+  .gm-final {
+    height: 330svh;
+  }
+
+  /* Les scènes se chevauchent : la suivante s'épingle dès que la précédente se libère (aucun écran vide),
+     et la première arrive pendant que la liste de l'intro s'en va. */
+  .gm-projet + .gm-projet {
+    margin-top: -100svh;
+  }
+
+  .gm-intro + .gm-projet {
+    margin-top: -45svh;
+  }
+
+  .gm-scene > * {
+    pointer-events: none;
+  }
+
+  .gm-scene > .gm-bas,
+  .gm-scene > .gm-reserver {
+    pointer-events: auto;
+  }
+
+  .gm-scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    perspective: 1100px;
+    perspective-origin: 50% 60%;
+  }
+
+  .gm-halo {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 150vw;
+    height: 150vw;
+    margin: -75vw 0 0 -75vw; /* centré sans « translate » : GSAP anime son transform (Safari perdait le décalage) */
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 16%, transparent) 55%, transparent);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .gm-numero {
+    position: absolute;
+    right: -4vw;
+    top: 21svh;
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: 64vw;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(245 245 247 / 0.13);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .gm-texte {
+    position: absolute;
+    top: var(--haut);
+    left: 20px;
+    right: 20px;
+    will-change: transform, opacity;
+  }
+
+  .gm-compte {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+  }
+
+  .gm-compte span {
+    color: rgb(245 245 247 / 0.45);
+  }
+
+  .gm-titre {
+    margin: 0;
+    font-stretch: 112%;
+    font-weight: 760;
+    font-size: clamp(30px, 9.6vw, 44px);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .gm-ligne {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: rgb(245 245 247 / 0.62);
+  }
+
+  /* --- L'iPhone --------------------------------------------------------------------------------------- */
+  .gm-tel {
+    --coin: 15%;
+    --clip-y: 0;
+    --clip-x: 0;
+    --blanc: 0;
+    --l: min(60vw, 26.5svh);
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 9svh);
+    width: var(--l);
+    height: calc(var(--l) * 19.5 / 9);
+    margin: calc(var(--l) * -19.5 / 18) 0 0 calc(var(--l) / -2); /* centré sans « translate » (voir .gm-halo) */
+    padding: 2.6%;
+    border-radius: 15% / 7%;
+    background: color-mix(in srgb, #f5f5f7 calc(var(--blanc) * 100%), #0c0c0f);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(255 255 255 / 0.16),
+      inset 0 0 0 4px #1b1b20,
+      0 50px 90px -30px rgb(0 0 0 / 0.85),
+      0 0 70px -20px color-mix(in srgb, var(--accent) 60%, transparent);
+    clip-path: inset(calc(var(--clip-y) * 1px) calc(var(--clip-x) * 1px) round 44px);
+    transform-origin: 50% 60%;
+    will-change: transform, opacity;
+  }
+
+  .gm-tel__ecran {
+    --lueur: 0;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12.5% / 5.8%;
+    background: #fff;
+  }
+
+  /* l'écran s'allume en dégradé du « vu » quand « Votre site ici » s'éteint */
+  .gm-tel__ecran::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 60% at 50% 40%, rgb(255 255 255 / 0.35), transparent 60%),
+      linear-gradient(160deg, var(--vu-de), var(--vu-a));
+    opacity: var(--lueur);
+    pointer-events: none;
+  }
+
+  .gm-tel__ecran img {
+    display: block;
+    width: 100%;
+    height: auto;
+    will-change: transform;
+  }
+
+  .gm-tel__vide {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--encre);
+    font-weight: 700;
+  }
+
+  .gm-tel__ilot {
+    position: absolute;
+    top: 3.6%;
+    left: 50%;
+    width: 30%;
+    height: 3.4%;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #000;
+    opacity: calc(1 - var(--blanc));
+  }
+
+  .gm-tel__reflet {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 48%, transparent 58%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  /* --- Prestations et lien ------------------------------------------------------------------------------ */
+  .gm-bas {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    will-change: transform, opacity;
+  }
+
+  .gm-prestations {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gm-prestations li {
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgb(18 17 16 / 0.82);
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.16), 0 10px 24px -10px rgb(0 0 0 / 0.7);
+    font-size: 13px;
+    font-weight: 560;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .gm-lien {
+    background: var(--fond-clair);
+    color: var(--encre);
+    box-shadow: 0 14px 34px -12px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+
+  /* --- Fin ---------------------------------------------------------------------------------------------- */
+  .gm-final__titre {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: calc(50% - 9svh + 70px);
+    margin: 0;
+    text-align: center;
+    font-stretch: 112%;
+    font-weight: 760;
+    font-size: clamp(34px, 10.5vw, 48px);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  .gm-reserver {
+    --lueur: 0;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% + 9svh);
+    width: fit-content;
+    height: 64px;
+    margin: -32px auto 0; /* centré sans « translate » (voir .gm-halo) */
+    padding-block: 0;
+    background: var(--fond-clair);
+    color: var(--encre);
+    box-shadow:
+      0 0 0 calc(var(--lueur) * 3px) rgb(139 92 246 / 0.9),
+      0 0 calc(var(--lueur) * 60px) calc(var(--lueur) * 6px) rgb(139 92 246 / 0.45);
+  }
+
+  .gm-confettis {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* --- Mini page « Votre site ici » dans l'iPhone --------------------------------------------------------- */
+  .gm-mini {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7%;
+    padding: 20% 8% 8%;
+    background:
+      radial-gradient(70% 40% at 85% 20%, rgb(139 92 246 / 0.16), transparent 70%),
+      radial-gradient(70% 40% at 10% 60%, rgb(59 91 255 / 0.14), transparent 70%),
+      #f6f4f0;
+    color: var(--encre);
+  }
+
+  .gm-mini__barre {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: rgb(11 11 18 / 0.06);
+    font-size: 10px;
+    color: rgb(11 11 18 / 0.55);
+  }
+
+  .gm-mini__barre i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgb(11 11 18 / 0.2);
+  }
+
+  .gm-mini__barre span {
+    margin-left: 6px;
+  }
+
+  .gm-mini__menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gm-mini__menu b {
+    width: 30%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--encre);
+  }
+
+  .gm-mini__menu span {
+    width: 14%;
+    height: 5px;
+    margin-left: auto;
+    border-radius: 3px;
+    background: rgb(11 11 18 / 0.18);
+  }
+
+  .gm-mini__menu span + span {
+    margin-left: 0;
+  }
+
+  .gm-mini__titre {
+    margin: 4% 0 0;
+    font-stretch: 112%;
+    font-weight: 780;
+    font-size: 30px;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+
+  .gm-mini__titre em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--vu-de), var(--vu-a));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .gm-mini__bouton {
+    align-self: flex-start;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--encre);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .gm-mini__cartes {
+    display: grid;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .gm-mini__cartes i {
+    height: 46px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(11 11 18 / 0.07);
+  }
+
+  /* En-tête sur fond sombre : un fondu sous le logo et le bouton, pour que les grands titres passent dessous
+     sans se mélanger au logo */
+  html.gm-actif:not(.repli) .entete::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: calc(var(--haut-entete) + 72px);
+    background: linear-gradient(var(--fond-sombre) 55%, rgb(18 17 16 / 0));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  html.gm-actif[data-fond='sombre']:not(.repli) .entete::before {
+    opacity: 1;
+  }
+
+  /* L'interface de la galerie de l'ordinateur n'a pas lieu d'être ici */
+  html.gm-actif:not(.repli) :is(.compteur, .pastilles, .indication, .etiquette-curseur, .miniatures) {
+    display: none !important;
+  }
+}

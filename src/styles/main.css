@@ -382,6 +382,12 @@ html[data-fond='sombre'] .titre {
   animation: dialogue-entree 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+@keyframes feuille-entree {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 @keyframes dialogue-entree {
   from {
     opacity: 0;
@@ -574,8 +580,33 @@ html[data-fond='sombre'] .titre {
     align-items: center;
   }
 
+  /* « Réserver un appel » en feuille qui monte du bas de l'écran */
+  .dialogue {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .dialogue[open] {
+    animation: feuille-entree 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
   .dialogue__corps {
-    padding: 28px 22px 24px;
+    padding: 30px 22px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .dialogue__corps::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 40px;
+    height: 5px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #dcdce3;
   }
 
   .dialogue h2 {

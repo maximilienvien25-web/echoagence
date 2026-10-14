@@ -4,6 +4,7 @@ import { etat } from './etat.js';
 import { mouvementReduit, palier } from './lib/ecran.js';
 import { initDefilement } from './scroll/defilement.js';
 import { initSequence } from './scroll/sequence.js';
+import { initGalerieMobile } from './ui/galerie-mobile.js';
 import { initReserver } from './ui/reserver.js';
 
 const parametres = new URLSearchParams(window.location.search);
@@ -18,6 +19,9 @@ window.addEventListener('resize', () => (etat.palier = palier()));
 if (parametres.get('apres')) reglages.galerie.apresPassage = parametres.get('apres');
 
 const defilement = initDefilement({ reduit: etat.reduit || capture });
+// Téléphone : vitrine verticale à la place du couloir 3D (avant la séquence : elle change la hauteur de la page,
+// et avant Réserver : son bouton de fin ouvre le même dialogue).
+if (!etat.reduit) initGalerieMobile();
 initSequence();
 initReserver({ defilement });
 

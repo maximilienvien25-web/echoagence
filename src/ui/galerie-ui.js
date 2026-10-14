@@ -224,6 +224,13 @@ export function initGalerieUI({ galerie, defilement }) {
 
   gsap.ticker.add(() => {
     const g = etat.galerie;
+    // Téléphone : la vitrine (ui/galerie-mobile.js) remplace le couloir ; seul l'en-tête suit (« Nos projets »).
+    if (etat.palier === 'mobile' && racine.classList.contains('gm-actif')) {
+      dansGalerie = false;
+      ecrire(racine, 'dans-galerie', !!g.mobileDans, (v) => racine.classList.toggle('dans-galerie', v));
+      ecrire(racine, 'formation-devant', false, (v) => racine.classList.toggle('formation-devant', v));
+      return;
+    }
     const zoom = g.zoom.index >= 0;
     dansGalerie = etat.fond.lumieres > 0.6 && g.sortie < 0.35;
 

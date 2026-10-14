@@ -87,10 +87,12 @@ export function initToile(canvas, { capture = false } = {}) {
     renderer.info.reset();
     temps += dt;
     formes.mettreAJour(dt, temps);
-    galerie.mettreAJour(dt, temps);
+    // Téléphone : pas de couloir 3D (ui/galerie-mobile.js le remplace) ; la toile ne dessine que les formes.
+    const couloir = etat.palier !== 'mobile' || !document.documentElement.classList.contains('gm-actif');
+    if (couloir) galerie.mettreAJour(dt, temps);
 
     const avecFormes = formes.actif();
-    const avecGalerie = galerie.actif();
+    const avecGalerie = couloir && galerie.actif();
     if (!avecFormes && !avecGalerie) {
       // La toile ne montre plus rien : on l'efface une fois, puis plus aucun rendu.
       if (aEffacer) renderer.clear();

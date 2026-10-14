@@ -7,8 +7,9 @@
 //   url         adresse du site en ligne (lien « Voir le site »)
 //   image       capture 16:10 (webp 1600 × 1000)
 //   pagePleine  capture pleine page (webp 1600 × hauteur de la page) : elle défile dans l'écran
+//   pageMobile  capture du site en version téléphone (webp 780 × 5064) : elle défile dans l'iPhone (galerie mobile)
 //   couleurs    les 2 couleurs de l'écran provisoire (et de la teinte des projecteurs)
-const vide = { titre: null, metier: null, ville: null, annee: null, prestations: [], url: null, image: null, pagePleine: null };
+const vide = { titre: null, metier: null, ville: null, annee: null, prestations: [], url: null, image: null, pagePleine: null, pageMobile: null };
 
 // Réalisations d'echo. Textes relevés sur les sites eux-mêmes (rien d'inventé) ; ce qui manque reste
 // [À COMPLÉTER : …] à l'écran. Captures : scripts/captures-exemples.mjs.
@@ -23,6 +24,7 @@ export const sites = [
     prestations: ['Création 3D sur mesure', 'Vitrine', 'Configurateur 3D en direct', 'Page de paiement', 'Page de suivi', 'Devis automatique par mail'],
     url: 'https://racinginside.fr',
     pagePleine: '/sites/realisations/racinginside.webp',
+    pageMobile: '/sites/realisations/racinginside-mobile.webp',
     couleurs: ['#F4F4F5', '#111111'],
   },
   {
@@ -33,6 +35,7 @@ export const sites = [
     prestations: ['Création vitrine collection', 'Redirection automatique (demande client)', 'Expérience utilisateur sur mesure'],
     url: 'https://www.excellencemodelcars.com',
     pagePleine: '/sites/realisations/excellencemodelcars.webp',
+    pageMobile: '/sites/realisations/excellencemodelcars-mobile.webp',
     couleurs: ['#141210', '#C8B68A'],
   },
 ];

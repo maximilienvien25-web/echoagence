@@ -30,6 +30,16 @@ Les anciens exemples (Poilâne, Floret, Pierre Hermé, Tartine) sont retirés. T
 - [ ] À compléter dans `src/data/sites.js` : ville et année d’Excellence Model Cars (prestations des deux sites faites le 14 octobre).
 - [ ] Écran « Votre site ici » redessiné : page claire (barre de navigateur « votre-site.fr », « ici » en dégradé, bouton « Réserver un appel », cartes vides).
 
+## Téléphone : vitrine verticale (14 octobre, carte blanche)
+
+Sous 768 px, le couloir 3D est remplacé par `ui/galerie-mobile.js` (+ `.css`), sans WebGL (la toile ne dessine plus
+que les formes de l'accueil) : intro « Nos projets » avec la liste des réalisations, puis une scène épinglée par
+projet (un iPhone arrive en se redressant, le site en version téléphone défile dedans — captures
+`public/sites/realisations/*-mobile.webp`, champ `pageMobile` —, le nom se dévoile, les prestations et « Voir le
+site ↗ » arrivent), et la fin : l'iPhone « Votre site ici » s'éteint en dégradé, se resserre en bouton « Réserver »
+dans une gerbe de confettis. « Réserver un appel » s'ouvre en feuille depuis le bas. Au doigt, plus de blocage du
+défilement par `overflow: hidden` (Safari faisait sauter la page).
+
 ## Couloir « moins IA » (demandé le 10 octobre)
 
 Retour au couloir après l'essai du parcours rue → livre → atelier → télé (gardé : `git checkout parcours-rue-livre`).

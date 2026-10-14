@@ -23,7 +23,9 @@ export function initDefilement({ reduit }) {
     lenis,
     bloquer() {
       lenis?.stop();
-      document.documentElement.classList.add('defilement-bloque');
+      // Au doigt, pas d'overflow: hidden : Safari sur iPhone fait alors sauter la page ailleurs (la position est
+      // perdue à la fermeture). Le dialogue modal suffit (overscroll-behavior: contain).
+      if (pointeurFin()) document.documentElement.classList.add('defilement-bloque');
     },
     liberer() {
       lenis?.start();
