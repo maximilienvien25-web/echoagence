@@ -3,3 +3,6 @@ dist/
 captures/
 .DS_Store
 .netlify/
+.env
+.env.local
+.vercel/
