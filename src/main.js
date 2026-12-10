@@ -1,81 +1,116 @@
-import './styles/main.css';
-import { reglages } from './config/reglages.js';
-import { etat } from './etat.js';
-import { mouvementReduit, palier } from './lib/ecran.js';
-import { initDefilement } from './scroll/defilement.js';
-import { initSequence } from './scroll/sequence.js';
-import { initGalerieMobile } from './ui/galerie-mobile.js';
-import { initReserver } from './ui/reserver.js';
+import './style.css';
+import { projets } from './projets.js';
 
-const parametres = new URLSearchParams(window.location.search);
-const capture = parametres.has('capture');
+const racine = document.documentElement;
+const canvas = document.querySelector('.scene');
+const detail = document.querySelector('.detail');
+const liste = document.querySelector('.liste');
+const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scene = null;
+let declencheur = null;
 
-etat.reduit = mouvementReduit() || parametres.has('reduit');
-etat.immobile = capture && parametres.has('immobile'); // pile sans flottement (images de repli)
-etat.palier = palier();
-window.addEventListener('resize', () => (etat.palier = palier()));
+const FLECHE =
+  '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-// ?apres=mur|miniature|orbite|desagregation : ce que devient un site après son passage (comparaisons).
-if (parametres.get('apres')) reglages.galerie.apresPassage = parametres.get('apres');
-
-const defilement = initDefilement({ reduit: etat.reduit || capture });
-// Téléphone : vitrine verticale à la place du couloir 3D (avant la séquence : elle change la hauteur de la page,
-// et avant Réserver : son bouton de fin ouvre le même dialogue).
-if (!etat.reduit) initGalerieMobile();
-initSequence();
-initReserver({ defilement });
-
-const echo = { etat, defilement };
-
-// Panneau de réglage : lil-gui n'est chargé qu'avec ?debug.
-if (parametres.has('debug')) {
-  import('./debug/panneau.js').then(({ initPanneau }) => initPanneau());
+function el(tag, classe, texte) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte != null) e.textContent = texte;
+  return e;
 }
 
-// Accès pour le panneau et le script de captures (scripts/captures.mjs).
-if (parametres.has('debug') || capture || parametres.has('mesure')) {
-  window.__echo = echo;
-  // ?disposition=murs|centre : force la disposition de la galerie sur tous les écrans (comparaisons).
-  const disposition = parametres.get('disposition');
-  if (disposition) {
-    for (const palier of Object.keys(reglages.galerie.disposition)) reglages.galerie.disposition[palier] = disposition;
+// --- Panneau de description -------------------------------------------------------------------------------
+function remplir(p) {
+  racine.style.setProperty('--couleur', p.couleur);
+  detail.querySelector('.detail__titre').textContent = p.titre;
+  detail.querySelector('.detail__ligne').textContent = p.ligne ?? '';
+  const texte = detail.querySelector('.detail__texte');
+  texte.textContent = p.texte ?? '';
+  texte.hidden = !p.texte;
+  detail.querySelector('.detail__prestations').replaceChildren(...p.prestations.map((t) => el('li', '', t)));
+
+  // « Photos » : des extraits de la capture du site, ou des carrés de sa couleur pour une carte d'exemple
+  const photos = detail.querySelector('.detail__photos');
+  photos.replaceChildren(
+    ...[0, 1, 2].map((k) => {
+      const d = el('div', 'photo');
+      if (p.capture) {
+        d.style.backgroundImage = `url(${p.capture})`;
+        d.style.backgroundPosition = `0 ${[34, 62, 92][k]}%`;
+      } else {
+        d.classList.add('photo--exemple');
+        d.style.setProperty('--k', k);
+      }
+      return d;
+    }),
+  );
+
+  const lien = detail.querySelector('.detail__lien');
+  lien.hidden = !p.url;
+  if (p.url) {
+    lien.href = p.url;
+    lien.innerHTML = `<span>Voir le site</span>${FLECHE}`;
   }
 }
 
-function webglDisponible() {
-  if (parametres.has('sansgl')) return false;
+function ouvert(p) {
+  remplir(p);
+  racine.classList.add('ouvert');
+  detail.inert = false;
+  detail.scrollTop = 0;
+  // ouvert au clavier (depuis la liste) : le focus va sur Retour ; à la souris, on ne montre pas d'anneau
+  if (declencheur) detail.querySelector('.retour').focus({ preventScroll: true });
+}
+
+function ferme() {
+  racine.classList.remove('ouvert');
+  detail.inert = true;
+  declencheur?.focus?.({ preventScroll: true });
+  declencheur = null;
+}
+
+function fermer() {
+  if (scene) scene.fermer();
+  else ferme();
+}
+
+detail.querySelector('.retour').addEventListener('click', fermer);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && racine.classList.contains('ouvert')) fermer();
+});
+
+// --- Liste des projets (clavier, lecteurs d'écran, et affichage sans WebGL) ---------------------------------
+projets.forEach((p, i) => {
+  const b = el('button', 'liste__projet', p.exemple ? `${p.titre} (carte d’exemple)` : p.titre);
+  b.type = 'button';
+  b.style.setProperty('--couleur-carte', p.couleur);
+  b.addEventListener('click', () => {
+    declencheur = b;
+    if (scene) scene.ouvrir(i);
+    else ouvert(p);
+  });
+  const li = el('li');
+  li.append(b);
+  liste.append(li);
+});
+
+// --- Scène 3D ------------------------------------------------------------------------------------------------
+function webgl() {
   try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
+    return !!document.createElement('canvas').getContext('webgl2');
   } catch {
     return false;
   }
 }
 
-// La toile WebGL (three.js) est chargée juste après le premier affichage.
-// Mouvement réduit ou WebGL absent : rendu de repli (image fixe de la pile, galerie en liste).
-function lancerRepli() {
-  import('./ui/repli.js').then(({ initRepli }) => {
-    initRepli();
-    echo.pret = true;
-  });
-}
-
-function lancerToile() {
-  if (etat.reduit || !webglDisponible()) {
-    lancerRepli();
-    return;
-  }
-  import('./scene/toile.js')
-    .then(({ initToile }) => {
-      echo.toile = initToile(document.querySelector('.toile'), { capture });
-      return import('./ui/galerie-ui.js');
+if (webgl()) {
+  import('./scene.js')
+    .then(({ creerScene }) => {
+      scene = creerScene({ canvas, projets, reduit, surOuverture: ouvert, surFermeture: ferme });
+      racine.classList.add('pret');
+      if (new URLSearchParams(location.search).has('capture')) window.__echo = { scene, projets };
     })
-    .then(({ initGalerieUI }) => {
-      initGalerieUI({ galerie: echo.toile.galerie, defilement });
-      echo.pret = true;
-    })
-    .catch(lancerRepli);
+    .catch(() => racine.classList.add('sans-3d'));
+} else {
+  racine.classList.add('sans-3d');
 }
-requestAnimationFrame(() => requestAnimationFrame(lancerToile));

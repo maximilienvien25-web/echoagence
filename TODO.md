@@ -1,3 +1,22 @@
+# v4 — on repart de zéro (branche `v4`, 10 décembre)
+
+Nouvelle page d'accueil : fond noir, « echo » en haut à gauche, bouton **Contact** en haut à droite (flèche ; au
+survol il se remplit de blanc et son bord brille), et la rangée de **cartes 3D en lévitation** (`src/scene.js`,
+three.js) : toutes les réalisations + des cartes de couleur qui tiennent la place des prochains sites
+(`src/projets.js`). La rangée glisse de gauche à droite en boucle ; survol : la carte se tourne un peu vers le
+visiteur et écarte ses voisines ; clic : elle vient en grand, le noir du fond prend des lueurs de sa couleur, et la
+description arrive (prestations, trois « photos », lien, bouton Retour). Mouvements par ressorts amortis
+(`src/ressort.js`). L'ancien site (couloir, vitrine mobile, formulaire Réserver) reste sur `main` et en ligne
+tant que la v4 n'est pas publiée.
+
+- [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
+  des photos — à remplacer par de vrais projets au fur et à mesure.
+- [ ] Bouton Contact : ouvre un mail vers contact@echoagence.com (à confirmer : formulaire, téléphone ?).
+- [ ] Reste du site (sous la rangée de cartes) : à définir.
+- [ ] Publier : fusionner `v4` dans `main` (Vercel déploie `main`).
+
+---
+
 # À compléter, à confirmer, à valider
 
 Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et, quand c'est affiché, directement sur la page.

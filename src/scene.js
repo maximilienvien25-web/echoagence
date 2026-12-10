@@ -1,0 +1,586 @@
+// La rangée de cartes en lévitation (three.js).
+//
+// Les cartes sont de vrais volumes (deux faces, une tranche), toutes tournées du même angle : vues en perspective,
+// celles de gauche montrent leur face, celles de droite passent sur la tranche puis montrent leur dos. La rangée
+// glisse de gauche à droite ; la carte qui sort à droite rentre à gauche.
+//
+// Tout mouvement passe par des ressorts amortis (ressort.js) : une carte a de l'élan, dépasse un peu sa cible,
+// se pose. Elle flotte (léger tangage, roulis), suit la rangée avec un temps de retard quand on la lance à la main,
+// se tourne vers le visiteur au survol en écartant ses voisines, et vient se placer en grand quand on l'ouvre.
+import {
+  AdditiveBlending,
+  CanvasTexture,
+  Color,
+  DirectionalLight,
+  ExtrudeGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  NoToneMapping,
+  PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
+  Raycaster,
+  Scene,
+  Shape,
+  ShapeGeometry,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
+  TextureLoader,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { Ressort } from './ressort.js';
+
+const DEG = Math.PI / 180;
+const borner = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// Carte : format d'un site (16:10), hauteur 1
+const LARGEUR = 1.6;
+const HAUTEUR = 1;
+const RAYON = 0.075;
+const EPAISSEUR = 0.026;
+
+const ANGLE = 72 * DEG; // lacet des cartes dans la rangée
+const ANGLE_SURVOL = 50 * DEG; // survolée : elle se tourne vers le visiteur
+const PAS = 0.44; // écart entre deux cartes
+const VITESSE = 0.14; // glissement de la rangée, unités par seconde (vers la droite)
+const SOL = -0.88; // hauteur des flaques de lumière sous les cartes
+const FOV = 30;
+
+function formeCarte() {
+  const w = LARGEUR / 2;
+  const h = HAUTEUR / 2;
+  const r = RAYON;
+  const s = new Shape();
+  s.moveTo(-w + r, -h);
+  s.lineTo(w - r, -h);
+  s.quadraticCurveTo(w, -h, w, -h + r);
+  s.lineTo(w, h - r);
+  s.quadraticCurveTo(w, h, w - r, h);
+  s.lineTo(-w + r, h);
+  s.quadraticCurveTo(-w, h, -w, h - r);
+  s.lineTo(-w, -h + r);
+  s.quadraticCurveTo(-w, -h, -w + r, -h);
+  return s;
+}
+
+function toile(l, h) {
+  const c = document.createElement('canvas');
+  c.width = l;
+  c.height = h;
+  return [c, c.getContext('2d')];
+}
+
+/** Face d'une carte d'exemple : un aplat de sa couleur, avec un dégradé, un reflet doux et un grain léger. */
+function textureCouleur(hex) {
+  const [c, x] = toile(640, 400);
+  const base = new Color(hex);
+  const clair = base.clone().offsetHSL(0.015, 0, 0.1).getStyle();
+  const sombre = base.clone().offsetHSL(-0.02, 0.02, -0.16).getStyle();
+  const g = x.createLinearGradient(0, 0, 640, 400);
+  g.addColorStop(0, clair);
+  g.addColorStop(0.55, base.getStyle());
+  g.addColorStop(1, sombre);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 640, 400);
+  const r = x.createRadialGradient(150, 60, 0, 150, 60, 420);
+  r.addColorStop(0, 'rgba(255,255,255,0.16)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = r;
+  x.fillRect(0, 0, 640, 400);
+  for (let i = 0; i < 5000; i++) {
+    x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+    x.fillRect(Math.random() * 640, Math.random() * 400, 1.5, 1.5);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+/** Dos des cartes : sombre, avec le mot « echo ». */
+function textureDos() {
+  const [c, x] = toile(640, 400);
+  const dessiner = () => {
+    const g = x.createLinearGradient(0, 0, 640, 400);
+    g.addColorStop(0, '#17171b');
+    g.addColorStop(1, '#08080a');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 640, 400);
+    x.fillStyle = 'rgba(245,245,247,0.92)';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = "800 118px 'Mona Sans', system-ui, sans-serif";
+    if ('letterSpacing' in x) x.letterSpacing = '-5px';
+    x.fillText('echo', 320, 196);
+  };
+  dessiner();
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  document.fonts?.ready.then(() => {
+    dessiner();
+    t.needsUpdate = true;
+  });
+  return t;
+}
+
+/** Tache de lumière ronde, pour les halos et les flaques. */
+function textureLueur() {
+  const [c, x] = toile(128, 128);
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.35, 'rgba(255,255,255,0.42)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  return new CanvasTexture(c);
+}
+
+export function creerScene({ canvas, projets, reduit = false, surOuverture = () => {}, surFermeture = () => {} }) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = NoToneMapping;
+  renderer.outputColorSpace = SRGBColorSpace;
+
+  const scene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; // reflets sur le vernis des cartes
+  scene.environmentIntensity = 0.6;
+  // Lumière d'en haut et de l'arrière : elle accroche les tranches et le haut des cartes, sans jeter de reflet
+  // gris sur une face tournée vers le visiteur (un site sombre doit rester sombre).
+  const contre = new DirectionalLight(0xffffff, 2.2);
+  contre.position.set(-1.5, 4, -3);
+  scene.add(contre);
+
+  const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
+  const raycaster = new Raycaster();
+  const chargeur = new TextureLoader();
+  const anisotropie = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+  // --- Géométries partagées -----------------------------------------------------------------------------
+  const forme = formeCarte();
+  const geoFace = new ShapeGeometry(forme, 10);
+  {
+    const p = geoFace.attributes.position;
+    const uv = geoFace.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / LARGEUR + 0.5, p.getY(i) / HAUTEUR + 0.5);
+  }
+  const geoCorps = new ExtrudeGeometry(forme, { depth: EPAISSEUR, bevelEnabled: false, curveSegments: 10 });
+  geoCorps.translate(0, 0, -EPAISSEUR / 2);
+  const geoFlaque = new PlaneGeometry(1, 1);
+  const dos = textureDos();
+  dos.anisotropy = anisotropie;
+  const lueur = textureLueur();
+
+  // --- Les cartes -------------------------------------------------------------------------------------------
+  const N = projets.length;
+  const cibles = []; // maillages visés par le pointeur
+  const cartes = projets.map((p, i) => {
+    const couleur = new Color(p.couleur);
+    const face = textureCouleur(p.couleur);
+    face.anisotropy = anisotropie;
+    const matFace = new MeshPhysicalMaterial({
+      map: face,
+      color: 0x707070,
+      emissive: 0xffffff,
+      emissiveMap: face,
+      emissiveIntensity: 0.82, // un écran : il garde sa couleur dans le noir
+      roughness: 0.55,
+      specularIntensity: 0.3,
+      clearcoat: 0.55, // un vernis discret : assez pour accrocher la lumière, pas assez pour voiler un site sombre
+      clearcoatRoughness: 0.38,
+      envMapIntensity: 0.12,
+    });
+    const matDos = new MeshPhysicalMaterial({
+      map: dos,
+      emissive: 0xffffff,
+      emissiveMap: dos,
+      emissiveIntensity: 0.3,
+      roughness: 0.5,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.25,
+    });
+    const matCorps = new MeshStandardMaterial({ color: couleur.clone().multiplyScalar(0.55), metalness: 0.75, roughness: 0.28 });
+
+    // Vraie réalisation : le haut de la capture pleine page (format 16:10) sur la face
+    if (p.capture) {
+      chargeur.load(p.capture, (t) => {
+        t.colorSpace = SRGBColorSpace;
+        t.anisotropy = anisotropie;
+        const part = Math.min(1, t.image.width / LARGEUR / t.image.height);
+        t.repeat.set(1, part);
+        t.offset.set(0, 1 - part);
+        matFace.map = matFace.emissiveMap = t;
+        matFace.emissiveIntensity = 0.88;
+        matFace.needsUpdate = true;
+        face.dispose();
+      });
+    }
+
+    const g = new Group();
+    g.rotation.order = 'YXZ';
+    const corps = new Mesh(geoCorps, matCorps);
+    const avant = new Mesh(geoFace, matFace);
+    avant.position.z = EPAISSEUR / 2 + 0.0006;
+    const arriere = new Mesh(geoFace, matDos);
+    arriere.position.z = -(EPAISSEUR / 2 + 0.0006);
+    arriere.rotation.y = Math.PI;
+    g.add(corps, avant, arriere);
+    scene.add(g);
+
+    // Halo derrière la carte et flaque de lumière sous elle : elle éclaire, donc elle flotte
+    const halo = new Sprite(new SpriteMaterial({ map: lueur, color: couleur, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+    halo.scale.set(2.0, 1.6, 1);
+    halo.renderOrder = -2;
+    const flaque = new Mesh(geoFlaque, new MeshBasicMaterial({ map: lueur, color: couleur, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+    flaque.rotation.x = -Math.PI / 2;
+    flaque.renderOrder = -1;
+    scene.add(halo, flaque);
+
+    const carte = {
+      i,
+      p,
+      g,
+      halo,
+      flaque,
+      mats: [matFace, matDos, matCorps],
+      fente: 0, // sa place dans la rangée (x), à cette image
+      depart: 0,
+      phase: Math.random() * 6.283,
+      phase2: Math.random() * 6.283,
+      x: new Ressort(0, 70, 11.5),
+      y: new Ressort(0, 60, 9.5),
+      z: new Ressort(0, 70, 11),
+      lacet: new Ressort(ANGLE, 55, 8.5),
+      tangage: new Ressort(0, 60, 9),
+      echelle: new Ressort(1, 120, 15),
+      alpha: new Ressort(0, 45, 13.5), // sans dépassement
+    };
+    for (const m of [corps, avant, arriere]) {
+      m.userData.carte = carte;
+      cibles.push(m);
+    }
+    return carte;
+  });
+
+  // --- Cadrage -----------------------------------------------------------------------------------------------
+  let W = 1;
+  let Hh = 1;
+  let aspect = 1;
+  let demiL = 3; // demi-largeur visible au niveau des cartes
+  let longueur = N * PAS; // longueur de la boucle
+  let pas = PAS;
+  const versAvant = new Vector3();
+  const droite = new Vector3();
+  const haut = new Vector3();
+
+  function cadrer() {
+    W = canvas.clientWidth || window.innerWidth;
+    Hh = canvas.clientHeight || window.innerHeight;
+    aspect = W / Hh;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(W, Hh, false);
+    const tan = Math.tan((FOV * DEG) / 2);
+    // Paysage : une carte fait ~30 % de la hauteur ; portrait : on recule pour garder plusieurs cartes à l'écran
+    const hauteurVisible = Math.max(3.3, 2.7 / aspect);
+    const d = hauteurVisible / (2 * tan);
+    camera.aspect = aspect;
+    camera.position.set(0, d * 0.07, d);
+    camera.lookAt(0, -0.04, 0);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    demiL = (hauteurVisible * aspect) / 2;
+    // La boucle doit dépasser l'écran des deux côtés : le retour à gauche se fait hors champ
+    pas = Math.max(PAS, (2 * demiL + 2.6) / N);
+    longueur = N * pas;
+    camera.getWorldDirection(versAvant);
+    droite.crossVectors(versAvant, camera.up).normalize();
+    haut.crossVectors(droite, versAvant).normalize();
+  }
+
+  /** Place d'une carte ouverte : face au visiteur, en grand, à gauche (ou en haut sur un écran étroit). */
+  const pose = new Vector3();
+  function poseDetail() {
+    const portrait = aspect < 0.85;
+    const partLargeur = portrait ? 0.84 : 0.43; // largeur de la carte / largeur de l'écran
+    const part = Math.min(portrait ? 0.34 : 0.62, (partLargeur * aspect) / LARGEUR); // hauteur / hauteur d'écran
+    const tan = Math.tan((FOV * DEG) / 2);
+    const d = HAUTEUR / (2 * tan * part);
+    const demiH = d * tan;
+    const nx = portrait ? 0 : -0.47;
+    const ny = portrait ? 0.5 : 0;
+    pose.copy(camera.position).addScaledVector(versAvant, d).addScaledVector(droite, nx * demiH * aspect).addScaledVector(haut, ny * demiH);
+    return pose;
+  }
+
+  // --- État ---------------------------------------------------------------------------------------------------
+  let decalage = 0; // avancée de la rangée
+  let vitesse = reduit ? 0 : VITESSE;
+  const penche = new Ressort(0, 40, 7); // les cartes s'inclinent quand on lance la rangée
+  let survol = null;
+  let ouverte = null;
+  let temps = 0;
+  const pointeur = { x: 0, y: 0, dedans: false, fin: window.matchMedia('(hover: hover)').matches };
+  const ndc = new Vector2();
+  const glisse = { appui: false, actif: false, x0: 0, y0: 0, x: 0, t: 0, id: 0 };
+
+  const placeDe = (i) => ((((i * pas + decalage) % longueur) + longueur) % longueur) - longueur / 2;
+
+  // Arrivée : les cartes tombent une à une, de gauche à droite, et se posent en rebondissant
+  function preparerArrivee() {
+    const ordre = [...cartes].sort((a, b) => placeDe(a.i) - placeDe(b.i));
+    ordre.forEach((c, rang) => {
+      c.fente = placeDe(c.i);
+      c.depart = reduit ? 0 : 0.25 + rang * 0.065;
+      c.x.poser(c.fente);
+      c.y.poser(reduit ? 0 : 2.4);
+      c.z.poser(reduit ? 0 : -0.8);
+      c.lacet.poser(reduit ? ANGLE : ANGLE + 1.5);
+      c.alpha.poser(0);
+    });
+  }
+
+  function viser() {
+    ndc.set(pointeur.x, pointeur.y);
+    raycaster.setFromCamera(ndc, camera);
+    const touche = raycaster.intersectObjects(cibles, false).find((t) => t.object.userData.carte.alpha.x > 0.5);
+    return touche ? touche.object.userData.carte : null;
+  }
+
+  function ouvrir(carte) {
+    if (!carte || ouverte) return;
+    ouverte = carte;
+    survol = null;
+    canvas.style.cursor = '';
+    surOuverture(carte.p, carte.i);
+  }
+
+  function fermer() {
+    if (!ouverte) return;
+    ouverte = null;
+    surFermeture();
+  }
+
+  // --- Pointeur ----------------------------------------------------------------------------------------------
+  function lire(e) {
+    const r = canvas.getBoundingClientRect();
+    pointeur.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    pointeur.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    pointeur.dedans = true;
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    lire(e);
+    glisse.appui = true;
+    glisse.actif = false;
+    glisse.x0 = glisse.x = e.clientX;
+    glisse.y0 = e.clientY;
+    glisse.t = performance.now();
+    glisse.id = e.pointerId;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    lire(e);
+    if (!glisse.appui || ouverte) return;
+    if (!glisse.actif && Math.abs(e.clientX - glisse.x0) > 6) {
+      glisse.actif = true;
+      canvas.setPointerCapture?.(glisse.id);
+    }
+    if (glisse.actif) {
+      // la rangée suit le doigt, et garde son élan au lâcher
+      const dx = ((e.clientX - glisse.x) / W) * 2 * demiL;
+      const maintenant = performance.now();
+      const dt = Math.max(1, maintenant - glisse.t) / 1000;
+      decalage += dx;
+      vitesse += (borner(dx / dt, -9, 9) - vitesse) * 0.5;
+      glisse.x = e.clientX;
+      glisse.t = maintenant;
+    }
+  });
+  const lacher = (e) => {
+    if (!glisse.appui) return;
+    glisse.appui = false;
+    if (!glisse.actif && e.type === 'pointerup') {
+      lire(e);
+      const c = viser();
+      if (ouverte) {
+        if (c !== ouverte) fermer();
+      } else if (c) ouvrir(c);
+    }
+    glisse.actif = false;
+  };
+  canvas.addEventListener('pointerup', lacher);
+  canvas.addEventListener('pointercancel', lacher);
+  canvas.addEventListener('pointerleave', () => (pointeur.dedans = false));
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (ouverte) return;
+      vitesse = borner(vitesse + (e.deltaY + e.deltaX) * 0.004, -7, 7);
+    },
+    { passive: true },
+  );
+
+  // --- Une image -----------------------------------------------------------------------------------------------
+  function avancer(dt) {
+    temps += dt;
+
+    // La rangée : elle revient doucement à sa vitesse de croisière ; arrêtée quand une carte est ouverte
+    const croisiere = ouverte || reduit ? 0 : VITESSE;
+    if (!glisse.actif) {
+      vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : 1.5)));
+      decalage += vitesse * dt;
+    }
+    penche.cible = borner((vitesse - croisiere) * 0.11, -0.5, 0.5);
+
+    // Carte survolée (souris seulement)
+    if (pointeur.fin && pointeur.dedans && !ouverte && !glisse.actif) {
+      const c = viser();
+      if (c !== survol) {
+        survol = c;
+        canvas.style.cursor = c ? 'pointer' : '';
+      }
+    } else if (survol && (ouverte || !pointeur.dedans || glisse.actif)) {
+      survol = null;
+      canvas.style.cursor = '';
+    }
+
+    const cible = ouverte ? poseDetail() : null;
+    const xPointeur = pointeur.x * demiL;
+
+    // Cibles de chaque carte
+    for (const c of cartes) {
+      const place = placeDe(c.i);
+      // retour à gauche : la carte change de bout sans traverser l'écran
+      if (Math.abs(place - c.fente) > longueur / 2) c.x.x += place - c.fente;
+      c.fente = place;
+      if (temps < c.depart) continue;
+
+      if (c === ouverte) {
+        c.x.cible = cible.x;
+        c.y.cible = cible.y;
+        c.z.cible = cible.z;
+        // face au visiteur, elle suit un peu la souris
+        c.lacet.cible = (pointeur.dedans ? pointeur.x * 0.17 : 0) - 0.05;
+        c.tangage.cible = camera.rotation.x - (pointeur.dedans ? pointeur.y * 0.1 : 0);
+        c.echelle.cible = 1;
+        c.alpha.cible = 1;
+      } else if (ouverte) {
+        // les autres s'effacent en reculant
+        c.x.cible = place;
+        c.y.cible = -0.3;
+        c.z.cible = -1.4;
+        c.lacet.cible = ANGLE;
+        c.tangage.cible = 0;
+        c.echelle.cible = 0.94;
+        c.alpha.cible = 0;
+      } else {
+        const survolee = c === survol;
+        // une vague suit la souris : les cartes proches se tournent un peu et avancent
+        const vague = pointeur.fin && pointeur.dedans ? Math.exp(-(((place - xPointeur) / 0.8) ** 2)) : 0;
+        // la carte survolée écarte ses voisines
+        let pousse = 0;
+        if (survol && !survolee) {
+          const ecart = place - survol.fente;
+          pousse = Math.sign(ecart) * 0.56 * Math.exp(-((ecart / 0.95) ** 2));
+        }
+        c.x.cible = place + pousse;
+        c.y.cible = survolee ? 0.07 : 0.03 * vague;
+        c.z.cible = survolee ? 0.5 : 0.16 * vague;
+        c.lacet.cible = survolee ? ANGLE_SURVOL : ANGLE - 15 * DEG * vague + penche.x;
+        c.tangage.cible = survolee ? -pointeur.y * 0.07 : 0;
+        c.echelle.cible = survolee ? 1.06 : 1;
+        c.alpha.cible = 1;
+      }
+    }
+
+    // Ressorts (pas fixes : même mouvement quel que soit le nombre d'images par seconde)
+    const n = Math.max(1, Math.ceil(dt / (1 / 120)));
+    const h = dt / n;
+    for (let k = 0; k < n; k++) {
+      penche.pas(h);
+      for (const c of cartes) {
+        if (temps < c.depart) continue;
+        c.x.pas(h);
+        c.y.pas(h);
+        c.z.pas(h);
+        c.lacet.pas(h);
+        c.tangage.pas(h);
+        c.echelle.pas(h);
+        c.alpha.pas(h);
+      }
+    }
+
+    // Poses
+    for (const c of cartes) {
+      const a = borner(c.alpha.x, 0, 1);
+      const calme = c === ouverte ? 0.45 : 1;
+      // lévitation : chacune flotte à son rythme
+      const flotte = reduit ? 0 : (0.034 * Math.sin(temps * 0.9 + c.phase) + 0.012 * Math.sin(temps * 2.1 + c.phase2)) * calme;
+      const roulis = reduit ? 0 : 0.014 * Math.sin(temps * 0.7 + c.phase2) * calme;
+      const y = c.y.x + flotte;
+      c.g.position.set(c.x.x, y, c.z.x);
+      c.g.rotation.set(c.tangage.x + (reduit ? 0 : 0.018 * Math.sin(temps * 0.8 + c.phase) * calme), c.lacet.x, roulis);
+      c.g.scale.setScalar(c.echelle.x);
+      c.g.visible = a > 0.004;
+      const transparent = a < 0.995;
+      for (const m of c.mats) {
+        m.opacity = a;
+        if (m.transparent !== transparent) {
+          m.transparent = transparent;
+          m.needsUpdate = true;
+        }
+      }
+      // halo et flaque : plus la carte est basse, plus la lumière au sol est nette
+      const ouverture = c === ouverte ? 0 : 1;
+      c.halo.position.set(c.x.x, y, c.z.x - 0.4);
+      c.halo.material.opacity = 0.09 * a * ouverture;
+      c.halo.visible = c.halo.material.opacity > 0.004;
+      const hauteur = y - SOL;
+      const etale = 0.9 + hauteur * 0.55;
+      c.flaque.position.set(c.x.x, SOL, c.z.x);
+      c.flaque.scale.set(0.9 * etale, 1.5 * etale, 1);
+      c.flaque.material.opacity = borner(0.36 - (hauteur - 0.85) * 0.5, 0.05, 0.5) * a * ouverture;
+      c.flaque.visible = c.flaque.material.opacity > 0.004;
+    }
+    renderer.render(scene, camera);
+  }
+
+  // --- Boucle ---------------------------------------------------------------------------------------------------
+  let dernier = 0;
+  let enMarche = true;
+  function image(t) {
+    if (!enMarche) return;
+    const dt = Math.min(0.05, (t - dernier) / 1000 || 0.016);
+    dernier = t;
+    avancer(dt);
+    requestAnimationFrame(image);
+  }
+  document.addEventListener('visibilitychange', () => {
+    enMarche = !document.hidden;
+    if (enMarche) {
+      dernier = performance.now();
+      requestAnimationFrame(image);
+    }
+  });
+  window.addEventListener('resize', cadrer);
+
+  cadrer();
+  preparerArrivee();
+  requestAnimationFrame((t) => {
+    dernier = t;
+    requestAnimationFrame(image);
+  });
+
+  return {
+    ouvrir: (i) => ouvrir(cartes[i]),
+    fermer,
+    /** Pour les captures de contrôle : avance le temps à la main. */
+    avancer,
+    arreter: () => (enMarche = false),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse }),
+  };
+}
