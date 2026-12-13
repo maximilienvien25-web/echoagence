@@ -14,6 +14,7 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 - [ ] Bouton Contact : ouvre un mail vers contact@echoagence.com (à confirmer : formulaire, téléphone ?).
 - [ ] Reste du site (sous la rangée de cartes) : à définir.
 - [x] Publiée le 13 décembre : `v4` fusionnée dans `main` (Vercel déploie `main`). Dépôt rendu public pour travailler à deux.
+- [x] 13 décembre : Emile branché sur le dépôt (clone, build et premier envoi de test).
 
 ---
 
