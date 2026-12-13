@@ -7,6 +7,7 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 - Vite + JavaScript natif + three.js. Entrée : `index.html`. Code : `src/`.
   - `src/main.js` : démarrage, fiche projet (panneau de droite), accessibilité.
   - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer.
+  - `src/logo.js` : le logo « echo » en verre liquide (shader), dessiné dans la scène.
   - `src/ressort.js` : les ressorts amortis qui pilotent tous les mouvements.
   - `src/projets.js` : la liste des cartes (réalisations + cartes d'exemple).
   - `src/style.css` : en-tête, bouton Contact, fiche projet.

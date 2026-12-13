@@ -35,6 +35,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { creerLogo } from './logo.js';
 import { Ressort } from './ressort.js';
 
 const DEG = Math.PI / 180;
@@ -158,6 +159,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   scene.add(contre);
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
+  scene.add(camera); // le logo est accroché à la caméra
+  const logo = creerLogo({ camera, lien: document.querySelector('.logo'), reduit });
   const raycaster = new Raycaster();
   const chargeur = new TextureLoader();
   const anisotropie = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -301,6 +304,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     camera.getWorldDirection(versAvant);
     droite.crossVectors(versAvant, camera.up).normalize();
     haut.crossVectors(droite, versAvant).normalize();
+    logo.cadrer(W, Hh, FOV);
   }
 
   /** Place d'une carte ouverte : face au visiteur, en grand, à gauche (ou en haut sur un écran étroit). */
@@ -357,12 +361,14 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     ouverte = carte;
     survol = null;
     canvas.style.cursor = '';
+    logo.ouvrir(true);
     surOuverture(carte.p, carte.i);
   }
 
   function fermer() {
     if (!ouverte) return;
     ouverte = null;
+    logo.ouvrir(false);
     surFermeture();
   }
 
@@ -546,6 +552,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       c.flaque.material.opacity = borner(0.36 - (hauteur - 0.85) * 0.5, 0.05, 0.5) * a * ouverture;
       c.flaque.visible = c.flaque.material.opacity > 0.004;
     }
+    logo.avancer(dt);
     renderer.render(scene, camera);
   }
 
@@ -581,6 +588,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     /** Pour les captures de contrôle : avance le temps à la main. */
     avancer,
     arreter: () => (enMarche = false),
-    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse }),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, logo: logo.etat() }),
   };
 }
