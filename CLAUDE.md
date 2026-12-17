@@ -7,7 +7,7 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 - Vite + JavaScript natif + three.js. Entrée : `index.html`. Code : `src/`.
   - `src/main.js` : démarrage, fiche projet (panneau de droite), accessibilité.
   - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer.
-  - `src/logo.js` : le logo « echo » en verre liquide (shader), dessiné dans la scène.
+  - `src/nuage.js` : le trait de points blancs au-dessus des cartes (aimant sous la souris, onde de choc au clic).
   - `src/ressort.js` : les ressorts amortis qui pilotent tous les mouvements.
   - `src/projets.js` : la liste des cartes (réalisations + cartes d'exemple).
   - `src/style.css` : en-tête, bouton Contact, fiche projet.
@@ -22,7 +22,8 @@ npm run dev      # serveur local
 npm run build    # doit passer avant tout envoi
 ```
 
-Contrôle visuel sans interface : `node scripts/v4-captures.mjs <url> <dossier>`.
+Contrôle visuel sans interface : `node scripts/v4-captures.mjs <url> <dossier>` (cartes) et
+`node scripts/nuage-captures.mjs <url> <dossier>` (nuage de points).
 
 ## Mise en ligne
 

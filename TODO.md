@@ -9,10 +9,11 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 (`src/ressort.js`). L'ancien site (couloir, vitrine mobile, formulaire Réserver) reste dans l'historique de `main`
 (dernier commit avant la v4 : `0a8d0df`).
 
-- [x] Logo « echo » (13 décembre, demandé par Maximilien) : centré, en grand au-dessus des cartes, en verre liquide
-  bleuté qui ondule (`src/logo.js`, carte de relief `public/textures/logo-verre.png` refaite par
-  `node scripts/logo-verre.mjs <url>`). Il part en petit en haut à gauche quand un site est ouvert. Contrôle :
-  `node scripts/logo-captures.mjs <url> <dossier>`. Pas encore vérifié sur Safari iPhone.
+- [x] Nuage de points (17 décembre, demandé par Maximilien) : un large trait de points blancs au-dessus des cartes,
+  un peu plus fin à droite ; les points flottent, la souris les repousse, un clic dans le vide lance une onde de
+  choc (`src/nuage.js`). Les cartes sont descendues pour lui laisser le haut (`BAISSE` dans `src/scene.js`).
+  Le logo en verre liquide du 13 décembre est retiré : « echo » est revenu en haut à gauche.
+  Contrôle : `node scripts/nuage-captures.mjs <url> <dossier>`. Pas vérifié sur Safari iPhone.
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.
 - [ ] Bouton Contact : ouvre un mail vers contact@echoagence.com (à confirmer : formulaire, téléphone ?).

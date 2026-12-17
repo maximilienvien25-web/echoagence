@@ -123,27 +123,6 @@ body {
   text-decoration: none;
 }
 
-.contact {
-  margin-left: auto;
-}
-
-/* Scène prête : le logo est dessiné en verre liquide dans la scène (logo.js). Le lien reste, invisible, posé
-   exactement dessus : il garde le clic, le clavier et les lecteurs d'écran. */
-.pret .logo {
-  position: fixed;
-  left: var(--logo-x, 0);
-  top: var(--logo-y, 0);
-  width: var(--logo-l, 0);
-  height: var(--logo-h, 0);
-  border-radius: 12px;
-  font-size: 0;
-  user-select: none;
-}
-
-.verre .logo {
-  color: transparent;
-}
-
 /* Bouton pilule : noir au repos ; au survol il se remplit de blanc et son bord se met à briller */
 .contact,
 .retour,

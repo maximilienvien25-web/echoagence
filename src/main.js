@@ -104,17 +104,13 @@ function webgl() {
 }
 
 if (webgl()) {
-  racine.classList.add('verre'); // le logo sera dessiné dans la scène : on ne montre pas le texte en attendant
   import('./scene.js')
     .then(({ creerScene }) => {
       scene = creerScene({ canvas, projets, reduit, surOuverture: ouvert, surFermeture: ferme });
       racine.classList.add('pret');
       if (new URLSearchParams(location.search).has('capture')) window.__echo = { scene, projets };
     })
-    .catch(() => {
-      racine.classList.remove('verre');
-      racine.classList.add('sans-3d');
-    });
+    .catch(() => racine.classList.add('sans-3d'));
 } else {
   racine.classList.add('sans-3d');
 }

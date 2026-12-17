@@ -35,7 +35,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { creerLogo } from './logo.js';
+import { creerNuage } from './nuage.js';
 import { Ressort } from './ressort.js';
 
 const DEG = Math.PI / 180;
@@ -53,6 +53,9 @@ const PAS = 0.44; // écart entre deux cartes
 const VITESSE = 0.14; // glissement de la rangée, unités par seconde (vers la droite)
 const SOL = -0.88; // hauteur des flaques de lumière sous les cartes
 const FOV = 30;
+// La rangée est descendue dans l'écran (part de la hauteur) pour laisser le haut au nuage de points
+const BAISSE = 0.14;
+const BAISSE_PORTRAIT = 0.1;
 
 function formeCarte() {
   const w = LARGEUR / 2;
@@ -159,8 +162,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   scene.add(contre);
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
-  scene.add(camera); // le logo est accroché à la caméra
-  const logo = creerLogo({ camera, lien: document.querySelector('.logo'), reduit });
+  const nuage = creerNuage({ reduit });
+  scene.add(nuage.points);
   const raycaster = new Raycaster();
   const chargeur = new TextureLoader();
   const anisotropie = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -276,6 +279,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let Hh = 1;
   let aspect = 1;
   let demiL = 3; // demi-largeur visible au niveau des cartes
+  let baisse = BAISSE;
   let longueur = N * PAS; // longueur de la boucle
   let pas = PAS;
   const versAvant = new Vector3();
@@ -295,6 +299,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     camera.aspect = aspect;
     camera.position.set(0, d * 0.07, d);
     camera.lookAt(0, -0.04, 0);
+    // toute l'image glisse vers le bas, sans changer la perspective des cartes
+    baisse = aspect < 0.85 ? BAISSE_PORTRAIT : BAISSE;
+    camera.setViewOffset(W, Hh, 0, -baisse * Hh, W, Hh);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     demiL = (hauteurVisible * aspect) / 2;
@@ -304,7 +311,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     camera.getWorldDirection(versAvant);
     droite.crossVectors(versAvant, camera.up).normalize();
     haut.crossVectors(droite, versAvant).normalize();
-    logo.cadrer(W, Hh, FOV);
+    nuage.cadrer(W, Hh, renderer.getPixelRatio());
   }
 
   /** Place d'une carte ouverte : face au visiteur, en grand, à gauche (ou en haut sur un écran étroit). */
@@ -317,7 +324,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const d = HAUTEUR / (2 * tan * part);
     const demiH = d * tan;
     const nx = portrait ? 0 : -0.47;
-    const ny = portrait ? 0.5 : 0;
+    const ny = (portrait ? 0.5 : 0) + 2 * baisse; // la place voulue à l'écran, malgré l'image descendue
     pose.copy(camera.position).addScaledVector(versAvant, d).addScaledVector(droite, nx * demiH * aspect).addScaledVector(haut, ny * demiH);
     return pose;
   }
@@ -361,20 +368,19 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     ouverte = carte;
     survol = null;
     canvas.style.cursor = '';
-    logo.ouvrir(true);
     surOuverture(carte.p, carte.i);
   }
 
   function fermer() {
     if (!ouverte) return;
     ouverte = null;
-    logo.ouvrir(false);
     surFermeture();
   }
 
   // --- Pointeur ----------------------------------------------------------------------------------------------
+  let rectangle = { left: 0, top: 0 };
   function lire(e) {
-    const r = canvas.getBoundingClientRect();
+    const r = (rectangle = canvas.getBoundingClientRect());
     pointeur.x = ((e.clientX - r.left) / r.width) * 2 - 1;
     pointeur.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
     pointeur.dedans = true;
@@ -415,6 +421,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       if (ouverte) {
         if (c !== ouverte) fermer();
       } else if (c) ouvrir(c);
+      else nuage.onde(e.clientX - rectangle.left, e.clientY - rectangle.top); // un clic dans le vide : onde de choc
     }
     glisse.actif = false;
   };
@@ -552,7 +559,13 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       c.flaque.material.opacity = borner(0.36 - (hauteur - 0.85) * 0.5, 0.05, 0.5) * a * ouverture;
       c.flaque.visible = c.flaque.material.opacity > 0.004;
     }
-    logo.avancer(dt);
+    // Le nuage : la souris le repousse (au doigt : seulement pendant l'appui)
+    nuage.avancer(dt, {
+      x: ((pointeur.x + 1) / 2) * W,
+      y: ((1 - pointeur.y) / 2) * Hh,
+      dedans: pointeur.dedans && (pointeur.fin || glisse.appui),
+      ouvert: !!ouverte,
+    });
     renderer.render(scene, camera);
   }
 
@@ -588,6 +601,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     /** Pour les captures de contrôle : avance le temps à la main. */
     avancer,
     arreter: () => (enMarche = false),
-    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, logo: logo.etat() }),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, nuage: nuage.etat() }),
   };
 }
