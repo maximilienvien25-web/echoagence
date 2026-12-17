@@ -1,4 +1,7 @@
-// La rangée de cartes en lévitation (three.js).
+// La rangée de cartes en lévitation (three.js), sur le deuxième écran de la page.
+//
+// La toile reste fixe et plein écran : c'est le défilement de la page (0 en haut, 1 en bas) qui fait monter
+// l'image. Au premier écran on ne voit que le nuage de points (nuage.js) ; les cartes sont un écran plus bas.
 //
 // Les cartes sont de vrais volumes (deux faces, une tranche), toutes tournées du même angle : vues en perspective,
 // celles de gauche montrent leur face, celles de droite passent sur la tranche puis montrent leur dos. La rangée
@@ -53,9 +56,7 @@ const PAS = 0.44; // écart entre deux cartes
 const VITESSE = 0.14; // glissement de la rangée, unités par seconde (vers la droite)
 const SOL = -0.88; // hauteur des flaques de lumière sous les cartes
 const FOV = 30;
-// La rangée est descendue dans l'écran (part de la hauteur) pour laisser le haut au nuage de points
-const BAISSE = 0.14;
-const BAISSE_PORTRAIT = 0.1;
+const SEUIL_ARRIVEE = 0.3; // part du défilement à partir de laquelle les cartes font leur entrée
 
 function formeCarte() {
   const w = LARGEUR / 2;
@@ -279,7 +280,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let Hh = 1;
   let aspect = 1;
   let demiL = 3; // demi-largeur visible au niveau des cartes
-  let baisse = BAISSE;
+  let baisse = 1; // de combien l'image des cartes est descendue (part de la hauteur) : 1 en haut de page, 0 en bas
   let longueur = N * PAS; // longueur de la boucle
   let pas = PAS;
   const versAvant = new Vector3();
@@ -299,11 +300,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     camera.aspect = aspect;
     camera.position.set(0, d * 0.07, d);
     camera.lookAt(0, -0.04, 0);
-    // toute l'image glisse vers le bas, sans changer la perspective des cartes
-    baisse = aspect < 0.85 ? BAISSE_PORTRAIT : BAISSE;
-    camera.setViewOffset(W, Hh, 0, -baisse * Hh, W, Hh);
-    camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    defiler(true);
     demiL = (hauteurVisible * aspect) / 2;
     // La boucle doit dépasser l'écran des deux côtés : le retour à gauche se fait hors champ
     pas = Math.max(PAS, (2 * demiL + 2.6) / N);
@@ -312,6 +310,21 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     droite.crossVectors(versAvant, camera.up).normalize();
     haut.crossVectors(droite, versAvant).normalize();
     nuage.cadrer(W, Hh, renderer.getPixelRatio());
+  }
+
+  /** Le défilement de la page fait glisser toute l'image, sans changer la perspective des cartes. */
+  const defile = new Ressort(0, 260, 32.3); // 0 : haut de page (nuage), 1 : bas de page (cartes) ; adouci, sans dépassement
+  let pose0 = -1;
+  function lireDefilement() {
+    const portee = document.documentElement.scrollHeight - window.innerHeight;
+    return portee > 1 ? borner(window.scrollY / portee, 0, 1) : 1;
+  }
+  function defiler(force = false) {
+    const d = borner(defile.x, 0, 1);
+    if (!force && Math.abs(d - pose0) < 1e-5) return;
+    pose0 = d;
+    baisse = 1 - d;
+    camera.setViewOffset(W, Hh, 0, -baisse * Hh, W, Hh); // met aussi la projection à jour
   }
 
   /** Place d'une carte ouverte : face au visiteur, en grand, à gauche (ou en haut sur un écran étroit). */
@@ -342,17 +355,26 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   const placeDe = (i) => ((((i * pas + decalage) % longueur) + longueur) % longueur) - longueur / 2;
 
-  // Arrivée : les cartes tombent une à une, de gauche à droite, et se posent en rebondissant
+  // Arrivée : quand la page arrive jusqu'à elles, les cartes tombent une à une, de gauche à droite, et se posent
+  // en rebondissant. D'ici là elles attendent, invisibles, au-dessus de leur place.
+  let arrivees = false;
   function preparerArrivee() {
-    const ordre = [...cartes].sort((a, b) => placeDe(a.i) - placeDe(b.i));
-    ordre.forEach((c, rang) => {
+    for (const c of cartes) {
       c.fente = placeDe(c.i);
-      c.depart = reduit ? 0 : 0.25 + rang * 0.065;
+      c.depart = Infinity;
+      c.alpha.poser(0);
+    }
+  }
+  function lancerArrivee(tout = false) {
+    if (arrivees) return;
+    arrivees = true;
+    const ordre = [...cartes].sort((a, b) => a.fente - b.fente);
+    ordre.forEach((c, rang) => {
+      c.depart = reduit || tout ? 0 : temps + 0.05 + rang * 0.055;
       c.x.poser(c.fente);
       c.y.poser(reduit ? 0 : 2.4);
       c.z.poser(reduit ? 0 : -0.8);
       c.lacet.poser(reduit ? ANGLE : ANGLE + 1.5);
-      c.alpha.poser(0);
     });
   }
 
@@ -365,6 +387,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   function ouvrir(carte) {
     if (!carte || ouverte) return;
+    lancerArrivee(true);
     ouverte = carte;
     survol = null;
     canvas.style.cursor = '';
@@ -428,11 +451,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   canvas.addEventListener('pointerup', lacher);
   canvas.addEventListener('pointercancel', lacher);
   canvas.addEventListener('pointerleave', () => (pointeur.dedans = false));
+  // La molette fait défiler la page ; seul un geste de côté (pavé tactile) lance la rangée
   window.addEventListener(
     'wheel',
     (e) => {
-      if (ouverte) return;
-      vitesse = borner(vitesse + (e.deltaY + e.deltaX) * 0.004, -7, 7);
+      if (ouverte || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      vitesse = borner(vitesse + e.deltaX * 0.004, -7, 7);
     },
     { passive: true },
   );
@@ -440,6 +464,11 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   // --- Une image -----------------------------------------------------------------------------------------------
   function avancer(dt) {
     temps += dt;
+
+    // La page : où en est le défilement
+    defile.cible = lireDefilement();
+    if (reduit || temps < 0.1) defile.poser(defile.cible);
+    if (!arrivees && defile.cible > SEUIL_ARRIVEE) lancerArrivee();
 
     // La rangée : elle revient doucement à sa vitesse de croisière ; arrêtée quand une carte est ouverte
     const croisiere = ouverte || reduit ? 0 : VITESSE;
@@ -514,6 +543,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
     const h = dt / n;
     for (let k = 0; k < n; k++) {
+      defile.pas(h);
       penche.pas(h);
       for (const c of cartes) {
         if (temps < c.depart) continue;
@@ -526,6 +556,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.alpha.pas(h);
       }
     }
+
+    defiler();
 
     // Poses
     for (const c of cartes) {
@@ -565,6 +597,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       y: ((1 - pointeur.y) / 2) * Hh,
       dedans: pointeur.dedans && (pointeur.fin || glisse.appui),
       ouvert: !!ouverte,
+      defile: borner(defile.x, 0, 1) * Hh,
     });
     renderer.render(scene, camera);
   }
@@ -601,6 +634,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     /** Pour les captures de contrôle : avance le temps à la main. */
     avancer,
     arreter: () => (enMarche = false),
-    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, nuage: nuage.etat() }),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile: defile.x, nuage: nuage.etat() }),
   };
 }

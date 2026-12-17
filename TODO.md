@@ -9,11 +9,15 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 (`src/ressort.js`). L'ancien site (couloir, vitrine mobile, formulaire Réserver) reste dans l'historique de `main`
 (dernier commit avant la v4 : `0a8d0df`).
 
-- [x] Nuage de points (17 décembre, demandé par Maximilien) : un large trait de points blancs au-dessus des cartes,
-  un peu plus fin à droite ; les points flottent, la souris les repousse, un clic dans le vide lance une onde de
-  choc (`src/nuage.js`). Les cartes sont descendues pour lui laisser le haut (`BAISSE` dans `src/scene.js`).
+- [x] Nuage de points (17 décembre, demandé par Maximilien) : le premier écran ne montre que le logo, Contact et
+  un large trait de points blancs qui remonte un peu de gauche à droite, à peine plus épais à gauche
+  (`src/nuage.js`). Les points flottent ; la souris est une boule transparente qui les écarte tout autour d'elle ;
+  un clic dans le vide lance une onde de choc. Les cartes sont un écran plus bas : on les atteint en faisant
+  défiler la page (toile fixe, `defile` dans `src/scene.js`), et elles font leur entrée à ce moment-là.
+  La molette fait donc défiler la page ; pour lancer la rangée : glisser, ou geste de côté au pavé tactile.
   Le logo en verre liquide du 13 décembre est retiré : « echo » est revenu en haut à gauche.
   Contrôle : `node scripts/nuage-captures.mjs <url> <dossier>`. Pas vérifié sur Safari iPhone.
+- [ ] Rien n'indique au premier écran qu'il faut défiler pour voir les cartes : à décider avec Maximilien.
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.
 - [ ] Bouton Contact : ouvre un mail vers contact@echoagence.com (à confirmer : formulaire, téléphone ?).

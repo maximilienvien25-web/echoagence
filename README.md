@@ -1,6 +1,6 @@
 # echo — site de l'agence
 
-Le site d'[echo](https://echoagence.com), agence de création de sites web : une rangée de cartes 3D en lévitation,
+Le site d'[echo](https://echoagence.com), agence de création de sites web : un nuage de points au premier écran, puis une rangée de cartes 3D en lévitation,
 une par réalisation. Vite, JavaScript natif, three.js.
 
 ```bash

@@ -1,5 +1,6 @@
 /* ---------------------------------------------------------------------------
-   echo — accueil : un fond noir, le logo, Contact, et la rangée de cartes en 3D.
+   echo — accueil : un fond noir, le logo, Contact ; au premier écran le nuage de points, au second (en
+   défilant) la rangée de cartes en 3D. La toile 3D est fixe : la page ne fait que donner le défilement.
    Plans : lueurs du site ouvert (0) → scène 3D (1) → description (3) → en-tête (5).
 --------------------------------------------------------------------------- */
 
@@ -30,11 +31,32 @@
   box-sizing: border-box;
 }
 
+html {
+  height: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+  scrollbar-width: none; /* rien ne défile à part la scène : pas de barre */
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* un site ouvert : la page ne défile plus */
+html.ouvert {
+  overflow: hidden;
+}
+
+/* deux écrans de haut : le nuage, puis les cartes */
+main {
+  height: 200vh;
+  height: 200svh;
+}
+
 html,
 body {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
-  overflow: hidden;
   background: var(--noir);
   color: var(--blanc);
   font-family: var(--police);
@@ -70,13 +92,18 @@ body {
   z-index: 1;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  height: 100lvh; /* ne change pas quand la barre du navigateur se replie (téléphone) */
+  touch-action: pan-y; /* au doigt : de haut en bas la page défile, de côté on lance la rangée */
   opacity: 0;
   transition: opacity 0.6s ease;
 }
 
 .pret .scene {
   opacity: 1;
+}
+
+.ouvert .scene {
+  touch-action: none;
 }
 
 /* Site ouvert : le noir reste, traversé par des lueurs de sa couleur */
@@ -357,6 +384,10 @@ body {
 /* --- Sans WebGL : les projets en grille ----------------------------------------------------------------- */
 .sans-3d .scene {
   display: none;
+}
+
+.sans-3d main {
+  height: auto;
 }
 
 .sans-3d .liste {

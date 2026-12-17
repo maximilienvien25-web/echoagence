@@ -1,15 +1,16 @@
-// Le nuage de points : un large trait de points blancs sur le noir, au-dessus des cartes.
+// Le nuage de points : un large trait de points blancs sur le noir, seul sur le premier écran.
 //
-// Le trait traverse l'écran, assez épais à gauche, à peine plus fin à droite. Chaque point flotte à son rythme.
-// La souris agit comme un aimant qui les repousse un peu ; un clic lance une onde de choc qui les soulève
-// en s'éloignant, suivie d'un léger reflux.
+// Le trait traverse l'écran en remontant un peu de gauche à droite, à peine plus épais à gauche. Chaque point
+// flotte à son rythme. La souris est une boule transparente : elle écarte les points tout autour d'elle (côtés,
+// dessus, dessous). Un clic lance une onde de choc qui les soulève en s'éloignant, suivie d'un léger reflux.
+// Quand on fait défiler la page, le nuage part vers le haut (les points proches un peu plus vite que les lointains).
 //
 // Tout est calculé par la carte graphique, dans le repère de l'écran (pixels, origine en haut à gauche) :
 // la place de chaque point est une fonction du temps, de la souris et des ondes en cours.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { Ressort } from './ressort.js';
 
-const MAX = 18000; // points créés ; on n'en dessine qu'une partie sur un petit écran
+const MAX = 22000; // points créés ; on n'en dessine qu'une partie sur un petit écran
 const ONDES = 5; // ondes de choc en même temps
 const DUREE_ONDE = 3.4; // secondes
 const borner = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -21,7 +22,9 @@ const SOMMET = /* glsl */ `
   uniform float uMouv;      // 0 : immobile (mouvement réduit)
   uniform float uEtale;     // arrivée : le nuage, épars, se resserre en trait
   uniform float uEchelle;   // les distances suivent la taille de l'écran
-  uniform vec3 uTrait;      // centre (part de la hauteur), demi-épaisseur à gauche, à droite
+  uniform vec4 uTrait;      // centre (part de la hauteur), demi-épaisseur à gauche, à droite, montée de gauche à droite
+  uniform float uDefile;    // défilement de la page, en pixels
+  uniform float uBoule;     // rayon de la boule autour de la souris, en pixels
   uniform vec3 uSouris;     // x, y, présence
   uniform vec3 uOndes[${ONDES}]; // x, y, âge en secondes (négatif : éteinte)
   uniform float uVitesse;   // vitesse du front d'onde, pixels par seconde
@@ -36,9 +39,9 @@ const SOMMET = /* glsl */ `
     float H = uEcran.y;
     float t = uTemps * uMouv;
 
-    // Sa place dans le trait, qui dépasse l'écran des deux côtés et serpente à peine
+    // Sa place dans le trait, qui dépasse l'écran des deux côtés, remonte vers la droite et serpente à peine
     float demi = H * mix(uTrait.y, uTrait.z, u);
-    float centre = H * (uTrait.x + 0.012 * sin(u * 5.0 + 0.6 + t * 0.12));
+    float centre = H * (uTrait.x - uTrait.w * (u - 0.5) + 0.012 * sin(u * 5.0 + 0.6 + t * 0.12));
     vec2 p = vec2((u * 1.16 - 0.08) * W, centre + v * demi * (1.0 + 1.7 * uEtale));
 
     // Il flotte : deux lentes oscillations, propres à chaque point
@@ -50,11 +53,15 @@ const SOMMET = /* glsl */ `
       cos(t * (0.28 + 0.36 * aGraine.x) + b) + 0.5 * sin(t * (0.67 + 0.3 * aGraine.y) + a)
     );
 
-    // La souris : un aimant qui repousse
+    // La page défile : le nuage part vers le haut, les points proches un peu plus vite
+    p.y -= uDefile * (0.84 + 0.3 * z);
+
+    // La souris : une boule transparente. Aucun point ne reste dedans : chacun est repoussé sur son bord, dans
+    // sa direction (côtés, dessus, dessous), et ceux d'un peu plus loin se serrent à peine.
     vec2 d = p - uSouris.xy;
     float dist = length(d) + 0.001;
-    float rayon = 115.0 * uEchelle;
-    p += (d / dist) * (18.0 + 22.0 * z) * uEchelle * exp(-(dist * dist) / (rayon * rayon)) * uSouris.z;
+    float R = uBoule * (0.88 + 0.24 * z) * uSouris.z;
+    p += (d / dist) * (pow(dist * dist * dist + R * R * R, 1.0 / 3.0) - dist);
 
     // Les ondes de choc : un front qui pousse vers l'extérieur, suivi d'un reflux
     float eclat = 0.0;
@@ -105,7 +112,7 @@ export function creerNuage({ reduit = false }) {
     const egare = h() < 0.09;
     let v = egare ? (h() * 2 - 1) * 1.6 : (h() * 2 - 1) * (0.8 + 0.34 * h());
     // bord irrégulier, comme un trait de pinceau
-    v *= 1 + 0.16 * Math.sin(u * 11 + 1.3) + 0.09 * Math.sin(u * 23 + 4) + 0.05 * Math.sin(u * 47);
+    v *= 1 + 0.11 * Math.sin(u * 11 + 1.3) + 0.07 * Math.sin(u * 23 + 4) + 0.04 * Math.sin(u * 47);
     place[i * 3] = u;
     place[i * 3 + 1] = v;
     place[i * 3 + 2] = egare ? h() * 0.55 : h();
@@ -124,7 +131,9 @@ export function creerNuage({ reduit = false }) {
     uMouv: { value: reduit ? 0 : 1 },
     uEtale: { value: reduit ? 0 : 1 },
     uEchelle: { value: 1 },
-    uTrait: { value: new Vector3(0.27, 0.1, 0.08) },
+    uTrait: { value: new Vector4(0.5, 0.1, 0.072, 0.15) },
+    uDefile: { value: 0 },
+    uBoule: { value: 50 },
     uSouris: { value: new Vector3(-1e4, -1e4, 0) },
     uOndes: { value: Array.from({ length: ONDES }, () => new Vector3(0, 0, -1)) },
     uVitesse: { value: 700 },
@@ -147,8 +156,9 @@ export function creerNuage({ reduit = false }) {
   const alpha = new Ressort(0, 45, 13.5);
   const etale = new Ressort(reduit ? 0 : 1, 9, 5.2); // lent : le nuage se resserre en deux secondes
   const presence = new Ressort(0, 60, 14);
-  const sx = new Ressort(0, 170, 22); // la souris, avec un peu de retard
-  const sy = new Ressort(0, 170, 22);
+  const sx = new Ressort(0, 320, 36); // la souris, avec un rien de retard, sans dépassement
+  const sy = new Ressort(0, 320, 36);
+  let defile = 0;
   let temps = 0;
   let prochaine = 0;
   let W = 1;
@@ -164,7 +174,9 @@ export function creerNuage({ reduit = false }) {
       uniforms.uEcran.value.set(W, H);
       uniforms.uDpr.value = dpr;
       uniforms.uEchelle.value = borner(Math.min(H, W * 1.1) / 810, 0.7, 1.5);
-      uniforms.uTrait.value.set(portrait ? 0.26 : 0.255, portrait ? 0.062 : 0.086, portrait ? 0.047 : 0.064);
+      uniforms.uBoule.value = 50 * uniforms.uEchelle.value;
+      if (portrait) uniforms.uTrait.value.set(0.47, 0.072, 0.052, 0.06);
+      else uniforms.uTrait.value.set(0.5, 0.1, 0.072, 0.15);
       uniforms.uVitesse.value = Math.max(340, 0.3 * W);
       // autant de points que le trait a de surface
       const surface = W * 1.16 * H * (uniforms.uTrait.value.y + uniforms.uTrait.value.z);
@@ -176,7 +188,7 @@ export function creerNuage({ reduit = false }) {
       uniforms.uOndes.value[prochaine].set(x, y, 0);
       prochaine = (prochaine + 1) % ONDES;
     },
-    /** @param {number} dt @param {{ x: number, y: number, dedans: boolean, ouvert: boolean }} e souris en pixels */
+    /** @param {number} dt @param {{ x: number, y: number, dedans: boolean, ouvert: boolean, defile: number }} e souris et défilement en pixels */
     avancer(dt, e) {
       temps += dt;
       alpha.cible = e.ouvert ? 0 : 1; // un site ouvert : le nuage s'efface
@@ -199,8 +211,11 @@ export function creerNuage({ reduit = false }) {
         sx.pas(pas);
         sy.pas(pas);
       }
+      const glisse = e.defile - defile; // une onde en cours suit la page
+      defile = e.defile;
       for (const o of uniforms.uOndes.value) {
         if (o.z < 0) continue;
+        o.y -= glisse;
         o.z += dt;
         if (o.z > DUREE_ONDE) o.z = -1;
       }
@@ -208,7 +223,8 @@ export function creerNuage({ reduit = false }) {
       uniforms.uAlpha.value = borner(alpha.x, 0, 1);
       uniforms.uEtale.value = borner(etale.x, 0, 1);
       uniforms.uSouris.value.set(sx.x, sy.x, borner(presence.x, 0, 1));
-      points.visible = alpha.x > 0.004;
+      uniforms.uDefile.value = defile;
+      points.visible = alpha.x > 0.004 && defile < H * 0.98;
     },
     /** Pour les captures de contrôle. */
     etat: () => ({ points: geometrie.drawRange.count, ondes: uniforms.uOndes.value.filter((o) => o.z >= 0).length, presence: presence.x }),
