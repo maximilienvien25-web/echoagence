@@ -7,7 +7,7 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 - Vite + JavaScript natif + three.js. Entrée : `index.html`. Code : `src/`.
   - `src/main.js` : démarrage, fiche projet (panneau de droite), accessibilité.
   - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer.
-  - `src/nuage.js` : le trait de points blancs du premier écran, un ruban vrillé qui tourne en spirale (la souris est une boule qui écarte les points, onde de choc au clic).
+  - `src/nuage.js` : le grand tube courbe de points blancs du premier écran, dont les points tournent autour de l'axe (la souris est une boule qui écarte les points, onde de choc au clic).
   - La page fait deux écrans de haut : le nuage, puis les cartes. La toile 3D reste fixe, c'est le défilement de la page qui fait monter l'image (`defile` dans `src/scene.js`).
   - `src/ressort.js` : les ressorts amortis qui pilotent tous les mouvements.
   - `src/projets.js` : la liste des cartes (réalisations + cartes d'exemple).

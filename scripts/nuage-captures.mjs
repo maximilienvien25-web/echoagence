@@ -25,7 +25,7 @@ await p.screenshot({ path: `${dossier}/2-page.png` });
 console.log('nuage :', JSON.stringify((await etat()).nuage));
 
 const x = L * 0.4;
-const y = H * 0.515;
+const y = H * 0.66;
 if (tel) {
   await p.touchscreen.tap(x, y);
 } else {
@@ -34,10 +34,10 @@ if (tel) {
   await p.mouse.move(x, y, { steps: 14 });
   await attendre(700);
   await p.screenshot({ path: `${dossier}/3-boule.png` });
-  await p.mouse.move(L * 0.66, H * 0.39, { steps: 10 });
+  await p.mouse.move(L * 0.8, H * 0.42, { steps: 10 });
   await attendre(700);
   await p.screenshot({ path: `${dossier}/3-boule-haut.png` });
-  await p.mouse.move(L * 0.2, H * 0.63, { steps: 10 });
+  await p.mouse.move(L * 0.2, H * 0.84, { steps: 10 });
   await attendre(700);
   await p.screenshot({ path: `${dossier}/3-boule-bas.png` });
   await p.mouse.move(x, y, { steps: 10 });
