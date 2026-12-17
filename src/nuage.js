@@ -1,7 +1,10 @@
 // Le nuage de points : un large trait de points blancs sur le noir, seul sur le premier écran.
 //
-// Le trait traverse l'écran en remontant un peu de gauche à droite, à peine plus épais à gauche. Chaque point
-// flotte à son rythme. La souris est une boule transparente : elle écarte les points tout autour d'elle (côtés,
+// Le trait traverse l'écran en remontant de gauche à droite, presque deux fois plus large à gauche qu'à droite.
+// C'est un ruban de points en volume, vrillé : comme si on le tenait fermement à gauche pendant qu'à droite on le
+// tire vers le haut en le faisant tourner sur lui-même. À gauche il est rond et ne tourne pas ; vers la droite il
+// s'aplatit et s'enroule en spirale, et la spirale tourne sans fin (ses nœuds filent vers la droite).
+// Chaque point flotte à son rythme. La souris est une boule transparente : elle écarte les points tout autour d'elle (côtés,
 // dessus, dessous). Un clic lance une onde de choc qui les soulève en s'éloignant, suivie d'un léger reflux.
 // Quand on fait défiler la page, le nuage part vers le haut (les points proches un peu plus vite que les lointains).
 //
@@ -22,27 +25,43 @@ const SOMMET = /* glsl */ `
   uniform float uMouv;      // 0 : immobile (mouvement réduit)
   uniform float uEtale;     // arrivée : le nuage, épars, se resserre en trait
   uniform float uEchelle;   // les distances suivent la taille de l'écran
-  uniform vec4 uTrait;      // centre (part de la hauteur), demi-épaisseur à gauche, à droite, montée de gauche à droite
+  uniform vec4 uTrait;      // centre (part de la hauteur), demi-largeur à gauche, à droite, montée de gauche à droite
+  uniform vec3 uVrille;     // tours de vrille sur la longueur (radians), épaisseur du ruban / sa largeur, vitesse de rotation
   uniform float uDefile;    // défilement de la page, en pixels
   uniform float uBoule;     // rayon de la boule autour de la souris, en pixels
   uniform vec3 uSouris;     // x, y, présence
   uniform vec3 uOndes[${ONDES}]; // x, y, âge en secondes (négatif : éteinte)
   uniform float uVitesse;   // vitesse du front d'onde, pixels par seconde
   attribute vec3 aGraine;
+  attribute float aTour;    // angle du point autour de l'axe du trait
   varying float vLum;
 
   void main() {
     float u = position.x;
-    float v = position.y;
-    float z = position.z; // profondeur : 1 = tout près (gros, lumineux, plus mobile)
+    float rho = position.y; // distance à l'axe du trait (1 = le bord)
     float W = uEcran.x;
     float H = uEcran.y;
     float t = uTemps * uMouv;
 
-    // Sa place dans le trait, qui dépasse l'écran des deux côtés, remonte vers la droite et serpente à peine
-    float demi = H * mix(uTrait.y, uTrait.z, u);
-    float centre = H * (uTrait.x - uTrait.w * (u - 0.5) + 0.012 * sin(u * 5.0 + 0.6 + t * 0.12));
-    vec2 p = vec2((u * 1.16 - 0.08) * W, centre + v * demi * (1.0 + 1.7 * uEtale));
+    // L'axe du trait : il dépasse l'écran des deux côtés, remonte vers la droite (de plus en plus) et serpente à peine
+    float rayon = H * mix(uTrait.y, uTrait.z, u) * (1.0 + 1.7 * uEtale);
+    float centre = H * (uTrait.x - uTrait.w * (u - 0.5) - 0.05 * (u * u - 0.3) + 0.01 * sin(u * 5.0 + 0.6 + t * 0.12));
+
+    // La vrille. Tenu à gauche : le trait y est rond et ses points ne tournent pas. Vers la droite il s'aplatit en
+    // ruban, de plus en plus vrillé, et le ruban tourne sur lui-même.
+    float tenu = smoothstep(0.0, 0.5, u);
+    float plat = mix(1.0, uVrille.y, smoothstep(0.03, 0.46, u));
+    float rot = t * uVrille.z;
+    float tour = uVrille.x * pow(u, 1.35) - rot;       // orientation du ruban à cet endroit
+    float al = aTour + rot * (1.0 - tenu);              // là où il est rond, le point reste sur place
+    vec2 q = rho * vec2(cos(al), sin(al) * plat);       // dans le ruban : sa largeur, son épaisseur
+    float co = cos(tour);
+    float si = sin(tour);
+    float prof = q.x * si + q.y * co;                   // vers le visiteur (1) ou vers le fond (-1)
+    vec2 p = vec2((u * 1.16 - 0.08) * W, centre + (q.x * co - q.y * si) * rayon * (1.0 + 0.1 * prof));
+
+    // profondeur : 1 = tout près (gros, lumineux, plus mobile)
+    float z = clamp(mix(position.z, 0.5 + 0.5 * prof, 0.62), 0.0, 1.0);
 
     // Il flotte : deux lentes oscillations, propres à chaque point
     float a = aGraine.x * 6.2832;
@@ -105,17 +124,20 @@ export function creerNuage({ reduit = false }) {
   // Les points, tirés au hasard une fois pour toutes (dans le désordre : on peut n'en dessiner que le début)
   const place = new Float32Array(MAX * 3);
   const graine = new Float32Array(MAX * 3);
+  const tour = new Float32Array(MAX);
   const h = Math.random;
   for (let i = 0; i < MAX; i++) {
     const u = h();
-    // travers du trait : un cœur dense aux bords doux, et quelques points égarés autour
-    const egare = h() < 0.09;
-    let v = egare ? (h() * 2 - 1) * 1.6 : (h() * 2 - 1) * (0.8 + 0.34 * h());
+    // autour de l'axe : un disque plein, un peu plus de points vers le bord (ils dessinent les deux lisières du
+    // ruban, donc la spirale), et quelques points égarés autour
+    const egare = h() < 0.08;
+    let rho = egare ? 0.9 + 0.75 * h() : h() < 0.4 ? 0.86 + 0.14 * h() : Math.sqrt(h());
     // bord irrégulier, comme un trait de pinceau
-    v *= 1 + 0.11 * Math.sin(u * 11 + 1.3) + 0.07 * Math.sin(u * 23 + 4) + 0.04 * Math.sin(u * 47);
+    rho *= 1 + 0.08 * Math.sin(u * 11 + 1.3) + 0.05 * Math.sin(u * 23 + 4) + 0.03 * Math.sin(u * 47);
     place[i * 3] = u;
-    place[i * 3 + 1] = v;
+    place[i * 3 + 1] = rho;
     place[i * 3 + 2] = egare ? h() * 0.55 : h();
+    tour[i] = h() * 6.2832;
     graine[i * 3] = h();
     graine[i * 3 + 1] = h();
     graine[i * 3 + 2] = h();
@@ -123,6 +145,7 @@ export function creerNuage({ reduit = false }) {
   const geometrie = new BufferGeometry();
   geometrie.setAttribute('position', new BufferAttribute(place, 3));
   geometrie.setAttribute('aGraine', new BufferAttribute(graine, 3));
+  geometrie.setAttribute('aTour', new BufferAttribute(tour, 1));
 
   const uniforms = {
     uEcran: { value: new Vector2(1, 1) },
@@ -131,7 +154,8 @@ export function creerNuage({ reduit = false }) {
     uMouv: { value: reduit ? 0 : 1 },
     uEtale: { value: reduit ? 0 : 1 },
     uEchelle: { value: 1 },
-    uTrait: { value: new Vector4(0.5, 0.1, 0.072, 0.15) },
+    uTrait: { value: new Vector4(0.5, 0.132, 0.064, 0.15) },
+    uVrille: { value: new Vector3(13.2, 0.2, 0.55) },
     uDefile: { value: 0 },
     uBoule: { value: 50 },
     uSouris: { value: new Vector3(-1e4, -1e4, 0) },
@@ -175,8 +199,13 @@ export function creerNuage({ reduit = false }) {
       uniforms.uDpr.value = dpr;
       uniforms.uEchelle.value = borner(Math.min(H, W * 1.1) / 810, 0.7, 1.5);
       uniforms.uBoule.value = 50 * uniforms.uEchelle.value;
-      if (portrait) uniforms.uTrait.value.set(0.47, 0.072, 0.052, 0.06);
-      else uniforms.uTrait.value.set(0.5, 0.1, 0.072, 0.15);
+      if (portrait) {
+        uniforms.uTrait.value.set(0.47, 0.094, 0.046, 0.06);
+        uniforms.uVrille.value.set(6.2832 * 1.5, 0.2, 0.55);
+      } else {
+        uniforms.uTrait.value.set(0.52, 0.132, 0.064, 0.15);
+        uniforms.uVrille.value.set(6.2832 * 2.5, 0.18, 0.55);
+      }
       uniforms.uVitesse.value = Math.max(340, 0.3 * W);
       // autant de points que le trait a de surface
       const surface = W * 1.16 * H * (uniforms.uTrait.value.y + uniforms.uTrait.value.z);

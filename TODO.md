@@ -10,8 +10,9 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 (dernier commit avant la v4 : `0a8d0df`).
 
 - [x] Nuage de points (17 décembre, demandé par Maximilien) : le premier écran ne montre que le logo, Contact et
-  un large trait de points blancs qui remonte un peu de gauche à droite, à peine plus épais à gauche
-  (`src/nuage.js`). Les points flottent ; la souris est une boule transparente qui les écarte tout autour d'elle ;
+  un large trait de points blancs qui remonte de gauche à droite, presque deux fois plus large à gauche
+  (`src/nuage.js`). C'est un ruban vrillé : rond et immobile à gauche (« tenu »), il s'aplatit et s'enroule en
+  spirale vers la droite, et la spirale tourne sans fin (réglages `uTrait` et `uVrille`). Les points flottent ; la souris est une boule transparente qui les écarte tout autour d'elle ;
   un clic dans le vide lance une onde de choc. Les cartes sont un écran plus bas : on les atteint en faisant
   défiler la page (toile fixe, `defile` dans `src/scene.js`), et elles font leur entrée à ce moment-là.
   La molette fait donc défiler la page ; pour lancer la rangée : glisser, ou geste de côté au pavé tactile.
