@@ -23,20 +23,32 @@ const [commande, ...args] = process.argv.slice(2);
 const hook = args.includes('--hook');
 const silencieux = args.includes('--silencieux');
 const maintenant = new Date().toISOString();
-const moi = process.env.COORD_NOM || git(['config', 'user.name'], RACINE);
+let moi;
 
 function preparer() {
   if (!existsSync(COORD)) {
+    git(['worktree', 'prune'], RACINE);
     git(['fetch', '-q', 'origin', 'coordination'], RACINE);
     git(['worktree', 'add', '-q', COORD, 'coordination'], RACINE);
   }
+  else if (git(['status', '--porcelain'])) nettoyer();
   git(['pull', '-q', '--rebase', 'origin', 'coordination']);
 }
 
+function nettoyer() {
+  git(['reset', '-q', '--hard', 'HEAD']);
+  git(['clean', '-fdq']);
+}
+
 function envoyer(message) {
-  git(['add', '-A']);
-  if (!git(['status', '--porcelain'])) return;
-  git(['commit', '-q', '-m', message]);
+  try {
+    git(['add', '-A']);
+    if (!git(['status', '--porcelain'])) return;
+    git(['commit', '-q', '-m', message]);
+  } catch (e) {
+    nettoyer();
+    throw new Error(`commit impossible sur la branche coordination (git user.name / user.email configurés ? git config --global user.email "<adresse>") : ${e.message.split('\n')[0]}`);
+  }
   for (let essai = 0; essai < 3; essai++) {
     try {
       git(['push', '-q', 'origin', 'HEAD:coordination']);
@@ -155,6 +167,7 @@ function lire() {
 
 const commandes = { debut, fin, etat, message, lire };
 try {
+  moi = process.env.COORD_NOM || git(['config', 'user.name'], RACINE);
   if (!commandes[commande]) throw new Error('commandes : debut, fin, etat, message, lire (voir CLAUDE.md).');
   commandes[commande]();
 } catch (e) {
