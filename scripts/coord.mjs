@@ -7,7 +7,7 @@
 //   npm run coord -- lire
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   changements, chevauchements, lignePresence, lireEntete, nomMessage, nonLus, slug, texteMessage,
@@ -31,11 +31,17 @@ function preparer() {
     git(['fetch', '-q', 'origin', 'coordination'], RACINE);
     git(['worktree', 'add', '-q', COORD, 'coordination'], RACINE);
   }
-  else if (git(['status', '--porcelain'])) nettoyer();
+  else {
+    if (!existsSync(join(COORD, '.git'))) throw new Error('le dossier .coord est abîmé (pas de .git) : supprimez-le, il sera recréé');
+    if (git(['status', '--porcelain'])) nettoyer();
+  }
   git(['pull', '-q', '--rebase', 'origin', 'coordination']);
 }
 
 function nettoyer() {
+  if (resolve(git(['rev-parse', '--show-toplevel'])) !== resolve(COORD)) {
+    throw new Error("le dossier .coord est abîmé (il n'est pas son propre dépôt git) : supprimez-le, il sera recréé");
+  }
   git(['reset', '-q', '--hard', 'HEAD']);
   git(['clean', '-fdq']);
 }
@@ -46,8 +52,9 @@ function envoyer(message) {
     if (!git(['status', '--porcelain'])) return;
     git(['commit', '-q', '-m', message]);
   } catch (e) {
+    const detail = String(e.stderr ?? '').split('\n').find((l) => l.trim()) ?? e.message.split('\n')[0];
     nettoyer();
-    throw new Error(`commit impossible sur la branche coordination (git user.name / user.email configurés ? git config --global user.email "<adresse>") : ${e.message.split('\n')[0]}`);
+    throw new Error(`commit impossible sur la branche coordination (git user.name / user.email configurés ? git config --global user.email "<adresse>") : ${detail}`);
   }
   for (let essai = 0; essai < 3; essai++) {
     try {
