@@ -4,6 +4,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
 const base = process.argv[2] ?? 'http://localhost:5180';
 const FORMATS = [
@@ -13,7 +14,7 @@ const FORMATS = [
 ];
 const sortie = path.resolve('public/repli');
 await fs.mkdir(sortie, { recursive: true });
-const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const b = await puppeteer.launch({ executablePath: trouverChrome(), headless: true });
 for (const [nom, width, height, deviceScaleFactor] of FORMATS) {
   const p = await b.newPage();
   await p.setViewport({ width, height, deviceScaleFactor, isMobile: nom === 'mobile', hasTouch: nom === 'mobile' });

@@ -1,8 +1,9 @@
 // Captures des maquettes d'idées de galerie (maquettes/idees.html) → captures/idees/*.png
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = trouverChrome();
 const racine = fileURLToPath(new URL('..', import.meta.url));
 const page = pathToFileURL(racine + 'maquettes/idees.html').href;
 const scenes = process.argv.slice(2).length ? process.argv.slice(2) : ['rue', 'livre', 'tele', 'atelier'];

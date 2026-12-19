@@ -5,9 +5,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
 const base = process.argv[2] ?? 'http://localhost:4180';
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = trouverChrome();
 const resultats = {};
 
 // --- Poids (gzip) ------------------------------------------------------------------------

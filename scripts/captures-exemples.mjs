@@ -2,8 +2,9 @@
 // node scripts/captures-exemples.mjs <dossier> <nom>=<url> ...
 // Les bandeaux cookies ne sont ni acceptés ni refusés : ils sont seulement masqués sur la capture.
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = trouverChrome();
 const [dossier, ...paires] = process.argv.slice(2);
 const MASQUE = `
   [id*="cookie" i],[class*="cookie" i],[id*="consent" i],[class*="consent" i],[id*="didomi" i],[class*="didomi" i],

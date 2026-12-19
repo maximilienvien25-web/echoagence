@@ -3,8 +3,9 @@
 //   node scripts/logo-texture.mjs <url du serveur de dev>
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
-const nav = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const nav = await puppeteer.launch({ executablePath: trouverChrome(), headless: true });
 const p = await nav.newPage();
 await p.goto(`${process.argv[2]}/?capture`, { waitUntil: 'networkidle0' });
 const { url, lettres } = await p.evaluate(async () => {

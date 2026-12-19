@@ -1,8 +1,9 @@
 // Images du couloir à des positions S (0 → 1) de la galerie épinglée (contrôle visuel).
 //   node scripts/galerie-plans.mjs <url> <dossier> <largeur>x<hauteur> S1 S2 … (ou « fin », « entree0.5 »)
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = trouverChrome();
 const [url, dossier, taille, ...positions] = process.argv.slice(2);
 const [L, H] = taille.split('x').map(Number);
 const mobile = L < 768;
