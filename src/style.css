@@ -1,7 +1,8 @@
 /* ---------------------------------------------------------------------------
-   echo — accueil : un fond noir, le logo, Contact ; au premier écran le nuage de points, au second (en
-   défilant) la rangée de cartes en 3D. La toile 3D est fixe : la page ne fait que donner le défilement.
-   Plans : lueurs du site ouvert (0) → scène 3D (1) → description (3) → en-tête (5).
+   echo — accueil : au premier écran un film en boucle (la mer de nuages au lever du jour) et le mot « echo »
+   en grand ; au second (en défilant) la rangée de cartes en 3D sur fond noir. La toile 3D est fixe et
+   transparente : la page ne fait que donner le défilement.
+   Plans : lueurs du site ouvert (0) → film d'accueil (0) → scène 3D (1) → description (3) → en-tête (5).
 --------------------------------------------------------------------------- */
 
 /* Mona Sans, woff2 « latin » (OFL) : /fonts/OFL.txt */
@@ -12,6 +13,15 @@
   font-stretch: 75% 125%;
   font-display: swap;
   src: url('/fonts/MonaSans-latin.woff2') format('woff2');
+}
+
+/* Sora, woff2 « latin » (OFL) : /fonts/OFL-Sora.txt. Le mot « echo » seulement (accueil et logo). */
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/Sora-latin.woff2') format('woff2');
 }
 
 :root {
@@ -47,7 +57,7 @@ html.ouvert {
   overflow: hidden;
 }
 
-/* deux écrans de haut : le nuage, puis les cartes */
+/* deux écrans de haut : le film d'accueil, puis les cartes */
 main {
   height: 200vh;
   height: 200svh;
@@ -123,6 +133,80 @@ body {
   opacity: 1;
 }
 
+/* --- Accueil : le film et le mot « echo » ------------------------------------------------------------ */
+.heros {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: #1b2236; /* le bleu de la mer de nuages, le temps que l'image arrive */
+  transition: opacity 0.6s ease;
+}
+
+.heros__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  animation: recul 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* le bas du film se fond dans le noir de l'écran suivant */
+.heros::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.16), transparent 22%, transparent 64%, #000);
+  pointer-events: none;
+}
+
+.heros__titre {
+  position: relative;
+  z-index: 1;
+  margin: -0.14em 0 0;
+  padding-right: 0.06em; /* l'approche négative mange le bord droit : on recentre */
+  font-family: 'Sora', var(--police);
+  font-weight: 500;
+  font-size: clamp(104px, 27.5vw, 560px);
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+  color: #fff;
+  text-shadow: 0 0.02em 0.32em rgb(16 22 44 / 0.3);
+  user-select: none;
+  animation: leve 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+
+@keyframes recul {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes leve {
+  from {
+    opacity: 0;
+    transform: translateY(0.1em);
+    filter: blur(0.06em);
+  }
+}
+
+/* un site ouvert depuis le haut de la page : le film s'efface derrière la carte */
+.ouvert .heros {
+  opacity: 0;
+}
+
+.sans-3d .heros {
+  display: none;
+}
+
 /* --- En-tête ---------------------------------------------------------------------------------------- */
 .entete {
   position: fixed;
@@ -141,13 +225,25 @@ body {
 }
 
 .logo {
-  font-stretch: 118%;
-  font-weight: 800;
+  font-family: 'Sora', var(--police);
+  font-weight: 600;
   font-size: clamp(25px, 2.2vw, 32px);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.06em;
   line-height: 1;
   color: var(--blanc);
   text-decoration: none;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s;
+}
+
+/* en haut de page le mot « echo » est déjà là, en grand : le logo attend qu'on ait défilé */
+.en-haut:not(.ouvert, .sans-3d) .logo {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s 0.4s;
 }
 
 /* Bouton pilule : noir au repos ; au survol il se remplit de blanc et son bord se met à briller */
@@ -453,6 +549,15 @@ body {
   .contact {
     padding: 10px 16px 10px 18px;
     font-size: 14px;
+  }
+
+  /* le film est rogné sur les côtés : on garde le grand sommet dans le cadre, et le mot prend la largeur */
+  .heros__film {
+    object-position: 20% 50%;
+  }
+
+  .heros__titre {
+    font-size: 36vw;
   }
 }
 

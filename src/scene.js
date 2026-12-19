@@ -1,7 +1,8 @@
 // La rangée de cartes en lévitation (three.js), sur le deuxième écran de la page.
 //
 // La toile reste fixe et plein écran : c'est le défilement de la page (0 en haut, 1 en bas) qui fait monter
-// l'image. Au premier écran on ne voit que le nuage de points (nuage.js) ; les cartes sont un écran plus bas.
+// l'image. Le premier écran est la section d'accueil de la page (le film et le mot « echo », hors de la toile) ;
+// les cartes sont un écran plus bas.
 //
 // Les cartes sont de vrais volumes (deux faces, une tranche), toutes tournées du même angle : vues en perspective,
 // celles de gauche montrent leur face, celles de droite passent sur la tranche puis montrent leur dos. La rangée
@@ -38,7 +39,6 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { creerNuage } from './nuage.js';
 import { Ressort } from './ressort.js';
 
 const DEG = Math.PI / 180;
@@ -163,8 +163,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   scene.add(contre);
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
-  const nuage = creerNuage({ reduit });
-  scene.add(nuage.points);
   const raycaster = new Raycaster();
   const chargeur = new TextureLoader();
   const anisotropie = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -309,11 +307,10 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     camera.getWorldDirection(versAvant);
     droite.crossVectors(versAvant, camera.up).normalize();
     haut.crossVectors(droite, versAvant).normalize();
-    nuage.cadrer(W, Hh, renderer.getPixelRatio());
   }
 
   /** Le défilement de la page fait glisser toute l'image, sans changer la perspective des cartes. */
-  const defile = new Ressort(0, 260, 32.3); // 0 : haut de page (nuage), 1 : bas de page (cartes) ; adouci, sans dépassement
+  const defile = new Ressort(0, 260, 32.3); // 0 : haut de page (accueil), 1 : bas de page (cartes) ; adouci, sans dépassement
   let pose0 = -1;
   function lireDefilement() {
     const portee = document.documentElement.scrollHeight - window.innerHeight;
@@ -444,7 +441,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       if (ouverte) {
         if (c !== ouverte) fermer();
       } else if (c) ouvrir(c);
-      else nuage.onde(e.clientX - rectangle.left, e.clientY - rectangle.top); // un clic dans le vide : onde de choc
     }
     glisse.actif = false;
   };
@@ -591,14 +587,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       c.flaque.material.opacity = borner(0.36 - (hauteur - 0.85) * 0.5, 0.05, 0.5) * a * ouverture;
       c.flaque.visible = c.flaque.material.opacity > 0.004;
     }
-    // Le nuage : la souris le repousse (au doigt : seulement pendant l'appui)
-    nuage.avancer(dt, {
-      x: ((pointeur.x + 1) / 2) * W,
-      y: ((1 - pointeur.y) / 2) * Hh,
-      dedans: pointeur.dedans && (pointeur.fin || glisse.appui),
-      ouvert: !!ouverte,
-      defile: borner(defile.x, 0, 1) * Hh,
-    });
     renderer.render(scene, camera);
   }
 
@@ -634,6 +622,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     /** Pour les captures de contrôle : avance le temps à la main. */
     avancer,
     arreter: () => (enMarche = false),
-    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile: defile.x, nuage: nuage.etat() }),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile: defile.x }),
   };
 }

@@ -9,6 +9,12 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 (`src/ressort.js`). L'ancien site (couloir, vitrine mobile, formulaire Réserver) reste dans l'historique de `main`
 (dernier commit avant la v4 : `0a8d0df`).
 
+- [x] Nouvel accueil (19 décembre, demandé par Maximilien) : le tube de points est retiré (`src/nuage.js`, dans
+  l'historique : commit `3e673a2`). Le premier écran est un film en boucle plein écran, la mer de nuages au
+  lever du jour, avec « echo » en grand au milieu, en Sora. Image de départ : la photo de fond d'une template
+  (Unsplash), animée avec Kling (nuages qui roulent, fines gouttes dans l'air), puis la fin fondue dans le
+  début pour que la boucle (8 s) ne saute pas. Le petit logo de l'en-tête n'apparaît qu'après avoir défilé.
+  Contrôle : `node scripts/heros-captures.mjs <url> <dossier>`. Pas vérifié sur Safari iPhone.
 - [x] Nuage de points (17 décembre, demandé par Maximilien) : le premier écran ne montre que le logo, Contact et
   un grand tube de points blancs (`src/nuage.js`) : une grande courbe, presque à plat à gauche, qui se redresse
   vers la droite ; large à gauche, plus de deux fois plus serré à droite. Le tube reste rond (pas de torsade) :
@@ -18,7 +24,7 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   défiler la page (toile fixe, `defile` dans `src/scene.js`), et elles font leur entrée à ce moment-là.
   La molette fait donc défiler la page ; pour lancer la rangée : glisser, ou geste de côté au pavé tactile.
   Le logo en verre liquide du 13 décembre est retiré : « echo » est revenu en haut à gauche.
-  Contrôle : `node scripts/nuage-captures.mjs <url> <dossier>`. Pas vérifié sur Safari iPhone.
+  Remplacé le 19 décembre par le film (ligne au-dessus).
 - [ ] Rien n'indique au premier écran qu'il faut défiler pour voir les cartes : à décider avec Maximilien.
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.

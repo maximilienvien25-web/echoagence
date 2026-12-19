@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="en-haut">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,12 +7,21 @@
     <meta name="description" content="echo, agence de création de sites web." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
     <!-- lueurs de la couleur du site ouvert, dans le noir du fond -->
     <div class="fond-detail" aria-hidden="true"></div>
+    <!-- premier écran : le film en boucle (la mer de nuages) et le mot « echo » ; il défile avec la page -->
+    <div class="heros">
+      <video class="heros__film" autoplay muted loop playsinline preload="auto" poster="/heros/montagne.jpg" aria-hidden="true" tabindex="-1">
+        <source src="/heros/montagne-720.mp4" type="video/mp4" media="(max-width: 760px)" />
+        <source src="/heros/montagne.mp4" type="video/mp4" />
+      </video>
+      <h1 class="heros__titre">echo<span class="sr-only">, agence de création de sites web : nos réalisations</span></h1>
+    </div>
     <canvas class="scene" aria-hidden="true"></canvas>
 
     <header class="entete">
@@ -26,7 +35,6 @@
     </header>
 
     <main>
-      <h1 class="sr-only">echo, agence de création de sites web : nos réalisations</h1>
       <!-- les mêmes projets que les cartes, pour le clavier et les lecteurs d'écran (et sans WebGL) -->
       <ul class="liste sr-only"></ul>
 

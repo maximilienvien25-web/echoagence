@@ -7,11 +7,11 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 - Vite + JavaScript natif + three.js. Entrée : `index.html`. Code : `src/`.
   - `src/main.js` : démarrage, fiche projet (panneau de droite), accessibilité.
   - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer.
-  - `src/nuage.js` : le grand tube courbe de points blancs du premier écran, dont les points tournent autour de l'axe (la souris est une boule qui écarte les points, onde de choc au clic).
-  - La page fait deux écrans de haut : le nuage, puis les cartes. La toile 3D reste fixe, c'est le défilement de la page qui fait monter l'image (`defile` dans `src/scene.js`).
+  - Premier écran (`.heros` dans `index.html` et `src/style.css`) : un film en boucle plein écran, la mer de nuages au lever du jour (`public/heros/montagne.mp4`, `montagne-720.mp4` pour les écrans étroits, `montagne.jpg` en image fixe), et le mot « echo » en grand, en Sora (`public/fonts/Sora-latin.woff2`). Le film vient d'une photo Unsplash (`photo-1506905925346-21bda4d32df4`) animée avec Kling, fin fondue dans le début pour boucler sans saut. Il se met en pause hors de l'écran ; avec « animations réduites », seule l'image fixe reste.
+  - La page fait deux écrans de haut : l'accueil, puis les cartes. La toile 3D reste fixe et transparente, c'est le défilement de la page qui fait monter l'image (`defile` dans `src/scene.js`). Le petit logo de l'en-tête n'apparaît qu'après avoir défilé.
   - `src/ressort.js` : les ressorts amortis qui pilotent tous les mouvements.
   - `src/projets.js` : la liste des cartes (réalisations + cartes d'exemple).
-  - `src/style.css` : en-tête, bouton Contact, fiche projet.
+  - `src/style.css` : accueil, en-tête, bouton Contact, fiche projet.
 - Images des réalisations : `public/sites/realisations/`.
 - `TODO.md` : ce qui reste à compléter, à confirmer ou à valider.
 
@@ -24,7 +24,7 @@ npm run build    # doit passer avant tout envoi
 ```
 
 Contrôle visuel sans interface : `node scripts/v4-captures.mjs <url> <dossier>` (cartes) et
-`node scripts/nuage-captures.mjs <url> <dossier>` (nuage de points).
+`node scripts/heros-captures.mjs <url> <dossier>` (accueil).
 
 ## Mise en ligne
 

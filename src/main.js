@@ -94,6 +94,22 @@ projets.forEach((p, i) => {
   liste.append(li);
 });
 
+// --- Accueil : le film en boucle ---------------------------------------------------------------------------
+// Le film ne tourne que quand on le voit ; avec « animations réduites », on garde son image fixe.
+const film = document.querySelector('.heros__film');
+if (reduit) {
+  film.removeAttribute('autoplay');
+  film.pause();
+} else {
+  // marge de 2 px : sans elle, un film qui touche juste le bord de l'écran compte encore comme visible
+  new IntersectionObserver(([e]) => (e.isIntersecting ? film.play().catch(() => {}) : film.pause()), { rootMargin: '-2px 0px' }).observe(film);
+}
+// Le logo de l'en-tête n'apparaît qu'une fois le grand « echo » parti vers le haut
+const situer = () => racine.classList.toggle('en-haut', window.scrollY < window.innerHeight * 0.45);
+window.addEventListener('scroll', situer, { passive: true });
+window.addEventListener('resize', situer);
+situer();
+
 // --- Scène 3D ------------------------------------------------------------------------------------------------
 function webgl() {
   try {
