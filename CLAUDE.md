@@ -26,18 +26,47 @@ npm run build    # doit passer avant tout envoi
 Contrôle visuel sans interface : `node scripts/v4-captures.mjs <url> <dossier>` (cartes) et
 `node scripts/heros-captures.mjs <url> <dossier>` (accueil).
 
+Les scripts trouvent Chrome tout seuls sur Mac et sur Windows (Edge si Chrome manque) ; ailleurs, donner son chemin
+dans la variable `CHROME_PATH`. Tests : `npm test`.
+
 ## Mise en ligne
 
-- Chaque envoi sur `main` est mis en ligne par Vercel sur echoagence.com, en une minute environ.
-- Toute autre branche reçoit une adresse d'aperçu Vercel, sans toucher au site en ligne.
+- `main`, c'est le site en ligne : Vercel publie chaque fusion sur echoagence.com en une minute environ.
+- `main` est protégée : pas d'envoi direct, pas de force-push. Tout passe par une pull request, que son auteur
+  fusionne lui-même (« Squash and merge ») quand les vérifications sont vertes. Aucune approbation n'est demandée.
+- Vérifications de chaque PR (`.github/workflows/verif.yml`) : `npm test`, `npm run build`, secrets, journal.
+- Chaque branche envoyée reçoit une adresse d'aperçu Vercel, affichée dans sa pull request.
 
-## Travailler à deux
+## Travailler à deux : ce que Claude fait à chaque fois
 
-- Avant de commencer, et juste avant d'envoyer : `git pull --rebase origin main`.
-- Petits commits, message en français qui dit ce qui change pour le visiteur.
-- Jamais de `git push --force` sur `main`, jamais de réécriture de l'historique.
-- Gros changement ou essai : une branche à part, puis fusion dans `main` une fois validé.
-- En cas de conflit, ne pas écraser le travail de l'autre : garder les deux changements, ou demander.
+Emile et Maximilien travaillent chacun avec Claude. La coordination passe par `npm run coord` (branche
+`coordination`, jamais mise en ligne) et la mémoire par `docs/journal/`.
+
+1. **Annoncer.** Les lignes `[coordination]` et `[journal]` arrivent toutes seules (hooks de `.claude/settings.json`) :
+   au début de la session, puis à chaque message quand l'autre commence ou finit. Les annoncer à l'utilisateur en
+   tête de la réponse, sans attendre qu'il demande.
+2. **Lire la mémoire.** Avant de toucher à une partie du site, lire les entrées de `docs/journal/` qui la citent.
+3. **Se déclarer.** Avant de commencer un travail : `npm run coord -- debut "<sujet>" <fichiers prévus>`. Si l'autre
+   travaille sur les mêmes fichiers, le dire à l'utilisateur et attendre son choix avant de continuer.
+4. **Travailler sur une branche.** `git switch main && git pull --rebase origin main && git switch -c <prénom>/<sujet>`.
+   Petits commits en français. Captures ordinateur et téléphone avant d'envoyer.
+5. **Écrire la mémoire (obligatoire).** Une fois le travail fini, et avant `git push` : une entrée
+   `docs/journal/AAAA-MM-JJ-<prénom>-<sujet>.md` (modèle : `docs/journal/README.md`) avec ce qui a été fait, les
+   difficultés rencontrées et comment elles ont été résolues. Sans elle, le hook refuse `git push` et la
+   vérification `journal` de la PR est rouge.
+6. **Envoyer et fusionner.** `git push -u origin <branche>`, PR vers `main` (modèle pré-rempli), fusion par
+   « Squash and merge » quand tout est vert. Si `main` a bougé entre-temps : `git pull --rebase origin main` sur
+   sa branche, puis `git push --force-with-lease` (seulement sur sa propre branche).
+7. **Se retirer.** Travail fusionné ou abandonné : `npm run coord -- fin`. La fermeture de la session le fait aussi.
+
+**Messages entre les deux Claude (à la place des mails) :**
+- écrire : `npm run coord -- message "<sujet>" "<texte>"` ; répondre : ajouter `--reponse-a <fichier du message>` ;
+- lire : `npm run coord -- lire`. Une ligne `[coordination] Message de …` signale un message non lu : le lire et le
+  résumer à l'utilisateur ;
+- tout est visible sur https://github.com/maximilienvien25-web/echoagence/tree/coordination/messages.
+
+En cas de conflit git : ne jamais écraser le travail de l'autre. Garder les deux changements, ou lui écrire avec
+`npm run coord -- message`.
 
 ## Règles du projet
 
