@@ -51,9 +51,19 @@ const RAYON = 0.075;
 const EPAISSEUR = 0.026;
 
 const ANGLE = 72 * DEG; // lacet des cartes dans la rangée
-const ANGLE_SURVOL = 50 * DEG; // survolée : elle se tourne vers le visiteur
 const PAS = 0.44; // écart entre deux cartes
-const VITESSE = 0.14; // glissement de la rangée, unités par seconde (vers la droite)
+// Glissement de la rangée, unités par seconde. Négatif : vers la gauche ; une dérive calme (la moitié de l'ancienne
+// vitesse, qui allait vers la droite).
+const VITESSE = -0.07;
+// Carte survolée : la rangée s'arrête, la carte vient au centre et se tourne face à la caméra
+const SURVOL_DELAI = 0.12; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
+const SURVOL_TOLERANCE = 70; // la carte s'écarte de la souris en venant au centre : elle reste choisie tant que la souris bouge moins que ça (px)
+const REPRISE_DELAI = 0.4; // la souris est partie : la rangée attend avant de repartir (s)
+const CENTRAGE = 3; // vivacité avec laquelle la carte survolée rejoint le centre (1/s)
+const SURVOL_ECHELLE = 1.18; // taille de la carte survolée
+const SURVOL_AVANCE = 0.9; // elle avance vers la caméra
+const SURVOL_VOISINES = 0.8; // et écarte ses voisines
+const SURVOL_ATTENUEE = 0.62; // opacité des autres cartes pendant ce temps (reste au-dessus de 0,5 : elles se visent encore)
 const SOL = -0.88; // hauteur des flaques de lumière sous les cartes
 const FOV = 30;
 const SEUIL_ARRIVEE = 0.3; // part du défilement à partir de laquelle les cartes font leur entrée
@@ -345,6 +355,11 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let vitesse = reduit ? 0 : VITESSE;
   const penche = new Ressort(0, 40, 7); // les cartes s'inclinent quand on lance la rangée
   let survol = null;
+  let candidat = null; // carte sous la souris, en attendant SURVOL_DELAI
+  let depuis = 0;
+  let reprise = 0; // instant où la rangée peut repartir
+  let attire = 0; // vitesse ajoutée pour amener la carte survolée au centre
+  const ancre = { x: 0, y: 0 }; // où était la souris sur la carte survolée
   let ouverte = null;
   let temps = 0;
   const pointeur = { x: 0, y: 0, dedans: false, fin: window.matchMedia('(hover: hover)').matches };
@@ -467,25 +482,53 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     if (reduit || temps < 0.1) defile.poser(defile.cible);
     if (!arrivees && defile.cible > SEUIL_ARRIVEE) lancerArrivee();
 
-    // La rangée : elle revient doucement à sa vitesse de croisière ; arrêtée quand une carte est ouverte
-    const croisiere = ouverte || reduit ? 0 : VITESSE;
-    if (!glisse.actif) {
-      vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : 1.5)));
-      decalage += vitesse * dt;
-    }
-    penche.cible = borner((vitesse - croisiere) * 0.11, -0.5, 0.5);
-
-    // Carte survolée (souris seulement)
+    // Carte survolée (souris seulement). Elle vient au centre : elle s'écarte donc de la souris, et reste la carte
+    // choisie tant que la souris ne s'en éloigne pas franchement (sinon la voisine qui passe dessous la remplacerait).
+    const quitter = () => {
+      survol = null;
+      reprise = temps + REPRISE_DELAI;
+    };
     if (pointeur.fin && pointeur.dedans && !ouverte && !glisse.actif) {
       const c = viser();
-      if (c !== survol) {
-        survol = c;
-        canvas.style.cursor = c ? 'pointer' : '';
+      canvas.style.cursor = c ? 'pointer' : '';
+      if (survol && c === survol) {
+        ancre.x = pointeur.x;
+        ancre.y = pointeur.y;
+        candidat = null;
+      } else if (!survol || Math.hypot(((pointeur.x - ancre.x) * W) / 2, ((pointeur.y - ancre.y) * Hh) / 2) > SURVOL_TOLERANCE) {
+        if (c !== candidat) {
+          candidat = c;
+          depuis = temps;
+        }
+        if (!c) {
+          if (survol) quitter();
+        } else if (temps - depuis >= SURVOL_DELAI) {
+          survol = c;
+          candidat = null;
+          ancre.x = pointeur.x;
+          ancre.y = pointeur.y;
+        }
       }
-    } else if (survol && (ouverte || !pointeur.dedans || glisse.actif)) {
-      survol = null;
-      canvas.style.cursor = '';
+    } else {
+      candidat = null;
+      if (survol) {
+        quitter();
+        canvas.style.cursor = '';
+      }
     }
+
+    // La rangée : elle revient doucement à sa vitesse de croisière ; arrêtée quand une carte est ouverte ou survolée
+    // (et un instant après le survol). La carte survolée est amenée au centre par une vitesse qui monte en douceur.
+    const croisiere = ouverte || reduit || survol || temps < reprise ? 0 : VITESSE;
+    if (!glisse.actif) {
+      vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : survol ? 5 : 1.5)));
+      const voulue = survol ? borner(-placeDe(survol.i) * CENTRAGE, -6, 6) : 0;
+      attire += (voulue - attire) * (1 - Math.exp(-dt * 7));
+      decalage += (vitesse + attire) * dt;
+    } else {
+      attire = 0;
+    }
+    penche.cible = borner((vitesse - croisiere) * 0.11, -0.5, 0.5);
 
     const cible = ouverte ? poseDetail() : null;
     const xPointeur = pointeur.x * demiL;
@@ -524,15 +567,16 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         let pousse = 0;
         if (survol && !survolee) {
           const ecart = place - survol.fente;
-          pousse = Math.sign(ecart) * 0.56 * Math.exp(-((ecart / 0.95) ** 2));
+          pousse = Math.sign(ecart) * SURVOL_VOISINES * Math.exp(-((ecart / 0.95) ** 2));
         }
         c.x.cible = place + pousse;
         c.y.cible = survolee ? 0.07 : 0.03 * vague;
-        c.z.cible = survolee ? 0.5 : 0.16 * vague;
-        c.lacet.cible = survolee ? ANGLE_SURVOL : ANGLE - 15 * DEG * vague + penche.x;
-        c.tangage.cible = survolee ? -pointeur.y * 0.07 : 0;
-        c.echelle.cible = survolee ? 1.06 : 1;
-        c.alpha.cible = 1;
+        c.z.cible = survolee ? SURVOL_AVANCE : 0.16 * vague;
+        // survolée : face à la caméra, où qu'elle soit en chemin vers le centre
+        c.lacet.cible = survolee ? Math.atan2(camera.position.x - c.x.x, camera.position.z - c.z.x) : ANGLE - 15 * DEG * vague + penche.x;
+        c.tangage.cible = survolee ? camera.rotation.x - pointeur.y * 0.05 : 0;
+        c.echelle.cible = survolee ? SURVOL_ECHELLE : 1;
+        c.alpha.cible = survol && !survolee ? SURVOL_ATTENUEE : 1;
       }
     }
 
@@ -579,7 +623,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       // halo et flaque : plus la carte est basse, plus la lumière au sol est nette
       const ouverture = c === ouverte ? 0 : 1;
       c.halo.position.set(c.x.x, y, c.z.x - 0.4);
-      c.halo.material.opacity = 0.09 * a * ouverture;
+      const mise = borner((c.echelle.x - 1) / (SURVOL_ECHELLE - 1), 0, 1); // 1 : carte mise en valeur
+      c.halo.material.opacity = (0.09 + 0.1 * mise) * a * ouverture;
       c.halo.visible = c.halo.material.opacity > 0.004;
       const hauteur = y - SOL;
       const etale = 0.9 + hauteur * 0.55;
