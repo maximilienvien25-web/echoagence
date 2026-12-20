@@ -71,3 +71,15 @@ export function nonLus(messages, moi, depuis) {
     .filter((m) => m.de && m.date && slug(m.de) !== slug(moi) && (!depuis || m.date > depuis))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
+
+// Un message de coordination est public : refuse ce qui ressemble à une clé, un jeton ou un mot de passe.
+const MOTIFS_SECRETS = [
+  /\bsk-[A-Za-z0-9_-]{8,}/,
+  /\bghp_[A-Za-z0-9]{8,}/,
+  /\bgithub_pat_[A-Za-z0-9_]{8,}/,
+  /\bAKIA[0-9A-Z]{8,}/,
+  /-----BEGIN/,
+  /password\s*=/i,
+  /mot de passe\s*:/i,
+];
+export const contientSecret = (texte) => MOTIFS_SECRETS.some((motif) => motif.test(texte));

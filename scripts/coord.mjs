@@ -6,22 +6,35 @@
 //   npm run coord -- message "<sujet>" "<texte>" [--reponse-a <fichier>]
 //   npm run coord -- lire
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  changements, chevauchements, lignePresence, lireEntete, nomMessage, nonLus, slug, texteMessage,
+  changements, chevauchements, contientSecret, lignePresence, lireEntete, nomMessage, nonLus, slug, texteMessage,
 } from './coord-lib.mjs';
 
 const RACINE = fileURLToPath(new URL('..', import.meta.url));
 const COORD = join(RACINE, '.coord');
 const VU = join(RACINE, '.coord-vu.json');
-const git = (args, cwd = COORD) =>
-  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000 }).trim();
 
 const [commande, ...args] = process.argv.slice(2);
 const hook = args.includes('--hook');
 const silencieux = args.includes('--silencieux');
+
+// En mode hook ou silencieux, git ne doit jamais attendre quelqu'un : pas d'invite d'identifiants, délai court.
+const discret = hook || silencieux;
+const ENV = discret
+  ? {
+      ...process.env,
+      GIT_TERMINAL_PROMPT: '0',
+      GCM_INTERACTIVE: 'never',
+      ...(process.env.GIT_SSH_COMMAND ? {} : { GIT_SSH_COMMAND: 'ssh -o BatchMode=yes' }),
+    }
+  : process.env;
+const DELAI_GIT = discret ? 8000 : 15000;
+const git = (args, cwd = COORD) =>
+  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: DELAI_GIT, env: ENV }).trim();
+
 const maintenant = new Date().toISOString();
 let moi;
 
@@ -29,13 +42,16 @@ function preparer() {
   if (!existsSync(COORD)) {
     git(['worktree', 'prune'], RACINE);
     git(['fetch', '-q', 'origin', 'coordination'], RACINE);
-    git(['worktree', 'add', '-q', COORD, 'coordination'], RACINE);
+    // en HEAD détaché : la branche locale `coordination` peut déjà être utilisée par un autre worktree
+    git(['worktree', 'add', '-q', '--detach', COORD, 'origin/coordination'], RACINE);
   }
   else {
     if (!existsSync(join(COORD, '.git'))) throw new Error('le dossier .coord est abîmé (pas de .git) : supprimez-le, il sera recréé');
     if (git(['status', '--porcelain'])) nettoyer();
   }
   git(['pull', '-q', '--rebase', 'origin', 'coordination']);
+  // un commit resté local (envoi raté la fois d'avant) part maintenant
+  if (Number(git(['rev-list', '--count', 'origin/coordination..HEAD'])) > 0) git(['push', '-q', 'origin', 'HEAD:coordination']);
 }
 
 function nettoyer() {
@@ -72,7 +88,14 @@ function presences() {
   if (!existsSync(dossier)) return [];
   return readdirSync(dossier)
     .filter((f) => f.endsWith('.json'))
-    .map((f) => JSON.parse(readFileSync(join(dossier, f), 'utf8')));
+    .flatMap((f) => {
+      try {
+        const p = JSON.parse(readFileSync(join(dossier, f), 'utf8'));
+        return p && typeof p.qui === 'string' ? [p] : [];
+      } catch {
+        return []; // fichier de présence illisible : ignoré
+      }
+    });
 }
 const autres = () => presences().filter((p) => slug(p.qui) !== slug(moi));
 
@@ -84,9 +107,41 @@ function messages() {
     .map((f) => ({ fichier: f, ...lireEntete(readFileSync(join(dossier, f), 'utf8')) }));
 }
 
-const lireVu = () =>
-  existsSync(VU) ? JSON.parse(readFileSync(VU, 'utf8')) : { presences: [], annonceJusqua: '', luJusqua: '' };
-const ecrireVu = (vu) => writeFileSync(VU, JSON.stringify(vu, null, 2));
+const VU_PAR_DEFAUT = { presences: [], annonceJusqua: '', luJusqua: '' };
+function lireVu() {
+  try {
+    return { ...VU_PAR_DEFAUT, ...JSON.parse(readFileSync(VU, 'utf8')) };
+  } catch {
+    return { ...VU_PAR_DEFAUT }; // absent ou abîmé : valeurs par défaut
+  }
+}
+function ecrireVu(vu) {
+  const temporaire = `${VU}.tmp`;
+  writeFileSync(temporaire, JSON.stringify(vu, null, 2));
+  renameSync(temporaire, VU);
+}
+
+// Lit le JSON que Claude Code envoie au hook, sans jamais attendre plus de `delai` ms.
+function lireEntreeHook(delai = 500) {
+  if (process.stdin.isTTY) return Promise.resolve({});
+  return new Promise((fini) => {
+    let texte = '';
+    const terminer = () => {
+      clearTimeout(minuteur);
+      process.stdin.destroy();
+      try {
+        fini(JSON.parse(texte) ?? {});
+      } catch {
+        fini({});
+      }
+    };
+    const minuteur = setTimeout(terminer, delai);
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', (morceau) => (texte += morceau));
+    process.stdin.on('end', terminer);
+    process.stdin.on('error', terminer);
+  });
+}
 const afficher = (lignes) => lignes.length && console.log(lignes.map((l) => `[coordination] ${l}`).join('\n'));
 
 function debut() {
@@ -105,7 +160,9 @@ function debut() {
   afficher([`Noté : ${moi} travaille sur « ${sujet} ».`]);
 }
 
-function fin() {
+async function fin() {
+  // /clear ferme la session sans que le travail soit fini : la présence reste.
+  if (silencieux && (await lireEntreeHook()).reason === 'clear') return;
   preparer();
   const fichier = join(COORD, 'presence', `${slug(moi)}.json`);
   if (existsSync(fichier)) {
@@ -148,6 +205,9 @@ function message() {
   const reponseA = i >= 0 ? args[i + 1] : undefined;
   const [sujet, texte] = i >= 0 ? args.filter((_, k) => k !== i && k !== i + 1) : args;
   if (!sujet || !texte) throw new Error('usage : npm run coord -- message "<sujet>" "<texte>" [--reponse-a <fichier>]');
+  if (contientSecret(`${sujet}\n${texte}`)) {
+    throw new Error('message refusé : il ressemble à une clé, un mot de passe ou un secret. La branche coordination est publique : ne rien y mettre de secret.');
+  }
   preparer();
   mkdirSync(join(COORD, 'messages'), { recursive: true });
   const nom = nomMessage(maintenant, moi);
@@ -176,7 +236,7 @@ const commandes = { debut, fin, etat, message, lire };
 try {
   moi = process.env.COORD_NOM || git(['config', 'user.name'], RACINE);
   if (!commandes[commande]) throw new Error('commandes : debut, fin, etat, message, lire (voir CLAUDE.md).');
-  commandes[commande]();
+  await commandes[commande]();
 } catch (e) {
   if (hook || silencieux) {
     if (hook) console.log(`[coordination] Coordination injoignable (${e.message.split('\n')[0]}) : présence de l'autre inconnue.`);

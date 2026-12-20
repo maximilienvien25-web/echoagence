@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  changements, chevauchements, lignePresence, lireEntete, nomMessage, nonLus, slug, texteMessage,
+  changements, chevauchements, contientSecret, lignePresence, lireEntete, nomMessage, nonLus, slug, texteMessage,
 } from './coord-lib.mjs';
 
 const max = { qui: 'Maximilien', sujet: 'bouton Contact', fichiers: ['src/style.css'], depuis: '2026-12-19T14:00:00.000Z' };
@@ -66,4 +66,16 @@ test("nonLus : seulement ceux de l'autre, plus récents, du plus ancien au plus 
   const lus = nonLus(m, 'Emile', '2026-12-19T10:00:00.000Z');
   assert.deepEqual(lus.map((x) => x.date), ['2026-12-19T11:00:00.000Z', '2026-12-19T12:00:00.000Z']);
   assert.equal(nonLus(m, 'Emile', '').length, 3);
+});
+
+test('contientSecret repère clés, jetons et mots de passe, pas le texte ordinaire', () => {
+  assert.equal(contientSecret('la clé sk-abcdef123456 est ici'), true);
+  assert.equal(contientSecret('ghp_abcdefghij1234'), true);
+  assert.equal(contientSecret('github_pat_abcdefghij1234'), true);
+  assert.equal(contientSecret('AKIAABCDEFGHIJKLMNOP'), true);
+  assert.equal(contientSecret('-----BEGIN PRIVATE KEY-----'), true);
+  assert.equal(contientSecret('PASSWORD=abc'), true);
+  assert.equal(contientSecret('mot de passe : abc'), true);
+  assert.equal(contientSecret('Je reprends la task-force du hero, voir src/scene.js'), false);
+  assert.equal(contientSecret("Le bouton contact est prêt, j'ai fini la page"), false);
 });
