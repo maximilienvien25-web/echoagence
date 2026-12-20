@@ -34,7 +34,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { borner, hasard, lisse, melange, plage, sortieDouce, suivre } from '../outils.js';
-import { LUMIERE, modele } from '../outils3d.js';
+import { lumiere, modele } from '../outils3d.js';
 
 const PARFUMS = [
   { id: 'fraise', mot: 'FRAISE', nom: 'Fraise', fond: '#ff6f9c', ton: '#f24a80', liquide: '#e2376a', texte: 'Fraises gariguettes, lait d’avoine, une pointe de vanille.', prix: '5,20 €' },
@@ -248,7 +248,7 @@ export function smoothies(ctx) {
   const liquide = new MeshPhysicalMaterial({ color: PARFUMS[0].liquide, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4, vertexColors: true });
   const blanc = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.28, clearcoat: 0.6 });
   // le plastique transparent : on n'ajoute que ses reflets par-dessus ce qu'il y a derrière
-  const verre = new MeshPhysicalMaterial({ color: 0x000000, roughness: 0.05, envMapIntensity: 1.15, clearcoat: 1, clearcoatRoughness: 0.03, side: DoubleSide, ...LUMIERE });
+  const verre = lumiere(new MeshPhysicalMaterial({ color: 0x000000, roughness: 0.05, envMapIntensity: 1.15, clearcoat: 1, clearcoatRoughness: 0.03, side: DoubleSide }));
   const voile = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false });
   let marque = null;
   let gouttes = null;
