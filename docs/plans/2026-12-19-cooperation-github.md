@@ -1262,8 +1262,8 @@ git commit --allow-empty -m "Essai de protection (ne doit pas partir)"
 git push origin main
 ```
 
-Attendu : refus `GH013: Repository rule violations found`. Annuler ensuite le commit local :
-`git reset --hard origin/main`.
+Attendu : refus `GH013: Repository rule violations found`. Annuler ensuite uniquement ce commit d'essai :
+`git reset --keep HEAD~1` (contrairement à `git reset --hard origin/main`, cela ne jette pas d'autres commits locaux).
 
 ---
 

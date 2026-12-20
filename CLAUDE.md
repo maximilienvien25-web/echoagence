@@ -32,7 +32,8 @@ dans la variable `CHROME_PATH`. Tests : `npm test`.
 ## Mise en ligne
 
 - `main`, c'est le site en ligne : Vercel publie chaque fusion sur echoagence.com en une minute environ.
-- `main` est protégée : pas d'envoi direct, pas de force-push. Tout passe par une pull request, que son auteur
+- `main` doit être protégée par une règle GitHub (à mettre en place, tâche 8 du plan) ; tant que ce n'est pas fait, la
+  règle s'applique quand même : jamais d'envoi direct sur `main`, jamais de force-push. Tout passe par une pull request, que son auteur
   fusionne lui-même (« Squash and merge ») quand les vérifications sont vertes. Aucune approbation n'est demandée.
 - Vérifications de chaque PR (`.github/workflows/verif.yml`) : `npm test`, `npm run build`, secrets, journal.
 - Chaque branche envoyée reçoit une adresse d'aperçu Vercel, affichée dans sa pull request.
@@ -63,7 +64,9 @@ Emile et Maximilien travaillent chacun avec Claude. La coordination passe par `n
 - écrire : `npm run coord -- message "<sujet>" "<texte>"` ; répondre : ajouter `--reponse-a <fichier du message>` ;
 - lire : `npm run coord -- lire`. Une ligne `[coordination] Message de …` signale un message non lu : le lire et le
   résumer à l'utilisateur ;
-- tout est visible sur https://github.com/maximilienvien25-web/echoagence/tree/coordination/messages.
+- tout est visible sur https://github.com/maximilienvien25-web/echoagence/tree/coordination/messages ; la branche
+  `coordination` est publique : jamais de clé, de mot de passe ni de donnée de client dans un message (`coord` refuse
+  ceux qui y ressemblent).
 
 En cas de conflit git : ne jamais écraser le travail de l'autre. Garder les deux changements, ou lui écrire avec
 `npm run coord -- message`.
@@ -72,6 +75,7 @@ En cas de conflit git : ne jamais écraser le travail de l'autre. Garder les deu
 
 - Rien d'inventé dans les textes visibles : une information manquante s'écrit `[À COMPLÉTER : …]` et se note
   dans `TODO.md`. Les cartes d'exemple sont marquées comme telles (`exemple: true`).
-- Le dépôt est public : aucune clé, aucun mot de passe, aucune donnée de client dans le code ni dans les
-  messages de commit. Les secrets vont dans les variables d'environnement de Vercel (`.env` est ignoré par git).
+- Le dépôt est public : aucune clé, aucun mot de passe, aucune donnée de client dans le code, dans les
+  messages de commit, dans le journal (`docs/journal/`) ni dans les messages de coordination (la branche
+  `coordination` et `docs/journal/` sont publics). Les secrets vont dans les variables d'environnement de Vercel (`.env` est ignoré par git).
 - Vérifier chaque changement visuel par des captures fixes (ordinateur et téléphone) avant d'envoyer.

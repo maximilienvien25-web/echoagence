@@ -12,6 +12,7 @@ branche: emile/cooperation
 - Les hooks Claude Code partagés (`.claude/settings.json`) : annonces automatiques, refus de `git push` sans entrée de journal.
 - Les vérifications GitHub de chaque PR (`.github/workflows/verif.yml`) : tests, build, secrets, journal.
 - Le mode d'emploi dans `CLAUDE.md` et le modèle de pull request.
+- Corrections de robustesse après relecture : le refus de `git push` couvre aussi `git -C … push`, `git -c … push` et la branche `coordination` ; le journal accepte les noms accentués et exige une entrée ajoutée avec ses trois titres ; la coordination ne demande plus d'identifiants en hook, ne retire pas la présence sur `/clear`, tolère les fichiers JSON abîmés, renvoie un commit resté local et refuse les messages qui ressemblent à un secret.
 
 ## Difficultés rencontrées
 - Les 15 scripts de captures avaient le chemin de Chrome sur Mac écrit en dur : captures impossibles sous Windows.
