@@ -24,14 +24,19 @@
     </div>
     <canvas class="scene" aria-hidden="true"></canvas>
 
+    <!-- menu : 3 traits fixes en haut à gauche (comme sur le site Kleos), il ouvre un menu plein écran -->
+    <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="menu" class="menu" aria-label="Menu principal" hidden>
+      <ul class="menu__liste">
+        <li style="--i: 0"><a class="menu__lien" href="#realisations" data-ecran="1"><span>Nos réalisations</span></a></li>
+        <li style="--i: 1"><a class="menu__lien" href="#experience" data-ecran="2"><span>Vivez l’expérience</span></a></li>
+      </ul>
+    </nav>
+
     <header class="entete">
       <a class="logo" href="/" aria-label="echo, accueil">echo</a>
-      <!-- barre d'onglets : « Nos réalisations » mène à l'écran des cartes (même page), « Vivez l'expérience » à l'écran du bouton (la page expérience ne se lance que par ce bouton) -->
-      <nav class="onglets" aria-label="Navigation principale">
-        <span class="onglets__marque" aria-hidden="true"></span>
-        <a class="onglet onglet--realisations" href="#realisations">Nos réalisations</a>
-        <a class="onglet onglet--experience" href="#experience">Vivez l’expérience</a>
-      </nav>
       <a class="contact" href="mailto:contact@echoagence.com">
         <span>Contact</span>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">

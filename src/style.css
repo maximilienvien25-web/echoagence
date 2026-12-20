@@ -246,84 +246,197 @@ body {
     visibility 0s 0.4s;
 }
 
-/* Barre d'onglets : une pilule de verre, centrée dans l'en-tête ; la marque blanche glisse sous l'onglet de l'écran
-   où l'on est (les cartes), et reste cachée sur l'accueil */
-.onglets {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border: 1px solid var(--filet);
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.38);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  transform: translate(-50%, -50%);
+/* Menu : 3 traits blancs fixes en haut à gauche (croix quand il est ouvert) et menu plein écran, comme sur le site Kleos */
+.burger {
+  position: fixed;
+  top: clamp(18px, 2.6vw, 32px);
+  left: var(--marge);
+  z-index: 8; /* au-dessus du menu */
+  width: 44px;
+  height: 44px;
+  margin-left: -11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blanc);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: opacity 0.4s ease;
 }
 
-.onglets__marque {
+.burger span {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: var(--marque-l, 0);
-  border-radius: 999px;
-  background: var(--blanc);
-  opacity: 0;
-  transform: translateX(var(--marque-x, 0));
+  left: 11px;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: center;
   transition:
-    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.3s ease;
 }
 
-.onglets.a-marque .onglets__marque {
-  opacity: 1;
+.burger span:nth-child(1) {
+  top: 15px;
 }
 
-.onglet {
-  position: relative;
-  z-index: 1;
-  padding: 10px 20px;
-  border-radius: 999px;
-  color: var(--blanc);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-decoration: none;
-  transition:
-    color 0.3s ease,
-    background-color 0.3s ease;
+.burger span:nth-child(2) {
+  top: 21px;
 }
 
-.onglet[aria-current='page'] {
-  color: var(--noir);
+.burger span:nth-child(3) {
+  top: 27px;
 }
 
 @media (hover: hover) {
-  .onglet:not([aria-current='page']):hover {
-    background: rgb(245 245 247 / 0.16);
+  /* survol : le trait du milieu se retire à moitié */
+  .burger:not([aria-expanded='true']):hover span:nth-child(2) {
+    transform: scaleX(0.55);
+    transform-origin: left center;
   }
 }
 
-.onglet:focus-visible {
-  outline-offset: 2px;
+.burger[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
 }
 
-/* un site ouvert : la barre s'efface derrière la fiche */
-.ouvert .onglets {
+.burger[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.burger[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.burger:focus-visible {
+  outline-offset: -4px;
+}
+
+/* un site ouvert : le menu s'efface derrière la fiche */
+.ouvert .burger {
   opacity: 0;
   visibility: hidden;
 }
 
-/* l'expérience et les cartes ont besoin de la 3D : sans elle, pas d'onglets */
-.sans-3d .onglets {
+/* le menu a besoin de la 3D (cartes et bouton) : sans elle, pas de menu */
+.sans-3d .burger,
+.sans-3d .menu {
   display: none;
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  padding: 96px var(--marge);
+  overflow-y: auto;
+  background: linear-gradient(180deg, #0c1220 0%, #000 78%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu-ouvert .menu {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html.menu-ouvert {
+  overflow: hidden;
+}
+
+.menu__liste {
+  display: grid;
+  gap: clamp(2px, 1vh, 10px);
+  width: 100%;
+  margin: auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* les lignes montent l'une après l'autre */
+.menu__liste li {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.3s ease,
+    transform 0s 0.5s;
+}
+
+.menu-ouvert .menu__liste li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.14s + var(--i, 0) * 0.07s),
+    transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.14s + var(--i, 0) * 0.07s);
+}
+
+.menu__lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--doux);
+  font-family: 'Sora', var(--police);
+  font-weight: 500;
+  font-size: clamp(38px, min(7vw, 11vh), 96px);
+  letter-spacing: -0.06em;
+  line-height: 1.14;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s ease;
+}
+
+/* filet blanc : absent au repos, il se trace devant la ligne survolée ou courante */
+.menu__lien::before {
+  content: '';
+  flex: none;
+  width: clamp(28px, 3.4vw, 48px);
+  height: 1px;
+  margin-right: clamp(14px, 1.6vw, 24px);
+  margin-left: calc((clamp(28px, 3.4vw, 48px) + clamp(14px, 1.6vw, 24px)) * -1);
+  background: var(--blanc);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin-left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.menu__lien[aria-current],
+.menu__lien:focus-visible {
+  color: var(--blanc);
+}
+
+.menu__lien[aria-current]::before,
+.menu__lien:focus-visible::before {
+  margin-left: 0;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .menu__lien:hover {
+    color: var(--blanc);
+  }
+
+  .menu__lien:hover::before {
+    margin-left: 0;
+    transform: none;
+  }
+}
+
+.menu__lien:focus-visible {
+  outline-offset: 2px;
+}
+
+/* le logo se place à droite des 3 traits */
+.entete .logo {
+  margin-left: 40px;
 }
 
 /* Bouton pilule : noir au repos ; au survol il se remplit de blanc et son bord se met à briller */
@@ -706,15 +819,10 @@ body {
     font-size: 14px;
   }
 
-  /* écran étroit : la barre passe sous le logo et le bouton Contact */
-  .onglets {
-    top: calc(100% + 16px);
-    transform: translateX(-50%);
-  }
 
-  .onglet {
-    padding: 9px 15px;
-    font-size: 14px;
+  /* écran étroit : le bouton Contact est plus bas, les 3 traits suivent */
+  .burger {
+    top: calc(clamp(18px, 2.6vw, 32px) + 1px);
   }
 
   /* le film est rogné sur les côtés : on garde le grand sommet dans le cadre, et le mot prend la largeur */

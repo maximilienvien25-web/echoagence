@@ -110,41 +110,73 @@ window.addEventListener('scroll', situer, { passive: true });
 window.addEventListener('resize', situer);
 situer();
 
-// --- Barre d'onglets -----------------------------------------------------------------------------------------
-// « Nos réalisations » fait glisser la page jusqu'à l'écran des cartes ; « Vivez l'expérience » jusqu'à l'écran du grand
-// bouton, sans rien lancer : la page expérience ne s'ouvre qu'en cliquant ce bouton.
-// La marque blanche se place sous l'onglet de l'écran où l'on est ; elle reste cachée sur l'accueil.
-const onglets = document.querySelector('.onglets');
-const marque = onglets.querySelector('.onglets__marque');
-const ecrans = [
-  { lien: onglets.querySelector('.onglet--realisations'), n: 1 },
-  { lien: onglets.querySelector('.onglet--experience'), n: 2 },
-];
+// --- Menu (3 traits) -----------------------------------------------------------------------------------------
+// Comme sur le site Kleos : les 3 traits ouvrent un menu plein écran. « Nos réalisations » fait glisser la page jusqu'à
+// l'écran des cartes ; « Vivez l'expérience » jusqu'à l'écran du grand bouton, sans rien lancer : la page expérience ne
+// s'ouvre qu'en cliquant ce bouton.
+const burger = document.querySelector('.burger');
+const menu = document.querySelector('.menu');
+const liens = [...menu.querySelectorAll('.menu__lien')];
+const FERMETURE_MS = 500; // = durée du fondu de .menu dans style.css
+const autour = ['.heros', '.scene', '.entete', 'main'].map((q) => document.querySelector(q));
+let menuOuvert = false;
+let minuterie = 0;
 
-ecrans.forEach(({ lien, n }) => {
-  lien.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
-    window.scrollTo({ top: window.innerHeight * n, behavior: reduit ? 'auto' : 'smooth' });
-  });
-});
-
-function placerMarque() {
+/** Marque la ligne de l'écran où l'on est (accueil : aucune). */
+function marquerEcran() {
   const ecran = window.scrollY / window.innerHeight;
-  const actif = ecrans.find(({ n }) => Math.abs(ecran - n) < 0.5) ?? null;
-  onglets.classList.toggle('a-marque', !!actif);
-  for (const { lien } of ecrans) {
-    if (actif && lien === actif.lien) lien.setAttribute('aria-current', 'page');
-    else lien.removeAttribute('aria-current');
-  }
-  if (actif) {
-    marque.style.setProperty('--marque-x', `${actif.lien.offsetLeft - 4}px`);
-    marque.style.setProperty('--marque-l', `${actif.lien.offsetWidth}px`);
+  for (const a of liens) {
+    if (Math.abs(ecran - Number(a.dataset.ecran)) < 0.5) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
   }
 }
-window.addEventListener('scroll', placerMarque, { passive: true });
-window.addEventListener('resize', placerMarque);
-placerMarque();
+
+function basculerMenu(v) {
+  if (v === menuOuvert) return;
+  menuOuvert = v;
+  clearTimeout(minuterie);
+  burger.setAttribute('aria-expanded', String(v));
+  burger.setAttribute('aria-label', v ? 'Fermer le menu' : 'Ouvrir le menu');
+  if (!v) racine.classList.remove('menu-ouvert');
+  autour.forEach((e) => e && (e.inert = v));
+  if (v) {
+    marquerEcran();
+    menu.hidden = false;
+    void menu.offsetWidth; // l'état de départ est peint avant le fondu
+    racine.classList.add('menu-ouvert');
+    (liens.find((a) => a.hasAttribute('aria-current')) ?? liens[0]).focus({ preventScroll: true });
+  } else {
+    burger.focus({ preventScroll: true });
+    const fini = () => !menuOuvert && (menu.hidden = true);
+    if (reduit) fini();
+    else minuterie = setTimeout(fini, FERMETURE_MS);
+  }
+}
+
+burger.addEventListener('click', () => basculerMenu(!menuOuvert));
+
+for (const a of liens) {
+  a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    basculerMenu(false);
+    window.scrollTo({ top: window.innerHeight * Number(a.dataset.ecran), behavior: reduit ? 'auto' : 'smooth' });
+  });
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!menuOuvert) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    basculerMenu(false);
+  } else if (e.key === 'Tab') {
+    // le focus tourne entre les 3 traits et les lignes tant que le menu est ouvert
+    const cercle = [burger, ...liens];
+    const i = cercle.indexOf(document.activeElement);
+    e.preventDefault();
+    cercle[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + cercle.length) % cercle.length].focus({ preventScroll: true });
+  }
+});
 
 // --- Scène 3D ------------------------------------------------------------------------------------------------
 function webgl() {
