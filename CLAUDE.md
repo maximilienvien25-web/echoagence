@@ -48,11 +48,13 @@ dans la variable `CHROME_PATH`. Tests : `npm test`.
 ## Mise en ligne
 
 - `main`, c'est le site en ligne : Vercel publie chaque fusion sur echoagence.com en une minute environ.
-- `main` doit être protégée par une règle GitHub (à mettre en place, tâche 8 du plan) ; tant que ce n'est pas fait, la
-  règle s'applique quand même : jamais d'envoi direct sur `main`, jamais de force-push. Tout passe par une pull request, que son auteur
-  fusionne lui-même (« Squash and merge ») quand les vérifications sont vertes. Aucune approbation n'est demandée.
+- `main` est protégée par une règle GitHub (« main protégée ») : GitHub refuse tout envoi direct et tout force-push.
+  Tout passe par une pull request, que son auteur fusionne lui-même (« Squash and merge », seule méthode autorisée)
+  quand les vérifications sont vertes. Aucune approbation n'est demandée. La branche fusionnée est supprimée toute seule.
 - Vérifications de chaque PR (`.github/workflows/verif.yml`) : `npm test`, `npm run build`, secrets, journal.
 - Chaque branche envoyée reçoit une adresse d'aperçu Vercel, affichée dans sa pull request.
+- Hébergement Vercel sur le compte de Maximilien : domaines, variables d'environnement et retour à une version
+  précédente passent par lui. Les DNS de byecho.fr (OVH) sont gérés par Emile.
 
 ## Travailler à deux : ce que Claude fait à chaque fois
 
