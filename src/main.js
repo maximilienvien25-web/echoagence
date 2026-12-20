@@ -111,27 +111,35 @@ window.addEventListener('resize', situer);
 situer();
 
 // --- Barre d'onglets -----------------------------------------------------------------------------------------
-// « Nos réalisations » fait glisser la page jusqu'à l'écran des cartes ; « Vivez l'expérience » ouvre la page expérience.
-// La marque blanche se place sous « Nos réalisations » tant qu'on est sur l'écran des cartes.
+// « Nos réalisations » fait glisser la page jusqu'à l'écran des cartes ; « Vivez l'expérience » jusqu'à l'écran du grand
+// bouton, sans rien lancer : la page expérience ne s'ouvre qu'en cliquant ce bouton.
+// La marque blanche se place sous l'onglet de l'écran où l'on est ; elle reste cachée sur l'accueil.
 const onglets = document.querySelector('.onglets');
 const marque = onglets.querySelector('.onglets__marque');
-const ongletRealisations = onglets.querySelector('.onglet--realisations');
+const ecrans = [
+  { lien: onglets.querySelector('.onglet--realisations'), n: 1 },
+  { lien: onglets.querySelector('.onglet--experience'), n: 2 },
+];
 
-ongletRealisations.addEventListener('click', (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  window.scrollTo({ top: window.innerHeight, behavior: reduit ? 'auto' : 'smooth' });
+ecrans.forEach(({ lien, n }) => {
+  lien.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    window.scrollTo({ top: window.innerHeight * n, behavior: reduit ? 'auto' : 'smooth' });
+  });
 });
 
 function placerMarque() {
-  const sur = window.scrollY > window.innerHeight * 0.55 && window.scrollY < window.innerHeight * 1.5;
-  onglets.classList.toggle('a-marque', sur);
-  if (sur) {
-    ongletRealisations.setAttribute('aria-current', 'page');
-    marque.style.setProperty('--marque-x', `${ongletRealisations.offsetLeft - 4}px`);
-    marque.style.setProperty('--marque-l', `${ongletRealisations.offsetWidth}px`);
-  } else {
-    ongletRealisations.removeAttribute('aria-current');
+  const ecran = window.scrollY / window.innerHeight;
+  const actif = ecrans.find(({ n }) => Math.abs(ecran - n) < 0.5) ?? null;
+  onglets.classList.toggle('a-marque', !!actif);
+  for (const { lien } of ecrans) {
+    if (actif && lien === actif.lien) lien.setAttribute('aria-current', 'page');
+    else lien.removeAttribute('aria-current');
+  }
+  if (actif) {
+    marque.style.setProperty('--marque-x', `${actif.lien.offsetLeft - 4}px`);
+    marque.style.setProperty('--marque-l', `${actif.lien.offsetWidth}px`);
   }
 }
 window.addEventListener('scroll', placerMarque, { passive: true });
