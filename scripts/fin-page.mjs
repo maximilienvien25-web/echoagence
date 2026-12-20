@@ -1,6 +1,7 @@
 // node scripts/fin-page.mjs url dossier LxH t1 t2 ... : t de 0 (fin de la galerie − 1,4 écran) à 1 (bas de page)
 import puppeteer from 'puppeteer-core';
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+import { trouverChrome } from './chrome.mjs';
+const CHROME = trouverChrome();
 const [url, dossier, taille, ...positions] = process.argv.slice(2);
 const [L, H] = taille.split('x').map(Number);
 const mobile = L < 768;

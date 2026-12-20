@@ -1,10 +1,11 @@
 // Captures du site au format téléphone, du haut en bas (positions en part de la hauteur de page).
 //   node scripts/parcours-mobile.mjs <url ?capture> <dossier> <largeur>x<hauteur> f1 f2 …
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
 const [url, dossier, taille, ...positions] = process.argv.slice(2);
 const [L, H] = taille.split('x').map(Number);
-const nav = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const nav = await puppeteer.launch({ executablePath: trouverChrome(), headless: true });
 const p = await nav.newPage();
 p.on('pageerror', (e) => console.log('ERREUR', e.message));
 await p.setViewport({ width: L, height: H, deviceScaleFactor: 3, isMobile: true, hasTouch: true });

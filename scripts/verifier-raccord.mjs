@@ -1,8 +1,9 @@
 // Vérifie que le remplacement écran → carrés (début de la désagrégation) est invisible : on compare les pixels
 // juste avant (écran) et juste après (grille de carrés, rien de détaché).
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 const base = process.argv[2] ?? 'http://localhost:5180';
-const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const b = await puppeteer.launch({ executablePath: trouverChrome(), headless: true });
 for (const [nom, vue] of [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) {
   const p = await b.newPage();
   await p.setViewport(vue);

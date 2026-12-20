@@ -7,9 +7,10 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 import { PLANS, VIDEOS, PLANCHES } from './plans.mjs';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = trouverChrome();
 const FFMPEG_DIR = '/Users/maximilien/Desktop/motion-rs-montre/node_modules/@remotion/compositor-darwin-arm64';
 export const REFERENCES = '/Users/maximilien/Desktop/motion-rs-montre/prompts/echo-v3/references';
 

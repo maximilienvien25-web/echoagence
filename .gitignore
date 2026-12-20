@@ -9,3 +9,6 @@ captures/
 .vercel
 .env*
 !.env.example
+
+.coord/
+.coord-vu.json

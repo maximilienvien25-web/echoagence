@@ -2,12 +2,13 @@
 // Premier écran (le film et le mot « echo ») à l'arrivée puis posé, le défilement à mi-chemin, le second écran
 // (les cartes), un site ouvert, refermé, puis le retour en haut.
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
 const [url, dossier, l = '1440', h = '810'] = process.argv.slice(2);
 const L = +l;
 const H = +h;
 const nav = await puppeteer.launch({
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath: trouverChrome(),
   headless: true,
   args: ['--autoplay-policy=no-user-gesture-required'],
 });

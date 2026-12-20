@@ -1,8 +1,9 @@
 // Captures de contrôle de l'accueil v4 (cartes 3D) : node scripts/v4-captures.mjs <url> <dossier>
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
 const [url, dossier] = process.argv.slice(2);
-const nav = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const nav = await puppeteer.launch({ executablePath: trouverChrome(), headless: true });
 const p = await nav.newPage();
 p.on('pageerror', (e) => console.log('ERREUR', e.message));
 p.on('console', (m) => m.type() === 'error' && console.log('console', m.text()));

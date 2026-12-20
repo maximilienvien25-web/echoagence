@@ -6,8 +6,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = trouverChrome();
 const FFMPEG_DIR = '/Users/maximilien/Desktop/motion-rs-montre/node_modules/@remotion/compositor-darwin-arm64';
 const [url, sortie, taille, secondes, de = 'haut', a = 'fin'] = process.argv.slice(2);
 const [L, H] = taille.split('x').map(Number);

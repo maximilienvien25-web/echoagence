@@ -1,8 +1,9 @@
 // Images de la fin à des valeurs de F (formation du bouton et des traits, 0 → 1).
 //   node scripts/fin-formation.mjs <url ?mesure> <dossier> <largeur>x<hauteur> F1 F2 …
 import puppeteer from 'puppeteer-core';
+import { trouverChrome } from './chrome.mjs';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = trouverChrome();
 const [url, dossier, taille, ...valeurs] = process.argv.slice(2);
 const [L, H] = taille.split('x').map(Number);
 const mobile = L < 768;
