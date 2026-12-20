@@ -110,6 +110,42 @@ window.addEventListener('scroll', situer, { passive: true });
 window.addEventListener('resize', situer);
 situer();
 
+// --- Barre d'onglets -----------------------------------------------------------------------------------------
+// « Nos réalisations » fait glisser la page jusqu'à l'écran des cartes ; « Vivez l'expérience » jusqu'à l'écran du grand
+// bouton, sans rien lancer : la page expérience ne s'ouvre qu'en cliquant ce bouton.
+// La marque blanche se place sous l'onglet de l'écran où l'on est ; elle reste cachée sur l'accueil.
+const onglets = document.querySelector('.onglets');
+const marque = onglets.querySelector('.onglets__marque');
+const ecrans = [
+  { lien: onglets.querySelector('.onglet--realisations'), n: 1 },
+  { lien: onglets.querySelector('.onglet--experience'), n: 2 },
+];
+
+ecrans.forEach(({ lien, n }) => {
+  lien.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    window.scrollTo({ top: window.innerHeight * n, behavior: reduit ? 'auto' : 'smooth' });
+  });
+});
+
+function placerMarque() {
+  const ecran = window.scrollY / window.innerHeight;
+  const actif = ecrans.find(({ n }) => Math.abs(ecran - n) < 0.5) ?? null;
+  onglets.classList.toggle('a-marque', !!actif);
+  for (const { lien } of ecrans) {
+    if (actif && lien === actif.lien) lien.setAttribute('aria-current', 'page');
+    else lien.removeAttribute('aria-current');
+  }
+  if (actif) {
+    marque.style.setProperty('--marque-x', `${actif.lien.offsetLeft - 4}px`);
+    marque.style.setProperty('--marque-l', `${actif.lien.offsetWidth}px`);
+  }
+}
+window.addEventListener('scroll', placerMarque, { passive: true });
+window.addEventListener('resize', placerMarque);
+placerMarque();
+
 // --- Scène 3D ------------------------------------------------------------------------------------------------
 function webgl() {
   try {
