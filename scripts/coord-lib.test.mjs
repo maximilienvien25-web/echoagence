@@ -72,7 +72,7 @@ test('contientSecret repère clés, jetons et mots de passe, pas le texte ordina
   assert.equal(contientSecret('la clé sk-abcdef123456 est ici'), true);
   assert.equal(contientSecret('ghp_abcdefghij1234'), true);
   assert.equal(contientSecret('github_pat_abcdefghij1234'), true);
-  assert.equal(contientSecret('AKIAABCDEFGHIJKLMNOP'), true);
+  assert.equal(contientSecret('AKIA' + 'ABCDEFGHIJKLMNOP'), true);
   assert.equal(contientSecret('-----BEGIN PRIVATE KEY-----'), true);
   assert.equal(contientSecret('PASSWORD=abc'), true);
   assert.equal(contientSecret('mot de passe : abc'), true);

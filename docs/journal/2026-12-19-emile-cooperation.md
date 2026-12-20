@@ -21,6 +21,8 @@ branche: emile/cooperation
 - Sans `user.name` configuré, le hook de Claude pouvait planter à chaque message.
 - La relecture a montré que, si `.coord` était abîmé (sans `.git`), le nettoyage automatique aurait pu s'appliquer aux fichiers du site et effacer du travail non commité.
 - Les hooks Claude Code n'ont pu être vérifiés que par simulation (commandes lancées à la main, faux appels JSON).
+- Vercel construisait la branche `coordination` à chaque présence ou message, et chaque build échouait : le réglage mis dans le `vercel.json` de `main` ne s'appliquait pas, Vercel lit celui du commit construit.
+- À l'ouverture de la PR, la vérification `secrets` (gitleaks) a échoué sur la fausse clé AWS écrite dans un test du détecteur de secrets.
 
 ## Comment elles ont été résolues
 - `trouverChrome()` dans `scripts/chrome.mjs` : Chrome, sinon Edge sous Windows, ou la variable `CHROME_PATH`.
@@ -29,10 +31,11 @@ branche: emile/cooperation
 - Le nom est lu à l'intérieur de la gestion d'erreur : en mode hook, la coordination affiche « injoignable » et ne bloque jamais Claude.
 - Garde-fou : rien n'est nettoyé si `.coord` n'est pas un vrai worktree git ; message « le dossier .coord est abîmé : supprimez-le ».
 - Vérification en vraie session prévue à la tâche 10, avec Maximilien.
+- Un `vercel.json` qui coupe les builds est posé sur la branche `coordination` elle-même.
+- Le test assemble la fausse clé en deux morceaux, et `.gitleaksignore` ignore l'ancien commit qui la contenait.
 
 ## Reste à faire
 - Tâche 8 de `docs/plans/2026-12-19-cooperation-github.md` : protection de `main` (Maximilien).
 - Tâche 9 : accès à Vercel (Maximilien).
 - Tâche 10 : vérification des hooks en vraie session, à deux.
 - Les scripts vidéo (`captures.mjs`, `video-page.mjs`, `plans.mjs`) ont encore un chemin ffmpeg sur le Mac de Maximilien (`FFMPEG_DIR`).
-- La licence de gitleaks est à confirmer à la première PR.

@@ -1,0 +1,2 @@
+# Faux positif : clé AWS factice dans un test du détecteur de secrets (commit 33c09bd, corrigé depuis).
+33c09bd6b74ce07833c2528d441f15abd9f75ccc:scripts/coord-lib.test.mjs:aws-access-token:75
