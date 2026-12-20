@@ -110,6 +110,34 @@ window.addEventListener('scroll', situer, { passive: true });
 window.addEventListener('resize', situer);
 situer();
 
+// --- Barre d'onglets -----------------------------------------------------------------------------------------
+// « Nos réalisations » fait glisser la page jusqu'à l'écran des cartes ; « Vivez l'expérience » ouvre la page expérience.
+// La marque blanche se place sous « Nos réalisations » tant qu'on est sur l'écran des cartes.
+const onglets = document.querySelector('.onglets');
+const marque = onglets.querySelector('.onglets__marque');
+const ongletRealisations = onglets.querySelector('.onglet--realisations');
+
+ongletRealisations.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  window.scrollTo({ top: window.innerHeight, behavior: reduit ? 'auto' : 'smooth' });
+});
+
+function placerMarque() {
+  const sur = window.scrollY > window.innerHeight * 0.55 && window.scrollY < window.innerHeight * 1.5;
+  onglets.classList.toggle('a-marque', sur);
+  if (sur) {
+    ongletRealisations.setAttribute('aria-current', 'page');
+    marque.style.setProperty('--marque-x', `${ongletRealisations.offsetLeft - 4}px`);
+    marque.style.setProperty('--marque-l', `${ongletRealisations.offsetWidth}px`);
+  } else {
+    ongletRealisations.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll', placerMarque, { passive: true });
+window.addEventListener('resize', placerMarque);
+placerMarque();
+
 // --- Scène 3D ------------------------------------------------------------------------------------------------
 function webgl() {
   try {
