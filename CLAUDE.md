@@ -53,6 +53,8 @@ dans la variable `CHROME_PATH`. Tests : `npm test`.
   fusionne lui-même (« Squash and merge ») quand les vérifications sont vertes. Aucune approbation n'est demandée.
 - Vérifications de chaque PR (`.github/workflows/verif.yml`) : `npm test`, `npm run build`, secrets, journal.
 - Chaque branche envoyée reçoit une adresse d'aperçu Vercel, affichée dans sa pull request.
+- Hébergement Vercel sur le compte de Maximilien : domaines, variables d'environnement et retour à une version
+  précédente passent par lui. Les DNS de byecho.fr (OVH) sont gérés par Emile.
 
 ## Travailler à deux : ce que Claude fait à chaque fois
 
