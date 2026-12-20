@@ -57,10 +57,10 @@ html.ouvert {
   overflow: hidden;
 }
 
-/* deux écrans de haut : le film d'accueil, puis les cartes */
+/* trois écrans de haut : le film d'accueil, les cartes, puis le bouton vers l'expérience */
 main {
-  height: 200vh;
-  height: 200svh;
+  height: 300vh;
+  height: 300svh;
 }
 
 html,
@@ -343,6 +343,76 @@ body {
   }
 }
 
+/* --- Troisième écran : le bouton vers l'expérience ------------------------------------------------------ */
+.suite {
+  position: absolute;
+  top: 200vh;
+  top: 200svh;
+  left: 0;
+  z-index: 2; /* au-dessus des cartes, qui sortent par le haut */
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(20px, 3.4vh, 36px);
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  padding: 96px var(--marge) var(--marge);
+  box-sizing: border-box;
+  pointer-events: none; /* seul le bouton prend la souris : les cartes restent attrapables autour */
+  transition: opacity 0.4s ease;
+}
+
+.ouvert .suite {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.suite__bouton {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: min(52vh, 560px);
+  padding: 0.5em 0.4em 0.58em;
+  box-sizing: border-box;
+  border-radius: clamp(44px, 9vw, 170px);
+  background: #fff;
+  color: #000;
+  font-family: 'Sora', var(--police);
+  font-weight: 500;
+  font-size: clamp(46px, 9.8vw, 200px);
+  letter-spacing: -0.065em;
+  line-height: 0.95;
+  text-align: center;
+  text-decoration: none;
+  pointer-events: auto;
+  transition:
+    box-shadow 0.5s ease,
+    scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.suite__bouton:focus-visible {
+  outline-offset: 8px;
+}
+
+.suite__texte {
+  max-width: 46ch;
+  margin: 0;
+  color: rgb(245 245 247 / 0.62);
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .suite__bouton:hover {
+    scale: 0.985;
+    box-shadow:
+      0 0 26px 4px rgb(255 255 255 / 0.5),
+      0 0 120px 30px rgb(255 255 255 / 0.26);
+  }
+}
+
 /* --- Description d'un site ouvert --------------------------------------------------------------------- */
 .detail {
   position: fixed;
@@ -484,6 +554,11 @@ body {
 
 .sans-3d main {
   height: auto;
+}
+
+/* l'expérience a besoin de la 3D : sans elle, pas de bouton */
+.sans-3d .suite {
+  display: none;
 }
 
 .sans-3d .liste {

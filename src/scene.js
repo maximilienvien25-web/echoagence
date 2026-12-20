@@ -278,7 +278,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let Hh = 1;
   let aspect = 1;
   let demiL = 3; // demi-largeur visible au niveau des cartes
-  let baisse = 1; // de combien l'image des cartes est descendue (part de la hauteur) : 1 en haut de page, 0 en bas
+  let baisse = 1; // de combien l'image des cartes est descendue (part de la hauteur) : 1 en haut de page, 0 sur les cartes, −1 en bas
   let longueur = N * PAS; // longueur de la boucle
   let pas = PAS;
   const versAvant = new Vector3();
@@ -310,14 +310,15 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   }
 
   /** Le défilement de la page fait glisser toute l'image, sans changer la perspective des cartes. */
-  const defile = new Ressort(0, 260, 32.3); // 0 : haut de page (accueil), 1 : bas de page (cartes) ; adouci, sans dépassement
+  // 0 : haut de page (accueil), 1 : les cartes, 2 : l'écran suivant (les cartes sont sorties par le haut) ; adouci, sans dépassement
+  const defile = new Ressort(0, 260, 32.3);
   let pose0 = -1;
   function lireDefilement() {
-    const portee = document.documentElement.scrollHeight - window.innerHeight;
-    return portee > 1 ? borner(window.scrollY / portee, 0, 1) : 1;
+    const portee = document.documentElement.scrollHeight - window.innerHeight; // deux écrans à parcourir
+    return portee > 1 ? borner((2 * window.scrollY) / portee, 0, 2) : 1;
   }
   function defiler(force = false) {
-    const d = borner(defile.x, 0, 1);
+    const d = borner(defile.x, 0, 2);
     if (!force && Math.abs(d - pose0) < 1e-5) return;
     pose0 = d;
     baisse = 1 - d;

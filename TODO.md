@@ -9,6 +9,15 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 (`src/ressort.js`). L'ancien site (couloir, vitrine mobile, formulaire Réserver) reste dans l'historique de `main`
 (dernier commit avant la v4 : `0a8d0df`).
 
+- [x] Page « expérience » (20 décembre, demandée par Maximilien) : `/experience/`, onze écrans à faire défiler
+  (points → statue, smoothies en 3D, images à la souris, texte à lire, curseur liquide, bandeaux de mots, tunnel
+  d'images, page derrière un trait, carte de restaurant, bras robotisé, contact « Faites vivre votre site. »).
+  L'accueil gagne un troisième écran : un seul grand bouton « Vivre l'expérience ».
+  Contrôle : `node scripts/experience-captures.mjs`. Pas vérifié sur de vrais téléphones (Safari iPhone surtout).
+- [ ] Expérience, textes à valider par Maximilien : « Êtes-vous prêt ? », le texte à lire (« Un site, ce n'est
+  pas une affiche… »), les titres du bras, la phrase pour les restaurateurs, « Vivre l'expérience ».
+- [ ] Section « restaurants » de l'accueil (un grand bouton « Voir les restaurants » vers une page dédiée) :
+  prévue, pas encore faite.
 - [x] Nouvel accueil (19 décembre, demandé par Maximilien) : le tube de points est retiré (`src/nuage.js`, dans
   l'historique : commit `3e673a2`). Le premier écran est un film en boucle plein écran, la mer de nuages au
   lever du jour, avec « echo » en grand au milieu, en Sora. Image de départ : la photo de fond d'une template
