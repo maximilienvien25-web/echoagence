@@ -1,9 +1,10 @@
-// Page blanche : une photo apparaît chaque seconde vers le milieu, et la souris en sème d'autres sur son chemin.
-// Les photos semées restent un instant, forment une traîne, puis s'effacent à mesure qu'on en pose de nouvelles.
+// Page blanche : la souris sème des photos sur son chemin. Elles restent un instant, forment une traîne, puis
+// s'effacent à mesure qu'on en pose de nouvelles. Rien n'apparaît tout seul : sans geste, la page reste blanche
+// (sauf au doigt, où un tracé automatique montre l'effet, puisque glisser le doigt fait défiler la page).
 import { hasard, lisse } from '../outils.js';
 
 const NOMBRE = 110;
-const TRAINE = 16; // photos de la traîne à l'écran en même temps
+const TRAINE = 18; // photos de la traîne à l'écran en même temps
 const adresse = (i) => `/experience/images/${String(i).padStart(3, '0')}.webp`;
 
 export function images(ctx) {
@@ -11,7 +12,7 @@ export function images(ctx) {
   const pile = ctx.el('.images__pile');
   const titre = ctx.el('.images__titre');
   const alea = hasard(23);
-  // deux tirages mélangés : un pour le milieu, un pour la traîne
+  // les photos sortent dans un ordre mélangé
   const melanger = () => {
     const a = Array.from({ length: NOMBRE }, (_, i) => i + 1);
     for (let i = a.length - 1; i > 0; i--) {
@@ -20,18 +21,15 @@ export function images(ctx) {
     }
     return a;
   };
-  const milieu = melanger();
   const semis = melanger();
-  let iMilieu = 0;
   let iSemis = 0;
-  let prochaine = 0;
   let dernier = null; // dernière photo semée : { x, y }
   let ordre = 1;
   const traine = [];
 
   function charger() {
     // les premières tout de suite, les autres au fil de l'eau
-    const tot = [...milieu.slice(0, 8), ...semis.slice(0, 24)].map((i) => new Promise((ok) => Object.assign(new Image(), { onload: ok, onerror: ok, src: adresse(i) })));
+    const tot = semis.slice(0, 28).map((i) => new Promise((ok) => Object.assign(new Image(), { onload: ok, onerror: ok, src: adresse(i) })));
     Promise.all(tot).then(() => {
       let k = 0;
       const suite = () => {
@@ -72,14 +70,6 @@ export function images(ctx) {
     pile.style.opacity = (1 - lisse(t, 0.88, 0.97)).toFixed(3);
     if (t < 0.1 || t > 0.93) return;
 
-    // une photo par seconde, vers le milieu
-    if (ctx.temps > prochaine) {
-      prochaine = ctx.temps + 1;
-      const large = Math.min(l * (l < 760 ? 0.5 : 0.27), 400);
-      const im = poser(milieu[iMilieu++ % NOMBRE], l * (0.5 + (alea() - 0.5) * 0.42), h * (0.5 + (alea() - 0.5) * 0.4), 'images__photo--milieu', large * (0.75 + alea() * 0.4), (alea() - 0.5) * 8);
-      retirer(im, 3400);
-    }
-
     // la traîne : une photo chaque fois que la souris a fait un bout de chemin
     if (s.la || s.auto) {
       const pas = Math.max(46, l * 0.045);
@@ -102,8 +92,8 @@ export function images(ctx) {
     duree: 2.8,
     avance: 0.35,
     theme: 'clair',
-    souris: true,
-    // sans souris : un grand huit, pour voir la traîne se dessiner
+    souris: ctx.tactile, // avec une souris, seule la souris pose des photos
+    // au doigt : un grand huit, pour voir la traîne se dessiner
     fantome: (t) => [0.62 * Math.sin(t * 1.3), 0.5 * Math.sin(t * 2.6)],
     charger,
     maj,
