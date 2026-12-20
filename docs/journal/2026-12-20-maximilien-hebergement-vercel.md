@@ -13,6 +13,11 @@ branche: maximilien/hebergement-vercel
 - Tâche 10, côté Mac : les commandes des hooks lancées à la main fonctionnent (`coord.mjs etat --hook --tout`
   annonce la présence d'Emile, `journal.mjs derniers 5` liste l'entrée du 19, `garde-push.mjs` laisse passer un
   envoi sans changement). `npm test` : 37 tests passent. `npm run coord -- debut` a bien noté la présence.
+- Tâche 8 : la règle « main protégée » est active sur GitHub (pull request obligatoire, 0 approbation,
+  vérifications `verif`, `secrets` et `journal`, pas de force-push, pas de suppression, liste d'exceptions vide).
+  Dans les réglages du dépôt : seule la fusion « squash » reste autorisée, et la branche d'une PR fusionnée est
+  supprimée automatiquement. Vérifié : un envoi direct d'un commit vide sur `main` est refusé (`GH013`).
+  `CLAUDE.md` le dit maintenant au présent.
 - Premier travail fait en suivant le nouveau parcours : présence, branche, entrée de journal, pull request.
 
 ## Difficultés rencontrées
@@ -27,15 +32,12 @@ branche: maximilien/hebergement-vercel
 
 ## Comment elles ont été résolues
 - Les pull requests s'ouvrent et se fusionnent sur le site GitHub, dans le navigateur.
-- Le formulaire de la règle est rempli (PR obligatoire, 0 approbation, `verif`, `secrets`, `journal`, pas de
-  force-push, pas de suppression) ; il reste à Maximilien de confirmer par mail puis de cliquer sur « Create ».
+- Claude a rempli le formulaire de la règle, Maximilien a confirmé son identité par mail, et la règle a été créée.
 - L'essai en vraie session est lancé depuis l'application Claude, dans une session ouverte dans le dossier du projet ;
   son résultat n'est pas encore connu au moment d'écrire cette entrée.
 - Le nom est laissé tel quel : la variable `COORD_NOM` existe, mais les hooks ne la reçoivent pas, et un nom
   différent entre la commande et les hooks ferait annoncer sa propre présence.
 
 ## Reste à faire
-- Tâche 8 : confirmation par mail de Maximilien, création de la règle, puis réglage « squash seulement » et
-  suppression automatique des branches fusionnées.
 - Tâche 9 : vérifier sur le site de Vercel si l'offre gratuite convient à un site d'agence ; sinon, passer au choix A.
 - Tâche 10 : noter le résultat de l'essai en vraie session ; étapes 2 et 3 (un travail complet d'Emile, un message dans chaque sens).
