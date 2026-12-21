@@ -1,5 +1,6 @@
 import './style.css';
 import { projets } from './projets.js';
+import { Ressort } from './ressort.js';
 
 const racine = document.documentElement;
 const canvas = document.querySelector('.scene');
@@ -97,12 +98,49 @@ projets.forEach((p, i) => {
 // --- Accueil : le film en boucle ---------------------------------------------------------------------------
 // Le film ne tourne que quand on le voit ; avec « animations réduites », on garde son image fixe.
 const film = document.querySelector('.heros__film');
+let filmVu = false;
 if (reduit) {
   film.removeAttribute('autoplay');
   film.pause();
 } else {
   // marge de 2 px : sans elle, un film qui touche juste le bord de l'écran compte encore comme visible
-  new IntersectionObserver(([e]) => (e.isIntersecting ? film.play().catch(() => {}) : film.pause()), { rootMargin: '-2px 0px' }).observe(film);
+  new IntersectionObserver(
+    ([e]) => {
+      filmVu = e.isIntersecting;
+      filmVu ? film.play().catch(() => {}) : film.pause();
+    },
+    { rootMargin: '-2px 0px' },
+  ).observe(film);
+}
+
+// Le film suit un peu la souris : il glisse à l'opposé du pointeur (au plus 1,5 % de sa taille, cf. --dx/--dy dans
+// style.css), comme un fond vu de loin. Seulement avec une vraie souris, et jamais avec « animations réduites ».
+if (!reduit && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const dx = new Ressort(0, 28, 2 * Math.sqrt(28)); // amorti juste ce qu'il faut : glisse sans rebondir
+  const dy = new Ressort(0, 28, 2 * Math.sqrt(28));
+  let avant = 0;
+  let boucle = 0;
+  const pas = (t) => {
+    const dt = Math.min((t - avant) / 1000, 1 / 30);
+    avant = t;
+    film.style.setProperty('--dx', dx.pas(dt).toFixed(4));
+    film.style.setProperty('--dy', dy.pas(dt).toFixed(4));
+    const pose = [dx, dy].every((r) => Math.abs(r.x - r.cible) < 1e-4 && Math.abs(r.v) < 1e-4);
+    boucle = pose ? 0 : requestAnimationFrame(pas);
+  };
+  const viser = (x, y) => {
+    dx.cible = x;
+    dy.cible = y;
+    if (!boucle && filmVu) {
+      avant = performance.now();
+      boucle = requestAnimationFrame(pas);
+    }
+  };
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') viser(1 - (2 * e.clientX) / innerWidth, 1 - (2 * e.clientY) / innerHeight);
+  }, { passive: true });
+  // la souris quitte la fenêtre : le film revient doucement au centre
+  document.documentElement.addEventListener('mouseleave', () => viser(0, 0));
 }
 // Le logo de l'en-tête n'apparaît qu'une fois le grand « echo » parti vers le haut
 const situer = () => racine.classList.toggle('en-haut', window.scrollY < window.innerHeight * 0.45);

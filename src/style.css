@@ -159,6 +159,15 @@ body {
   animation: recul 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* avec une souris, le film suit un peu le pointeur (--dx, --dy entre -1 et 1, posés par main.js) ; il est grossi
+   juste assez pour que ses bords ne se voient jamais */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .heros__film {
+    translate: calc(var(--dx, 0) * 1.5%) calc(var(--dy, 0) * 1.5%);
+    scale: 1.035;
+  }
+}
+
 /* le bas du film se fond dans le noir de l'écran suivant */
 .heros::after {
   content: '';
