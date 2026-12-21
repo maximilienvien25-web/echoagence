@@ -55,17 +55,32 @@ const PAS = 0.44; // écart entre deux cartes
 // Glissement de la rangée, unités par seconde. Négatif : vers la gauche ; une dérive calme.
 const VITESSE = -0.0875;
 // Carte survolée : la rangée s'arrête, la carte vient au centre et se tourne face à la caméra
-const SURVOL_DELAI = 0.12; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
+const SURVOL_DELAI = 0.22; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
 const SURVOL_TOLERANCE = 70; // la carte s'écarte de la souris en venant au centre : elle reste choisie tant que la souris bouge moins que ça (px)
 const REPRISE_DELAI = 0.4; // la souris est partie : la rangée attend avant de repartir (s)
-const CENTRAGE = 3; // vivacité avec laquelle la carte survolée rejoint le centre (1/s)
-const SURVOL_ECHELLE = 1.18; // taille de la carte survolée
-const SURVOL_AVANCE = 0.9; // elle avance vers la caméra
-const SURVOL_VOISINES = 0.8; // et écarte ses voisines
-const SURVOL_ATTENUEE = 0.5; // éclat des autres cartes pendant ce temps : assombries, et non transparentes (sinon on voit à travers)
+const CENTRAGE = 1.6; // vivacité avec laquelle la carte survolée rejoint le centre (1/s)
+const SURVOL_ECHELLE = 1.12; // taille de la carte survolée
+const SURVOL_AVANCE = 0.7; // elle avance vers la caméra
+const SURVOL_VOISINES = 0.65; // et écarte ses voisines
+const SURVOL_ATTENUEE = 0.68; // éclat des autres cartes pendant ce temps : assombries, et non transparentes (sinon on voit à travers)
 const SOL = -0.88; // hauteur des flaques de lumière sous les cartes
 const FOV = 30;
 const SEUIL_ARRIVEE = 0.3; // part du défilement à partir de laquelle les cartes font leur entrée
+
+const DOUX = 26; // raideur des ressorts pendant le survol (plus bas : plus lent) ; sans rebond
+const MOUVEMENTS = ['x', 'y', 'z', 'lacet', 'tangage', 'echelle'];
+
+/** Ressorts d'une carte : souples et sans dépassement pendant un survol, leur vivacité d'origine le reste du temps. */
+function adoucir(carte, doux) {
+  if (carte.doux === doux) return;
+  carte.doux = doux;
+  for (const nom of MOUVEMENTS) {
+    const ressort = carte[nom];
+    ressort.vif ??= { k: ressort.k, c: ressort.c };
+    ressort.k = doux ? DOUX : ressort.vif.k;
+    ressort.c = doux ? 2 * Math.sqrt(DOUX) : ressort.vif.c;
+  }
+}
 
 function formeCarte() {
   const w = LARGEUR / 2;
@@ -271,7 +286,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       mats: [matFace, matDos, matCorps],
       volumes: [corps, avant, arriere],
       plan: 0, // 0 : dans la rangée ; 1 : elle y retourne ; 2 : devant tout (survolée ou ouverte)
-      clarte: new Ressort(1, 45, 13.5),
+      clarte: new Ressort(1, 20, 9), // sans dépassement
+      doux: false,
       fente: 0, // sa place dans la rangée (x), à cette image
       depart: 0,
       phase: Math.random() * 6.283,
@@ -529,9 +545,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     // (et un instant après le survol). La carte survolée est amenée au centre par une vitesse qui monte en douceur.
     const croisiere = ouverte || reduit || survol || temps < reprise ? 0 : VITESSE;
     if (!glisse.actif) {
-      vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : survol ? 5 : 1.5)));
-      const voulue = survol ? borner(-placeDe(survol.i) * CENTRAGE, -6, 6) : 0;
-      attire += (voulue - attire) * (1 - Math.exp(-dt * 7));
+      vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : survol ? 2.8 : 1.2)));
+      const voulue = survol ? borner(-placeDe(survol.i) * CENTRAGE, -3, 3) : 0;
+      attire += (voulue - attire) * (1 - Math.exp(-dt * 6.5)); // au moins 4 × CENTRAGE : pas de dépassement
       decalage += (vitesse + attire) * dt;
     } else {
       attire = 0;
@@ -542,7 +558,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const xPointeur = pointeur.x * demiL;
 
     // Cibles de chaque carte
+    const calmer = !ouverte && !glisse.actif && (survol !== null || temps < reprise + 1);
     for (const c of cartes) {
+      adoucir(c, calmer);
       const place = placeDe(c.i);
       // retour à gauche : la carte change de bout sans traverser l'écran
       if (Math.abs(place - c.fente) > longueur / 2) c.x.x += place - c.fente;

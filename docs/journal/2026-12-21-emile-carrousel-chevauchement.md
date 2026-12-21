@@ -10,6 +10,8 @@ branche: emile/carrousel-chevauchement
 - Au survol, les autres cartes sont assombries (et non plus transparentes), gardent toutes le même angle et s'écartent
   du même pas. La carte qui sort de la rangée, ou y retourne, est dessinée par-dessus les autres.
 - `src/style.css` : les trois traits du menu sont espacés de 8 px au lieu de 6.
+- Survol adouci, à la demande d'Emile (« moins agressif ») : ressorts plus lents et sans rebond (`DOUX`), centrage en
+  1,5 à 2 s, carte moins grande (×1,12), voisines moins écartées et moins assombries, 0,22 s avant de réagir.
 
 ## Difficultés rencontrées
 - Trois causes au chevauchement : les voisines, serrées par la poussée et tournées d'angles différents, se croisaient ;
