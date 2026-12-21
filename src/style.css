@@ -163,8 +163,9 @@ body {
    juste assez pour que ses bords ne se voient jamais */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .heros__film {
-    translate: calc(var(--dx, 0) * 1.5%) calc(var(--dy, 0) * 1.5%);
-    scale: 1.035;
+    translate: calc(var(--dx, 0) * 1.875%) calc(var(--dy, 0) * 1.875%);
+    scale: 1.05;
+    will-change: translate; /* le film reste sur sa propre couche : il glisse sans être redessiné */
   }
 }
 
