@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thème echo Aube</title>
+<meta name="claude:search" content="Un thème shadcn pour l'agence echo, au format des thèmes de 21st.dev : variables CSS en clair et en sombre, polices Sora et Mona Sans. La page montre la mer de nuages au lever du jour, puis les mêmes composants (boutons, carte, formulaire, onglets, graphique) rendus en Jour et en Nuit, et le CSS à copier. Palette noire, blanc cassé, bleu des nuages et pêche de l'aube.">
+<style id="theme">
+.echo-light {
+  --background: #f5f5f7;
+  --foreground: #0c1220;
+  --card: #ffffff;
+  --card-foreground: #0c1220;
+  --popover: #ffffff;
+  --popover-foreground: #0c1220;
+  --primary: #0c1220;
+  --primary-foreground: #f5f5f7;
+  --secondary: #e6e9f2;
+  --secondary-foreground: #1b2236;
+  --muted: #eceef4;
+  --muted-foreground: #5a6278;
+  --accent: #ffe1d4;
+  --accent-foreground: #6b2c16;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --border: #dde1ea;
+  --input: #d3d8e3;
+  --ring: #f39a7b;
+  --chart-1: #1b2236;
+  --chart-2: #3d4f7c;
+  --chart-3: #7f93c4;
+  --chart-4: #f39a7b;
+  --chart-5: #ffd0b8;
+  --radius: 1.25rem;
+  --sidebar: #eceef4;
+  --sidebar-foreground: #0c1220;
+  --sidebar-primary: #0c1220;
+  --sidebar-primary-foreground: #f5f5f7;
+  --sidebar-accent: #ffe1d4;
+  --sidebar-accent-foreground: #6b2c16;
+  --sidebar-border: #dde1ea;
+  --sidebar-ring: #f39a7b;
+  --font-sans: 'Mona Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Sora', 'Mona Sans', sans-serif;
+}
+.echo-dark {
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --card: #0c1220;
+  --card-foreground: #f5f5f7;
+  --popover: #0c1220;
+  --popover-foreground: #f5f5f7;
+  --primary: #f5f5f7;
+  --primary-foreground: #000000;
+  --secondary: #1b2236;
+  --secondary-foreground: #f5f5f7;
+  --muted: #111726;
+  --muted-foreground: #9ea6bc;
+  --accent: #3a2420;
+  --accent-foreground: #ffc9b3;
+  --destructive: #ff6369;
+  --destructive-foreground: #000000;
+  --border: #232b40;
+  --input: #2b3550;
+  --ring: #f39a7b;
+  --chart-1: #f5f5f7;
+  --chart-2: #b5c2e6;
+  --chart-3: #6f83b8;
+  --chart-4: #f39a7b;
+  --chart-5: #ffd0b8;
+  --radius: 1.25rem;
+  --sidebar: #0c1220;
+  --sidebar-foreground: #f5f5f7;
+  --sidebar-primary: #f5f5f7;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #3a2420;
+  --sidebar-accent-foreground: #ffc9b3;
+  --sidebar-border: #232b40;
+  --sidebar-ring: #f39a7b;
+}
+</style>
+<style>
+@font-face{font-family:'Mona Sans';font-weight:200 900;font-stretch:75% 125%;font-display:swap;src:url(../../public/fonts/MonaSans-latin.woff2) format('woff2')}
+@font-face{font-family:'Sora';font-weight:100 800;font-display:swap;src:url(../../public/fonts/Sora-latin.woff2) format('woff2')}
+:root{color-scheme:dark;--page:#000;--ink:#f5f5f7;--soft:rgb(245 245 247/.64);--line:rgb(245 245 247/.14);--aube:#f39a7b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:16px/1.55 'Mona Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-family:'Sora','Mona Sans',sans-serif;line-height:1.05;margin:0;font-weight:500;letter-spacing:-.03em}
+
+/* Accueil : la mer de nuages */
+.heros{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:#1b2236 url(../../public/heros/montagne.jpg) center 40%/cover;isolation:isolate}
+.heros::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgb(0 0 0/.12),transparent 30%,transparent 55%,#000)}
+.heros .mot{font-family:'Sora',sans-serif;font-weight:500;font-size:clamp(88px,21vw,300px);letter-spacing:-.075em;line-height:.8;margin:0 0 .06em -.05em;color:#fff;text-shadow:0 .02em .32em rgb(16 22 44/.3)}
+.heros .sous{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+.heros h1{font-size:clamp(32px,4.4vw,52px)}
+.heros p{margin:.5em 0 0;color:var(--soft);max-width:52ch}
+.nuancier{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.nuancier span{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(255 255 255/.25)}
+.pastille{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#fff;color:#000;font:500 16px 'Sora',sans-serif;cursor:pointer;text-decoration:none}
+.pastille:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--aube);outline-offset:3px}
+
+/* Les deux aperçus */
+.duo{--font-sans:'Mona Sans',system-ui,sans-serif;--font-display:'Sora','Mona Sans',sans-serif;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.titre{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.titre h2{font-size:clamp(28px,3.4vw,40px)}
+.titre p{margin:0;color:var(--soft)}
+.ex{font-size:13px;color:var(--soft);margin:14px 0 0}
+
+/* Composants : tout vient des variables du thème */
+.apercu{background:var(--background);color:var(--foreground);font-family:var(--font-sans);border-radius:calc(var(--radius) + 8px);padding:clamp(16px,2.4vw,28px);display:grid;gap:16px;box-shadow:inset 0 0 0 1px var(--border)}
+.apercu .tete{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.apercu .tete b{font:500 22px var(--font-display);letter-spacing:-.04em}
+.apercu .tete small{color:var(--muted-foreground);font-size:13px}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.carte{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:grid;gap:12px;align-content:start}
+.carte h3{font:500 19px/1.15 var(--font-display);letter-spacing:-.03em}
+.carte p{margin:0;color:var(--muted-foreground);font-size:15px}
+.ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:500 15px var(--font-sans);cursor:pointer;background:var(--primary);color:var(--primary-foreground);transition:filter .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn.s{background:var(--secondary);color:var(--secondary-foreground)}
+.btn.o{background:transparent;color:var(--foreground);border-color:var(--input)}
+.btn.g{background:transparent;color:var(--foreground)}
+.btn.g:hover{background:var(--accent);color:var(--accent-foreground);filter:none}
+.btn.d{background:var(--destructive);color:var(--destructive-foreground)}
+.apercu :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.badge{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:500;background:var(--secondary);color:var(--secondary-foreground)}
+.badge.a{background:var(--accent);color:var(--accent-foreground)}
+.badge.o{background:transparent;box-shadow:inset 0 0 0 1px var(--border)}
+.vignette{height:120px;border-radius:calc(var(--radius) - 6px);background:linear-gradient(160deg,var(--chart-5),var(--chart-4) 38%,var(--chart-3) 70%,var(--chart-1));position:relative;overflow:hidden}
+.vignette::after{content:'';position:absolute;inset:auto -10% -40% -10%;height:80%;border-radius:50%;background:var(--card);opacity:.35;filter:blur(18px)}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input[type=text],input[type=email],select,textarea{width:100%;font:16px var(--font-sans);color:var(--foreground);background:var(--background);border:1px solid var(--input);border-radius:calc(var(--radius) - 8px);padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted-foreground)}
+.inter{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.inter input{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--input);position:relative;cursor:pointer;margin:0;flex:none;transition:background .2s}
+.inter input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--background);transition:translate .2s}
+.inter input:checked{background:var(--primary)}
+.inter input:checked::after{translate:18px;background:var(--primary-foreground)}
+input[type=range]{width:100%;accent-color:var(--primary);min-height:44px}
+.onglets{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--muted);width:max-content;max-width:100%}
+.onglets button{border:0;background:none;color:var(--muted-foreground);font:500 14px var(--font-sans);min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
+.onglets button[aria-selected=true]{background:var(--background);color:var(--foreground);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.barres{display:flex;align-items:end;gap:8px;height:130px;padding-top:8px}
+.barres div{flex:1;border-radius:8px 8px 4px 4px;transition:height .4s cubic-bezier(.2,.7,.2,1)}
+.chiffre{font:500 34px/1 var(--font-display);letter-spacing:-.04em}
+.chiffre small{font:500 14px var(--font-sans);color:var(--accent-foreground);background:var(--accent);border-radius:999px;padding:3px 8px;margin-left:8px;vertical-align:middle;letter-spacing:0}
+.alerte{display:flex;gap:12px;align-items:start;background:var(--accent);color:var(--accent-foreground);border-radius:var(--radius);padding:14px 16px;font-size:15px}
+.alerte i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ring);margin-top:7px;font-style:normal}
+.jauge{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.jauge span{display:block;height:100%;width:64%;background:var(--primary);border-radius:inherit}
+.avatars{display:flex}
+.avatars span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--font-sans);margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
+.avatars span:first-child{margin-left:0}
+
+/* Le code */
+.code{position:relative;background:#0c1220;border-radius:24px;box-shadow:inset 0 0 0 1px var(--line)}
+.code pre{margin:0;padding:24px;max-height:520px;font:13.5px/1.6 ui-monospace,'Cascadia Code',Menlo,monospace;color:#d8deec}
+.code .pastille{position:absolute;top:14px;right:14px;min-height:44px;font-size:14px}
+.etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:28px;padding:0;list-style:none}
+.etapes li{border-top:1px solid var(--line);padding-top:14px;color:var(--soft)}
+.etapes b{display:block;color:var(--ink);font:500 18px 'Sora',sans-serif;margin-bottom:4px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+footer{color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="heros band">
+  <div class="wrap">
+    <p class="mot" aria-hidden="true">echo</p>
+    <div class="sous">
+      <div>
+        <h1>Thème Aube</h1>
+        <p>Le noir de la nuit, le blanc des nuages, le bleu de la mer de nuages et la pêche du lever du jour. Au format shadcn, comme les thèmes de 21st.dev, en clair et en sombre.</p>
+        <div class="nuancier" aria-label="Palette">
+          <span style="background:#000" title="#000000 fond nuit"></span>
+          <span style="background:#0c1220" title="#0c1220 nuit bleue"></span>
+          <span style="background:#1b2236" title="#1b2236 mer de nuages"></span>
+          <span style="background:#7f93c4" title="#7f93c4 nuage"></span>
+          <span style="background:#f39a7b" title="#f39a7b aube"></span>
+          <span style="background:#ffd0b8" title="#ffd0b8 lueur"></span>
+          <span style="background:#f5f5f7" title="#f5f5f7 blanc"></span>
+        </div>
+      </div>
+      <a class="pastille" href="#css">Voir le CSS</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <div class="titre">
+        <h2>Les mêmes composants, de jour et de nuit</h2>
+        <p>Titres en Sora, texte en Mona Sans, rayon 1,25 rem, boutons en pastille.</p>
+      </div>
+      <div class="duo">
+        <div class="apercu echo-light" data-nom="Jour"></div>
+        <div class="apercu echo-dark" data-nom="Nuit"></div>
+      </div>
+      <p class="ex">Textes, chiffres et graphique : contenu d'exemple pour montrer le thème. Le formulaire n'envoie rien.</p>
+    </div>
+  </section>
+
+  <section class="band" id="css">
+    <div class="wrap">
+      <div class="titre">
+        <h2>Le CSS à copier</h2>
+        <p>Tailwind 4 : à coller dans le fichier qui contient <code>@import "tailwindcss"</code>.</p>
+      </div>
+      <div class="code">
+        <button class="pastille" id="copier" type="button">Copier</button>
+        <pre id="source"></pre>
+      </div>
+      <ol class="etapes">
+        <li><b>Clair et sombre</b>Le bloc <code>:root</code> donne le jour, <code>.dark</code> la nuit : le blanc devient le bouton principal, comme sur le site.</li>
+        <li><b>Polices</b>Sora et Mona Sans sont dans <code>public/fonts/</code> du site ; Instrument Serif aussi. JetBrains Mono est à charger à part si on montre du code.</li>
+        <li><b>Accent</b>La pêche de l'aube sert à l'accent, à l'anneau de focus et aux deux dernières couleurs de graphique ; elle reste rare.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="wrap">Thème pour echo, agence web. Photo de la mer de nuages : Unsplash, comme l'accueil du site.</div></footer>
+
+<template id="modele">
+  <div class="tete"><b data-k="nom"></b><small>echo · Aube</small></div>
+  <div class="ligne">
+    <button class="btn" type="button">Démarrer un projet</button>
+    <button class="btn s" type="button">Réalisations</button>
+    <button class="btn o" type="button">Contact</button>
+    <button class="btn g" type="button">Plus tard</button>
+    <button class="btn d" type="button">Supprimer</button>
+  </div>
+  <div class="grille">
+    <article class="carte">
+      <div class="vignette"></div>
+      <div class="ligne"><span class="badge a">Nouveau</span><span class="badge">Site vitrine</span><span class="badge o">2026</span></div>
+      <h3>Une maison de thé en ligne</h3>
+      <p>Carte, réservation et galerie, pensées pour le téléphone d'abord.</p>
+      <div class="ligne" style="justify-content:space-between">
+        <div class="avatars"><span style="background:var(--chart-4);color:#1b2236">EM</span><span style="background:var(--chart-2);color:#fff">MV</span></div>
+        <button class="btn o" type="button">Ouvrir</button>
+      </div>
+    </article>
+    <form class="carte" data-k="form">
+      <h3>Parlons de votre site</h3>
+      <label>Nom<input type="text" data-id="nom" placeholder="Camille Martin" autocomplete="off"></label>
+      <label>Email<input type="email" data-id="mail" placeholder="camille@exemple.fr" autocomplete="off"></label>
+      <label>Budget<select data-id="budget"><option>Moins de 3 000 €</option><option selected>3 000 à 8 000 €</option><option>Plus de 8 000 €</option></select></label>
+      <div class="inter"><span>Être rappelé</span><input type="checkbox" role="switch" data-id="rappel" checked aria-label="Être rappelé"></div>
+      <button class="btn" type="submit">Envoyer</button>
+    </form>
+  </div>
+  <div class="carte">
+    <div class="ligne" style="justify-content:space-between">
+      <div class="onglets" role="tablist"><button type="button" role="tab" aria-selected="true" data-v="0">Semaine</button><button type="button" role="tab" aria-selected="false" data-v="1">Mois</button></div>
+      <span class="chiffre" data-k="chiffre"></span>
+    </div>
+    <div class="barres" data-k="barres"></div>
+    <p>Visites du site, par jour</p>
+  </div>
+  <div class="grille">
+    <div class="carte">
+      <label>Avancement du projet<input type="range" data-id="av" min="0" max="100" value="64"></label>
+      <div class="jauge"><span data-k="jauge"></span></div>
+    </div>
+    <div class="alerte" role="status" data-k="alerte"><i></i><span>Maquette prête : il reste les textes à valider.</span></div>
+  </div>
+</template>
+
+<script>
+{
+  const series = [[38, 52, 46, 70, 64, 88, 76], [52, 61, 58, 74, 90, 83, 96]];
+  const totaux = ['1 284', '5 930'];
+  const hausse = ['+12 %', '+18 %'];
+  const couleurs = ['--chart-3', '--chart-2', '--chart-3', '--chart-1', '--chart-2', '--chart-4', '--chart-5'];
+  const modele = document.getElementById('modele');
+
+  const barres = (el, v) => {
+    el.innerHTML = series[v].map((h, i) => `<div style="height:${h}%;background:var(${couleurs[i]})"></div>`).join('');
+  };
+
+  document.querySelectorAll('.apercu').forEach((p, n) => {
+    p.append(modele.content.cloneNode(true));
+    const k = s => p.querySelector(`[data-k="${s}"]`);
+    k('nom').textContent = p.dataset.nom;
+    p.querySelectorAll('[data-id]').forEach(e => { e.id = e.dataset.id + '-' + n; });
+    const montre = v => {
+      barres(k('barres'), v);
+      k('chiffre').innerHTML = `${totaux[v]}<small>${hausse[v]}</small>`;
+      p.querySelectorAll('[role=tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.v == v));
+    };
+    montre(0);
+    p.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => montre(+t.dataset.v)));
+    const av = p.querySelector('input[type=range]');
+    av.addEventListener('input', () => { k('jauge').style.width = av.value + '%'; });
+    k('form').addEventListener('submit', e => {
+      e.preventDefault();
+      k('alerte').lastElementChild.textContent = 'Aperçu du thème : ce formulaire n\u2019envoie rien.';
+    });
+  });
+
+  // Le CSS affiché vient du même bloc que celui appliqué à l'aperçu
+  const brut = document.getElementById('theme').textContent.trim()
+    .replace('.echo-light {', ':root {').replace('.echo-dark {', '.dark {');
+  const noms = [...new Set([...brut.matchAll(/--([a-z0-9-]+):/g)].map(m => m[1]))];
+  const lignes = noms.map(nm => {
+    if (nm === 'radius') return '  --radius-sm: calc(var(--radius) - 8px);\n  --radius-md: calc(var(--radius) - 4px);\n  --radius-lg: var(--radius);\n  --radius-xl: calc(var(--radius) + 4px);';
+    if (nm.startsWith('font-')) return `  --${nm}: var(--${nm});`;
+    return `  --color-${nm}: var(--${nm});`;
+  });
+  const css = `/* echo — thème Aube (shadcn / Tailwind 4) */\n${brut}\n\n@theme inline {\n${lignes.join('\n')}\n}\n`;
+  document.getElementById('source').textContent = css;
+
+  const bouton = document.getElementById('copier');
+  bouton.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(css); bouton.textContent = 'Copié'; }
+    catch { bouton.textContent = 'Sélectionnez le texte'; }
+    setTimeout(() => { bouton.textContent = 'Copier'; }, 1800);
+  });
+}
+</script>
+</body>
+</html>
