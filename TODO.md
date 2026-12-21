@@ -41,7 +41,7 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.
 - [ ] Bouton Contact : adresse mail à mettre à jour. Les boutons Contact de l'accueil (`index.html`) et de
-  l'expérience (`experience/index.html`) écrivent à contact@echoagence.com, alors que le site est sur byecho.fr.
+  l'expérience (`experience/index.html`), et les trois boutons de la page restaurant (`restaurant/index.html`, où l'adresse est aussi écrite en clair), écrivent à contact@echoagence.com, alors que le site est sur byecho.fr.
   Gardée pour l'instant (Emile, 21 décembre). À confirmer aussi : formulaire, téléphone ?
 - [ ] Reste du site (sous la rangée de cartes) : à définir.
 - [x] Publiée le 13 décembre : `v4` fusionnée dans `main` (Vercel déploie `main`). Dépôt rendu public pour travailler à deux.
