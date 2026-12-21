@@ -50,6 +50,22 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 
 Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et, quand c'est affiché, directement sur la page.
 
+## Page fast food (`/fast-food/`, décembre 2026)
+
+Page de vente pour les petits fast foods indépendants, lien à mettre dans les mails de démarchage. Services présentés
+(donnés par Emile le 21 décembre) : création de site, référencement Google, cartes NFC pour les avis Google, menu 3D ;
+contact par mail ; maquette gratuite. Affiché sur la page, à compléter :
+- [ ] [À COMPLÉTER : délai de réponse] (accroche, sous le bouton)
+- [ ] [À COMPLÉTER : comment le gérant fait modifier sa carte et en combien de temps] (carte « Carte et horaires à jour »)
+- [ ] [À COMPLÉTER : incluse ou en option, et son prix] (carte NFC)
+- [ ] [À COMPLÉTER : ce qu’il faut fournir (photos des plats ? passage sur place ?)] (menu 3D)
+- [ ] [À COMPLÉTER : délai de mise en ligne] (carte « Vous ne touchez à rien »)
+- [ ] [À COMPLÉTER : tarif] (carte « Vous ne touchez à rien »)
+
+À valider : la phrase sous le titre (« echo fait le site de votre restaurant : votre carte, même en 3D… »), les quatre
+lignes de « Ce qui vous coûte des clients », les six cartes, le nom « Snack Démo », la ligne du menu « Pour votre fast
+food ». Validés par Emile le 21 décembre : le titre de l'accroche et la phrase de fin.
+
 ## Affiché sur la page
 
 - [ ] **[À COMPLÉTER : lien mentions légales]** : pied de page (`index.html`, `.pied`).
