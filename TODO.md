@@ -16,6 +16,9 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   Contrôle : `node scripts/experience-captures.mjs`. Pas vérifié sur de vrais téléphones (Safari iPhone surtout).
 - [ ] Expérience, textes à valider par Maximilien : « Êtes-vous prêt ? », le texte à lire (« Un site, ce n'est
   pas une affiche… »), les titres du bras, la phrase pour les restaurateurs, « Vivre l'expérience ».
+- [x] Page « restaurants » (21 décembre, Emile) : c'est la page `/fast-food/`, liée par la ligne « Pour votre fast
+  food » du menu ; reste à décider avec Maximilien si l'accueil garde aussi un grand bouton (voir « Page fast food »).
+  Ancienne note :
 - [ ] Section « restaurants » de l'accueil (un grand bouton « Voir les restaurants » vers une page dédiée) :
   prévue, pas encore faite.
 - [x] Nouvel accueil (19 décembre, demandé par Maximilien) : le tube de points est retiré (`src/nuage.js`, dans
@@ -65,6 +68,9 @@ contact par mail ; maquette gratuite. Affiché sur la page, à compléter :
 À valider : la phrase sous le titre (« echo fait le site de votre restaurant : votre carte, même en 3D… »), les quatre
 lignes de « Ce qui vous coûte des clients », les six cartes, le nom « Snack Démo », la ligne du menu « Pour votre fast
 food ». Validés par Emile le 21 décembre : le titre de l'accroche et la phrase de fin.
+- [ ] Pas vérifié sur un vrai téléphone (Safari iPhone surtout : unités `cq`, burger en CSS 3D), ni dans le navigateur
+  intégré de Gmail et d'Outlook (le lien `mailto:` ; l'adresse reste écrite en clair en bas de page).
+- [ ] Avec Maximilien : garder aussi un grand bouton vers la page sur l'accueil, ou la ligne du menu suffit ?
 
 ## Affiché sur la page
 

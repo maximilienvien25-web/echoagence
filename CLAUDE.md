@@ -27,6 +27,15 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     noircirait la page derrière).
   - Images et objets : `public/experience/`. Provenance et licences : `experience/SOURCES.md`.
   - Les marques, plats et prix montrés là sont inventés et annoncés comme démonstration (légende en bas à gauche).
+- Troisième page : `/fast-food/` (`fast-food/index.html`, code dans `src/fast-food/`), la page de vente pour les petits
+  fast foods indépendants, dont le lien part dans les mails de démarchage. Ligne « Pour votre fast food » du menu.
+  - Tout le texte est en HTML (lisible sans JavaScript) ; `main.js` ne fait qu'animer. Sora seule, aucune image, aucune
+    bibliothèque : 44 Ko au premier chargement (`node scripts/poids-page.mjs dist fast-food`, budget 100 Ko).
+  - Grille de cartes reprise de la section « AI agents » de klaviyo.com (21st.dev) : chaque maquette (HTML/CSS,
+    `maquettes.css`) joue au survol sur ordinateur, à l'écran au doigt, jamais avec « animations réduites » (`etat.js`).
+  - Un seul appel à l'action, le même lien `mailto:` partout (« Demander ma maquette gratuite »). Le contenu inventé
+    (« Snack Démo », plats, prix) est entre `<!-- demo -->` et `<!-- /demo -->` et annoncé par la légende ; ailleurs,
+    aucun chiffre (`scripts/fast-food.test.mjs` le vérifie).
 - `TODO.md` : ce qui reste à compléter, à confirmer ou à valider.
 
 ## Commandes
@@ -40,7 +49,9 @@ npm run build    # doit passer avant tout envoi
 Contrôle visuel sans interface : `node scripts/v4-captures.mjs <url> <dossier>` (cartes),
 `node scripts/heros-captures.mjs <url> <dossier>` (accueil), `node scripts/accueil-captures.mjs <url> <dossier> [l h]`
 (les trois écrans de l'accueil) et `node scripts/experience-captures.mjs <url> <dossier> [l h] [plans…]`
-(l'expérience ; un plan s'écrit `chapitre:t`, par exemple `tunnel:0.5`).
+(l'expérience ; un plan s'écrit `chapitre:t`, par exemple `tunnel:0.5`), et
+`node scripts/fast-food-captures.mjs <url> <dossier> [l h] [--reduit] [--sans-js]` (la page fast food : chaque section,
+chaque carte, la page entière ; erreur si la page déborde sur le côté).
 
 Les scripts trouvent Chrome tout seuls sur Mac et sur Windows (Edge si Chrome manque) ; ailleurs, donner son chemin
 dans la variable `CHROME_PATH`. Tests : `npm test`.
