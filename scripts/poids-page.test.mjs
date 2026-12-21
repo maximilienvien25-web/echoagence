@@ -28,3 +28,18 @@ test('poidsPage compte la page, ce qu’elle cite et les polices de ses CSS', ()
   assert.equal(p.autres, 0);
   assert.equal(p.total, p.html + p.js + p.css + p.polices + p.autres);
 });
+
+test('poidsPage compte le film et son image fixe à part, hors du total soumis au budget', () => {
+  const dist = mkdtempSync(join(tmpdir(), 'echo-poids-'));
+  const html =
+    '<video poster="/f/film.jpg"><source src="/f/film-720.mp4" media="(max-width: 760px)" /><source src="/f/film.mp4" /></video>';
+  ecrire(dist, 'page/index.html', html);
+  ecrire(dist, 'f/film.jpg', 'j'.repeat(50));
+  ecrire(dist, 'f/film-720.mp4', 'p'.repeat(200));
+  ecrire(dist, 'f/film.mp4', 'v'.repeat(900));
+
+  const p = poidsPage(dist, 'page');
+  assert.equal(p.film, 1150); // le film n'a pas de plafond : on l'affiche, sans le compter dans le budget
+  assert.equal(p.autres, 0);
+  assert.equal(p.total, p.html + p.js + p.css + p.polices + p.autres);
+});
