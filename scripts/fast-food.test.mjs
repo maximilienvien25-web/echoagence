@@ -53,3 +53,9 @@ test('la page a sa route', () => {
 test('page légère : ni vidéo, ni Mona Sans, ni bibliothèque 3D', () => {
   assert.doesNotMatch(page, /<video|\.mp4|MonaSans|three|gsap|lenis/);
 });
+
+test('le contenu reste visible sans JavaScript', () => {
+  const css = lire('src/fast-food/style.css');
+  assert.match(css, /\.js \.apparait\s*\{[^}]*opacity:\s*0/);
+  assert.doesNotMatch(css, /(^|\})\s*\.apparait\s*\{[^}]*opacity:\s*0/m);
+});
