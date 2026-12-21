@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
-   echo — page fast food (/fast-food/) : la page de vente pour les petits fast foods indépendants.
-   Feuille autonome (comme celle de /experience/) : Sora seule, fond noir d'echo, aucune image.
+   echo — page restaurant (/restaurant/) : la page de vente pour les petits restaurants indépendants.
+   Feuille autonome (comme celle de /experience/) : Sora seule, fond noir d'echo ; une seule image : le film du premier écran.
    Accroche → ce qui coûte des clients → six cartes (grille de la section « AI agents » de klaviyo.com)
    → démonstration (un snack inventé) → fin. Un seul bouton, le même partout.
 --------------------------------------------------------------------------- */
@@ -178,11 +178,91 @@ ol {
   gap: 28px;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 112px var(--marge) 72px;
+  position: relative;
+  isolation: isolate; /* le film et son voile passent derrière le texte, pas derrière la page */
+  overflow: hidden;
+  padding: 112px var(--marge) 112px; /* en bas, la place du bouton pour descendre */
   background:
     radial-gradient(110% 55% at 50% 112%, rgb(255 178 122 / 0.34), transparent 62%),
     radial-gradient(80% 50% at 85% 100%, rgb(255 120 90 / 0.16), transparent 70%),
     linear-gradient(180deg, #0c1220 0%, #070a12 55%, #000 100%);
+}
+
+/* le film en boucle, plein écran ; le dégradé au-dessus reste tant qu'il charge */
+.accroche__film {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* un voile sombre, plus dense à gauche et en bas, où se trouve le texte : il reste lisible sur toutes les images */
+.accroche::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.72) 0%, rgb(0 0 0 / 0.45) 55%, rgb(0 0 0 / 0.2) 100%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, transparent 30%, transparent 62%, #000 100%);
+  pointer-events: none;
+}
+
+/* en bas au milieu : une flèche vers la suite */
+.descendre {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgb(245 245 247 / 0.45);
+  border-radius: 50%;
+  color: var(--blanc);
+  background: rgb(0 0 0 / 0.25);
+  transform: translateX(-50%);
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.descendre:hover {
+  border-color: var(--blanc);
+  background: rgb(0 0 0 / 0.5);
+}
+
+.descendre svg {
+  animation: pousse 2.4s ease-in-out infinite;
+}
+
+@keyframes pousse {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* la section visée par la flèche ne passe pas sous l'en-tête fixe */
+.problemes {
+  scroll-margin-top: 72px;
+}
+
+/* lu par les lecteurs d'écran, invisible à l'œil */
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .accroche__titre {

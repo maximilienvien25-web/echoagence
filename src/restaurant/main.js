@@ -1,13 +1,38 @@
-// Page fast food : ne fait qu'animer (apparitions en défilant, maquettes, légende des démonstrations).
-// Tout le texte est dans fast-food/index.html : sans JavaScript, la page reste complète.
+// Page restaurant : ne fait qu'animer (film du premier écran, apparitions en défilant, maquettes, légende).
+// Tout le texte est dans restaurant/index.html : sans JavaScript, la page reste complète.
 import './style.css';
 import './maquettes.css';
-import { doitJouer } from './etat.js';
+import { doitJouer, filmDoitJouer } from './etat.js';
 
 document.documentElement.classList.add('js');
 
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 const tactile = window.matchMedia('(hover: none)');
+
+// --- Film du premier écran : il ne tourne qu'à l'écran ; avec « animations réduites », son image fixe ----------
+const film = document.querySelector('.accroche__film');
+let filmVisible = true;
+// Avec « animations réduites », le film n'est même pas téléchargé : on retire ses sources, l'image fixe reste.
+const sources = [...film.querySelectorAll('source')];
+function chargerFilm(oui) {
+  if (oui === film.contains(sources[0])) return;
+  if (oui) film.append(...sources);
+  else sources.forEach((s) => s.remove());
+  film.load();
+}
+function majFilm() {
+  chargerFilm(!reduit.matches);
+  if (filmDoitJouer({ reduit: reduit.matches, visible: filmVisible })) film.play().catch(() => {});
+  else film.pause();
+}
+if (reduit.matches) film.removeAttribute('autoplay');
+majFilm();
+reduit.addEventListener('change', majFilm);
+// marge de 2 px : un film qui touche juste le bord de l'écran ne compte plus comme visible (comme l'accueil)
+new IntersectionObserver(([e]) => {
+  filmVisible = e.isIntersecting;
+  majFilm();
+}, { rootMargin: '-2px 0px' }).observe(film);
 
 // --- Apparitions en défilant ---------------------------------------------------------------------------------
 const apparitions = new IntersectionObserver(

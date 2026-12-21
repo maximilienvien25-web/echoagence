@@ -27,15 +27,19 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     noircirait la page derrière).
   - Images et objets : `public/experience/`. Provenance et licences : `experience/SOURCES.md`.
   - Les marques, plats et prix montrés là sont inventés et annoncés comme démonstration (légende en bas à gauche).
-- Troisième page : `/fast-food/` (`fast-food/index.html`, code dans `src/fast-food/`), la page de vente pour les petits
-  fast foods indépendants, dont le lien part dans les mails de démarchage. Ligne « Pour votre fast food » du menu.
-  - Tout le texte est en HTML (lisible sans JavaScript) ; `main.js` ne fait qu'animer. Sora seule, aucune image, aucune
-    bibliothèque : 44 Ko au premier chargement (`node scripts/poids-page.mjs dist fast-food`, budget 100 Ko).
+- Troisième page : `/restaurant/` (`restaurant/index.html`, code dans `src/restaurant/`), la page de vente pour les petits
+  restaurants indépendants, dont le lien part dans les mails de démarchage. Ligne « Pour votre restaurant » du menu.
+  - Tout le texte est en HTML (lisible sans JavaScript) ; `main.js` ne fait qu'animer. Sora seule, aucune bibliothèque :
+    45 Ko au premier chargement hors film (`node scripts/poids-page.mjs dist restaurant`, budget 100 Ko).
+  - Premier écran : un film en boucle, montage de vraies vidéos de service et de cuisine (`public/restaurant/service.mp4`,
+    `service-720.mp4` pour les écrans étroits, `service.jpg` en image fixe ; provenance : `restaurant/SOURCES.md`). Il
+    se met en pause hors de l'écran ; avec « animations réduites », il n'est pas téléchargé et seule l'image fixe reste.
+    Le film n'a pas de plafond de poids : `poids-page` l'affiche à part. En bas au milieu, une flèche mène à la suite.
   - Grille de cartes reprise de la section « AI agents » de klaviyo.com (21st.dev) : chaque maquette (HTML/CSS,
     `maquettes.css`) joue au survol sur ordinateur, à l'écran au doigt, jamais avec « animations réduites » (`etat.js`).
   - Un seul appel à l'action, le même lien `mailto:` partout (« Demander ma maquette gratuite »). Le contenu inventé
     (« Snack Démo », plats, prix) est entre `<!-- demo -->` et `<!-- /demo -->` et annoncé par la légende ; ailleurs,
-    aucun chiffre (`scripts/fast-food.test.mjs` le vérifie).
+    aucun chiffre (`scripts/restaurant.test.mjs` le vérifie).
 - `TODO.md` : ce qui reste à compléter, à confirmer ou à valider.
 
 ## Commandes
@@ -50,7 +54,7 @@ Contrôle visuel sans interface : `node scripts/v4-captures.mjs <url> <dossier>`
 `node scripts/heros-captures.mjs <url> <dossier>` (accueil), `node scripts/accueil-captures.mjs <url> <dossier> [l h]`
 (les trois écrans de l'accueil) et `node scripts/experience-captures.mjs <url> <dossier> [l h] [plans…]`
 (l'expérience ; un plan s'écrit `chapitre:t`, par exemple `tunnel:0.5`), et
-`node scripts/fast-food-captures.mjs <url> <dossier> [l h] [--reduit] [--sans-js]` (la page fast food : chaque section,
+`node scripts/restaurant-captures.mjs <url> <dossier> [l h] [--reduit] [--sans-js]` (la page restaurant : chaque section,
 chaque carte, la page entière ; erreur si la page déborde sur le côté).
 
 Les scripts trouvent Chrome tout seuls sur Mac et sur Windows (Edge si Chrome manque) ; ailleurs, donner son chemin

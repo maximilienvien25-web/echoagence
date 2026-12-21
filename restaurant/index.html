@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Un site pour votre fast food — echo</title>
-    <meta name="description" content="echo fait le site de votre snack, kebab, burger ou friterie : carte, menu 3D, horaires, Google, avis. Maquette gratuite." />
+    <title>Un site pour votre restaurant — echo</title>
+    <meta name="description" content="echo fait le site de votre restaurant : carte, menu 3D, horaires, Google, avis. Maquette gratuite." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:title" content="Un site pour votre fast food — echo" />
+    <meta property="og:title" content="Un site pour votre restaurant — echo" />
     <meta property="og:description" content="Votre carte, même en 3D, vos horaires, votre place sur Google et des avis en un geste. La maquette est gratuite." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="module" src="/src/fast-food/main.js"></script>
+    <script type="module" src="/src/restaurant/main.js"></script>
   </head>
   <body>
     <header class="entete">
@@ -26,6 +26,11 @@
     <main>
       <!-- Accroche -->
       <section class="accroche">
+        <!-- Film du premier écran : vraies images de cuisine et de service (sources : restaurant/SOURCES.md) -->
+        <video class="accroche__film" autoplay muted loop playsinline preload="auto" poster="/restaurant/service.jpg" aria-hidden="true" tabindex="-1">
+          <source src="/restaurant/service-720.mp4" type="video/mp4" media="(max-width: 760px)" />
+          <source src="/restaurant/service.mp4" type="video/mp4" />
+        </video>
         <h1 class="accroche__titre leve">Vos clients vous cherchent sur leur téléphone. <span class="insecable">Qu’est-ce</span> qu’ils trouvent ?</h1>
         <p class="accroche__texte leve">
           echo fait le site de votre restaurant : votre carte, même en 3D, vos horaires, votre place sur Google, et des avis
@@ -41,10 +46,14 @@
             Le bouton n’ouvre rien ? Écrivez à <span class="adresse">contact@echoagence.com</span>
           </p>
         </div>
+        <a class="descendre" href="#problemes">
+          <span class="invisible">Voir la suite</span>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
       </section>
 
       <!-- Ce qui coûte des clients -->
-      <section class="problemes" aria-labelledby="problemes-titre">
+      <section class="problemes" id="problemes" aria-labelledby="problemes-titre">
         <h2 class="titre apparait" id="problemes-titre">Ce qui vous coûte des clients</h2>
         <ul class="problemes__liste">
           <li class="apparait">Sur Google, on ne vous trouve pas, ou on tombe sur de vieux horaires.</li>

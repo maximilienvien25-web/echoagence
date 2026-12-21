@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Page fast food : les six maquettes des cartes (le restaurant « Snack Démo » est inventé).
+   Page restaurant : les six maquettes des cartes (le restaurant « Snack Démo » est inventé).
    Comme les vidéos de la section Klaviyo : au repos, la maquette montre son état final ; la classe .joue
    (posée par main.js, voir etat.js) lance sa petite histoire en boucle. Seulement transform et opacity.
    Tailles en cqmin : la maquette est un conteneur, tout suit sa taille.
