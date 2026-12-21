@@ -1,4 +1,4 @@
-# echo — site de l'agence (echoagence.com)
+# echo — site de l'agence (byecho.fr)
 
 Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claude.
 
@@ -47,7 +47,7 @@ dans la variable `CHROME_PATH`. Tests : `npm test`.
 
 ## Mise en ligne
 
-- `main`, c'est le site en ligne : Vercel publie chaque fusion sur echoagence.com en une minute environ.
+- `main`, c'est le site en ligne : Vercel publie chaque fusion sur byecho.fr en une minute environ.
 - `main` est protégée par une règle GitHub (« main protégée ») : GitHub refuse tout envoi direct et tout force-push.
   Tout passe par une pull request, que son auteur fusionne lui-même (« Squash and merge », seule méthode autorisée)
   quand les vérifications sont vertes. Aucune approbation n'est demandée. La branche fusionnée est supprimée toute seule.
