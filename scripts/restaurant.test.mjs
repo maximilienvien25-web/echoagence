@@ -141,3 +141,7 @@ test('la phrase « echo fait le site… » est en fin de page, juste avant « Et
   const fin = page.match(/<section class="fin"[\s\S]*?<\/section>/)[0];
   assert.match(fin, /<p class="fin__texte[^"]*">\s*echo fait le site de votre restaurant[\s\S]*?technique à faire\.\s*<\/p>\s*<h2 class="fin__titre/);
 });
+
+test('le titre du premier écran est celui choisi par Emile', () => {
+  assert.match(page, /<h1 class="accroche__titre leve">Le bon restaurant, c’est celui qu’on trouve\.<\/h1>/);
+});

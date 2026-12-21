@@ -66,7 +66,7 @@ et son prix ; ce qu'il faut fournir pour le menu 3D (photos des plats ? passage 
 ligne ; le tarif.
 
 À valider : les quatre lignes de « Ce qui vous coûte des clients », les six cartes, le nom « Snack Démo ». Validés par
-Emile le 21 décembre : le titre de l'accroche, la phrase de fin, la ligne du menu « Pour votre restaurant », le film
+Emile le 21 décembre : le titre de l'accroche (« Le bon restaurant, c’est celui qu’on trouve. »), la phrase de fin, la ligne du menu « Pour votre restaurant », le film
 du premier écran (montage 2), et la phrase « echo fait le site de votre restaurant… », placée juste avant « Et si le
 prochain, c'était le vôtre ? ».
 - [ ] Pas vérifié sur un vrai téléphone (Safari iPhone surtout : unités `cq`, burger en CSS 3D), ni dans le navigateur

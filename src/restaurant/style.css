@@ -528,11 +528,6 @@ ol {
   }
 }
 
-/* un mot composé qui ne se coupe pas au trait d’union */
-.insecable {
-  white-space: nowrap;
-}
-
 /* --- Très petit écran, ou texte agrandi par le téléphone (le zoom réduit la largeur utile) ----------------- */
 .accroche,
 .demo,
@@ -553,10 +548,6 @@ ol {
 }
 
 @media (max-width: 300px) {
-  .insecable {
-    white-space: normal;
-  }
-
   .accroche__note,
   .fin__adresse {
     overflow-wrap: anywhere;
