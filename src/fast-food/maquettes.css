@@ -975,12 +975,9 @@
 }
 
 /* --- Démonstration : le site complet de « Snack Démo », dans un téléphone ------------------------------------ */
+/* Le téléphone prend la hauteur de son contenu : pas de défilement dans le défilement (la molette reste à la page). */
 .telephone {
   width: min(340px, 100%);
-  aspect-ratio: 9 / 19;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
   border: 10px solid #1c1c20;
   border-radius: 44px;
   background: var(--fond-carte);
@@ -1118,10 +1115,26 @@
   color: var(--doux);
 }
 
-/* au téléphone : pas de défilement dans le défilement, le téléphone dessiné prend la hauteur de son contenu */
-@media (max-width: 700px) {
+.site__barre {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 300px) {
   .telephone {
-    aspect-ratio: auto;
-    overflow: visible;
+    border-width: 4px;
+    border-radius: 24px;
+  }
+
+  .site {
+    padding: 12px 10px 18px;
+  }
+
+  .site__heros {
+    padding: 14px 10px;
+  }
+
+  .site__plat {
+    flex-wrap: wrap;
   }
 }

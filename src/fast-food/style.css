@@ -381,13 +381,21 @@ ol {
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
-  opacity: 0;
+  opacity: 0.7; /* sans JavaScript, toujours là : les maquettes restent annoncées comme inventées */
   pointer-events: none;
   transition: opacity 0.4s ease;
 }
 
-.legende.visible {
-  opacity: 0.7;
+/* avec JavaScript, seulement quand une démonstration est à l'écran */
+.js .legende:not(.visible) {
+  opacity: 0;
+}
+
+/* l'adresse en clair : un appui la sélectionne en entier, pour la copier */
+.adresse {
+  color: var(--blanc);
+  -webkit-user-select: all;
+  user-select: all;
 }
 
 /* --- Apparitions en défilant : seulement si le JavaScript tourne (sinon tout est visible) ------------------- */
@@ -454,4 +462,77 @@ ol {
 /* un mot composé qui ne se coupe pas au trait d’union */
 .insecable {
   white-space: nowrap;
+}
+
+/* --- Très petit écran, ou texte agrandi par le téléphone (le zoom réduit la largeur utile) ----------------- */
+.accroche,
+.demo,
+.fin {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.accroche__titre,
+.titre,
+.fin__titre,
+.carte h3 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.entete {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 300px) {
+  .insecable {
+    white-space: normal;
+  }
+
+  .accroche__note,
+  .fin__adresse {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 300px) {
+  .accroche__titre,
+  .titre,
+  .fin__titre {
+    overflow-wrap: anywhere;
+  }
+
+  .entete .bouton--petit {
+    max-width: 100%;
+  }
+}
+
+/* texte très agrandi : l'en-tête ne suit plus (il cacherait la moitié de l'écran) et les titres rapetissent */
+@media (max-width: 300px) {
+  .entete {
+    position: absolute;
+  }
+
+  .accroche {
+    padding-top: 160px;
+  }
+
+  .accroche__titre,
+  .fin__titre {
+    font-size: 26px;
+  }
+
+  .titre {
+    font-size: 24px;
+  }
+}
+
+/* dès que l'en-tête passe sur deux lignes (moins de 340 px utiles), il ne suit plus le défilement */
+@media (max-width: 340px) {
+  .entete {
+    position: absolute;
+  }
+
+  .accroche {
+    padding-top: 160px;
+  }
 }

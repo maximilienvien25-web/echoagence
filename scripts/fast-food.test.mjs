@@ -73,3 +73,19 @@ test('maquettes : quand elles s’animent', () => {
 test('le menu de l’accueil mène à la page', () => {
   assert.match(lire('index.html'), /<a class="menu__lien" href="\/fast-food\/"><span>Pour votre fast food<\/span><\/a>/);
 });
+
+test('sans JavaScript, la légende « Démonstration » reste visible', () => {
+  const css = lire('src/fast-food/style.css');
+  assert.doesNotMatch(css, /(^|\})\s*\.legende\s*\{[^}]*opacity:\s*0[;\s]/m);
+  assert.match(css, /\.js \.legende:not\(\.visible\)\s*\{[^}]*opacity:\s*0/);
+});
+
+test('l’adresse est écrite en clair dès le premier écran, pas seulement en bas', () => {
+  const texte = texteReel(page);
+  assert.ok(texte.indexOf('contact@echoagence.com') < texte.indexOf('Ce qui vous coûte des clients'));
+});
+
+test('sur ordinateur, le téléphone de la démonstration ne retient pas la molette', () => {
+  const regle = lire('src/fast-food/maquettes.css').match(/\n\.telephone \{[^}]*\}/)[0];
+  assert.doesNotMatch(regle, /overflow-y:\s*auto|overscroll-behavior/);
+});

@@ -44,9 +44,16 @@ await p.evaluate(() => window.scrollTo(0, 0));
 await attendre(600);
 await p.screenshot({ path: `${dossier}/page-${suffixe}.png`, fullPage: true });
 
-const { large, ecran } = await p.evaluate(() => ({ large: document.documentElement.scrollWidth, ecran: innerWidth }));
+// html { overflow-x: hidden } cache un débordement sans l'empêcher : on cherche les éléments qui dépassent l'écran
+// (hors maquettes, dessins qui coupent volontairement ce qui sort de leur cadre)
+const coupes = await p.evaluate(() => {
+  const bord = document.documentElement.clientWidth;
+  return [...document.querySelectorAll('body *')]
+    .filter((e) => !e.closest('.maquette, svg') && e.getClientRects().length && e.getBoundingClientRect().right > bord + 0.5)
+    .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} (${Math.round(e.getBoundingClientRect().right)} px pour ${bord})`);
+});
 await nav.close();
-if (large > ecran) erreurs.push(`débordement sur le côté : ${large} px pour un écran de ${ecran} px`);
+if (coupes.length) erreurs.push(`dépasse l'écran :\n  ${coupes.slice(0, 12).join('\n  ')}`);
 if (erreurs.length) {
   console.error(erreurs.join('\n'));
   process.exit(1);
