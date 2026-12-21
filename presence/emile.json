@@ -1,9 +1,14 @@
 {
   "qui": "Emile",
-  "sujet": "Carrousel +25 %, cartes qui se traversent, traits du menu",
+  "sujet": "page fast food",
   "fichiers": [
-    "src/scene.js",
-    "src/style.css"
+    "fast-food/index.html",
+    "src/fast-food/",
+    "index.html",
+    "src/main.js",
+    "vite.config.js",
+    "TODO.md",
+    "CLAUDE.md"
   ],
-  "depuis": "2026-12-21T10:42:19.045Z"
+  "depuis": "2026-12-21T10:57:53.465Z"
 }
