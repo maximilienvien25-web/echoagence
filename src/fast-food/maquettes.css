@@ -760,7 +760,10 @@
   border-radius: 1.8em;
 }
 
-$1
+.ecran__photo {
+  height: 30cqmin;
+  border-radius: 1.2em;
+  background:
     radial-gradient(circle at 50% 40%, rgb(255 178 122 / 0.35), transparent 60%),
     #24180f;
 }
