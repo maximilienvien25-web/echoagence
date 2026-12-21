@@ -37,7 +37,9 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 - [ ] Rien n'indique au premier écran qu'il faut défiler pour voir les cartes : à décider avec Maximilien.
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.
-- [ ] Bouton Contact : ouvre un mail vers contact@echoagence.com (à confirmer : formulaire, téléphone ?).
+- [ ] Bouton Contact : adresse mail à mettre à jour. Les boutons Contact de l'accueil (`index.html`) et de
+  l'expérience (`experience/index.html`) écrivent à contact@echoagence.com, alors que le site est sur byecho.fr.
+  Gardée pour l'instant (Emile, 21 décembre). À confirmer aussi : formulaire, téléphone ?
 - [ ] Reste du site (sous la rangée de cartes) : à définir.
 - [x] Publiée le 13 décembre : `v4` fusionnée dans `main` (Vercel déploie `main`). Dépôt rendu public pour travailler à deux.
 - [x] 13 décembre : Emile branché sur le dépôt (clone, build et premier envoi de test).
@@ -65,7 +67,7 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 
 - Code sur GitHub, déployé par Vercel (`vercel.json` : Vite, en-têtes de cache). `netlify.toml` retiré.
 - Formulaire « Réserver un appel » → table Supabase `demandes` (`supabase/migrations/…_demandes.sql` : le site peut seulement ajouter une ligne). Variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (voir `.env.example`) à mettre dans Vercel. Sans elles, le formulaire affiche « Appelez-nous au 07 71 27 58 59 ».
-- [x] Domaine echoagence.com (OVH) branché sur Vercel (DNS faits le 14 octobre, https OK).
+- [x] Domaine echoagence.com (OVH) branché sur Vercel (DNS faits le 14 octobre, https OK). Le site est aujourd'hui sur byecho.fr.
 - [ ] Ancien site Netlify (zippy-kleicha-b79235) à supprimer une fois Vercel en place.
 
 ## Réalisations (14 octobre)
