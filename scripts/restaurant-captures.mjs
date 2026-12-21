@@ -1,5 +1,5 @@
-// Captures de contrôle de la page fast food :
-//   node scripts/fast-food-captures.mjs <url> <dossier> [largeur hauteur] [--reduit] [--sans-js]
+// Captures de contrôle de la page restaurant :
+//   node scripts/restaurant-captures.mjs <url> <dossier> [largeur hauteur] [--reduit] [--sans-js]
 // Une image par section (accroche, problemes, benefices, demo, fin) et une de la page entière.
 // Sort en erreur si la page déborde sur le côté ou si une erreur de page apparaît.
 import puppeteer from 'puppeteer-core';
@@ -22,7 +22,7 @@ p.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
 await p.setViewport({ width: L, height: H, deviceScaleFactor: tel ? 2 : 1, isMobile: tel, hasTouch: tel });
 if (options.has('--reduit')) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 if (options.has('--sans-js')) await p.setJavaScriptEnabled(false);
-await p.goto(`${url}/fast-food/`, { waitUntil: 'networkidle0' });
+await p.goto(`${url}/restaurant/`, { waitUntil: 'networkidle0' });
 await attendre(1800);
 
 for (const section of ['accroche', 'problemes', 'benefices', 'demo', 'fin']) {

@@ -16,8 +16,8 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   Contrôle : `node scripts/experience-captures.mjs`. Pas vérifié sur de vrais téléphones (Safari iPhone surtout).
 - [ ] Expérience, textes à valider par Maximilien : « Êtes-vous prêt ? », le texte à lire (« Un site, ce n'est
   pas une affiche… »), les titres du bras, la phrase pour les restaurateurs, « Vivre l'expérience ».
-- [x] Page « restaurants » (21 décembre, Emile) : c'est la page `/fast-food/`, liée par la ligne « Pour votre fast
-  food » du menu ; reste à décider avec Maximilien si l'accueil garde aussi un grand bouton (voir « Page fast food »).
+- [x] Page « restaurants » (21 décembre, Emile) : c'est la page `/restaurant/`, liée par la ligne « Pour votre fast
+  food » du menu ; reste à décider avec Maximilien si l'accueil garde aussi un grand bouton (voir « Page restaurant »).
   Ancienne note :
 - [ ] Section « restaurants » de l'accueil (un grand bouton « Voir les restaurants » vers une page dédiée) :
   prévue, pas encore faite.
@@ -53,9 +53,9 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 
 Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et, quand c'est affiché, directement sur la page.
 
-## Page fast food (`/fast-food/`, décembre 2026)
+## Page restaurant (`/restaurant/`, décembre 2026)
 
-Page de vente pour les petits fast foods indépendants, lien à mettre dans les mails de démarchage. Services présentés
+Page de vente pour les petits restaurants indépendants, lien à mettre dans les mails de démarchage. Services présentés
 (donnés par Emile le 21 décembre) : création de site, référencement Google, cartes NFC pour les avis Google, menu 3D ;
 contact par mail ; maquette gratuite. Affiché sur la page, à compléter :
 - [ ] [À COMPLÉTER : délai de réponse] (accroche, sous le bouton)

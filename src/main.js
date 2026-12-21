@@ -193,7 +193,7 @@ function basculerMenu(v) {
 
 burger.addEventListener('click', () => basculerMenu(!menuOuvert));
 
-// Les lignes avec data-ecran font défiler l'accueil ; les autres (« Pour votre fast food ») ouvrent leur page.
+// Les lignes avec data-ecran font défiler l'accueil ; les autres (« Pour votre restaurant ») ouvrent leur page.
 for (const a of liens) {
   a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
