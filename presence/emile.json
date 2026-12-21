@@ -1,0 +1,9 @@
+{
+  "qui": "Emile",
+  "sujet": "Carrousel +25 %, cartes qui se traversent, traits du menu",
+  "fichiers": [
+    "src/scene.js",
+    "src/style.css"
+  ],
+  "depuis": "2026-12-21T10:42:19.045Z"
+}
