@@ -20,9 +20,15 @@ branche: emile/carrousel-chevauchement
   les pixels et paraissait plus gros.
 
 ## Comment elles ont été résolues
-- Même angle et même poussée pour toutes les voisines, assombrissement au lieu de la transparence, et rendu en trois
-  plans (rangée, carte qui revient, carte survolée) avec remise à zéro de la profondeur entre chacun.
+- Assombrissement au lieu de la transparence. Les croisements sont réglés par la deuxième passe (ci-dessous), qui
+  remplace la poussée fixe et le rendu par-dessus essayés d'abord ; seul le retour depuis la fiche est encore dessiné
+  par-dessus la rangée.
 - Un écart de 8 px tombe sur un nombre entier de pixels à 125, 150 et 175 %.
+
+## Deuxième passe : la carte rentrait encore dans sa voisine en reprenant sa place
+- Mesure image par image (cartes vues de dessus) : des croisements à l'entrée, au passage d'une carte à l'autre et au
+  retour. La poussée fixe des voisines est remplacée par un écart calculé d'après la forme réelle des cartes
+  (`manque` et `ecarter` dans `src/scene.js`). Après correction : aucune image avec des cartes croisées.
 
 ## Reste à faire
 - Rien.
