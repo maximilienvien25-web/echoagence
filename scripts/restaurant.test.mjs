@@ -129,3 +129,15 @@ test('sur ordinateur, le téléphone de la démonstration ne retient pas la mole
   const regle = lire('src/restaurant/maquettes.css').match(/\n\.telephone \{[^}]*\}/)[0];
   assert.doesNotMatch(regle, /overflow-y:\s*auto|overscroll-behavior/);
 });
+
+test('les cartes n’ont plus de petite ligne grisée sous leur message', () => {
+  assert.doesNotMatch(page, /carte__preuve/);
+});
+
+test('la phrase « echo fait le site… » est en fin de page, juste avant « Et si le prochain… », plus dans l’accroche', () => {
+  const phrase = 'echo fait le site de votre restaurant';
+  const accroche = page.match(/<section class="accroche"[\s\S]*?<\/section>/)[0];
+  assert.ok(!accroche.includes(phrase));
+  const fin = page.match(/<section class="fin"[\s\S]*?<\/section>/)[0];
+  assert.match(fin, /<p class="fin__texte[^"]*">\s*echo fait le site de votre restaurant[\s\S]*?technique à faire\.\s*<\/p>\s*<h2 class="fin__titre/);
+});

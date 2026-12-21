@@ -274,7 +274,7 @@ ol {
   text-wrap: balance;
 }
 
-.accroche__texte {
+.fin__texte {
   max-width: 38em;
   color: var(--doux);
   font-size: clamp(17px, 1.5vw, 20px);
@@ -294,10 +294,6 @@ ol {
 /* entrée au chargement (pas besoin de JavaScript) */
 .leve {
   animation: leve 1.2s var(--ressort) both;
-}
-
-.accroche__texte.leve {
-  animation-delay: 0.12s;
 }
 
 .accroche__action.leve {
@@ -401,13 +397,6 @@ ol {
 
 .carte__message {
   font-size: 17px;
-}
-
-.carte__preuve {
-  padding-left: 14px;
-  border-left: 1px solid rgb(245 245 247 / 0.34);
-  color: var(--doux);
-  font-size: 15px;
 }
 
 /* --- Démonstration : le site d'un snack inventé ----------------------------------------------------------- */

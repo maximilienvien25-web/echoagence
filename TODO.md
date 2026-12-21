@@ -59,15 +59,16 @@ Page de vente pour les petits restaurants indépendants, lien à mettre dans les
 (donnés par Emile le 21 décembre) : création de site, référencement Google, cartes NFC pour les avis Google, menu 3D ;
 contact par mail ; maquette gratuite. Affiché sur la page, à compléter :
 - [ ] [À COMPLÉTER : délai de réponse] (accroche, sous le bouton)
-- [ ] [À COMPLÉTER : comment le gérant fait modifier sa carte et en combien de temps] (carte « Carte et horaires à jour »)
-- [ ] [À COMPLÉTER : incluse ou en option, et son prix] (carte NFC)
-- [ ] [À COMPLÉTER : ce qu’il faut fournir (photos des plats ? passage sur place ?)] (menu 3D)
-- [ ] [À COMPLÉTER : délai de mise en ligne] (carte « Vous ne touchez à rien »)
-- [ ] [À COMPLÉTER : tarif] (carte « Vous ne touchez à rien »)
 
-À valider : la phrase sous le titre (« echo fait le site de votre restaurant : votre carte, même en 3D… »), les quatre
-lignes de « Ce qui vous coûte des clients », les six cartes, le nom « Snack Démo », la ligne du menu « Pour votre fast
-food ». Validés par Emile le 21 décembre : le titre de l'accroche et la phrase de fin.
+Retiré de la page le 21 décembre (Emile : plus de petites lignes grisées sous les cartes), mais à savoir pour répondre
+aux restaurants : comment le gérant fait modifier sa carte et en combien de temps ; la carte NFC, incluse ou en option,
+et son prix ; ce qu'il faut fournir pour le menu 3D (photos des plats ? passage sur place ?) ; le délai de mise en
+ligne ; le tarif.
+
+À valider : les quatre lignes de « Ce qui vous coûte des clients », les six cartes, le nom « Snack Démo ». Validés par
+Emile le 21 décembre : le titre de l'accroche, la phrase de fin, la ligne du menu « Pour votre restaurant », le film
+du premier écran (montage 2), et la phrase « echo fait le site de votre restaurant… », placée juste avant « Et si le
+prochain, c'était le vôtre ? ».
 - [ ] Pas vérifié sur un vrai téléphone (Safari iPhone surtout : unités `cq`, burger en CSS 3D), ni dans le navigateur
   intégré de Gmail et d'Outlook (le lien `mailto:` ; l'adresse reste écrite en clair en bas de page).
 - [ ] Avec Maximilien : garder aussi un grand bouton vers la page sur l'accueil, ou la ligne du menu suffit ?
