@@ -45,7 +45,7 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   Gardée pour l'instant (Emile, 21 décembre). À confirmer aussi : formulaire, téléphone ?
 - [ ] Reste du site (sous la rangée de cartes) : à définir.
 - [x] Pied de page de l'accueil (21 décembre, Emile) : sous le bouton « Vivre l'expérience » (`index.html`, `.pied`) :
-  l'adresse mail en grand, les liens du site (réalisations, expérience, restaurant), le grand mot « echo » en Sora,
+  l'adresse mail en grand, les liens du site (réalisations, expérience, restaurant),
   l'année, les mentions légales et « Haut de page ». Textes à valider : « Un projet ? Parlons-en. » et
   « echo, agence de création de sites web ». Pas encore sur `/experience/` ni sur `/restaurant/`.
 - [x] Publiée le 13 décembre : `v4` fusionnée dans `main` (Vercel déploie `main`). Dépôt rendu public pour travailler à deux.

@@ -8,10 +8,12 @@ branche: emile/pied-de-page
 ## Fait
 - `index.html` : `<footer class="pied">` après `<main>` : « Un projet ? Parlons-en. » et l'adresse mail en grand
   (la même que le bouton Contact), les liens du site (Nos réalisations, Vivez l'expérience, Pour votre restaurant),
-  le grand mot « echo » en Sora qui s'efface vers le bas, puis une ligne : © année, « [À COMPLÉTER : lien mentions
+  puis une ligne : © année, « [À COMPLÉTER : lien mentions
   légales] » (déjà noté dans `TODO.md`) et « Haut de page ».
+- Essayés puis retirés à la demande d'Emile : deux filets blancs (au-dessus du pied de page et de sa dernière ligne)
+  et un grand mot « echo » en Sora entre les deux.
 - `src/style.css` : bloc « Pied de page ». Fond noir plein et `z-index: 2` : il passe devant la toile 3D fixe.
-  Sur téléphone, une seule colonne et le grand mot à 36vw comme à l'accueil.
+  Sur téléphone, une seule colonne.
 - `src/main.js` : « Nos réalisations » et « Haut de page » font glisser la page jusqu'à leur écran (comme le menu) ;
   l'année s'écrit toute seule.
 

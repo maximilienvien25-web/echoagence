@@ -625,7 +625,6 @@ html.menu-ouvert {
   gap: clamp(48px, 9vh, 112px);
   padding: clamp(72px, 14vh, 160px) var(--marge) max(24px, env(safe-area-inset-bottom));
   overflow: hidden;
-  border-top: 1px solid var(--filet);
   background: var(--noir);
 }
 
@@ -700,31 +699,12 @@ html.menu-ouvert {
   transition: color 0.25s ease;
 }
 
-/* le grand mot, en Sora comme à l'accueil, rogné par le bas de la page */
-.pied__mot {
-  margin: 0 0 -0.2em;
-  padding-right: 0.06em;
-  font-family: 'Sora', var(--police);
-  font-weight: 500;
-  font-size: 31vw;
-  letter-spacing: -0.07em;
-  line-height: 0.8;
-  text-align: center;
-  color: transparent;
-  background: linear-gradient(to bottom, var(--blanc) 18%, rgb(245 245 247 / 0.08) 92%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  user-select: none;
-}
-
 .pied__bas {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px 32px;
-  padding-top: 20px;
-  border-top: 1px solid var(--filet);
   color: var(--doux);
   font-size: 14px;
 }
@@ -758,10 +738,6 @@ html.menu-ouvert {
 @media (max-width: 760px) {
   .pied__haut {
     grid-template-columns: 1fr;
-  }
-
-  .pied__mot {
-    font-size: 36vw; /* comme le grand mot de l'accueil sur téléphone */
   }
 
   .pied__bas {
