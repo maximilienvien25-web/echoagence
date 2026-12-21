@@ -391,7 +391,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   const defile = new Ressort(0, 260, 32.3);
   let pose0 = -1;
   function lireDefilement() {
-    const portee = document.documentElement.scrollHeight - window.innerHeight; // deux écrans à parcourir
+    // deux écrans à parcourir : la hauteur de <main>, pas celle de la page (le pied de page vient en plus, dessous)
+    const portee = (document.querySelector('main')?.offsetHeight ?? 0) - window.innerHeight;
     return portee > 1 ? borner((2 * window.scrollY) / portee, 0, 2) : 1;
   }
   function defiler(force = false) {

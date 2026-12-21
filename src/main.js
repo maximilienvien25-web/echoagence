@@ -207,6 +207,18 @@ for (const a of liens) {
   });
 }
 
+// --- Pied de page ----------------------------------------------------------------------------------------------
+// « Nos réalisations » et « Haut de page » font glisser l'accueil jusqu'à leur écran, comme les lignes du menu.
+for (const a of document.querySelectorAll('.pied [data-ecran]')) {
+  a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    window.scrollTo({ top: window.innerHeight * Number(a.dataset.ecran), behavior: reduit ? 'auto' : 'smooth' });
+  });
+}
+const annee = document.querySelector('.pied__annee');
+if (annee) annee.textContent = String(new Date().getFullYear());
+
 window.addEventListener('keydown', (e) => {
   if (!menuOuvert) return;
   if (e.key === 'Escape') {

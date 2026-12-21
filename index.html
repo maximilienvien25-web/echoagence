@@ -71,5 +71,39 @@
         <p class="suite__texte">3D, particules, immersion : onze écrans à faire défiler pour voir ce qu’un site peut faire.</p>
       </section>
     </main>
+
+    <!-- pied de page : sous les trois écrans, sur fond noir plein (il passe devant la toile 3D) -->
+    <footer class="pied">
+      <div class="pied__haut">
+        <div class="pied__appel">
+          <p class="pied__question">Un projet&nbsp;? Parlons-en.</p>
+          <a class="pied__mail" href="mailto:contact@echoagence.com">
+            <span>contact@echoagence.com</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+        <nav class="pied__liens" aria-label="Pied de page">
+          <p class="pied__titre" id="pied-site">Le site</p>
+          <ul aria-labelledby="pied-site">
+            <li><a href="#realisations" data-ecran="1">Nos réalisations</a></li>
+            <li><a href="/experience/">Vivez l’expérience</a></li>
+            <li><a href="/restaurant/">Pour votre restaurant</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="pied__mot" aria-hidden="true">echo</p>
+      <div class="pied__bas">
+        <p>© <span class="pied__annee">2026</span> echo, agence de création de sites web</p>
+        <p>[À COMPLÉTER : lien mentions légales]</p>
+        <a class="pied__remonter" href="#" data-ecran="0">
+          <span>Haut de page</span>
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+            <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </footer>
   </body>
 </html>

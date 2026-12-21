@@ -40,10 +40,14 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 - [ ] Rien n'indique au premier écran qu'il faut défiler pour voir les cartes : à décider avec Maximilien.
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.
-- [ ] Bouton Contact : adresse mail à mettre à jour. Les boutons Contact de l'accueil (`index.html`) et de
+- [ ] Bouton Contact : adresse mail à mettre à jour. Les boutons Contact de l'accueil (`index.html`, en-tête et pied de page) et de
   l'expérience (`experience/index.html`), et les trois boutons de la page restaurant (`restaurant/index.html`, où l'adresse est aussi écrite en clair), écrivent à contact@echoagence.com, alors que le site est sur byecho.fr.
   Gardée pour l'instant (Emile, 21 décembre). À confirmer aussi : formulaire, téléphone ?
 - [ ] Reste du site (sous la rangée de cartes) : à définir.
+- [x] Pied de page de l'accueil (21 décembre, Emile) : sous le bouton « Vivre l'expérience » (`index.html`, `.pied`) :
+  l'adresse mail en grand, les liens du site (réalisations, expérience, restaurant), le grand mot « echo » en Sora,
+  l'année, les mentions légales et « Haut de page ». Textes à valider : « Un projet ? Parlons-en. » et
+  « echo, agence de création de sites web ». Pas encore sur `/experience/` ni sur `/restaurant/`.
 - [x] Publiée le 13 décembre : `v4` fusionnée dans `main` (Vercel déploie `main`). Dépôt rendu public pour travailler à deux.
 - [x] 13 décembre : Emile branché sur le dépôt (clone, build et premier envoi de test).
 
