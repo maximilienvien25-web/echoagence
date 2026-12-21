@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { doitJouer } from '../src/fast-food/etat.js';
 
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const page = lire('fast-food/index.html');
@@ -40,7 +41,7 @@ test('chaque [À COMPLÉTER] de la page est noté dans TODO.md', () => {
 
 test('la démonstration est annoncée comme inventée', () => {
   assert.ok(page.includes('<!-- demo -->'));
-  assert.match(texteReel(page), /Démonstration : restaurant, plats et prix inventés/);
+  assert.match(texteReel(page), /Démonstration\s:\srestaurant, plats et prix inventés/); // \s : espace insécable avant « : »
 });
 
 test('la page a sa route', () => {
@@ -58,4 +59,13 @@ test('le contenu reste visible sans JavaScript', () => {
   const css = lire('src/fast-food/style.css');
   assert.match(css, /\.js \.apparait\s*\{[^}]*opacity:\s*0/);
   assert.doesNotMatch(css, /(^|\})\s*\.apparait\s*\{[^}]*opacity:\s*0/m);
+});
+
+test('maquettes : quand elles s’animent', () => {
+  const base = { reduit: false, tactile: false, survol: false, visible: true };
+  assert.equal(doitJouer({ ...base, reduit: true, survol: true }), false);
+  assert.equal(doitJouer({ ...base, survol: true }), true);
+  assert.equal(doitJouer(base), false); // ordinateur : au survol seulement, comme Klaviyo
+  assert.equal(doitJouer({ ...base, tactile: true }), true); // téléphone : à l'écran
+  assert.equal(doitJouer({ ...base, tactile: true, visible: false }), false);
 });
