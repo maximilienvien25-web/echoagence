@@ -69,3 +69,7 @@ test('maquettes : quand elles s’animent', () => {
   assert.equal(doitJouer({ ...base, tactile: true }), true); // téléphone : à l'écran
   assert.equal(doitJouer({ ...base, tactile: true, visible: false }), false);
 });
+
+test('le menu de l’accueil mène à la page', () => {
+  assert.match(lire('index.html'), /<a class="menu__lien" href="\/fast-food\/"><span>Pour votre fast food<\/span><\/a>/);
+});
