@@ -1,9 +1,10 @@
 {
   "qui": "Emile",
-  "sujet": "Carrousel : carte Beit Mezzé",
+  "sujet": "Domaine : byecho.fr au lieu d'echoagence.com dans la doc",
   "fichiers": [
-    "src/projets.js",
-    "public/sites/realisations/"
+    "CLAUDE.md",
+    "README.md",
+    "TODO.md"
   ],
-  "depuis": "2026-12-21T11:40:30.285Z"
+  "depuis": "2026-12-21T20:25:05.669Z"
 }
