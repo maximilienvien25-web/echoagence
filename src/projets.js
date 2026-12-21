@@ -21,6 +21,16 @@ const reels = [
     capture: '/sites/realisations/excellencemodelcars.webp',
     couleur: '#C9A35C',
   },
+  {
+    // Maquette : le restaurant n'existe pas (le site l'annonce lui-même en haut de page)
+    id: 'beit-mezze',
+    titre: 'Beit Mezzé',
+    ligne: 'Maquette de démonstration : restaurant libanais fictif',
+    prestations: ['Web design', 'Carte en ligne avec photos des plats', 'Bouton de réservation'],
+    url: 'https://beit-mezze-maquette.netlify.app',
+    capture: '/sites/realisations/beit-mezze.webp',
+    couleur: '#D9A05B',
+  },
 ];
 
 const COULEURS = [
@@ -43,3 +53,4 @@ const exemples = COULEURS.map((couleur, i) => ({
 export const projets = [...exemples];
 projets.splice(4, 0, reels[0]);
 projets.splice(12, 0, reels[1]);
+projets.splice(19, 0, reels[2]);
