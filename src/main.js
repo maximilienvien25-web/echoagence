@@ -113,11 +113,12 @@ if (reduit) {
   ).observe(film);
 }
 
-// Le film suit un peu la souris : il glisse à l'opposé du pointeur (au plus 1,5 % de sa taille, cf. --dx/--dy dans
+// Le film suit un peu la souris : il glisse à l'opposé du pointeur (au plus 1,875 % de sa taille, cf. --dx/--dy dans
 // style.css), comme un fond vu de loin. Seulement avec une vraie souris, et jamais avec « animations réduites ».
 if (!reduit && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const dx = new Ressort(0, 28, 2 * Math.sqrt(28)); // amorti juste ce qu'il faut : glisse sans rebondir
-  const dy = new Ressort(0, 28, 2 * Math.sqrt(28));
+  // ressorts souples et amortis juste ce qu'il faut : le film glisse longuement, sans à-coup ni rebond
+  const dx = new Ressort(0, 14, 2 * Math.sqrt(14));
+  const dy = new Ressort(0, 14, 2 * Math.sqrt(14));
   let avant = 0;
   let boucle = 0;
   const pas = (t) => {
@@ -125,7 +126,7 @@ if (!reduit && window.matchMedia('(hover: hover) and (pointer: fine)').matches) 
     avant = t;
     film.style.setProperty('--dx', dx.pas(dt).toFixed(4));
     film.style.setProperty('--dy', dy.pas(dt).toFixed(4));
-    const pose = [dx, dy].every((r) => Math.abs(r.x - r.cible) < 1e-4 && Math.abs(r.v) < 1e-4);
+    const pose = [dx, dy].every((r) => Math.abs(r.x - r.cible) < 2e-4 && Math.abs(r.v) < 2e-4);
     boucle = pose ? 0 : requestAnimationFrame(pas);
   };
   const viser = (x, y) => {
