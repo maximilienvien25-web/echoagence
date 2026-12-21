@@ -52,21 +52,77 @@ const EPAISSEUR = 0.026;
 
 const ANGLE = 72 * DEG; // lacet des cartes dans la rangée
 const PAS = 0.44; // écart entre deux cartes
-// Glissement de la rangée, unités par seconde. Négatif : vers la gauche ; une dérive calme (la moitié de l'ancienne
-// vitesse, qui allait vers la droite).
-const VITESSE = -0.07;
+// Glissement de la rangée, unités par seconde. Négatif : vers la gauche ; une dérive calme.
+const VITESSE = -0.0875;
 // Carte survolée : la rangée s'arrête, la carte vient au centre et se tourne face à la caméra
-const SURVOL_DELAI = 0.12; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
+const SURVOL_DELAI = 0.22; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
 const SURVOL_TOLERANCE = 70; // la carte s'écarte de la souris en venant au centre : elle reste choisie tant que la souris bouge moins que ça (px)
 const REPRISE_DELAI = 0.4; // la souris est partie : la rangée attend avant de repartir (s)
-const CENTRAGE = 3; // vivacité avec laquelle la carte survolée rejoint le centre (1/s)
-const SURVOL_ECHELLE = 1.18; // taille de la carte survolée
-const SURVOL_AVANCE = 0.9; // elle avance vers la caméra
-const SURVOL_VOISINES = 0.8; // et écarte ses voisines
-const SURVOL_ATTENUEE = 0.62; // opacité des autres cartes pendant ce temps (reste au-dessus de 0,5 : elles se visent encore)
+const CENTRAGE = 1.6; // vivacité avec laquelle la carte survolée rejoint le centre (1/s)
+const SURVOL_ECHELLE = 1.12; // taille de la carte survolée
+const SURVOL_AVANCE = 0.7; // elle avance vers la caméra
+const SURVOL_MARGE = 0.14; // jour minimal entre deux cartes voisines (les voisines s'écartent juste ce qu'il faut)
+const SURVOL_ATTENUEE = 0.68; // éclat des autres cartes pendant ce temps : assombries, et non transparentes (sinon on voit à travers)
 const SOL = -0.88; // hauteur des flaques de lumière sous les cartes
 const FOV = 30;
 const SEUIL_ARRIVEE = 0.3; // part du défilement à partir de laquelle les cartes font leur entrée
+
+const DOUX = 26; // raideur des ressorts pendant le survol (plus bas : plus lent) ; sans rebond
+const MOUVEMENTS = ['x', 'y', 'z', 'lacet', 'tangage', 'echelle'];
+
+/** Ressorts d'une carte : souples et sans dépassement pendant un survol, leur vivacité d'origine le reste du temps. */
+function adoucir(carte, doux) {
+  if (carte.doux === doux) return;
+  carte.doux = doux;
+  for (const nom of MOUVEMENTS) {
+    const ressort = carte[nom];
+    ressort.vif ??= { k: ressort.k, c: ressort.c };
+    ressort.k = doux ? DOUX : ressort.vif.k;
+    ressort.c = doux ? 2 * Math.sqrt(DOUX) : ressort.vif.c;
+  }
+}
+
+/**
+ * De combien il faut écarter deux cartes voisines pour qu'elles ne se croisent pas. Vue de dessus, une carte est un
+ * segment : centre (x, z), lacet a, demi-largeur w. 0 si elles ont déjà la place.
+ */
+function manque(gauche, droite) {
+  // Les deux bouts de la carte la plus de face doivent rester du bon côté du plan de l'autre. Le plan est prolongé
+  // sans limite : le résultat varie ainsi sans à-coup pendant qu'une carte pivote.
+  const plate = Math.abs(Math.sin(gauche.a)) < Math.abs(Math.sin(droite.a)) ? gauche : droite;
+  const autre = plate === gauche ? droite : gauche;
+  const sinus = Math.sin(autre.a);
+  const pente = Math.cos(autre.a) / (Math.sign(sinus || 1) * Math.max(0.35, Math.abs(sinus)));
+  const sens = plate === gauche ? 1 : -1;
+  return Math.max(
+    0,
+    ...[-1, 1].map((bout) => {
+      const x = plate.x + bout * plate.w * Math.cos(plate.a);
+      const z = plate.z - bout * plate.w * Math.sin(plate.a);
+      return sens * (x - (autre.x - (z - autre.z) * pente)) + SURVOL_MARGE;
+    }),
+  );
+}
+
+/** Écarte les cartes (dans l'ordre de la rangée) selon leur forme du moment : aucune n'en traverse une autre. */
+function ecarter(rangee) {
+  const poses = rangee.map((c) => ({ x: c.x.x, z: c.z.x, a: c.lacet.x, w: (LARGEUR / 2) * c.echelle.x }));
+  const manques = poses.slice(1).map((v, i) => manque(poses[i], v));
+  let cumul = -manques.reduce((a, b) => a + b, 0) / 2;
+  rangee.forEach((c, i) => {
+    cumul += manques[i - 1] ?? 0;
+    c.ecart = cumul;
+  });
+  // la carte sortie de la rangée ne bouge pas : ce sont les autres qui lui font place
+  let poids = 0;
+  let somme = 0;
+  for (const c of rangee) {
+    const sortie = borner(1 - c.lacet.x / ANGLE, 0, 1);
+    poids += sortie;
+    somme += sortie * c.ecart;
+  }
+  if (poids > 0) for (const c of rangee) c.ecart -= (somme / poids) * Math.min(1, poids);
+}
 
 function formeCarte() {
   const w = LARGEUR / 2;
@@ -161,6 +217,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = NoToneMapping;
   renderer.outputColorSpace = SRGBColorSpace;
+  renderer.autoClear = false; // l'image se dessine en plusieurs plans (voir la fin de avancer)
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
@@ -170,10 +227,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   // gris sur une face tournée vers le visiteur (un site sombre doit rester sombre).
   const contre = new DirectionalLight(0xffffff, 2.2);
   contre.position.set(-1.5, 4, -3);
+  contre.layers.enableAll();
   scene.add(contre);
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
   const raycaster = new Raycaster();
+  raycaster.layers.enableAll();
   const chargeur = new TextureLoader();
   const anisotropie = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
@@ -231,7 +290,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         t.repeat.set(1, part);
         t.offset.set(0, 1 - part);
         matFace.map = matFace.emissiveMap = t;
-        matFace.emissiveIntensity = 0.88;
+        matFace.emissiveIntensity = matFace.userData.eclat = 0.88;
         matFace.needsUpdate = true;
         face.dispose();
       });
@@ -257,6 +316,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     flaque.renderOrder = -1;
     scene.add(halo, flaque);
 
+    // couleur et éclat d'origine, pour pouvoir assombrir la carte puis la rendre telle qu'elle était
+    for (const m of [matFace, matDos, matCorps]) m.userData = { couleur: m.color.clone(), eclat: m.emissiveIntensity };
+
     const carte = {
       i,
       p,
@@ -264,6 +326,11 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       halo,
       flaque,
       mats: [matFace, matDos, matCorps],
+      volumes: [corps, avant, arriere],
+      plan: 0, // 1 : ouverte (ou revenant de la fiche), dessinée par-dessus la rangée
+      ecart: 0, // décalage en x qui l'empêche de traverser ses voisines
+      clarte: new Ressort(1, 20, 9), // sans dépassement
+      doux: false,
       fente: 0, // sa place dans la rangée (x), à cette image
       depart: 0,
       phase: Math.random() * 6.283,
@@ -521,9 +588,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     // (et un instant après le survol). La carte survolée est amenée au centre par une vitesse qui monte en douceur.
     const croisiere = ouverte || reduit || survol || temps < reprise ? 0 : VITESSE;
     if (!glisse.actif) {
-      vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : survol ? 5 : 1.5)));
-      const voulue = survol ? borner(-placeDe(survol.i) * CENTRAGE, -6, 6) : 0;
-      attire += (voulue - attire) * (1 - Math.exp(-dt * 7));
+      vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : survol ? 2.8 : 1.2)));
+      const voulue = survol ? borner(-placeDe(survol.i) * CENTRAGE, -3, 3) : 0;
+      attire += (voulue - attire) * (1 - Math.exp(-dt * 6.5)); // au moins 4 × CENTRAGE : pas de dépassement
       decalage += (vitesse + attire) * dt;
     } else {
       attire = 0;
@@ -534,7 +601,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const xPointeur = pointeur.x * demiL;
 
     // Cibles de chaque carte
+    const calmer = !ouverte && !glisse.actif && (survol !== null || temps < reprise + 1);
     for (const c of cartes) {
+      adoucir(c, calmer);
       const place = placeDe(c.i);
       // retour à gauche : la carte change de bout sans traverser l'écran
       if (Math.abs(place - c.fente) > longueur / 2) c.x.x += place - c.fente;
@@ -562,23 +631,20 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       } else {
         const survolee = c === survol;
         // une vague suit la souris : les cartes proches se tournent un peu et avancent
-        const vague = pointeur.fin && pointeur.dedans ? Math.exp(-(((place - xPointeur) / 0.8) ** 2)) : 0;
-        // la carte survolée écarte ses voisines
-        let pousse = 0;
-        if (survol && !survolee) {
-          const ecart = place - survol.fente;
-          pousse = Math.sign(ecart) * SURVOL_VOISINES * Math.exp(-((ecart / 0.95) ** 2));
-        }
-        c.x.cible = place + pousse;
+        // (éteinte pendant un survol : des angles différents feraient se croiser les cartes)
+        const vague = !survol && pointeur.fin && pointeur.dedans ? Math.exp(-(((place - xPointeur) / 0.8) ** 2)) : 0;
+        c.x.cible = place;
         c.y.cible = survolee ? 0.07 : 0.03 * vague;
         c.z.cible = survolee ? SURVOL_AVANCE : 0.16 * vague;
         // survolée : face à la caméra, où qu'elle soit en chemin vers le centre
         c.lacet.cible = survolee ? Math.atan2(camera.position.x - c.x.x, camera.position.z - c.z.x) : ANGLE - 15 * DEG * vague + penche.x;
         c.tangage.cible = survolee ? camera.rotation.x - pointeur.y * 0.05 : 0;
         c.echelle.cible = survolee ? SURVOL_ECHELLE : 1;
-        c.alpha.cible = survol && !survolee ? SURVOL_ATTENUEE : 1;
+        c.alpha.cible = 1;
       }
     }
+
+    for (const c of cartes) c.clarte.cible = !ouverte && survol && c !== survol ? SURVOL_ATTENUEE : 1;
 
     // Ressorts (pas fixes : même mouvement quel que soit le nombre d'images par seconde)
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
@@ -595,10 +661,20 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.tangage.pas(h);
         c.echelle.pas(h);
         c.alpha.pas(h);
+        c.clarte.pas(h);
       }
     }
 
     defiler();
+
+    // Carte ouverte (ou revenant de la fiche) : elle traverse la rangée, on la dessine par-dessus
+    for (const c of cartes) {
+      c.plan = c === ouverte || (c.plan && (c.z.x > 0.2 || Math.abs(c.x.x - c.fente) > 0.2)) ? 1 : 0;
+      for (const m of c.volumes) m.layers.set(c.plan);
+      c.ecart = 0;
+    }
+    // Pendant un survol, les voisines font place à la carte qui pivote, à l'aller comme au retour
+    if (calmer) ecarter(cartes.filter((c) => !c.plan && temps >= c.depart).sort((a, b) => a.fente - b.fente));
 
     // Poses
     for (const c of cartes) {
@@ -608,13 +684,16 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       const flotte = reduit ? 0 : (0.034 * Math.sin(temps * 0.9 + c.phase) + 0.012 * Math.sin(temps * 2.1 + c.phase2)) * calme;
       const roulis = reduit ? 0 : 0.014 * Math.sin(temps * 0.7 + c.phase2) * calme;
       const y = c.y.x + flotte;
-      c.g.position.set(c.x.x, y, c.z.x);
+      const x = c.x.x + c.ecart;
+      c.g.position.set(x, y, c.z.x);
       c.g.rotation.set(c.tangage.x + (reduit ? 0 : 0.018 * Math.sin(temps * 0.8 + c.phase) * calme), c.lacet.x, roulis);
       c.g.scale.setScalar(c.echelle.x);
       c.g.visible = a > 0.004;
       const transparent = a < 0.995;
       for (const m of c.mats) {
         m.opacity = a;
+        m.color.copy(m.userData.couleur).multiplyScalar(c.clarte.x);
+        m.emissiveIntensity = m.userData.eclat * c.clarte.x;
         if (m.transparent !== transparent) {
           m.transparent = transparent;
           m.needsUpdate = true;
@@ -622,18 +701,24 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       }
       // halo et flaque : plus la carte est basse, plus la lumière au sol est nette
       const ouverture = c === ouverte ? 0 : 1;
-      c.halo.position.set(c.x.x, y, c.z.x - 0.4);
+      c.halo.position.set(x, y, c.z.x - 0.4);
       const mise = borner((c.echelle.x - 1) / (SURVOL_ECHELLE - 1), 0, 1); // 1 : carte mise en valeur
       c.halo.material.opacity = (0.09 + 0.1 * mise) * a * ouverture;
       c.halo.visible = c.halo.material.opacity > 0.004;
       const hauteur = y - SOL;
       const etale = 0.9 + hauteur * 0.55;
-      c.flaque.position.set(c.x.x, SOL, c.z.x);
+      c.flaque.position.set(x, SOL, c.z.x);
       c.flaque.scale.set(0.9 * etale, 1.5 * etale, 1);
       c.flaque.material.opacity = borner(0.36 - (hauteur - 0.85) * 0.5, 0.05, 0.5) * a * ouverture;
       c.flaque.visible = c.flaque.material.opacity > 0.004;
     }
-    renderer.render(scene, camera);
+    renderer.clear();
+    for (let plan = 0; plan < 2; plan++) {
+      if (plan && !cartes.some((c) => c.plan === plan && c.g.visible)) continue;
+      if (plan) renderer.clearDepth();
+      camera.layers.set(plan);
+      renderer.render(scene, camera);
+    }
   }
 
   // --- Boucle ---------------------------------------------------------------------------------------------------

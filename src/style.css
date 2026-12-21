@@ -276,8 +276,10 @@ body {
     opacity 0.3s ease;
 }
 
+/* Écart de 8 px : avec un zoom d'écran de 125, 150 ou 175 %, il tombe sur un nombre entier de pixels, et les trois
+   traits s'affichent avec la même épaisseur (à 6 px d'écart, celui du milieu paraissait plus gros). */
 .burger span:nth-child(1) {
-  top: 15px;
+  top: 13px;
 }
 
 .burger span:nth-child(2) {
@@ -285,7 +287,7 @@ body {
 }
 
 .burger span:nth-child(3) {
-  top: 27px;
+  top: 29px;
 }
 
 @media (hover: hover) {
@@ -297,7 +299,7 @@ body {
 }
 
 .burger[aria-expanded='true'] span:nth-child(1) {
-  transform: translateY(6px) rotate(45deg);
+  transform: translateY(8px) rotate(45deg);
 }
 
 .burger[aria-expanded='true'] span:nth-child(2) {
@@ -305,7 +307,7 @@ body {
 }
 
 .burger[aria-expanded='true'] span:nth-child(3) {
-  transform: translateY(-6px) rotate(-45deg);
+  transform: translateY(-8px) rotate(-45deg);
 }
 
 .burger:focus-visible {
