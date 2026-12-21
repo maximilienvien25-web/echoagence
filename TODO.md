@@ -16,6 +16,9 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   Contrôle : `node scripts/experience-captures.mjs`. Pas vérifié sur de vrais téléphones (Safari iPhone surtout).
 - [ ] Expérience, textes à valider par Maximilien : « Êtes-vous prêt ? », le texte à lire (« Un site, ce n'est
   pas une affiche… »), les titres du bras, la phrase pour les restaurateurs, « Vivre l'expérience ».
+- [x] Page « restaurants » (21 décembre, Emile) : c'est la page `/restaurant/`, liée par la ligne « Pour votre fast
+  food » du menu ; reste à décider avec Maximilien si l'accueil garde aussi un grand bouton (voir « Page restaurant »).
+  Ancienne note :
 - [ ] Section « restaurants » de l'accueil (un grand bouton « Voir les restaurants » vers une page dédiée) :
   prévue, pas encore faite.
 - [x] Nouvel accueil (19 décembre, demandé par Maximilien) : le tube de points est retiré (`src/nuage.js`, dans
@@ -38,7 +41,7 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.
 - [ ] Bouton Contact : adresse mail à mettre à jour. Les boutons Contact de l'accueil (`index.html`) et de
-  l'expérience (`experience/index.html`) écrivent à contact@echoagence.com, alors que le site est sur byecho.fr.
+  l'expérience (`experience/index.html`), et les trois boutons de la page restaurant (`restaurant/index.html`, où l'adresse est aussi écrite en clair), écrivent à contact@echoagence.com, alors que le site est sur byecho.fr.
   Gardée pour l'instant (Emile, 21 décembre). À confirmer aussi : formulaire, téléphone ?
 - [ ] Reste du site (sous la rangée de cartes) : à définir.
 - [x] Publiée le 13 décembre : `v4` fusionnée dans `main` (Vercel déploie `main`). Dépôt rendu public pour travailler à deux.
@@ -49,6 +52,26 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 # À compléter, à confirmer, à valider
 
 Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et, quand c'est affiché, directement sur la page.
+
+## Page restaurant (`/restaurant/`, décembre 2026)
+
+Page de vente pour les petits restaurants indépendants, lien à mettre dans les mails de démarchage. Services présentés
+(donnés par Emile le 21 décembre) : création de site, référencement Google, cartes NFC pour les avis Google, menu 3D ;
+contact par mail ; maquette gratuite. Affiché sur la page, à compléter :
+- [ ] [À COMPLÉTER : délai de réponse] (accroche, sous le bouton)
+
+Retiré de la page le 21 décembre (Emile : plus de petites lignes grisées sous les cartes), mais à savoir pour répondre
+aux restaurants : comment le gérant fait modifier sa carte et en combien de temps ; la carte NFC, incluse ou en option,
+et son prix ; ce qu'il faut fournir pour le menu 3D (photos des plats ? passage sur place ?) ; le délai de mise en
+ligne ; le tarif.
+
+À valider : les quatre lignes de « Ce qui vous coûte des clients », les six cartes, le nom « Snack Démo ». Validés par
+Emile le 21 décembre : le titre de l'accroche (« Le bon restaurant, c’est celui qu’on trouve. »), la phrase de fin, la ligne du menu « Pour votre restaurant », le film
+du premier écran (montage 2), et la phrase « echo fait le site de votre restaurant… », placée juste avant « Et si le
+prochain, c'était le vôtre ? ».
+- [ ] Pas vérifié sur un vrai téléphone (Safari iPhone surtout : unités `cq`, burger en CSS 3D), ni dans le navigateur
+  intégré de Gmail et d'Outlook (le lien `mailto:` ; l'adresse reste écrite en clair en bas de page).
+- [ ] Avec Maximilien : garder aussi un grand bouton vers la page sur l'accueil, ou la ligne du menu suffit ?
 
 ## Affiché sur la page
 

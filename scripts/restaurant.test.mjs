@@ -1,0 +1,147 @@
+// Page /restaurant/ : ce que la page doit tenir (un seul appel à l'action, rien d'inventé, page légère).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { doitJouer, filmDoitJouer } from '../src/restaurant/etat.js';
+
+const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const page = lire('restaurant/index.html');
+const CTA = 'mailto:contact@echoagence.com?subject=Ma%20maquette%20gratuite';
+
+// texte lisible hors démonstration et hors [À COMPLÉTER]
+const texteReel = (html) =>
+  html
+    .replace(/<!-- demo -->[\s\S]*?<!-- \/demo -->/g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\[À COMPLÉTER : [^\]]+\]/g, ' ')
+    .replace(/\b3D\b/g, ' '); // « menu 3D » est le nom du service, pas un chiffre
+
+test('un seul appel à l’action, en haut, au milieu et en bas', () => {
+  const ctas = [...page.matchAll(/<a\b[^>]*\bdata-cta\b[^>]*>/g)].map(([a]) => a.match(/href="([^"]+)"/)[1]);
+  assert.ok(ctas.length >= 3);
+  assert.deepEqual([...new Set(ctas)], [CTA]);
+  // seuls autres liens permis : l'accueil, et les ancres vers une section de la page (le bouton pour descendre)
+  const autres = [...page.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((h) => h !== CTA && h !== '/');
+  for (const h of autres) {
+    assert.match(h, /^#[\w-]+$/, h);
+    assert.match(page, new RegExp(`<section[^>]*id="${h.slice(1)}"`), h);
+  }
+});
+
+test('l’adresse reste lisible en clair (appli de mail sans mailto)', () => {
+  assert.match(texteReel(page), /contact@echoagence\.com/);
+});
+
+test('aucun chiffre, prix ou pourcentage hors démonstration et [À COMPLÉTER]', () => {
+  assert.doesNotMatch(texteReel(page), /[0-9€%]/);
+});
+
+test('chaque [À COMPLÉTER] de la page est noté dans TODO.md', () => {
+  const todo = lire('TODO.md');
+  for (const [m] of page.matchAll(/\[À COMPLÉTER : [^\]]+\]/g)) assert.ok(todo.includes(m), m);
+});
+
+test('la démonstration est annoncée comme inventée', () => {
+  assert.ok(page.includes('<!-- demo -->'));
+  assert.match(texteReel(page), /Démonstration\s:\srestaurant, plats et prix inventés/); // \s : espace insécable avant « : »
+});
+
+test('la page a sa route', () => {
+  assert.match(lire('vite.config.js'), /'restaurant\/index\.html'/);
+  assert.match(page, /<html lang="fr"/);
+  assert.match(page, /<meta name="description" content="[^"]+"/);
+  assert.match(page, /<meta property="og:title" content="[^"]+"/);
+});
+
+test('page légère : ni Mona Sans, ni bibliothèque 3D', () => {
+  assert.doesNotMatch(page, /MonaSans|three|gsap|lenis/);
+});
+
+test('le premier écran a son film : muet, en boucle, image fixe, version téléphone, caché aux lecteurs d’écran', () => {
+  const video = page.match(/<section class="accroche"[\s\S]*?(<video\b[^>]*>)([\s\S]*?)<\/video>/);
+  assert.ok(video, 'une <video> dans .accroche');
+  for (const attr of ['autoplay', 'muted', 'loop', 'playsinline', 'aria-hidden="true"', 'poster="/restaurant/service.jpg"']) {
+    assert.ok(video[1].includes(attr), attr);
+  }
+  assert.match(video[2], /<source src="\/restaurant\/service-720\.mp4" type="video\/mp4" media="\(max-width: 760px\)" \/>/);
+  assert.match(video[2], /<source src="\/restaurant\/service\.mp4" type="video\/mp4" \/>/);
+  for (const f of ['service.mp4', 'service-720.mp4', 'service.jpg']) {
+    assert.ok(existsSync(new URL(`../public/restaurant/${f}`, import.meta.url)), f);
+  }
+  const sources = lire('restaurant/SOURCES.md');
+  for (const site of ['pixabay.com', 'pexels.com', 'mixkit.co']) assert.ok(sources.includes(site), site);
+});
+
+test('le film tourne seulement à l’écran, jamais avec « animations réduites »', () => {
+  assert.equal(filmDoitJouer({ reduit: false, visible: true }), true);
+  assert.equal(filmDoitJouer({ reduit: false, visible: false }), false);
+  assert.equal(filmDoitJouer({ reduit: true, visible: true }), false);
+});
+
+test('en bas du premier écran, un bouton mène à la suite', () => {
+  const accroche = page.match(/<section class="accroche"[\s\S]*?<\/section>/)[0];
+  const lien = accroche.match(/<a class="descendre" href="#problemes"[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(lien, '<a class="descendre" href="#problemes">');
+  assert.match(lien[1].replace(/<[^>]+>/g, ' '), /\S/, 'un nom lisible pour les lecteurs d’écran');
+  assert.match(page, /<section class="problemes" id="problemes"/);
+  const css = lire('src/restaurant/style.css');
+  const regle = css.match(/\n\.descendre \{[^}]*\}/)[0];
+  assert.match(regle, /left:\s*50%/);
+  assert.match(regle, /bottom:/);
+  assert.match(regle, /width:\s*(4[4-9]|[5-9]\d)px/); // cible au doigt d’au moins 44 px
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html\s*\{\s*scroll-behavior:\s*smooth/);
+});
+
+test('le contenu reste visible sans JavaScript', () => {
+  const css = lire('src/restaurant/style.css');
+  assert.match(css, /\.js \.apparait\s*\{[^}]*opacity:\s*0/);
+  assert.doesNotMatch(css, /(^|\})\s*\.apparait\s*\{[^}]*opacity:\s*0/m);
+});
+
+test('maquettes : quand elles s’animent', () => {
+  const base = { reduit: false, tactile: false, survol: false, visible: true };
+  assert.equal(doitJouer({ ...base, reduit: true, survol: true }), false);
+  assert.equal(doitJouer({ ...base, survol: true }), true);
+  assert.equal(doitJouer(base), false); // ordinateur : au survol seulement, comme Klaviyo
+  assert.equal(doitJouer({ ...base, tactile: true }), true); // téléphone : à l'écran
+  assert.equal(doitJouer({ ...base, tactile: true, visible: false }), false);
+});
+
+test('le menu de l’accueil mène à la page', () => {
+  assert.match(lire('index.html'), /<a class="menu__lien" href="\/restaurant\/"><span>Pour votre restaurant<\/span><\/a>/);
+});
+
+test('sans JavaScript, la légende « Démonstration » reste visible', () => {
+  const css = lire('src/restaurant/style.css');
+  assert.doesNotMatch(css, /(^|\})\s*\.legende\s*\{[^}]*opacity:\s*0[;\s]/m);
+  assert.match(css, /\.js \.legende:not\(\.visible\)\s*\{[^}]*opacity:\s*0/);
+});
+
+test('l’adresse est écrite en clair dès le premier écran, pas seulement en bas', () => {
+  const texte = texteReel(page);
+  assert.ok(texte.indexOf('contact@echoagence.com') < texte.indexOf('Ce qui vous coûte des clients'));
+});
+
+test('sur ordinateur, le téléphone de la démonstration ne retient pas la molette', () => {
+  const regle = lire('src/restaurant/maquettes.css').match(/\n\.telephone \{[^}]*\}/)[0];
+  assert.doesNotMatch(regle, /overflow-y:\s*auto|overscroll-behavior/);
+});
+
+test('les cartes n’ont plus de petite ligne grisée sous leur message', () => {
+  assert.doesNotMatch(page, /carte__preuve/);
+});
+
+test('la phrase « echo fait le site… » est en fin de page, juste avant « Et si le prochain… », plus dans l’accroche', () => {
+  const phrase = 'echo fait le site de votre restaurant';
+  const accroche = page.match(/<section class="accroche"[\s\S]*?<\/section>/)[0];
+  assert.ok(!accroche.includes(phrase));
+  const fin = page.match(/<section class="fin"[\s\S]*?<\/section>/)[0];
+  assert.match(fin, /<p class="fin__texte[^"]*">\s*echo fait le site de votre restaurant[\s\S]*?technique à faire\.\s*<\/p>\s*<h2 class="fin__titre/);
+});
+
+test('le titre du premier écran est celui choisi par Emile', () => {
+  assert.match(page, /<h1 class="accroche__titre leve">Le bon restaurant, c’est celui qu’on trouve\.<\/h1>/);
+});

@@ -1,0 +1,1140 @@
+/* ---------------------------------------------------------------------------
+   Page restaurant : les six maquettes des cartes (le restaurant « Snack Démo » est inventé).
+   Comme les vidéos de la section Klaviyo : au repos, la maquette montre son état final ; la classe .joue
+   (posée par main.js, voir etat.js) lance sa petite histoire en boucle. Seulement transform et opacity.
+   Tailles en cqmin : la maquette est un conteneur, tout suit sa taille.
+--------------------------------------------------------------------------- */
+
+.maquette {
+  container-type: size;
+  --or: #ffc940;
+  --vert: #4cd97b;
+  --rouge: #ff5a3c;
+  --ecran: #141418;
+}
+
+.maquette > * {
+  font-size: clamp(9px, 3.3cqmin, 17px);
+}
+
+.maquette b {
+  font-weight: 600;
+}
+
+/* un écran de téléphone, posé dans la maquette */
+.ecran {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  align-content: start;
+  gap: 0.7em;
+  width: 56cqmin;
+  height: 86cqmin;
+  margin: -43cqmin 0 0 -28cqmin;
+  padding: 1.6em 1.2em;
+  overflow: hidden;
+  border: 1px solid #2c2c33;
+  border-radius: 2.2em;
+  background: var(--ecran);
+  box-shadow: 0 1.5em 3em rgb(0 0 0 / 0.5);
+}
+
+.ecran__nom {
+  font-size: 1.35em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* --- 1. On vous trouve : la recherche sur la carte ---------------------------------------------------------- */
+.plan-ville {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 11cqmin, rgb(255 255 255 / 0.05) 11cqmin 11.6cqmin),
+    repeating-linear-gradient(90deg, transparent 0 14cqmin, rgb(255 255 255 / 0.05) 14cqmin 14.6cqmin),
+    #17201c;
+}
+
+.rue {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 2.2cqmin;
+  background: #2b3631;
+}
+
+.rue--a {
+  top: 30%;
+  transform: rotate(-12deg);
+}
+
+.rue--b {
+  top: 62%;
+  transform: rotate(8deg);
+}
+
+.rue--c {
+  top: 50%;
+  transform: rotate(78deg);
+}
+
+.rue--d {
+  top: 40%;
+  transform: rotate(-60deg);
+  background: #3d4a3a;
+}
+
+.recherche {
+  position: absolute;
+  top: 7cqmin;
+  left: 8cqmin;
+  right: 8cqmin;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  height: 3.2em;
+  padding: 0 1.2em;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #111;
+  box-shadow: 0 0.6em 1.6em rgb(0 0 0 / 0.4);
+}
+
+.recherche__loupe {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid #555;
+  border-radius: 50%;
+}
+
+.recherche__texte {
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* le cache qui glisse : le texte a l'air de s'écrire */
+.recherche__texte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f5f5f7;
+  transform: translateX(101%);
+}
+
+.epingle {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 2.2em;
+  height: 2.2em;
+  margin-left: -1.1em;
+  border-radius: 50% 50% 50% 0;
+  background: var(--rouge);
+  box-shadow: 0 0 0 0.35em rgb(255 90 60 / 0.25);
+  transform: rotate(-45deg);
+}
+
+.fiche {
+  position: absolute;
+  left: 6cqmin;
+  right: 6cqmin;
+  bottom: 6cqmin;
+  display: grid;
+  gap: 0.45em;
+  padding: 1.1em 1.2em;
+  border-radius: 1.2em;
+  background: var(--ecran);
+  box-shadow: 0 -0.5em 2em rgb(0 0 0 / 0.4);
+}
+
+.fiche__nom {
+  font-size: 1.3em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.fiche__ligne {
+  color: var(--doux);
+  font-size: 0.85em;
+}
+
+.etoiles {
+  color: var(--or);
+  letter-spacing: 0.05em;
+}
+
+.ouvert {
+  color: var(--vert);
+}
+
+.fiche__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-top: 0.3em;
+}
+
+.fiche__boutons span {
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--filet);
+  border-radius: 999px;
+  font-size: 0.8em;
+}
+
+.fiche__boutons .fiche__site {
+  border-color: var(--chaud);
+  background: var(--chaud);
+  color: #111;
+  font-weight: 600;
+}
+
+.joue .recherche__texte::after {
+  animation: ff-ecrit 6s steps(18) infinite;
+}
+
+.joue .epingle {
+  animation: ff-epingle 6s var(--ressort) infinite;
+}
+
+.joue .fiche {
+  animation: ff-fiche 6s var(--ressort) infinite;
+}
+
+.joue .fiche__site {
+  animation: ff-appel 6s ease-in-out infinite;
+}
+
+@keyframes ff-ecrit {
+  0%,
+  6% {
+    transform: translateX(0);
+  }
+  32%,
+  100% {
+    transform: translateX(101%);
+  }
+}
+
+@keyframes ff-epingle {
+  0%,
+  32% {
+    opacity: 0;
+    transform: translateY(-3em) rotate(-45deg);
+  }
+  44%,
+  100% {
+    opacity: 1;
+    transform: rotate(-45deg);
+  }
+}
+
+@keyframes ff-fiche {
+  0%,
+  44% {
+    opacity: 0;
+    transform: translateY(110%);
+  }
+  58%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ff-appel {
+  0%,
+  64%,
+  100% {
+    transform: none;
+  }
+  72%,
+  86% {
+    transform: scale(1.12);
+  }
+}
+
+/* --- 2. Carte et horaires à jour ------------------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5em;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  background: rgb(76 217 123 / 0.15);
+  color: var(--vert);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.badge i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.plats {
+  margin-top: 0.4em;
+  padding: 0;
+  list-style: none;
+}
+
+.plats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.65em 0;
+  border-bottom: 1px solid var(--filet);
+  font-size: 0.92em;
+}
+
+.prix {
+  display: inline-grid;
+}
+
+.prix s,
+.prix ins {
+  grid-area: 1 / 1;
+  text-align: right;
+  text-decoration: none;
+}
+
+.prix s {
+  opacity: 0;
+}
+
+.prix ins {
+  color: var(--chaud);
+}
+
+.joue .badge {
+  animation: ff-badge 6s var(--ressort) infinite;
+}
+
+.joue .prix s {
+  animation: ff-ancien 6s var(--ressort) infinite;
+}
+
+.joue .prix ins {
+  animation: ff-nouveau 6s var(--ressort) infinite;
+}
+
+@keyframes ff-badge {
+  0%,
+  8% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  22%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ff-ancien {
+  0%,
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.8em);
+  }
+}
+
+@keyframes ff-nouveau {
+  0%,
+  45% {
+    opacity: 0;
+    transform: translateY(0.8em);
+  }
+  58%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- 3. Des avis Google en un geste : la carte NFC sur le comptoir ------------------------------------------ */
+.comptoir {
+  position: absolute;
+  inset: auto 0 0;
+  height: 40cqmin;
+  background: linear-gradient(180deg, #3a271a, #1c130c);
+}
+
+.nfc {
+  position: absolute;
+  left: 8cqmin;
+  bottom: 9cqmin;
+  display: grid;
+  align-content: space-between;
+  width: 40cqmin;
+  height: 25cqmin;
+  padding: 0.9em 1em;
+  border: 1px solid rgb(245 245 247 / 0.2);
+  border-radius: 0.9em;
+  background: linear-gradient(135deg, #1a1a1f, #000);
+  box-shadow: 0 1em 2em rgb(0 0 0 / 0.5);
+  transform: perspective(40em) rotateX(38deg);
+  transform-origin: bottom;
+}
+
+.nfc__logo {
+  font-weight: 600;
+  font-size: 1.3em;
+  letter-spacing: -0.06em;
+}
+
+.nfc__ondes {
+  position: absolute;
+  right: 1em;
+  top: 0.9em;
+  width: 1.6em;
+  height: 1.6em;
+}
+
+.nfc__ondes i {
+  position: absolute;
+  inset: calc(var(--k, 0) * 0.3em);
+  border: 2px solid transparent;
+  border-right-color: var(--chaud);
+  border-radius: 50%;
+}
+
+.nfc__ondes i:nth-child(2) {
+  --k: 1;
+}
+
+.nfc__ondes i:nth-child(3) {
+  --k: 2;
+}
+
+.nfc__texte {
+  color: var(--doux);
+  font-size: 0.7em;
+}
+
+.ecran--avis {
+  left: 30cqmin;
+  top: 9cqmin;
+  width: 42cqmin;
+  height: 66cqmin;
+  margin: 0;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  transform: rotate(-7deg);
+}
+
+.avis__question {
+  color: var(--doux);
+  font-size: 0.85em;
+}
+
+.avis__etoiles {
+  display: flex;
+  gap: 0.15em;
+  font-size: 1.6em;
+  color: var(--or);
+}
+
+.avis__merci {
+  font-weight: 600;
+}
+
+.joue .ecran--avis {
+  animation: ff-approche 6s var(--ressort) infinite;
+}
+
+.joue .nfc__ondes i {
+  animation: ff-onde 1.2s ease-out infinite;
+  animation-delay: calc(var(--k, 0) * 0.15s);
+}
+
+.joue .avis__etoiles i {
+  animation: ff-etoile 6s ease infinite;
+}
+
+.joue .avis__etoiles i:nth-child(2) {
+  animation-name: ff-etoile-2;
+}
+
+.joue .avis__etoiles i:nth-child(3) {
+  animation-name: ff-etoile-3;
+}
+
+.joue .avis__etoiles i:nth-child(4) {
+  animation-name: ff-etoile-4;
+}
+
+.joue .avis__etoiles i:nth-child(5) {
+  animation-name: ff-etoile-5;
+}
+
+.joue .avis__merci {
+  animation: ff-merci 6s ease infinite;
+}
+
+@keyframes ff-approche {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translate(30cqmin, -6cqmin) rotate(10deg);
+  }
+  32%,
+  100% {
+    opacity: 1;
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes ff-onde {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
+  }
+}
+
+/* les étoiles s'allument une à une, après que le téléphone a touché la carte */
+@keyframes ff-etoile {
+  0%,
+  40% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  46%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ff-etoile-2 {
+  0%,
+  46% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  52%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ff-etoile-3 {
+  0%,
+  52% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  58%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ff-etoile-4 {
+  0%,
+  58% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  64%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ff-etoile-5 {
+  0%,
+  64% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  70%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ff-merci {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* --- 4. Votre menu en 3D : un burger en couches, en CSS 3D -------------------------------------------------- */
+.scene3d {
+  position: absolute;
+  inset: 0 0 14cqmin;
+  display: grid;
+  place-items: center;
+  perspective: 120cqmin;
+}
+
+.burger3d {
+  position: relative;
+  width: 46cqmin;
+  height: 46cqmin;
+  transform-style: preserve-3d;
+  transform: rotateX(-26deg) rotateY(-30deg);
+}
+
+.burger3d i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: translateY(calc((8 - var(--y)) * 1.7cqmin)) rotateX(90deg) scale(var(--r, 1));
+}
+
+.pain {
+  background: radial-gradient(circle at 40% 40%, #eaa85a, #b8702c 70%);
+}
+
+.pain--bas {
+  --r: 0.96;
+}
+
+.pain--sesame {
+  background:
+    radial-gradient(circle, #f6e7c8 0 7%, transparent 8%) 0 0 / 28% 28%,
+    radial-gradient(circle at 40% 40%, #f0b066, #c27a32 70%);
+}
+
+.steak {
+  --r: 1.02;
+  background: radial-gradient(circle at 45% 45%, #74402a, #3f2014 75%);
+}
+
+.fromage {
+  --r: 0.94;
+  border-radius: 8% !important;
+  background: linear-gradient(135deg, #ffd85a, #f2b318);
+}
+
+.tomate {
+  --r: 0.9;
+  background: radial-gradient(circle, #ff6b4f 0 55%, #c9301c 56%);
+}
+
+.salade {
+  --r: 1.14;
+  border-radius: 46% 54% 42% 58% / 52% 44% 56% 48% !important;
+  background: radial-gradient(circle, #7fd36a, #3f9a34 72%);
+}
+
+.ombre3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60cqmin;
+  height: 12cqmin;
+  margin: 16cqmin 0 0 -30cqmin;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent);
+}
+
+.menu3d__nom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7cqmin;
+  text-align: center;
+}
+
+.menu3d__nom b {
+  margin-left: 0.4em;
+  color: var(--chaud);
+}
+
+.joue .burger3d {
+  animation: ff-tourne 9s linear infinite;
+}
+
+@keyframes ff-tourne {
+  from {
+    transform: rotateX(-26deg) rotateY(-30deg);
+  }
+  to {
+    transform: rotateX(-26deg) rotateY(330deg);
+  }
+}
+
+/* --- 5. Une image aussi propre que les chaînes : avant / après ---------------------------------------------- */
+.avant,
+.apres,
+.apres__dedans {
+  position: absolute;
+  inset: 0;
+}
+
+.avant {
+  background: #1f1b16;
+}
+
+.papier {
+  position: absolute;
+  left: 25%;
+  top: 50%;
+  display: grid;
+  align-content: start;
+  gap: 1em;
+  width: 34cqmin;
+  height: 48cqmin;
+  margin: -24cqmin 0 0 -17cqmin;
+  padding: 2em 1.6em;
+  background: #e9dfc8;
+  box-shadow: 0 1em 2em rgb(0 0 0 / 0.5);
+  filter: blur(0.8px);
+  transform: rotate(-8deg);
+}
+
+.papier i {
+  display: block;
+  height: 0.55em;
+  border-radius: 2px;
+  background: #8b7f68;
+}
+
+.papier i:nth-child(odd) {
+  width: 80%;
+}
+
+.papier i:nth-child(3n) {
+  width: 55%;
+}
+
+.etiquette {
+  position: absolute;
+  top: 5cqmin;
+  left: 5cqmin;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.etiquette--droite {
+  left: auto;
+  right: 5cqmin;
+}
+
+/* l'après recouvre la moitié droite ; .apres__dedans le tient en place pendant qu'il glisse */
+.apres {
+  overflow: hidden;
+  background: #0e0e10;
+  transform: translateX(50%);
+}
+
+.apres__dedans {
+  transform: translateX(-50%);
+}
+
+.ecran--apres {
+  left: 75%;
+  width: 40cqmin;
+  height: 74cqmin;
+  margin: -37cqmin 0 0 -20cqmin;
+  padding: 0.8em;
+  gap: 0.5em;
+  border-radius: 1.8em;
+}
+
+.ecran__photo {
+  height: 30cqmin;
+  border-radius: 1.2em;
+  background:
+    radial-gradient(circle at 50% 40%, rgb(255 178 122 / 0.35), transparent 60%),
+    #24180f;
+}
+
+.ecran--apres .ecran__nom {
+  padding: 0 0.3em;
+  font-size: 1.1em;
+}
+
+.ecran__petit {
+  padding: 0 0.4em;
+  color: var(--doux);
+  font-size: 0.72em;
+  line-height: 1.3;
+}
+
+.ecran__bouton {
+  justify-self: start;
+  margin: 0.2em 0.4em;
+  padding: 0.45em 0.9em;
+  border-radius: 999px;
+  background: var(--chaud);
+  color: #111;
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.rideau {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--blanc);
+  box-shadow: 0 0 1em rgb(255 255 255 / 0.6);
+  transform: translateX(50cqw);
+}
+
+.joue .apres {
+  animation: ff-apres 6s var(--ressort) infinite;
+}
+
+.joue .apres__dedans {
+  animation: ff-apres-dedans 6s var(--ressort) infinite;
+}
+
+.joue .rideau {
+  animation: ff-rideau 6s var(--ressort) infinite;
+}
+
+@keyframes ff-apres {
+  0%,
+  8% {
+    transform: translateX(100%);
+  }
+  42%,
+  58% {
+    transform: none;
+  }
+  80%,
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+@keyframes ff-apres-dedans {
+  0%,
+  8% {
+    transform: translateX(-100%);
+  }
+  42%,
+  58% {
+    transform: none;
+  }
+  80%,
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ff-rideau {
+  0%,
+  8% {
+    transform: translateX(100cqw);
+  }
+  42%,
+  58% {
+    transform: none;
+  }
+  80%,
+  100% {
+    transform: translateX(50cqw);
+  }
+}
+
+/* --- 6. Vous ne touchez à rien : trois étapes qui se cochent ------------------------------------------------- */
+.etapes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 1.3em;
+  margin: 0;
+  padding: 0 12cqmin;
+  list-style: none;
+  background: radial-gradient(80% 60% at 50% 110%, rgb(255 178 122 / 0.14), transparent 70%);
+}
+
+.etapes li {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  font-size: 1.2em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.etapes i {
+  position: relative;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--chaud);
+}
+
+/* la coche */
+.etapes i::after {
+  content: '';
+  position: absolute;
+  left: 0.52em;
+  top: 0.28em;
+  width: 0.38em;
+  height: 0.7em;
+  border: solid #111;
+  border-width: 0 0.14em 0.14em 0;
+  transform: rotate(45deg);
+}
+
+.en-ligne {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--vert);
+  box-shadow: 0 0 0 0.3em rgb(76 217 123 / 0.2);
+}
+
+.joue .etapes li {
+  animation: ff-etape 6s var(--ressort) infinite;
+  animation-delay: calc(var(--k) * 0.9s - 0.9s);
+}
+
+.joue .en-ligne {
+  animation: ff-onde 1s ease-in-out infinite alternate;
+}
+
+@keyframes ff-etape {
+  0%,
+  15% {
+    opacity: 0.3;
+    transform: translateX(-0.6em);
+  }
+  28%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* la « photo » du site d'après : un burger vu de côté */
+.ecran__photo {
+  display: grid;
+  place-items: center;
+}
+
+.mini-burger {
+  display: grid;
+  gap: 0.12em;
+  width: 46%;
+}
+
+.mini-burger b {
+  display: block;
+  height: 0.7em;
+  border-radius: 0.3em;
+  background: #5a2e1a;
+}
+
+.mini-burger b:nth-child(1) {
+  height: 1.5em;
+  border-radius: 50% 50% 0.3em 0.3em / 100% 100% 0.3em 0.3em;
+  background: linear-gradient(180deg, #f0b066, #c27a32);
+}
+
+.mini-burger b:nth-child(2) {
+  height: 0.35em;
+  margin: 0 -0.3em;
+  background: #59b74a;
+}
+
+.mini-burger b:nth-child(3) {
+  height: 0.9em;
+}
+
+.mini-burger b:nth-child(4) {
+  height: 0.8em;
+  border-radius: 0.3em 0.3em 0.7em 0.7em;
+  background: linear-gradient(180deg, #e9a457, #b8702c);
+}
+
+/* --- Démonstration : le site complet de « Snack Démo », dans un téléphone ------------------------------------ */
+/* Le téléphone prend la hauteur de son contenu : pas de défilement dans le défilement (la molette reste à la page). */
+.telephone {
+  width: min(340px, 100%);
+  border: 10px solid #1c1c20;
+  border-radius: 44px;
+  background: var(--fond-carte);
+  box-shadow:
+    0 0 0 1px var(--filet),
+    0 2em 5em rgb(0 0 0 / 0.6),
+    0 0 8em rgb(255 178 122 / 0.12);
+  text-align: left;
+}
+
+.site {
+  display: grid;
+  gap: 18px;
+  padding: 18px 16px 28px;
+  font-size: 14px;
+  line-height: 1.4;
+  --vert: #4cd97b;
+  --rouge: #ff5a3c;
+}
+
+.site__barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.site__heros {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 22px 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 30%, rgb(255 178 122 / 0.35), transparent 60%),
+    #24180f;
+  text-align: center;
+}
+
+.mini-burger--grand {
+  width: 46%;
+  font-size: 22px;
+}
+
+.site__accroche {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.site__bouton {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--chaud);
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.site__bouton--clair {
+  background: var(--blanc);
+}
+
+.site__bloc {
+  display: grid;
+  gap: 6px;
+}
+
+.site__titre {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.site__rubrique {
+  margin-top: 6px;
+  color: var(--chaud);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.site__plat {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--filet);
+}
+
+.site__plat b {
+  flex: none;
+  font-weight: 600;
+}
+
+.site__plat em {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--chaud);
+  border-radius: 999px;
+  color: var(--chaud);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.site__avis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site .etoiles {
+  color: #ffc940;
+}
+
+.site__plan {
+  position: relative;
+  height: 120px;
+  border-radius: 14px;
+  background:
+    linear-gradient(-12deg, transparent 46%, #2b3631 46% 54%, transparent 54%),
+    linear-gradient(78deg, transparent 47%, #2b3631 47% 53%, transparent 53%),
+    #17201c;
+}
+
+.site__plan .epingle {
+  top: 34%;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+}
+
+.site__adresse {
+  color: var(--doux);
+}
+
+.site__barre {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 300px) {
+  .telephone {
+    border-width: 4px;
+    border-radius: 24px;
+  }
+
+  .site {
+    padding: 12px 10px 18px;
+  }
+
+  .site__heros {
+    padding: 14px 10px;
+  }
+
+  .site__plat {
+    flex-wrap: wrap;
+  }
+}

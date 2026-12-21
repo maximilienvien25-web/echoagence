@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Un site pour votre restaurant — echo</title>
+    <meta name="description" content="echo fait le site de votre restaurant : carte, menu 3D, horaires, Google, avis. Maquette gratuite." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Un site pour votre restaurant — echo" />
+    <meta property="og:description" content="Votre carte, même en 3D, vos horaires, votre place sur Google et des avis en un geste. La maquette est gratuite." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" src="/src/restaurant/main.js"></script>
+  </head>
+  <body>
+    <header class="entete">
+      <a class="logo" href="/" aria-label="echo, accueil">echo</a>
+      <a class="bouton bouton--petit" data-cta href="mailto:contact@echoagence.com?subject=Ma%20maquette%20gratuite">
+        <span>Ma maquette gratuite</span>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </a>
+    </header>
+
+    <main>
+      <!-- Accroche -->
+      <section class="accroche">
+        <!-- Film du premier écran : vraies images de cuisine et de service (sources : restaurant/SOURCES.md) -->
+        <video class="accroche__film" autoplay muted loop playsinline preload="auto" poster="/restaurant/service.jpg" aria-hidden="true" tabindex="-1">
+          <source src="/restaurant/service-720.mp4" type="video/mp4" media="(max-width: 760px)" />
+          <source src="/restaurant/service.mp4" type="video/mp4" />
+        </video>
+        <h1 class="accroche__titre leve">Le bon restaurant, c’est celui qu’on trouve.</h1>
+        <div class="accroche__action leve">
+          <a class="bouton" data-cta href="mailto:contact@echoagence.com?subject=Ma%20maquette%20gratuite">
+            <span>Demander ma maquette gratuite</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+          <p class="accroche__note">
+            La maquette de votre site est gratuite. Réponse sous [À COMPLÉTER : délai de réponse].<br />
+            Le bouton n’ouvre rien ? Écrivez à <span class="adresse">contact@echoagence.com</span>
+          </p>
+        </div>
+        <a class="descendre" href="#problemes">
+          <span class="invisible">Voir la suite</span>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+      </section>
+
+      <!-- Ce qui coûte des clients -->
+      <section class="problemes" id="problemes" aria-labelledby="problemes-titre">
+        <h2 class="titre apparait" id="problemes-titre">Ce qui vous coûte des clients</h2>
+        <ul class="problemes__liste">
+          <li class="apparait">Sur Google, on ne vous trouve pas, ou on tombe sur de vieux horaires.</li>
+          <li class="apparait">Votre carte, c’est une photo floue sur Facebook, ou rien du tout.</li>
+          <li class="apparait">Vos clients contents repartent sans laisser d’avis. Les mécontents, eux, en laissent.</li>
+          <li class="apparait">Sur une liste de plats en texte, rien ne donne faim.</li>
+        </ul>
+      </section>
+
+      <!-- Ce que le site change : la grille de cartes (structure de la section « AI agents » de klaviyo.com) -->
+      <section class="benefices" aria-labelledby="benefices-titre">
+        <header class="benefices__tete">
+          <h2 class="titre apparait" id="benefices-titre">Ce que votre site change</h2>
+          <p class="apparait">Un site à votre nom, pensé pour le téléphone, qui travaille pendant que vous êtes en cuisine.</p>
+        </header>
+        <div class="cartes">
+          <article class="carte apparait">
+            <h3>On vous trouve</h3>
+            <!-- demo -->
+            <div class="maquette maquette--maps" data-demo aria-hidden="true">
+              <div class="plan-ville"><i class="rue rue--a"></i><i class="rue rue--b"></i><i class="rue rue--c"></i><i class="rue rue--d"></i></div>
+              <div class="recherche"><span class="recherche__loupe"></span><span class="recherche__texte">burger près de moi</span></div>
+              <span class="epingle"></span>
+              <div class="fiche">
+                <p class="fiche__nom">Snack Démo</p>
+                <p class="fiche__ligne"><span class="etoiles">★★★★★</span> · Burger · <b class="ouvert">Ouvert</b></p>
+                <div class="fiche__boutons"><span>Itinéraire</span><span>Appeler</span><span class="fiche__site">Site web</span></div>
+              </div>
+            </div>
+            <!-- /demo -->
+            <p class="carte__message">Quand quelqu’un cherche « kebab » ou « burger » près de chez lui, c’est vous qu’il doit trouver, avec un vrai site derrière.</p>
+          </article>
+
+          <article class="carte apparait">
+            <h3>Carte et horaires à jour</h3>
+            <!-- demo -->
+            <div class="maquette maquette--carte" data-demo aria-hidden="true">
+              <div class="ecran">
+                <p class="ecran__nom">Snack Démo</p>
+                <p class="badge"><i></i>Ouvert · ferme à 23 h</p>
+                <ul class="plats">
+                  <li><span>Burger maison</span><b>9,50 €</b></li>
+                  <li class="plats__change"><span>Tacos poulet</span><b class="prix"><s>8,00 €</s><ins>8,50 €</ins></b></li>
+                  <li><span>Assiette kebab</span><b>11,00 €</b></li>
+                  <li><span>Frites maison</span><b>3,50 €</b></li>
+                  <li><span>Boisson fraîche</span><b>2,00 €</b></li>
+                </ul>
+              </div>
+            </div>
+            <!-- /demo -->
+            <p class="carte__message">Votre carte, vos prix et vos horaires, lisibles d’un coup d’œil sur un téléphone, et toujours justes.</p>
+          </article>
+
+          <article class="carte apparait">
+            <h3>Des avis Google en un geste</h3>
+            <!-- demo -->
+            <div class="maquette maquette--avis" data-demo aria-hidden="true">
+              <div class="comptoir"></div>
+              <div class="nfc"><span class="nfc__logo">echo</span><span class="nfc__ondes"><i></i><i></i><i></i></span><span class="nfc__texte">Approchez votre téléphone</span></div>
+              <div class="ecran ecran--avis">
+                <p class="ecran__nom">Snack Démo</p>
+                <p class="avis__question">Votre avis sur Google</p>
+                <p class="avis__etoiles"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></p>
+                <p class="avis__merci">Merci !</p>
+              </div>
+            </div>
+            <!-- /demo -->
+            <p class="carte__message">Un client content approche son téléphone de la carte posée sur le comptoir, et la page pour vous laisser un avis s’ouvre.</p>
+          </article>
+
+          <article class="carte apparait">
+            <h3>Votre menu en 3D</h3>
+            <!-- demo -->
+            <div class="maquette maquette--menu3d" data-demo aria-hidden="true">
+              <div class="scene3d">
+                <div class="burger3d">
+                  <i class="pain pain--bas" style="--y: 0"></i><i class="pain pain--bas" style="--y: 1"></i><i class="pain pain--bas" style="--y: 2"></i>
+                  <i class="steak" style="--y: 3"></i><i class="steak" style="--y: 4"></i><i class="steak" style="--y: 5"></i><i class="steak" style="--y: 6"></i>
+                  <i class="fromage" style="--y: 7"></i>
+                  <i class="tomate" style="--y: 8"></i>
+                  <i class="salade" style="--y: 9"></i>
+                  <i class="pain pain--haut" style="--y: 10; --r: 1"></i><i class="pain pain--haut" style="--y: 11; --r: 0.97"></i><i class="pain pain--haut" style="--y: 12; --r: 0.92"></i><i class="pain pain--haut" style="--y: 13; --r: 0.84"></i><i class="pain pain--haut" style="--y: 14; --r: 0.72"></i><i class="pain pain--haut pain--sesame" style="--y: 15; --r: 0.55"></i>
+                </div>
+                <i class="ombre3d"></i>
+              </div>
+              <p class="menu3d__nom">Burger maison <b>9,50 €</b></p>
+            </div>
+            <!-- /demo -->
+            <p class="carte__message">Vos clients voient le plat sous tous les angles avant de commander : ça donne faim.</p>
+          </article>
+
+          <article class="carte apparait">
+            <h3>Une image aussi propre que les chaînes</h3>
+            <!-- demo -->
+            <div class="maquette maquette--image" data-demo aria-hidden="true">
+              <div class="avant">
+                <div class="papier"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <p class="etiquette">Avant</p>
+              </div>
+              <div class="apres">
+                <div class="apres__dedans">
+                <div class="ecran ecran--apres">
+                  <div class="ecran__photo"><i class="mini-burger"><b></b><b></b><b></b><b></b></i></div>
+                  <p class="ecran__nom">Snack Démo</p>
+                  <p class="ecran__petit">Burgers, tacos, frites maison</p>
+                  <span class="ecran__bouton">Voir la carte</span>
+                </div>
+                <p class="etiquette etiquette--droite">Après</p>
+                </div>
+              </div>
+              <i class="rideau"></i>
+            </div>
+            <!-- /demo -->
+            <p class="carte__message">Vos plats, vos photos, votre nom : un site soigné, qui donne envie avant même de goûter.</p>
+          </article>
+
+          <article class="carte apparait">
+            <h3>Vous ne touchez à rien</h3>
+            <!-- demo -->
+            <div class="maquette maquette--simple" data-demo aria-hidden="true">
+              <ol class="etapes">
+                <li style="--k: 0"><i></i>Votre maquette gratuite</li>
+                <li style="--k: 1"><i></i>On prépare votre site</li>
+                <li style="--k: 2"><i></i>Il est en ligne <span class="en-ligne"></span></li>
+              </ol>
+            </div>
+            <!-- /demo -->
+            <p class="carte__message">Vous faites à manger, on s’occupe du reste : le site, sa mise en ligne, sa place sur Google.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Démonstration : le site d'un snack inventé -->
+      <section class="demo" aria-labelledby="demo-titre" data-demo>
+        <h2 class="titre apparait" id="demo-titre">À quoi ressemblerait le vôtre</h2>
+        <!-- demo -->
+        <div class="telephone apparait" aria-hidden="true">
+          <div class="site">
+            <div class="site__barre"><b>Snack Démo</b><span class="badge"><i></i>Ouvert</span></div>
+            <div class="site__heros">
+              <i class="mini-burger mini-burger--grand"><b></b><b></b><b></b><b></b></i>
+              <p class="site__accroche">Burgers, tacos et frites maison, au coin de la rue.</p>
+              <span class="site__bouton">Voir la carte</span>
+            </div>
+            <div class="site__bloc">
+              <p class="site__titre">La carte</p>
+              <p class="site__rubrique">Burgers</p>
+              <p class="site__plat"><span>Burger maison <em>voir en 3D</em></span><b>9,50 €</b></p>
+              <p class="site__plat"><span>Double cheese</span><b>11,50 €</b></p>
+              <p class="site__rubrique">Tacos</p>
+              <p class="site__plat"><span>Tacos poulet</span><b>8,50 €</b></p>
+              <p class="site__plat"><span>Tacos mixte</span><b>9,50 €</b></p>
+              <p class="site__rubrique">À côté</p>
+              <p class="site__plat"><span>Frites maison</span><b>3,50 €</b></p>
+              <p class="site__plat"><span>Boisson fraîche</span><b>2,00 €</b></p>
+            </div>
+            <div class="site__bloc">
+              <p class="site__titre">Horaires</p>
+              <p class="site__plat"><span>Du lundi au dimanche</span><b>11 h 30 – 23 h</b></p>
+            </div>
+            <div class="site__bloc">
+              <p class="site__titre">Vos avis</p>
+              <p class="site__avis"><span class="etoiles">★★★★★</span><span class="site__bouton site__bouton--clair">Laisser un avis</span></p>
+            </div>
+            <div class="site__bloc">
+              <p class="site__titre">Nous trouver</p>
+              <div class="site__plan"><span class="epingle"></span></div>
+              <p class="site__adresse">rue de l’Exemple</p>
+            </div>
+          </div>
+        </div>
+        <!-- /demo -->
+        <p class="demo__legende">Démonstration : restaurant, plats et prix inventés.</p>
+      </section>
+
+      <!-- Fin -->
+      <section class="fin" aria-labelledby="fin-titre">
+        <p class="fin__texte apparait">
+          echo fait le site de votre restaurant : votre carte, même en 3D, vos horaires, votre place sur Google, et des avis en un geste. Vous, vous n’avez rien de technique à faire.
+        </p>
+        <h2 class="fin__titre apparait" id="fin-titre">Et si le prochain, c’était le vôtre ?</h2>
+        <a class="bouton apparait" data-cta href="mailto:contact@echoagence.com?subject=Ma%20maquette%20gratuite">
+          <span>Demander ma maquette gratuite</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+        <p class="fin__adresse apparait">ou écrivez directement à <span class="adresse">contact@echoagence.com</span></p>
+      </section>
+    </main>
+
+    <!-- même légende que sur /experience/ : visible tant qu'une démonstration est à l'écran -->
+    <p class="legende" aria-hidden="true">Démonstration : restaurant, plats et prix inventés</p>
+  </body>
+</html>

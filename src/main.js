@@ -193,9 +193,14 @@ function basculerMenu(v) {
 
 burger.addEventListener('click', () => basculerMenu(!menuOuvert));
 
+// Les lignes avec data-ecran font défiler l'accueil ; les autres (« Pour votre restaurant ») ouvrent leur page.
 for (const a of liens) {
   a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (a.dataset.ecran === undefined) {
+      basculerMenu(false); // au retour sur l'accueil (page gardée en mémoire), le menu est fermé
+      return;
+    }
     e.preventDefault();
     basculerMenu(false);
     window.scrollTo({ top: window.innerHeight * Number(a.dataset.ecran), behavior: reduit ? 'auto' : 'smooth' });
