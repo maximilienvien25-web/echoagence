@@ -27,6 +27,8 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   (Unsplash), animée avec Kling (nuages qui roulent, fines gouttes dans l'air), puis la fin fondue dans le
   début pour que la boucle (8 s) ne saute pas. Le petit logo de l'en-tête n'apparaît qu'après avoir défilé.
   Contrôle : `node scripts/heros-captures.mjs <url> <dossier>`. Pas vérifié sur Safari iPhone.
+  22 décembre (demandé par Emile) : le film passe de 24 à 60 images par seconde, il saccadait. Pas vérifié sur Safari iPhone
+  ni sur l'ordinateur d'Emile.
 - [x] Nuage de points (17 décembre, demandé par Maximilien) : le premier écran ne montre que le logo, Contact et
   un grand tube de points blancs (`src/nuage.js`) : une grande courbe, presque à plat à gauche, qui se redresse
   vers la droite ; large à gauche, plus de deux fois plus serré à droite. Le tube reste rond (pas de torsade) :
