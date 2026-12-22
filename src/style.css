@@ -403,7 +403,57 @@ html.menu-ouvert {
   transition: color 0.3s ease;
 }
 
-/* filet blanc : absent au repos, il se trace devant la ligne survolée ou courante */
+/* Le texte est peint par un fond découpé à la forme des lettres : à droite la couleur de repos (--repos), à gauche
+   les couleurs de l'aube du film (pêche, rose, bleu). Au survol, le fond glisse : la couleur entre par la gauche,
+   en même temps que le filet se trace. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .menu__lien span {
+    --repos: var(--doux);
+    /* l'approche négative laisse dépasser la dernière lettre : le fond va un peu plus loin, sans rien décaler */
+    margin-right: -0.08em;
+    padding-right: 0.08em;
+    background-image: linear-gradient(
+      90deg,
+      #ffd0b8 0%,
+      #f39a7b 16%,
+      #e88fa8 33%,
+      #93a5e0 50%,
+      var(--repos) 50%,
+      var(--repos) 100%
+    );
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-position 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .menu__lien[aria-current] span {
+    --repos: var(--blanc);
+  }
+
+  .menu__lien:focus-visible span {
+    background-position: 0 0;
+  }
+
+  @media (hover: hover) {
+    .menu__lien:hover span {
+      background-position: 0 0;
+    }
+  }
+
+  /* couleurs imposées par le système : pas de fond, le texte reprend la couleur du lien */
+  @media (forced-colors: active) {
+    .menu__lien span {
+      background-image: none;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+}
+
+/* filet : absent au repos, il se trace devant la ligne survolée ou courante (blanc pour la ligne courante, pêche
+   de l'aube pour la ligne survolée) */
 .menu__lien::before {
   content: '';
   flex: none;
@@ -416,7 +466,8 @@ html.menu-ouvert {
   transform-origin: left center;
   transition:
     transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    margin-left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    margin-left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s ease;
 }
 
 .menu__lien[aria-current],
@@ -430,6 +481,10 @@ html.menu-ouvert {
   transform: none;
 }
 
+.menu__lien:focus-visible::before {
+  background: #ffd0b8;
+}
+
 @media (hover: hover) {
   .menu__lien:hover {
     color: var(--blanc);
@@ -437,6 +492,7 @@ html.menu-ouvert {
 
   .menu__lien:hover::before {
     margin-left: 0;
+    background: #ffd0b8;
     transform: none;
   }
 }
