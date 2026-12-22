@@ -1,14 +1,15 @@
 # Expérience : d'où viennent les images et les objets
 
-Tout ce qui est montré sur `/experience/` est libre de droits ou sous licence ouverte. Les marques et les cartes
-(« pulpe », les plats et leurs prix) sont inventées pour la démonstration.
+Tout ce qui est montré sur `/experience/` est libre de droits ou sous licence ouverte. Les noms des parfums et des
+plats sont là pour la démonstration. Les objets sous licence CC BY sont crédités sur la page
+`/experience/credits.html` (lien « Crédits » du dernier écran) : toute modification de la liste ci-dessous doit y
+être reportée.
 
 ## Photos (licence Unsplash)
 
 - Statue en particules : `photo-1574359587026-daf1bfd26baa` (recadrée, en niveaux de gris) → `public/experience/statue.jpg`.
 - Maison du curseur liquide : `photo-1748063578185-3d68121b11ff` → `maison.webp`. Le « plan » dessous est calculé
   dans la page à partir de la photo (contours).
-- Paysage derrière le trait : `photo-1491824989090-cc2d0b57eb0d` → `paysage.webp`.
 - Les 110 photos de la page d'images et du tunnel (`public/experience/images/001.webp` à `110.webp`, 480 px au plus),
   dans l'ordre des fichiers. Adresse d'origine : `https://images.unsplash.com/photo-<identifiant>`.
 
@@ -126,12 +127,32 @@ Tout ce qui est montré sur `/experience/` est libre de droits ou sous licence o
 
 ## Objets 3D
 
-- Bras robotisé : Franka Emika Panda, tiré de MuJoCo Menagerie (`franka_emika_panda`), licence Apache 2.0
-  (texte dans `public/experience/modeles/LICENCE-bras.txt`). Modifié : les pièces ont été assemblées en un seul
-  fichier `bras.glb` (un nœud par corps, pour plier les axes et écarter les pièces) et compressées.
-- Bananes, croissant, gâteau aux carottes, gâteau chocolat-fraise, poires, et le bois de la table (noyer) :
-  Poly Haven, domaine public (CC0). Compressés (meshopt, textures WebP).
-- Gobelet, fraises, myrtilles, tranches de kiwi, assiettes, table : dessinés dans le code.
+Licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) : l'auteur doit être cité, ce que fait la page
+des crédits. Les fichiers viennent de Sketchfab, récupérés par le jeu de données Objaverse (qui en garde une copie
+sous leur licence d'origine, textures limitées à 1024 px). Tous ont été modifiés de la même façon : maillage
+allégé, compression meshopt, textures en WebP.
+
+| Fichier (`public/experience/modeles/`) | Titre | Auteur | Page d'origine |
+| --- | --- | --- | --- |
+| `bras.glb` | Black Honey - Robotic Arm | re1monsen | https://sketchfab.com/models/c50671f2a8e74de2a2e687103fdc93ab |
+| `pizza.glb` | Pizza | Rigsters | https://sketchfab.com/models/40d50989fec1460f8838b608d999ccd0 |
+| `bistecca.glb` | Florence Steak - Fiorentina bistecca | Shahriar Shahrabi | https://sketchfab.com/models/969285ae788c41cd914387cecf088708 |
+| `burger.glb` | Burger | Keith Ito | https://sketchfab.com/models/0d339a3a91304192b4fc8d61ebd48bb1 |
+| `tarte.glb` | Fruit Tart | Keith Ito | https://sketchfab.com/models/e7822dcde0c448289e62daeb6075d680 |
+| `fraise.glb` | Strawberry 3D Scan | Arkify 3D | https://sketchfab.com/models/b2496a1228354ec3bfd86f83337bef26 |
+| `kiwi-moitie.glb` | Kiwi Slice 3D Fruit Scan | Arkify 3D | https://sketchfab.com/models/0a7b87d8b90744678766b2e6a0a09a07 |
+| `myrtille.glb` | Gourmet Blueberry | inciprocal | https://sketchfab.com/models/62f6c6368c484dd6a85a2a162133d2e0 |
+
+Précisions :
+
+- `bras.glb` : le mouvement enregistré par l'auteur est gardé tel quel ; ses 64 pièces restent séparées (c'est ce
+  qui permet de l'ouvrir pièce par pièce).
+- `myrtille.glb` : la copie récupérée n'a que le relief de la peau ; sa couleur est refaite dans le code.
+
+Domaine public (CC0), Poly Haven : les bananes (`bananes.glb`), le kiwi entier (`kiwi.glb`, « food_kiwi_01 ») et le
+bois de la table (noyer). Compressés de la même façon.
+
+Dessinés dans le code : le verre, le smoothie, la paille, l'assiette de la tarte, la table.
 
 ## Polices
 

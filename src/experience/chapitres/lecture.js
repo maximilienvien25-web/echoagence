@@ -1,40 +1,40 @@
-// Un texte qui se lit au défilement : ses lettres, d'abord très pâles, noircissent une à une.
-import { borner, lisse, plage } from '../outils.js';
+// Un texte qui s'écrit puis se lit. Le curseur du chapitre précédent vient d'effacer sa phrase : il tape celle-ci,
+// vite, en gris très pâle. Puis les lettres noircissent une à une, à l'allure d'une lecture : la page avance ici à
+// vitesse fixe, que le visiteur défile fort ou pas du tout. À la fin, le point final enfle : il devient l'image
+// du chapitre suivant (qui lit sa place dans ctx.partage.point).
+import { plage } from '../outils.js';
+import { clavier, encre, recit } from '../recit.js';
+
+const TAPE = [0.03, 0.2];
+const LIT = [0.24, 0.79];
+const ARRET = 0.83;
+const ALLURE = 0.28; // écrans par seconde : environ six secondes pour lire
 
 export function lecture(ctx) {
-  const page = ctx.el('.lecture');
   const bloc = ctx.el('.lecture__texte');
-  // chaque lettre dans sa boîte ; les mots restent entiers pour ne pas se couper en fin de ligne
-  const lettres = [];
-  const mots = bloc.textContent.trim().split(/\s+/);
-  bloc.setAttribute('aria-label', mots.join(' '));
-  bloc.replaceChildren(
-    ...mots.flatMap((mot, i) => {
-      const m = document.createElement('span');
-      m.className = 'mot';
-      m.setAttribute('aria-hidden', 'true');
-      for (const c of mot) {
-        const s = document.createElement('span');
-        s.textContent = c;
-        m.append(s);
-        lettres.push(s);
-      }
-      return i < mots.length - 1 ? [m, ' '] : [m];
-    }),
-  );
-  let faites = -1;
+  const phrase = recit(bloc, { pale: 0.13, vitesse: 1, fondu: 6 });
+  const curseur = document.createElement('i');
+  curseur.className = 'curseur';
+  const taper = clavier(phrase.lettres, curseur);
+  const point = phrase.lettres[phrase.n - 1];
 
   function maj(t) {
-    page.style.opacity = lisse(t, 0, 0.1).toFixed(3);
-    bloc.style.transform = `translate3d(0, ${((1 - lisse(t, 0, 0.16)) * 12 - lisse(t, 0.86, 1) * 16).toFixed(2)}vh, 0)`;
-    bloc.style.opacity = (1 - lisse(t, 0.9, 1)).toFixed(3);
-    const k = plage(t, 0.12, 0.8) * (lettres.length + 6);
-    // on ne retouche que les lettres autour de la limite
-    const a = Math.max(0, Math.floor(Math.min(k, faites)) - 8);
-    const b = Math.min(lettres.length - 1, Math.ceil(Math.max(k, faites)) + 8);
-    for (let i = a; i <= b; i++) lettres[i].style.opacity = (0.13 + 0.87 * borner((k - i) / 6)).toFixed(3);
-    faites = k;
+    taper(phrase.n * plage(t, TAPE[0], TAPE[1]));
+    curseur.classList.toggle('visible', t < LIT[0] + 0.03);
+    phrase.poser(plage(t, LIT[0], LIT[1]) * phrase.fin);
+    // le point final : le chapitre suivant le recouvre d'un disque noir de la même taille, puis le fait grandir
+    point.style.visibility = ctx.partage.disque ? 'hidden' : '';
+    if (t > LIT[1]) ctx.partage.point = encre(point);
   }
 
-  return { id: 'lecture', nom: 'Texte à lire en défilant', duree: 2.3, avance: 0.3, theme: 'clair', maj };
+  return {
+    id: 'lecture',
+    nom: 'Texte',
+    duree: 3.2,
+    avance: 0.3,
+    theme: 'clair',
+    arrets: [{ t: ARRET, attente: 1 }],
+    allure: (t) => (t < ARRET ? { main: ALLURE, auto: ALLURE } : { main: 0.32, auto: 0.32 }),
+    maj,
+  };
 }

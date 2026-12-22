@@ -8,6 +8,8 @@ const textures = new TextureLoader();
 
 /** Un objet .glb (compressé meshopt). */
 export const modele = (url) => gltf.loadAsync(url).then((g) => g.scene);
+/** Un objet animé : rend l'objet (scene) et ses animations (animations). */
+export const modeleAnime = (url) => gltf.loadAsync(url);
 
 /** Une image à plaquer sur un objet ; couleur : vrai pour une photo, faux pour un relief ou une rugosité. */
 export const texture = (url, couleur = true) =>

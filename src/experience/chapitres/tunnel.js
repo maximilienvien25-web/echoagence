@@ -1,7 +1,9 @@
 // Un couloir à huit côtés, tapissé de photos. Le défilement fait avancer dedans ; le couloir tourne sur
 // lui-même à mesure qu'on s'enfonce, et chaque anneau est un peu décalé du précédent, en hélice.
+// On y entre par un « o » du chapitre précédent : le couloir est donc là, et avance déjà, avant d'être vu en entier.
 import { Color, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3 } from 'three';
-import { lisse, melange, plage, suivre } from '../outils.js';
+import { melange, plage, suivre } from '../outils.js';
+import { recit } from '../recit.js';
 import { texture } from '../outils3d.js';
 
 const COTES = 8;
@@ -14,8 +16,7 @@ const LONGUEUR = ANNEAUX * PAS;
 const SORTIE = '#e9edef'; // la couleur de l'écran suivant, au bout du couloir
 
 export function tunnel(ctx) {
-  const fond = ctx.el('.tunnel-fond');
-  const indice = ctx.el('.tunnel .indice');
+  const phrase = recit(ctx.el('.tunnel__recit'));
   const scene = new Scene();
   scene.fog = new Fog(0x000000, 3, 20);
   const camera = new PerspectiveCamera(74, 1, 0.05, 60);
@@ -79,11 +80,10 @@ export function tunnel(ctx) {
   }
   function maj(t) {
     const s = ctx.souris;
-    fond.style.opacity = lisse(t, 0, 0.05).toFixed(3);
-    indice.style.opacity = (lisse(t, 0.06, 0.12) * (1 - lisse(t, 0.24, 0.32))).toFixed(3);
+    phrase.maj(ctx.dt, t > 0.27 && t < 0.62);
     // on avance : lentement d'abord, puis de plus en plus franchement
-    const k = plage(t, 0.04, 0.97);
-    camera.position.z = melange(2.2, -LONGUEUR + PAS * 0.95, k * k * (3 - 2 * k) * 0.35 + k * 0.65);
+    const k = plage(t, 0, 0.97);
+    camera.position.z = melange(2.2, -LONGUEUR + PAS * 0.95, k * k * 0.55 + k * 0.45);
     tube.rotation.z = k * Math.PI * 1.35 + ctx.temps * 0.025;
     regardX = suivre(regardX, s.la ? s.nx * 0.16 : 0, 3, ctx.dt);
     regardY = suivre(regardY, s.la ? s.ny * 0.12 : 0, 3, ctx.dt);
@@ -91,5 +91,5 @@ export function tunnel(ctx) {
     scene.fog.far = melange(14, 22, k);
   }
 
-  return { id: 'tunnel', nom: 'Tunnel d’images', duree: 3.6, avance: 0.35, theme: 'sombre', charger, redim, maj, rendre: (renderer) => renderer.render(scene, camera) };
+  return { id: 'tunnel', nom: 'Tunnel d’images', duree: 4.2, avance: 1, theme: 'sombre', allure: () => ({ auto: 0.55 }), charger, redim, maj, rendre: (renderer) => renderer.render(scene, camera) };
 }

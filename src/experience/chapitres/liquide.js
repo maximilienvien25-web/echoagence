@@ -1,11 +1,18 @@
 // Une photo plein écran, et la souris devenue une grosse goutte d'eau : là où elle passe, on voit sous la photo
 // le plan de la maison, tracé à partir de la photo elle-même. La goutte laisse une traîne qui se referme.
 //
+// La photo naît du point final du texte précédent : un disque noir de sa taille, posé dessus, qui enfle jusqu'à
+// remplir l'écran pendant que la photo y monte.
+//
 // Deux passes : une petite image en mémoire garde la trace de la goutte (elle s'étale et s'efface peu à peu),
 // puis l'écran mélange la photo et son plan selon cette trace, avec un reflet sur le bord de l'eau.
-import { HalfFloatType, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector4, WebGLRenderTarget } from 'three';
-import { lisse, sortieDouce, suivre } from '../outils.js';
+import { HalfFloatType, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget } from 'three';
+import { lisse, plage, suivre } from '../outils.js';
+import { recit } from '../recit.js';
 import { texture } from '../outils3d.js';
+
+const OUVRE = 0.185; // la part du chapitre que prend l'ouverture
+const ARRET = 0.34;
 
 const SOMMET = /* glsl */ `
   varying vec2 vUv;
@@ -45,7 +52,9 @@ const ECRAN = /* glsl */ `
   uniform sampler2D uTrace;
   uniform vec2 uEcran;      // pixels
   uniform float uFormat;    // largeur / hauteur de la photo
-  uniform float uOuverture; // arrivée : la photo grandit depuis une fenêtre au milieu
+  uniform float uOuverture; // arrivée : le disque enfle depuis le point
+  uniform vec3 uPoint;      // le point d'où tout part : son centre (pixels, depuis le bas) et son rayon
+  uniform float uJour;      // la photo monte dans le disque, d'abord noir comme l'encre
   uniform float uSortie;
   uniform float uTemps;
   varying vec2 vUv;
@@ -54,7 +63,7 @@ const ECRAN = /* glsl */ `
   vec2 cadre(vec2 uv) {
     float a = uEcran.x / uEcran.y;
     vec2 e = a > uFormat ? vec2(1.0, uFormat / a) : vec2(a / uFormat, 1.0);
-    return (uv - 0.5) * e / mix(1.12, 1.0, uOuverture) + 0.5;
+    return (uv - 0.5) * e / mix(1.14, 1.0, uJour) + 0.5;
   }
   // le plan : les arêtes de la photo, en traits clairs sur un bleu de plan, avec sa grille
   vec3 plan(vec2 uv) {
@@ -74,13 +83,11 @@ const ECRAN = /* glsl */ `
   }
 
   void main() {
-    // la fenêtre d'arrivée, aux coins arrondis
-    vec2 c = (vUv - 0.5) * uEcran;
-    vec2 demi = mix(vec2(0.17 * uEcran.y * uFormat * 0.6, 0.17 * uEcran.y), uEcran * 0.5 + 2.0, uOuverture);
-    float coin = mix(26.0, 0.0, uOuverture);
-    vec2 q = abs(c) - demi + coin;
-    float dehors = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - coin;
-    float fenetre = 1.0 - smoothstep(-1.0, 1.0, dehors);
+    // le disque d'arrivée : il part de la taille du point, et finit au coin le plus éloigné de l'écran
+    vec2 c = uPoint.xy;
+    float loin = max(max(length(c), length(c - uEcran)), max(length(c - vec2(uEcran.x, 0.0)), length(c - vec2(0.0, uEcran.y))));
+    float rayon = mix(uPoint.z, loin + 2.0, uOuverture);
+    float fenetre = 1.0 - smoothstep(-0.8, 0.8, length(vUv * uEcran - c) - rayon);
     if (fenetre <= 0.0) discard;
 
     // la goutte : le bord ondule un peu, comme de l'eau
@@ -99,21 +106,21 @@ const ECRAN = /* glsl */ `
     float lumiere = dot(normalize(pente + 1e-5), normalize(vec2(-0.6, 0.8)));
     coul += bord * max(lumiere, 0.0) * 0.55;
     coul *= 1.0 - bord * max(-lumiere, 0.0) * 0.35;
-    coul *= 1.0 - 0.25 * uSortie;
+    coul *= (1.0 - 0.25 * uSortie) * uJour;
     gl_FragColor = vec4(coul * fenetre, fenetre);
     #include <colorspace_fragment>
   }
 `;
 
 export function liquide(ctx) {
-  const texte = ctx.el('.liquide__texte');
+  const phrase = recit(ctx.el('.liquide__recit'));
   const scene = new Scene();
   const sceneTrace = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const carre = new PlaneGeometry(2, 2);
   let cibles = null;
   const uTrace = { uAvant: { value: null }, uGrain: { value: new Vector2() }, uGeste: { value: new Vector4(0.5, 0.5, 0.5, 0.5) }, uAspect: { value: 1 }, uRayon: { value: 0.19 }, uForce: { value: 0 }, uOubli: { value: 0.985 } };
-  const uEcran = { uPhoto: { value: null }, uTrace: { value: null }, uEcran: { value: new Vector2(1, 1) }, uFormat: { value: 1.28 }, uOuverture: { value: 0 }, uSortie: { value: 0 }, uTemps: { value: 0 } };
+  const uEcran = { uPhoto: { value: null }, uTrace: { value: null }, uEcran: { value: new Vector2(1, 1) }, uFormat: { value: 1.28 }, uOuverture: { value: 0 }, uPoint: { value: new Vector3(0, 0, 4) }, uJour: { value: 0 }, uSortie: { value: 0 }, uTemps: { value: 0 } };
   sceneTrace.add(new Mesh(carre, new ShaderMaterial({ uniforms: uTrace, vertexShader: SOMMET, fragmentShader: TRACE, depthTest: false })));
   scene.add(new Mesh(carre, new ShaderMaterial({ uniforms: uEcran, vertexShader: SOMMET, fragmentShader: ECRAN, depthTest: false, transparent: true, premultipliedAlpha: true })));
   // la goutte suit la souris avec un peu de retard, comme si elle pesait
@@ -142,12 +149,17 @@ export function liquide(ctx) {
   function maj(t) {
     const s = ctx.souris;
     uEcran.uTemps.value = ctx.temps;
-    uEcran.uOuverture.value = sortieDouce(lisse(t, 0.02, 0.26));
+    // le point : là où le texte précédent l'a laissé (au milieu de l'écran si on arrive sans lui)
+    const { l, h, dpr } = ctx.taille;
+    const pt = ctx.partage.point ?? { x: l / 2, y: h / 2, rx: 4 };
+    uEcran.uPoint.value.set(pt.x * dpr, (h - pt.y) * dpr, pt.rx * dpr);
+    const k = plage(t, 0, OUVRE);
+    uEcran.uOuverture.value = k * k * k; // il enfle d'abord à peine, puis de plus en plus vite
+    uEcran.uJour.value = lisse(k, 0.3, 0.8);
     uEcran.uSortie.value = lisse(t, 0.85, 1);
-    const pose = lisse(t, 0.22, 0.32) * (1 - lisse(t, 0.8, 0.9));
-    texte.style.opacity = pose.toFixed(3);
-    texte.style.transform = `translate3d(0, ${((1 - lisse(t, 0.22, 0.32)) * 30).toFixed(1)}px, 0)`;
-    const actif = t > 0.2 && t < 0.92 && (s.la || s.auto);
+    ctx.partage.disque = k < 1 && !!uEcran.uPhoto.value;
+    phrase.maj(ctx.dt, t > OUVRE + 0.04 && t < 0.8);
+    const actif = t > OUVRE && t < 0.92 && (s.la || s.auto);
     goutte.ax = goutte.x;
     goutte.ay = goutte.y;
     goutte.x = suivre(goutte.x, s.x / ctx.taille.l, 9, ctx.dt);
@@ -173,16 +185,24 @@ export function liquide(ctx) {
   return {
     id: 'liquide',
     nom: 'Curseur liquide',
-    duree: 2.9,
-    avance: 0.3,
-    theme: (t) => (t > 0.16 ? 'sombre' : 'clair'),
+    duree: 2.6,
+    avance: 0.5,
+    theme: (t) => (t > OUVRE * 0.8 ? 'sombre' : 'clair'),
     souris: true,
-    fantome: (t) => [0.6 * Math.sin(t * 0.9), 0.45 * Math.sin(t * 1.4 + 0.5)],
+    arrets: [{ t: ARRET, souris: true }],
+    // le point enfle sans hâte
+    allure: (t) => (t < OUVRE + 0.02 ? { main: 0.3, auto: 0.3 } : null),
+    geste: (t) => (Math.abs(t - ARRET) < 0.06 ? { type: 'souris', mot: 'Passez la main sur la maison', motDoigt: 'Touchez la maison' } : null),
+    // (sur un écran étroit, la phrase est en haut : la goutte se promène dessous)
+    fantome: (t) => (ctx.taille.aspect < 0.9 ? [0.6 * Math.sin(t * 0.9), -0.2 + 0.38 * Math.sin(t * 1.4 + 0.5)] : [0.6 * Math.sin(t * 0.9), 0.45 * Math.sin(t * 1.4 + 0.5)]),
     charger,
     redim,
     maj,
     rendre,
     entrer: () => ctx.racine.classList.add('sans-curseur'),
-    sortir: () => ctx.racine.classList.remove('sans-curseur'),
+    sortir: () => {
+      ctx.racine.classList.remove('sans-curseur');
+      ctx.partage.disque = false;
+    },
   };
 }

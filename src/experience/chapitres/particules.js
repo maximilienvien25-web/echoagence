@@ -1,13 +1,17 @@
 // Premier écran : le bouton « Commencer » se défait en milliers de points, qui s'envolent puis viennent dessiner
-// une statue à gauche. Elle respire, elle tourne un peu, et la souris y laisse des remous.
+// une statue à gauche. Elle respire, elle tourne un peu, et la souris y laisse des remous. Si le visiteur ne fait
+// rien, tout cela se joue seul, sans hâte ; puis les points s'en vont doucement, et la couleur suivante monte.
 //
 // Chaque point connaît trois places : dans le bouton, en vol, dans la statue. La carte graphique glisse de l'une
 // à l'autre selon l'avancée du défilement ; rien n'est calculé point par point en JavaScript.
 import { BufferAttribute, BufferGeometry, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, Vector4 } from 'three';
 import { hasard, image, lisse, plage, suivre } from '../outils.js';
+import { recit } from '../recit.js';
 import { LUMIERE } from '../outils3d.js';
 
 const REMOUS = 8; // traces de souris gardées en mémoire
+const ARRET = 0.62; // là où la statue est finie, et où la page se pose
+const SORTIE = 0.68;
 const RECUL = 3.1716; // distance de la caméra : à cette distance, l'écran fait 2 unités de haut
 
 const SOMMET = /* glsl */ `
@@ -69,9 +73,9 @@ const SOMMET = /* glsl */ `
     float e2 = smoothstep(0.0, 1.0, clamp((uForme * 1.6 - aGraine.x * 0.6), 0.0, 1.0));
     vec3 p = mix(pB, pV, e1);
     p = mix(p, pS, e2);
-    // sortie : tout part vers le haut en s'écartant
-    float s = uSortie * uSortie;
-    p += vec3((aGraine.x - 0.5) * 2.4, 1.6 + aGraine.y * 2.0, (aGraine.w - 0.3) * 3.0) * s * (0.3 + aGraine.z);
+    // sortie : les points se détachent un à un et montent sans hâte, comme une poussière qu'on souffle
+    float s = smoothstep(0.0, 1.0, clamp(uSortie * 1.5 - aGraine.y * 0.5, 0.0, 1.0));
+    p += vec3((aGraine.x - 0.5) * 1.1, 0.5 + aGraine.z * 0.9, (aGraine.w - 0.3) * 1.2) * s * s;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -79,7 +83,7 @@ const SOMMET = /* glsl */ `
     float lum = mix(1.0, mix(0.55 + 0.45 * aGraine.z, mix(aLum, 0.22, poussiere), e2), e1);
     float taille = mix(1.5, mix(1.7 + 1.6 * aGraine.z, 1.0 + 2.2 * lum, e2), e1);
     gl_PointSize = taille * pres * uDpr * uHauteur / 900.0;
-    vLum = lum * (1.0 - uSortie) * (1.0 + 2.5 * f + 1.5 * abs(onde));
+    vLum = lum * (1.0 - s) * (1.0 + 2.5 * f + 1.5 * abs(onde));
   }
 `;
 
@@ -97,9 +101,7 @@ export function particules(ctx) {
   const N = ctx.tactile ? 38000 : 72000;
   const bouton = ctx.el('.entree__bouton');
   const entree = ctx.el('.entree');
-  const texte = ctx.el('.particules__texte');
-  const indice = ctx.el('.particules .indice');
-  ctx.el('.particules__nombre').textContent = N.toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
+  const phrase = recit(ctx.el('.particules__recit'));
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 0.1, 30);
@@ -257,14 +259,12 @@ export function particules(ctx) {
     entree.style.pointerEvents = fondu > 0.5 ? 'none' : '';
     bouton.style.visibility = fondu >= 1 ? 'hidden' : '';
     u.uOpacite.value = fondu;
-    u.uEclat.value = plage(t, 0.012, 0.3);
-    u.uForme.value = plage(t, 0.3, 0.6);
-    u.uSortie.value = plage(t, 0.88, 1);
+    u.uEclat.value = plage(t, 0.012, 0.27);
+    u.uForme.value = plage(t, 0.27, 0.55);
+    u.uSortie.value = plage(t, SORTIE, 1);
 
-    const pose = lisse(t, 0.55, 0.66) * (1 - lisse(t, 0.84, 0.9));
-    texte.style.opacity = pose.toFixed(3);
-    texte.style.transform = `translate3d(0, ${((1 - lisse(t, 0.55, 0.66)) * 40 - lisse(t, 0.84, 0.9) * 60).toFixed(1)}px, 0)`;
-    indice.style.opacity = (lisse(t, 0.62, 0.7) * (1 - lisse(t, 0.82, 0.88))).toFixed(3);
+    const pose = lisse(t, 0.46, 0.56) * (1 - lisse(t, SORTIE, SORTIE + 0.08));
+    phrase.maj(ctx.dt, t > 0.48 && t < SORTIE + 0.02);
 
     // souris, dans le repère de la scène
     const x = s.nx * ctx.taille.aspect;
@@ -290,6 +290,10 @@ export function particules(ctx) {
     duree: 3.6,
     theme: 'sombre',
     souris: true,
+    arrets: [{ t: ARRET }],
+    // la statue se forme à une allure tranquille ; le départ des points, lui, prend tout son temps
+    allure: (t) => (t > ARRET + 0.01 ? { main: 0.36, auto: 0.36 } : { auto: 0.42 }),
+    geste: (t) => (Math.abs(t - ARRET) < 0.03 ? { type: 'souris', mot: 'Passez sur la statue', motDoigt: 'Touchez la statue' } : null),
     // sans souris : un doigt invisible passe et repasse sur la statue
     fantome: (t) => {
       const st = uniformes.uStatue.value;

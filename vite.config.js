@@ -6,10 +6,11 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 700, // three.js (chargé après le premier affichage)
     rollupOptions: {
-      // trois pages : l'accueil, l'expérience (/experience/) et la page restaurant (/restaurant/)
+      // l'accueil, l'expérience (/experience/, avec sa page de crédits) et la page restaurant (/restaurant/)
       input: {
         accueil: resolve(import.meta.dirname, 'index.html'),
         experience: resolve(import.meta.dirname, 'experience/index.html'),
+        credits: resolve(import.meta.dirname, 'experience/credits.html'),
         restaurant: resolve(import.meta.dirname, 'restaurant/index.html'),
       },
     },
