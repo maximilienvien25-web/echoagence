@@ -1,0 +1,10 @@
+{
+  "qui": "Vien Maximilien",
+  "sujet": "Expérience : texte suivi, défilement guidé, transitions, modèles 3D",
+  "fichiers": [
+    "src/experience",
+    "experience/index.html",
+    "public/experience"
+  ],
+  "depuis": "2026-12-22T23:02:22.729Z"
+}
