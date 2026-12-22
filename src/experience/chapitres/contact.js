@@ -13,5 +13,6 @@ export function contact(ctx) {
       page.classList.toggle('visible', la);
     }
   }
-  return { id: 'contact', nom: 'Contact', duree: 1.5, avance: 0.4, theme: 'sombre', maj };
+  // la page finit ici : c'est son dernier arrêt
+  return { id: 'contact', nom: 'Contact', duree: 1.5, avance: 0.4, theme: 'sombre', arrets: [{ t: 0.5, attente: 0 }], maj };
 }

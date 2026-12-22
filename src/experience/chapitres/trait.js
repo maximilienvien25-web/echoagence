@@ -1,36 +1,48 @@
-// Une page vide, un trait. Le trait s'ouvre : c'était un paysage, qui prend tout l'écran.
+// Une page vide, un trait. Le trait se dédouble et s'écarte : derrière, la table du chapitre suivant est déjà
+// dressée, et on la découvre par cette fente qui gagne tout l'écran.
 import { entreeSortie, lisse, plage } from '../outils.js';
+import { recit } from '../recit.js';
+
+const TIRE = [0.08, 0.3];
+const ARRET = 0.36;
+export const OUVRE = [0.42, 0.97];
 
 export function trait(ctx) {
-  const page = ctx.el('.trait');
+  const ecran = ctx.el('.trait');
+  const page = ctx.el('.trait__page');
   const ligne = ctx.el('.trait__ligne');
-  const fenetre = ctx.el('.trait__fenetre');
-  const photo = ctx.el('.trait__fenetre img');
-  const texte = ctx.el('.trait__texte');
-
-  function charger() {
-    photo.src = ctx.taille.l < 760 ? '/experience/paysage-1200.webp' : '/experience/paysage.webp';
-    return photo.decode().catch(() => {});
-  }
+  const phrase = recit(ctx.el('.trait__recit'));
 
   function maj(t) {
-    const { h } = ctx.taille;
-    page.style.opacity = lisse(t, 0, 0.07).toFixed(3);
+    const { l, h } = ctx.taille;
+    ecran.style.opacity = lisse(t, 0, 0.07).toFixed(3);
+    phrase.maj(ctx.dt, t > 0.2 && t < OUVRE[0] + 0.01);
     // le trait se tire de gauche à droite…
-    const tire = entreeSortie(plage(t, 0.07, 0.3));
+    const tire = entreeSortie(plage(t, TIRE[0], TIRE[1]));
     // … puis s'ouvre vers le haut et le bas, et gagne les bords
-    const ouvre = entreeSortie(plage(t, 0.32, 0.7));
-    const marge = (1 - ouvre) * 14; // en vw
-    const demi = 1 + ouvre * (h / 2 + 2); // demi-hauteur visible, en pixels
+    const ouvre = entreeSortie(plage(t, OUVRE[0], OUVRE[1]));
+    const marge = (1 - ouvre) * 0.14 * l - ouvre * 4;
+    const demi = 1 + ouvre * (h / 2 + 4); // demi-hauteur de la fente, en pixels
     ligne.style.transform = `scaleX(${tire.toFixed(4)})`;
-    ligne.style.opacity = ouvre > 0.02 ? '0' : '1';
-    fenetre.style.visibility = ouvre > 0 ? '' : 'hidden'; // jamais « visible » : il passerait outre l'écran masqué
-    fenetre.style.clipPath = ouvre >= 1 ? 'none' : `inset(calc(50% - ${demi.toFixed(1)}px) ${marge.toFixed(2)}vw calc(50% - ${demi.toFixed(1)}px) ${marge.toFixed(2)}vw)`;
-    photo.style.transform = `scale(${(1.28 - 0.28 * ouvre + 0.05 * plage(t, 0.7, 1)).toFixed(4)})`;
-    const pose = lisse(t, 0.66, 0.78);
-    texte.style.opacity = pose.toFixed(3);
-    texte.style.transform = `translate3d(0, ${((1 - pose) * 40).toFixed(1)}px, 0)`;
+    ligne.style.setProperty('--m', `${marge.toFixed(1)}px`);
+    ligne.style.setProperty('--d', `${demi.toFixed(1)}px`);
+    ligne.style.opacity = (1 - lisse(ouvre, 0.75, 0.98)).toFixed(3);
+    if (ouvre <= 0) page.style.clipPath = '';
+    else {
+      const [x0, x1, y0, y1] = [marge, l - marge, h / 2 - demi, h / 2 + demi].map((v) => `${v.toFixed(1)}px`);
+      // la page, moins la fente (un polygone avec un trou)
+      page.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x0} ${y0}, ${x1} ${y0}, ${x1} ${y1}, ${x0} ${y1}, ${x0} ${y0})`;
+    }
   }
 
-  return { id: 'trait', nom: 'La page derrière un trait', duree: 3, avance: 0.25, theme: (t) => (t > 0.5 ? 'sombre' : 'clair'), charger, maj };
+  return {
+    id: 'trait',
+    nom: 'La page derrière un trait',
+    duree: 2.6,
+    avance: 0.3,
+    theme: (t) => (t > 0.9 ? 'sombre' : 'clair'),
+    arrets: [{ t: ARRET, attente: 1.4, pause: 1.6 }],
+    allure: (t) => (t > ARRET + 0.01 ? { main: 0.55, auto: 0.5 } : { auto: 0.5 }),
+    maj,
+  };
 }

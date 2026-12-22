@@ -12,7 +12,8 @@
     <script type="module" src="/src/experience/main.js"></script>
   </head>
   <body>
-    <!-- Plans, du fond vers le visiteur : derrière la 3D, la toile 3D, devant la 3D, le cadre. -->
+    <!-- Plans, du fond vers le visiteur : derrière la 3D, la toile 3D, devant la 3D, le cadre.
+         Le texte (class="recit") se suit d'un écran à l'autre : c'est une seule phrase longue, dite en plusieurs fois. -->
     <div class="plan plan--derriere">
       <!-- 2. Smoothies : le fond de la couleur du parfum et son nom en très grand -->
       <div class="ch smoothies-fond" data-ch="smoothies" aria-hidden="true">
@@ -21,20 +22,18 @@
         <div class="smoothies__mot"><div data-etat="dessous"></div><div data-etat="dessous"></div></div>
       </div>
 
-      <!-- 4. Le texte qui se lit en défilant -->
+      <!-- 4. Le texte qui s'écrit puis s'allume ; son point final devient l'image suivante -->
       <section class="ch lecture" data-ch="lecture">
-        <p class="lecture__texte">Un site, ce n’est pas une affiche. C’est un endroit : on y entre, on y touche à tout, et on se souvient d’y être passé. Tout ce que vous voyez ici tient dans une page web.</p>
+        <p class="recit recit--page lecture__texte">Il prend le temps de vous raconter. Mot après mot, sans élever la voix, jusqu’à ce qu’on vous connaisse. Et quand tout est dit, il laisse une adresse où revenir.</p>
       </section>
 
-      <!-- 5. Le curseur liquide : le blanc d'où sort la photo -->
-      <div class="ch liquide-fond" data-ch="liquide" aria-hidden="true"></div>
       <!-- 7. Le tunnel : son fond noir -->
       <div class="ch tunnel-fond" data-ch="tunnel" aria-hidden="true"></div>
 
-
-      <!-- 9. Le restaurant et 10. le bras : leurs fonds -->
+      <!-- 9. La table et 10. le bras : leurs fonds -->
       <div class="ch restaurant-fond" data-ch="restaurant" aria-hidden="true"></div>
-      <div class="ch bras-fond" data-ch="bras" aria-hidden="true"></div></div>
+      <div class="ch bras-fond" data-ch="bras" aria-hidden="true"></div>
+    </div>
 
     <canvas class="toile" aria-hidden="true"></canvas>
 
@@ -48,111 +47,57 @@
         <p class="entree__note">Une page à faire défiler, plus belle avec une souris.</p>
       </section>
       <section class="ch particules" data-ch="particules">
-        <div class="particules__texte">
-          <h2>Une image,<br /><span class="particules__nombre">72 000</span> points.</h2>
-          <p>Le bouton que vous venez de cliquer s’est défait en points. Les voilà rangés autrement.</p>
-          <p class="indice"><i></i><span class="indice__souris">Passez la souris sur la statue</span><span class="indice__doigt">Touchez la statue</span></p>
-        </div>
+        <p class="recit particules__recit">Pour commencer, votre site se doit d’être celui que vos clients retiendront. Celui qui marquera l’esprit de chacun. Celui qui vous décrit.</p>
       </section>
 
-      <!-- 2. Smoothies : la page d'une marque inventée pour la démonstration -->
-      <section class="ch smoothies" data-ch="smoothies">
-        <div class="smoothies__barre" aria-hidden="true">
-          <b>pulpe</b><span>Parfums</span><span>Ingrédients</span><span>Livraison</span><span class="smoothies__panier">Panier <b>0</b></span>
-        </div>
-        <div class="smoothies__fiche">
-          <p class="smoothies__num">1 / 4</p>
-          <h2 class="smoothies__nom">Fraise</h2>
-          <p class="smoothies__desc"></p>
-          <div class="smoothies__bas">
-            <p class="smoothies__prix"></p>
-            <button class="smoothies__ajout" type="button">Ajouter au panier</button>
-          </div>
-        </div>
-        <button class="smoothies__fleche smoothies__fleche--g" type="button" aria-label="Parfum précédent">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H4M10.5 5.5L4 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-        <button class="smoothies__fleche smoothies__fleche--d" type="button" aria-label="Parfum suivant">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h16M13.5 5.5L20 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-        <p class="indice"><i></i>Faites tourner le gobelet</p>
-      </section>
-
-      <!-- 3. Les images : une traîne de photos derrière la souris -->
+      <!-- 3. Les images : une traîne de photos derrière la souris. Sa phrase est effacée puis réécrite, comme au clavier. -->
       <section class="ch images" data-ch="images">
         <div class="images__pile" aria-hidden="true"></div>
-        <div class="images__titre">
-          <h2><span class="indice__souris">Utilisez votre souris</span><span class="indice__doigt">Glissez le doigt</span></h2>
-          <p>110 photos, une à chacun de vos gestes.</p>
-        </div>
+        <p class="recit recit--page images__recit">Il garde vos plus belles images, et les sème là où passe la main.</p>
       </section>
 
       <!-- 5. Le curseur liquide (la photo et son plan sont dessinés par la toile 3D) -->
       <section class="ch liquide" data-ch="liquide">
-        <div class="liquide__texte">
-          <h2>Regardez dessous.</h2>
-          <p class="indice"><i></i><span class="indice__souris">Promenez la goutte sur la maison</span><span class="indice__doigt">Posez le doigt sur la maison</span></p>
-        </div>
+        <p class="recit liquide__recit">Une maison, et sous la maison, son plan. Passez la main : ce qui vous tient debout se voit aussi.</p>
       </section>
 
-      <!-- 6. Les bandeaux de mots -->
+      <!-- 6. Les bandeaux de mots. On entre dans le tunnel par le « o » marqué. -->
       <section class="ch bandeau" data-ch="bandeau">
-        <h2 class="sr-only">Ce que cette page montre : 3D temps réel, particules, shaders, immersion, mouvement, typographie, défilement, interaction, images, produits en 3D, curseurs, transitions.</h2>
-        <div class="bandeau__rang" aria-hidden="true"><div><span>3D temps réel</span><span>Particules</span><span>Shaders</span><span>Immersion</span></div></div>
-        <div class="bandeau__rang bandeau__rang--contour" aria-hidden="true"><div><span>Mouvement</span><span>Typographie</span><span>Défilement</span><span>Interaction</span></div></div>
-        <div class="bandeau__rang" aria-hidden="true"><div><span>Images</span><span>Produits en 3D</span><span>Curseurs</span><span>Transitions</span></div></div>
+        <h2 class="sr-only">Qu’on vous voie, qu’on vous lise, qu’on vous écoute, qu’on vous choisisse. De loin, de près, tout de suite, longtemps. Qu’on revienne, qu’on en parle, qu’on s’en souvienne, qu’on vous reconnaisse.</h2>
+        <div class="bandeau__fond"></div>
+        <div class="bandeau__zoom" aria-hidden="true">
+          <div class="bandeau__rang"><div><span>Qu’on vous voie</span><span>Qu’on vous lise</span><span>Qu’on vous écoute</span><span>Qu’on vous choisisse</span></div></div>
+          <div class="bandeau__rang bandeau__rang--contour"><div><span>De l<i class="bandeau__trou">o</i>in</span><span>De près</span><span>Tout de suite</span><span>Longtemps</span></div></div>
+          <div class="bandeau__rang"><div><span>Qu’on revienne</span><span>Qu’on en parle</span><span>Qu’on s’en souvienne</span><span>Qu’on vous reconnaisse</span></div></div>
+        </div>
       </section>
 
       <!-- 7. Le tunnel d'images -->
       <section class="ch tunnel" data-ch="tunnel">
-        <p class="indice"><i></i>Continuez de défiler : vous avancez</p>
+        <p class="recit tunnel__recit">Alors on entre. Et tout ce que vous avez fait défile autour de soi.</p>
       </section>
 
-      <!-- 8. La page derrière un trait -->
+      <!-- 8. La page derrière un trait : elle s'ouvre sur la table -->
       <section class="ch trait" data-ch="trait">
+        <div class="trait__page"></div>
         <div class="trait__ligne"></div>
-        <div class="trait__fenetre"><img alt="Des collines et des arbres dans la brume du matin" /></div>
-        <div class="trait__texte">
-          <h2>Tout était<br />derrière un trait.</h2>
-          <p>Une image peut entrer en scène autrement qu’en apparaissant d’un coup.</p>
-        </div>
+        <p class="recit trait__recit">Parfois, il suffit d’un trait.</p>
       </section>
 
-      <!-- 9. La carte d'un restaurant inventé pour la démonstration -->
+      <!-- 9. La table (plats de démonstration) -->
       <section class="ch restaurant" data-ch="restaurant">
         <div class="restaurant__colonne">
-          <div class="restaurant__plat">
-            <p class="restaurant__num">1 / 4</p>
-            <h2 class="restaurant__nom">Croissant pur beurre</h2>
-            <p class="restaurant__desc"></p>
-            <p class="restaurant__prix"></p>
-          </div>
-          <p class="restaurant__note">Pour un restaurant, la carte peut se servir au lieu de se lire : chaque plat arrive sur la table, en 3D, et se laisse regarder sous tous les angles.</p>
+          <h2 class="restaurant__nom"></h2>
+          <p class="recit restaurant__recit">Derrière, la table est mise. Ce que vous faites de mieux y arrive, un plat après l’autre.</p>
         </div>
       </section>
 
       <!-- 10. Le bras robotisé -->
       <section class="ch bras" data-ch="bras">
-        <div class="bras__etape">
-          <h2>Un objet entier,<br />dans la page.</h2>
-          <p>Un bras robotisé à sept axes, modélisé pièce par pièce. Il n’est pas filmé : il bouge ici, sous vos yeux.</p>
-        </div>
-        <div class="bras__etape">
-          <h2>On s’approche.</h2>
-          <p>La caméra va là où il y a quelque chose à montrer. Ici la pince, qui s’ouvre et se referme.</p>
-        </div>
-        <div class="bras__etape">
-          <h2>On l’ouvre.</h2>
-          <p><span class="bras__nombre">27</span> pièces, qui s’écartent une à une pour montrer comment il est fait.</p>
-        </div>
-        <div class="bras__etape">
-          <h2>À vous.</h2>
-          <p class="indice"><i></i><span class="indice__souris">Attrapez-le et faites-le tourner</span><span class="indice__doigt">Faites-le tourner du doigt</span></p>
-        </div>
-        <p class="bras__repere" data-corps="link1" aria-hidden="true"><i></i><span>Épaule</span></p>
-        <p class="bras__repere bras__repere--gauche" data-corps="link4" aria-hidden="true"><i></i><span>Coude</span></p>
-        <p class="bras__repere" data-corps="link6" aria-hidden="true"><i></i><span>Poignet</span></p>
-        <p class="bras__repere bras__repere--gauche" data-corps="hand" aria-hidden="true"><i></i><span>Pince</span></p>
+        <p class="recit bras__recit">Et si votre métier est affaire de précision, il la montre.</p>
+        <p class="recit bras__recit">De près, jusqu’au geste.</p>
+        <p class="recit bras__recit">Pièce par pièce, pour qu’on voie comment c’est fait.</p>
+        <p class="recit bras__recit">Puis il vous le laisse entre les mains.</p>
       </section>
 
       <!-- 11. Contact -->
@@ -161,6 +106,7 @@
         <div class="contact__actions">
           <a class="contact__bouton" href="mailto:contact@echoagence.com">Écrire à echo</a>
           <a class="contact__retour" href="/">Revenir à l’accueil</a>
+          <a class="contact__credits" href="/experience/credits.html">Crédits</a>
         </div>
       </section>
     </main>
@@ -168,15 +114,29 @@
     <header class="cadre">
       <a class="cadre__logo" href="/" aria-label="echo, retour à l’accueil">echo</a>
       <a class="cadre__quitter" href="/">Quitter</a>
-      <p class="cadre__legende" aria-hidden="true"></p>
       <div class="cadre__jauge" aria-hidden="true"><i></i></div>
+      <!-- le signe « à vous » : une souris (ou un doigt) qui montre le geste attendu -->
+      <div class="geste" aria-hidden="true">
+        <svg class="geste__icone" viewBox="0 0 72 72" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path class="geste__piste" d="M12 62q24 7 48 0" />
+          <g class="geste__souris">
+            <path class="geste__bouton" d="M36 13v13H24v-1a12 12 0 0 1 12-12z" />
+            <rect x="24" y="13" width="24" height="38" rx="12" />
+            <path d="M24 26h24M36 13v13" />
+            <path class="geste__roue" d="M36 31v6" />
+          </g>
+          <g class="geste__doigt">
+            <circle class="geste__onde" cx="36" cy="36" r="15" />
+            <circle cx="36" cy="36" r="8" />
+          </g>
+        </svg>
+        <span class="geste__mot"></span>
+      </div>
     </header>
 
     <p class="repli">
       Cette page a besoin de WebGL, que votre navigateur n’affiche pas. <a href="/">Revenir à l’accueil</a>
     </p>
 
-    <!-- la hauteur de la page : elle ne sert qu'à mesurer le défilement -->
-    <div class="piste" aria-hidden="true"></div>
   </body>
 </html>
