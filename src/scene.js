@@ -8,9 +8,10 @@
 // celles de gauche montrent leur face, celles de droite passent sur la tranche puis montrent leur dos. La rangée
 // glisse de gauche à droite ; la carte qui sort à droite rentre à gauche.
 //
-// Tout mouvement passe par des ressorts amortis (ressort.js) : une carte a de l'élan, dépasse un peu sa cible,
-// se pose. Elle flotte (léger tangage, roulis), suit la rangée avec un temps de retard quand on la lance à la main,
-// se tourne vers le visiteur au survol en écartant ses voisines, et vient se placer en grand quand on l'ouvre.
+// Tout mouvement passe par des ressorts amortis (ressort.js), sauf le défilement, que l'image suit sans retard :
+// une carte a de l'élan, dépasse un peu sa cible, se pose. Elle flotte (léger tangage, roulis), suit la rangée avec un
+// temps de retard quand on la lance à la main, se tourne vers le visiteur au survol en écartant ses voisines, et vient
+// se placer en grand quand on l'ouvre.
 import {
   AdditiveBlending,
   CanvasTexture,
@@ -387,8 +388,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   }
 
   /** Le défilement de la page fait glisser toute l'image, sans changer la perspective des cartes. */
-  // 0 : haut de page (accueil), 1 : les cartes, 2 : l'écran suivant (les cartes sont sorties par le haut) ; adouci, sans dépassement
-  const defile = new Ressort(0, 260, 32.3);
+  // 0 : haut de page (accueil), 1 : les cartes, 2 : l'écran suivant (les cartes sont sorties par le haut).
+  // Suivi tel quel, sans ressort : le film et le bouton défilent avec la page, les cartes doivent bouger avec eux.
+  let defile = 0;
   let pose0 = -1;
   function lireDefilement() {
     // deux écrans à parcourir : la hauteur de <main>, pas celle de la page (le pied de page vient en plus, dessous)
@@ -396,10 +398,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     return portee > 1 ? borner((2 * window.scrollY) / portee, 0, 2) : 1;
   }
   function defiler(force = false) {
-    const d = borner(defile.x, 0, 2);
-    if (!force && Math.abs(d - pose0) < 1e-5) return;
-    pose0 = d;
-    baisse = 1 - d;
+    if (!force && Math.abs(defile - pose0) < 1e-5) return;
+    pose0 = defile;
+    baisse = 1 - defile;
     camera.setViewOffset(W, Hh, 0, -baisse * Hh, W, Hh); // met aussi la projection à jour
   }
 
@@ -546,9 +547,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     temps += dt;
 
     // La page : où en est le défilement
-    defile.cible = lireDefilement();
-    if (reduit || temps < 0.1) defile.poser(defile.cible);
-    if (!arrivees && defile.cible > SEUIL_ARRIVEE) lancerArrivee();
+    defile = lireDefilement();
+    if (!arrivees && defile > SEUIL_ARRIVEE) lancerArrivee();
 
     // Carte survolée (souris seulement). Elle vient au centre : elle s'écarte donc de la souris, et reste la carte
     // choisie tant que la souris ne s'en éloigne pas franchement (sinon la voisine qui passe dessous la remplacerait).
@@ -651,7 +651,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
     const h = dt / n;
     for (let k = 0; k < n; k++) {
-      defile.pas(h);
       penche.pas(h);
       for (const c of cartes) {
         if (temps < c.depart) continue;
@@ -754,6 +753,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     /** Pour les captures de contrôle : avance le temps à la main. */
     avancer,
     arreter: () => (enMarche = false),
-    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile: defile.x }),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile }),
   };
 }
