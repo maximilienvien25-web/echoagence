@@ -549,6 +549,384 @@ p {
   }
 }
 
+/* --- Smoothies : la phrase, petite, en bas --------------------------------------------------------------- */
+.smoothies__recit {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(100px, 14vh, 140px);
+  width: min(24em, 100vw - 2 * var(--marge));
+  translate: -50% 0;
+  font-size: clamp(17px, 1.55vw, 24px);
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: #000;
+}
+
+/* --- Les boutons « précédent » et « suivant » : cinq dessins à l'essai (src/experience/boutons.js) ------- */
+.pas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease 0.4s, visibility 0s linear 1s;
+}
+
+.parti .pas {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease 1.6s;
+}
+
+.pas__bouton {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.3s ease, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s ease, color 0.25s ease;
+}
+
+.pas__bouton:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+
+/* 1. Ronds */
+.pas--1 .pas__bouton {
+  bottom: calc(var(--marge) + 4px);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--encre) 34%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.pas--1 [data-pas='-1'] {
+  right: calc(var(--marge) + 64px);
+}
+
+.pas--1 [data-pas='1'] {
+  right: var(--marge);
+}
+
+.pas__anneau {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  rotate: -90deg;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.4s linear;
+}
+
+@media (hover: hover) {
+  .pas--1 .pas__bouton:not(:disabled):hover {
+    background: var(--encre);
+    color: #000;
+  }
+
+  [data-theme='clair'] .pas--1 .pas__bouton:not(:disabled):hover {
+    color: #fff;
+  }
+}
+
+.pas--1 .pas__bouton:not(:disabled):active {
+  transform: scale(0.93);
+}
+
+/* 2. Bords */
+.pas--2 .pas__bouton {
+  top: 84px;
+  bottom: 44px;
+  width: max(8vw, 62px);
+}
+
+.pas--2 [data-pas='-1'] {
+  left: 0;
+}
+
+.pas--2 [data-pas='1'] {
+  right: 0;
+}
+
+.pas--2 .pas__bouton svg {
+  width: 24px;
+  height: 88px;
+  stroke-width: 1.25;
+  opacity: 0.5;
+  transition: opacity 0.25s ease, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pas--2 .pas__bouton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.pas--2 [data-pas='-1']::before {
+  background: linear-gradient(to right, color-mix(in srgb, var(--encre) 16%, transparent), transparent);
+}
+
+.pas--2 [data-pas='1']::before {
+  background: linear-gradient(to left, color-mix(in srgb, var(--encre) 16%, transparent), transparent);
+}
+
+@media (hover: hover) {
+  .pas--2 .pas__bouton:not(:disabled):hover::before,
+  .pas--2 .pas__bouton:not(:disabled):hover svg {
+    opacity: 1;
+  }
+
+  .pas--2 [data-pas='-1']:not(:disabled):hover svg {
+    translate: -6px 0;
+  }
+
+  .pas--2 [data-pas='1']:not(:disabled):hover svg {
+    translate: 6px 0;
+  }
+}
+
+.pas--2 .pas__bouton:not(:disabled):active::before {
+  opacity: 1;
+}
+
+/* 3. Mots */
+.pas--3 .pas__bouton {
+  bottom: 0;
+  height: 0.62em;
+  overflow: hidden;
+  place-items: start;
+  font-family: var(--titre);
+  font-weight: 600;
+  font-size: clamp(36px, 8.4vw, 132px);
+  letter-spacing: -0.06em;
+  line-height: 0.86;
+  transition: opacity 0.3s ease, height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pas--3 [data-pas='-1'] {
+  left: var(--marge);
+}
+
+.pas--3 [data-pas='1'] {
+  right: var(--marge);
+}
+
+.pas--3 .pas__bouton span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--encre);
+  paint-order: stroke fill;
+  transition: color 0.3s ease;
+}
+
+.pas--3 .pas__bouton:disabled {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .pas--3 .pas__bouton:not(:disabled):hover {
+    height: 0.98em;
+  }
+
+  .pas--3 .pas__bouton:not(:disabled):hover span {
+    color: var(--encre);
+  }
+}
+
+.pas--3 .pas__bouton:not(:disabled):active span {
+  color: var(--encre);
+}
+
+/* 4. Rail (il tient dans la marge droite) */
+.pas--4 {
+  inset: 0 0 0 auto;
+  width: var(--marge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pas--4 .pas__bouton {
+  position: static;
+  width: 100%;
+  height: 34px;
+}
+
+.pas--4 .pas__bouton svg {
+  width: min(22px, 80%);
+}
+
+.pas__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(6px, 1.1vh, 10px);
+  width: 100%;
+  margin: 0;
+  padding: 0 clamp(4px, 0.7vw, 12px) 0 0;
+  list-style: none;
+}
+
+.pas__rail li {
+  width: 30%;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.32;
+  transition: width 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s ease;
+}
+
+.pas__rail li.vu {
+  opacity: 0.7;
+}
+
+.pas__rail li.ici {
+  width: 78%;
+  opacity: 1;
+}
+
+.pas__compte {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.pas__compte span {
+  opacity: 0.55;
+}
+
+@media (hover: hover) {
+  .pas--4 .pas__bouton:not(:disabled):hover {
+    transform: scale(1.25);
+  }
+}
+
+/* 5. Touches */
+.pas--5 .pas__touche {
+  left: var(--marge);
+  bottom: calc(var(--marge) + 8px);
+  width: 48px;
+  height: 46px;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1.5px var(--encre), 0 5px 0 var(--encre);
+  transition: transform 0.09s ease, box-shadow 0.09s ease, opacity 0.3s ease;
+}
+
+.pas--5 [data-pas='1'] {
+  left: calc(var(--marge) + 58px);
+}
+
+.pas--5 .pas__touche:not(:disabled):active,
+.pas--5 .pas__touche.enfonce {
+  transform: translateY(5px);
+  box-shadow: inset 0 0 0 1.5px var(--encre), 0 0 0 var(--encre);
+}
+
+.pas__aide {
+  position: absolute;
+  left: calc(var(--marge) + 122px);
+  bottom: calc(var(--marge) + 22px);
+  font-size: 12.5px;
+  opacity: 0.6;
+}
+
+@media (hover: none) {
+  .pas__aide {
+    display: none;
+  }
+}
+
+/* la réglette d'essai (seulement avec ?boutons=…) */
+.pas-essai {
+  position: absolute;
+  left: 50%;
+  top: clamp(14px, 2.2vw, 26px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 2 * var(--marge) - 150px);
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--encre) 10%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.pas-essai span {
+  margin-right: 6px;
+  opacity: 0.7;
+}
+
+.pas-essai button {
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pas-essai button[aria-pressed='true'] {
+  background: var(--encre);
+  color: #000;
+}
+
+[data-theme='clair'] .pas-essai button[aria-pressed='true'] {
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .pas--3 .pas__bouton {
+    height: 0.8em;
+    font-size: 9vw;
+  }
+
+  .pas-essai {
+    top: 62px;
+    max-width: calc(100vw - 24px);
+    padding-left: 6px;
+  }
+
+  .pas-essai span {
+    display: none;
+  }
+
+  .pas-essai button {
+    padding: 7px 8px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pas__bouton,
+  .pas__bouton *,
+  .pas__rail li {
+    transition: none !important;
+  }
+}
+
 /* --- Sans WebGL ------------------------------------------------------------------------------------------ */
 .repli {
   display: none;
@@ -858,8 +1236,22 @@ p {
 }
 
 /* --- 9. La table ---------------------------------------------------------------------------------------- */
+/* la salle, le soir : une image floue derrière la table (sombre à gauche, là où s'écrit le texte) */
 .restaurant-fond {
-  background: radial-gradient(90% 80% at 70% 40%, #2a1d14, #120c08 60%, #070504);
+  background:
+    linear-gradient(to right, rgb(7 5 4 / 0.82), rgb(7 5 4 / 0.35) 38%, rgb(7 5 4 / 0) 62%),
+    linear-gradient(to top, rgb(7 5 4 / 0.9), rgb(7 5 4 / 0) 45%),
+    url('/experience/restaurant-fond.webp') 70% 0 / cover no-repeat,
+    #0b0705;
+}
+
+@media (max-width: 760px) {
+  .restaurant-fond {
+    background:
+      linear-gradient(to top, rgb(7 5 4 / 0.95), rgb(7 5 4 / 0.2) 55%, rgb(7 5 4 / 0)),
+      url('/experience/restaurant-fond-900.webp') 50% 0 / cover no-repeat,
+      #0b0705;
+  }
 }
 
 .restaurant__colonne {
@@ -922,6 +1314,15 @@ p {
 }
 
 /* --- 11. Contact --------------------------------------------------------------------------------------------- */
+/* le bord du papier arraché : une bande claire, irrégulière, de chaque côté de la déchirure */
+.dechirure {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: #f2eee6;
+  pointer-events: none;
+}
+
 .contact {
   display: grid;
   align-content: center;
@@ -946,19 +1347,10 @@ p {
   margin-bottom: -0.14em;
 }
 
+/* (le titre est déjà là, sous l'écran qui se déchire : il ne s'anime pas) */
 .contact__titre b {
   display: block;
   font-weight: inherit;
-  transform: translateY(112%);
-  transition: transform 1.1s var(--sortie);
-}
-
-.contact__titre span + span b {
-  transition-delay: 0.1s;
-}
-
-.contact.visible .contact__titre b {
-  transform: none;
 }
 
 .contact__actions {

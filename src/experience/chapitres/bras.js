@@ -2,17 +2,26 @@
 // l'anneau posé au sol autour de son pied. La caméra redescend, le bras se déplie ; puis on s'approche de sa pince,
 // il s'ouvre pièce par pièce, se referme, et se laisse tourner à la main.
 //
+// Le final : il fait un tour entier sur lui-même en remuant le bras, tend sa pince vers nous jusqu'au milieu de
+// l'écran, l'ouvre ; le chapitre suivant déchire alors l'écran à cet endroit (voir contact.js), et les deux
+// moitiés de cette scène sont tirées chacune de son côté.
+//
 // Le modèle (« Black Honey », de re1monsen, licence CC BY : voir experience/SOURCES.md) est fait de 64 pièces
 // détachées, avec un mouvement enregistré : le défilement fait avancer ce mouvement, et l'ouverture écarte chaque
 // pièce du milieu du bras.
-import { AnimationMixer, Box3, CanvasTexture, CircleGeometry, Color, DirectionalLight, Group, Matrix3, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Spherical, SpotLight, TorusGeometry, Vector3 } from 'three';
+import { AnimationMixer, Box3, CanvasTexture, CircleGeometry, Color, DirectionalLight, Group, Matrix3, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Spherical, SpotLight, TorusGeometry, Vector3 } from 'three';
 import { borner, entreeSortie, lisse, melange, suivre } from '../outils.js';
 import { recit } from '../recit.js';
 import { modeleAnime } from '../outils3d.js';
 import { CERCLE, partCercle } from './restaurant.js';
 
 const HAUTEUR = 4.1; // la taille du bras dans la scène, replié
-const ARRETS = [0.27, 0.46, 0.66, 0.86];
+const AVANT = 0.72; // la part du chapitre d'avant le final
+const ARRETS = [0.27, 0.46, 0.66, 0.86].map((a) => a * AVANT);
+const TOUR = [ARRETS[3] + 0.02, 0.885]; // le tour entier
+const APPROCHE = [0.85, 0.95]; // la pince vient au milieu de l'écran
+const PINCE = [0.925, 0.985]; // elle s'ouvre
+const TAU = Math.PI * 2;
 const CYAN = '#5fe9ff';
 
 function halo() {
@@ -51,6 +60,8 @@ export function bras(ctx) {
   scene.add(anneau);
   let rayon = 4;
   let face = 0; // de combien tourner le bras pour que sa pince vienne vers la droite et vers nous
+  let tendu = 0; // l'instant du mouvement où le bras est tendu : la pose du final
+  let finale = 0; // de combien le tourner, dans cette pose, pour que la pince pointe vers nous
   const chaud = new Color(CERCLE);
   const froid = new Color(CYAN);
   const lueur = new Mesh(new CircleGeometry(5.5, 48), new MeshBasicMaterial({ map: halo(), transparent: true, depthWrite: false, toneMapped: false }));
@@ -59,6 +70,15 @@ export function bras(ctx) {
   scene.add(lueur);
 
   const pieces = []; // { m (le maillage), repos (sa place), centre (le milieu de sa forme), retard }
+  const main = new Vector3(); // le milieu de la pince, dans la scène
+  const doigts = [];
+  const travers = new Vector3();
+  const etire = new Matrix4();
+  const monde = new Matrix4();
+  const envers = new Matrix4();
+  const pres = new Vector3();
+  const arriere = new Vector3();
+  const tmp = new Vector3();
   let mouvement = null;
   let duree = 1;
   let pince = null; // la pièce du bout : c'est elle que la caméra va voir de près
@@ -93,7 +113,8 @@ export function bras(ctx) {
     anneau.scale.setScalar(rayon);
     lueur.scale.setScalar(rayon / 3);
     // la pince : au milieu du mouvement, bras tendu, c'est la pièce la plus loin de l'axe du pied
-    mouvement.setTime(duree * 0.45);
+    tendu = duree * 0.45;
+    mouvement.setTime(tendu);
     tourne.updateMatrixWorld(true);
     let loin = -1;
     for (const p of pieces) {
@@ -104,8 +125,32 @@ export function bras(ctx) {
     }
     milieu(pince, v);
     face = 0.3 - Math.atan2(v.x, v.z);
+    milieu(pince, main);
+    pointer(v);
+    finale = -Math.atan2(v.x, v.z);
+    // ses doigts : les pièces du bout (une même pièce porte les deux doigts, de part et d'autre de l'axe)
+    for (const p of pieces) if (milieu(p, tmp).distanceTo(main) < 0.9) doigts.push(p);
     redim();
     pret = true;
+  }
+
+  /** Vers où pointe la pince, dans la scène : de l'avant-bras (les pièces un peu plus loin) vers elle. */
+  function pointer(sortie) {
+    pres.set(0, 0, 0);
+    arriere.set(0, 0, 0);
+    let n1 = 0;
+    let n2 = 0;
+    for (const p of pieces) {
+      const d = milieu(p, tmp).distanceTo(main);
+      if (d < 0.9) {
+        pres.add(tmp);
+        n1++;
+      } else if (d < 2.7) {
+        arriere.add(tmp);
+        n2++;
+      }
+    }
+    return sortie.copy(pres.divideScalar(n1 || 1)).sub(arriere.divideScalar(n2 || 1)).normalize();
   }
 
   /** Le milieu d'une pièce, dans la scène, là où le mouvement l'a mise (sans l'écart de l'ouverture). */
@@ -119,7 +164,7 @@ export function bras(ctx) {
   let lacet = 0;
   let lacetCible = 0;
   window.addEventListener('pointerdown', (e) => {
-    if (!actif || e.target.closest('button, a')) return;
+    if (!actif || final || e.target.closest('button, a')) return;
     prise = { x: e.clientX, lacet: lacetCible };
     ctx.racine.classList.add('prise');
   });
@@ -134,7 +179,6 @@ export function bras(ctx) {
   window.addEventListener('pointercancel', lacher);
 
   // --- Image par image ---------------------------------------------------------------------------------------
-  const main = new Vector3();
   const coeur = new Vector3();
   const oeil = new Vector3();
   const vise = new Vector3();
@@ -146,6 +190,8 @@ export function bras(ctx) {
   let haut = 9;
   const arc = new Spherical();
   let libre = 0; // le temps que le mouvement a pris de lui-même, à la fin
+  let final = false;
+  const dehors = new Vector3();
 
   function redim() {
     const { aspect } = ctx.taille;
@@ -159,51 +205,85 @@ export function bras(ctx) {
   function maj(t) {
     if (!pret) return;
     const temps = ctx.temps;
-    const k0 = entreeSortie(lisse(t, 0.045, 0.24)); // la caméra redescend
-    const k1 = lisse(t, 0.06, 0.27); // il se déplie
-    const k2 = lisse(t, 0.3, 0.44); // on s'approche de la pince
-    const k3 = lisse(t, 0.5, 0.64); // il s'ouvre
-    const k4 = lisse(t, 0.72, 0.84); // il se referme
+    const te = t / AVANT; // les étapes d'avant le final gardent leurs repères
+    const k0 = entreeSortie(lisse(te, 0.045, 0.24)); // la caméra redescend
+    const k1 = lisse(te, 0.06, 0.27); // il se déplie
+    const k2 = lisse(te, 0.3, 0.44); // on s'approche de la pince
+    const k3 = lisse(te, 0.5, 0.64); // il s'ouvre
+    const k4 = lisse(te, 0.72, 0.84); // il se referme
+    const kt = lisse(t, TOUR[0], TOUR[1]); // le final : un tour entier
+    const ka = entreeSortie(lisse(t, APPROCHE[0], APPROCHE[1])); // la pince vient à nous
+    const ko = lisse(t, PINCE[0], PINCE[1]); // elle s'ouvre
+    final = kt > 0;
+    if (final && prise) lacher();
     const ouvert = k3 * (1 - k4);
-    const n = t < 0.3 ? 0 : t < 0.5 ? 1 : t < 0.72 ? 2 : 3;
-    const lisible = t > 0.14 && t < 0.97;
+    const n = te < 0.3 ? 0 : te < 0.5 ? 1 : te < 0.72 ? 2 : 3;
+    const lisible = te > 0.14 && t < TOUR[0] + 0.03;
     phrases.forEach((p, i) => p.maj(ctx.dt, lisible && i === n));
     page.classList.toggle('visible', lisible);
 
     // la lumière : d'abord l'anneau seul, encore de la couleur de la table, puis le bras sort du noir
-    const jour = lisse(t, 0.04, 0.2);
+    const jour = lisse(te, 0.04, 0.2);
     cle.intensity = 150 * jour;
     lisere.intensity = 3 * jour;
     dessous.intensity = 0.5 * jour;
     scene.environmentIntensity = 0.75 * jour;
     fond.style.opacity = jour.toFixed(3);
-    anneau.material.color.copy(chaud).lerp(froid, lisse(t, 0.03, 0.14)).multiplyScalar(melange(1, 0.75, jour));
+    anneau.material.color.copy(chaud).lerp(froid, lisse(te, 0.03, 0.14)).multiplyScalar(melange(1, 0.75, jour));
     lueur.material.opacity = jour;
-    for (const p of pieces) p.m.material.emissiveIntensity = 2.2 * jour;
+    for (const p of pieces) p.m.material.emissiveIntensity = 2.2 * jour * (1 + 1.6 * ko);
 
-    // le mouvement : le défilement le fait avancer ; à la fin, il continue seul, en aller-retour
-    if (k4 > 0.99) libre += ctx.dt * 0.55;
+    // le mouvement : le défilement le fait avancer ; au dernier arrêt, il continue seul, en aller-retour.
+    // Pendant le tour du final, il parcourt tout ce qu'il sait faire et finit bras tendu.
+    if (final) {
+      // (le final reprend le mouvement là où il était)
+    } else if (k4 > 0.99) libre += ctx.dt * 0.55;
     else if (k4 <= 0) libre = 0;
-    let instant = duree * (0.45 * k1 + 0.07 * k2 + 0.012 * Math.sin(temps * 0.8) * (1 - ouvert)) + libre;
+    let instant = duree * (0.45 * k1 + 0.07 * k2 + 0.012 * Math.sin(temps * 0.8) * (1 - ouvert) * (1 - kt)) + libre;
+    instant = Math.abs(instant) % (duree * 2);
+    if (instant > duree) instant = duree * 2 - instant;
+    if (final) instant = melange(instant, tendu, kt) + duree * 0.42 * Math.sin(kt * Math.PI) * Math.sin(kt * TAU * 1.5);
     instant = Math.abs(instant) % (duree * 2);
     mouvement.setTime(instant > duree ? duree * 2 - instant : instant);
 
-    // à la fin on peut le faire tourner ; avant, il pivote doucement tout seul
-    if (!prise) lacetCible += ctx.dt * 0.1 * k4;
+    // sans rien faire, il se balance un peu sur son pied ; au dernier arrêt, il pivote lentement et se laisse
+    // tourner à la main ; au final, un tour entier, qui s'achève la pince tournée vers nous
+    if (!prise && !final) lacetCible += ctx.dt * 0.1 * k4;
     lacet = suivre(lacet, lacetCible, 5, ctx.dt);
-    tourne.rotation.y = lacet + face;
+    const balance = 0.2 * Math.sin(temps * 0.42) * jour * (1 - 0.6 * k2 * (1 - k3)) * (1 - kt);
+    const reste = ((((finale - face - lacet) % TAU) + TAU + Math.PI) % TAU) - Math.PI; // ce qu'il manque pour que la pince pointe vers nous
+    tourne.rotation.y = lacet + face + balance + kt * (TAU + reste);
     tourne.updateMatrixWorld(true);
 
     // l'ouverture : chaque pièce s'écarte du cœur du bras
     coeur.set(0, HAUTEUR * 0.42, 0);
-    for (const p of pieces) {
-      p.m.position.copy(p.repos);
-      const e = ouvert <= 0 ? 0 : entreeSortie(borner(ouvert * 1.35 - p.retard * 0.35));
-      if (e <= 0) continue;
-      milieu(p, v).sub(coeur).multiplyScalar(0.5 * e);
-      p.m.position.add(v.applyMatrix3(m3.setFromMatrix4(p.m.parent.matrixWorld).invert()));
-    }
+    for (const p of pieces) p.m.position.copy(p.repos);
     milieu(pince, main);
+    for (const p of pieces) {
+      const e = ouvert <= 0 ? 0 : entreeSortie(borner(ouvert * 1.35 - p.retard * 0.35));
+      if (e > 0) {
+        milieu(p, v).sub(coeur).multiplyScalar(0.5 * e);
+        p.m.position.add(v.applyMatrix3(m3.setFromMatrix4(p.m.parent.matrixWorld).invert()));
+      }
+    }
+
+    // la pince s'ouvre : ses deux doigts s'écartent de son axe (on étire leurs pièces en travers, dans la scène)
+    for (const p of doigts) p.m.matrixAutoUpdate = true;
+    if (ko > 0) {
+      pointer(dehors);
+      travers.set(dehors.z, 0, -dehors.x).normalize();
+      const k = 0.95 * entreeSortie(ko);
+      const { x: ax, y: ay, z: az } = travers;
+      const d = -k * travers.dot(main);
+      etire.set(1 + k * ax * ax, k * ax * ay, k * ax * az, d * ax, k * ay * ax, 1 + k * ay * ay, k * ay * az, d * ay, k * az * ax, k * az * ay, 1 + k * az * az, d * az, 0, 0, 0, 1);
+      for (const p of doigts) {
+        p.m.updateMatrix();
+        monde.multiplyMatrices(p.m.parent.matrixWorld, p.m.matrix).premultiply(etire);
+        p.m.matrix.copy(envers.copy(p.m.parent.matrixWorld).invert()).multiply(monde);
+        p.m.matrixAutoUpdate = false;
+        p.m.matrixWorldNeedsUpdate = true;
+      }
+    }
 
     // caméra : à la verticale de l'anneau → vue d'ensemble → la pince → plus large pour le bras ouvert → ensemble
     oeil.set(etroit ? 0 : -2.6, 3.4, etroit ? 23 : 17.5);
@@ -220,6 +300,25 @@ export function bras(ctx) {
       oeil.lerp(o2, ouvert);
       vise.lerp(v2, ouvert);
     }
+    if (kt > 0) {
+      // le tour : le bras au milieu de l'écran, vu de face, d'un peu plus loin pour qu'il tienne tout entier
+      o2.set(0, 3.6, etroit ? 30 : 21);
+      v2.set(0, etroit ? 1.9 : 2.3, 0);
+      oeil.lerp(o2, lisse(kt, 0, 0.35));
+      vise.lerp(v2, lisse(kt, 0, 0.35));
+    }
+    if (ka > 0) {
+      // la pince : on vient au-dessus d'elle, par-devant, jusqu'à ce qu'elle tienne le milieu de l'écran,
+      // ses deux doigts pointés vers nous
+      pointer(dehors);
+      dehors.y = 0;
+      dehors.normalize();
+      o2.copy(main).addScaledVector(dehors, etroit ? 2.4 : 1.7);
+      o2.y += etroit ? 4.6 : 3.1;
+      v2.copy(main).addScaledVector(dehors, -0.3);
+      oeil.lerp(o2, ka);
+      vise.lerp(v2, ka);
+    }
     if (k0 < 1) {
       // l'arrivée : droit au-dessus de l'anneau, puis un grand arc autour du bras jusqu'à la vue d'ensemble,
       // sans jamais s'en approcher plus que la vue d'ensemble
@@ -229,25 +328,47 @@ export function bras(ctx) {
       vise.multiplyScalar(k0);
       oeil.setFromSpherical(arc).add(vise);
     }
-    oeil.x += (ctx.souris.la ? ctx.souris.nx : 0) * 0.25 * k0;
+    oeil.x += (ctx.souris.la ? ctx.souris.nx : 0) * 0.25 * k0 * (1 - ka);
     camera.position.copy(oeil);
     camera.lookAt(vise);
+  }
+
+  /** La scène ; pendant la déchirure, ses deux moitiés sont dessinées décalées, chacune de son côté. */
+  function rendre(renderer) {
+    if (!pret) return;
+    const ecart = ctx.partage.ecart ?? 0;
+    if (ecart <= 0) {
+      renderer.render(scene, camera);
+      return;
+    }
+    const { l, h } = ctx.taille;
+    const milieuEcran = Math.round(l / 2);
+    renderer.setScissorTest(true);
+    camera.setViewOffset(l, h, ecart, 0, l, h);
+    renderer.setScissor(0, 0, milieuEcran, h);
+    renderer.render(scene, camera);
+    camera.setViewOffset(l, h, -ecart, 0, l, h);
+    renderer.setScissor(milieuEcran, 0, l - milieuEcran, h);
+    renderer.render(scene, camera);
+    camera.clearViewOffset();
+    renderer.setScissorTest(false);
   }
 
   return {
     id: 'bras',
     nom: 'Objet 3D à explorer',
-    duree: 5.6,
+    duree: 7.8,
     avance: 0.22, // juste le temps que les deux cercles se superposent
     theme: 'sombre',
-    arrets: ARRETS.map((t, i) => ({ t, attente: i ? 1.1 : 2, pause: i < ARRETS.length - 1 ? 3.2 : Infinity, souris: i === ARRETS.length - 1 })),
-    allure: (t) => (t < ARRETS[0] ? { main: 0.45, auto: 0.45 } : { main: 0.7, auto: 0.5 }),
-    geste: (t) => (t > ARRETS[3] - 0.02 ? { type: 'prise', mot: 'Faites-le tourner', motDoigt: 'Faites-le tourner' } : null),
+    // au dernier arrêt on peut le faire tourner ; sans geste, la page enchaîne seule sur le final
+    arrets: ARRETS.map((t, i) => ({ t, attente: i ? 1.1 : 2, pause: i < ARRETS.length - 1 ? 3.2 : 6, souris: i === ARRETS.length - 1 })),
+    allure: (t) => (t < ARRETS[0] ? { main: 0.45, auto: 0.45 } : t > TOUR[0] ? { main: 0.5, auto: 0.5 } : { main: 0.7, auto: 0.5 }),
+    geste: (t) => (t > ARRETS[3] - 0.02 && t < TOUR[0] ? { type: 'prise', mot: 'Faites-le tourner', motDoigt: 'Faites-le tourner' } : null),
     charger,
     redim,
     maj,
     entrer: () => (actif = true),
     sortir: () => ((actif = false), lacher()),
-    rendre: (renderer) => pret && renderer.render(scene, camera),
+    rendre,
   };
 }
