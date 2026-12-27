@@ -10,8 +10,8 @@
 // Elles glissent vers la droite sur un rail : un seul tracé, fixe dans l'espace, qui dessine une vague (voir RAIL).
 // La hauteur, la profondeur et l'inclinaison d'une carte ne dépendent que de l'endroit du rail où elle se trouve :
 // elle monte, descend et se penche comme un wagon suit sa voie, à écart et à vitesse réguliers. La carte qui sort à
-// droite rentre à gauche, hors champ. Une tige sombre matérialise le rail sous les cartes ; un sol poli, dessous,
-// renvoie leur reflet.
+// droite rentre à gauche, hors champ. Le rail lui-même ne se voit pas ; un sol poli, dessous, renvoie le reflet
+// des cartes.
 //
 // Tout le reste passe par des ressorts amortis (ressort.js), sauf le défilement, que l'image suit sans retard :
 // une carte a de l'élan quand on lance la rangée à la main, se tourne vers le visiteur au survol en écartant ses
@@ -20,7 +20,6 @@ import {
   CanvasTexture,
   Color,
   DirectionalLight,
-  Curve,
   ExtrudeGeometry,
   Group,
   Mesh,
@@ -37,7 +36,6 @@ import {
   ShapeGeometry,
   SRGBColorSpace,
   TextureLoader,
-  TubeGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -64,8 +62,6 @@ const VITESSE = 0.095;
 // la crête vient un peu vers le visiteur (z = AVANCE · sin, même phase). L'onde est donnée en part de la largeur
 // visible, pour qu'on voie toujours un peu plus d'une vague à l'écran.
 const RAIL = { haut: 0.19, avance: 0.3, onde: 0.86, phase: 0.55 };
-const TIGE = 0.011; // rayon de la tige du rail
-const SOUS = 0.06; // jour entre le bas des cartes et la tige
 // Carte survolée : la rangée s'arrête, la carte vient au centre et se tourne face à la caméra
 const SURVOL_DELAI = 0.22; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
 const SURVOL_TOLERANCE = 70; // la carte s'écarte de la souris en venant au centre : elle reste choisie tant que la souris bouge moins que ça (px)
@@ -214,17 +210,6 @@ function textureDos() {
   return t;
 }
 
-/** Le tracé du rail, pour en tirer la tige (TubeGeometry). */
-class CourbeRail extends Curve {
-  constructor(de, a, point) {
-    super();
-    Object.assign(this, { de, a, point });
-  }
-  getPoint(t, cible = new Vector3()) {
-    return this.point(this.de + (this.a - this.de) * t, cible);
-  }
-}
-
 // Le reflet : l'image des cartes renversées, posée plein écran, qui s'éteint en s'éloignant de la ligne du sol.
 const REFLET_SOMMETS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const REFLET_FRAGMENTS = `
@@ -295,7 +280,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   geoCorps.translate(0, 0, -(EPAISSEUR - 2 * BISEAU) / 2);
   const dos = textureDos();
   dos.anisotropy = anisotropie;
-  // tout ce qui se reflète dans le sol : les cartes et la tige du rail
+  // tout ce qui se reflète dans le sol : les cartes
   const rangee = new Group();
   scene.add(rangee);
 
@@ -413,21 +398,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   const railY = (x) => creux * Math.sin(tour(x));
   const railZ = (x) => (RAIL.avance / RAIL.haut) * creux * Math.sin(tour(x));
   const railPente = (x) => Math.atan(((creux * 2 * Math.PI) / onde) * Math.cos(tour(x)));
-  // La tige : elle passe sous le bas des cartes, à distance constante de leur centre (le long de leur aplomb)
-  const matTige = new MeshStandardMaterial({ color: 0x8d8d92, metalness: 1, roughness: 0.32, transparent: true, opacity: 0 });
-  const tige = new Mesh(undefined, matTige);
-  tige.visible = false;
-  rangee.add(tige);
-  const tigeAlpha = new Ressort(0, 30, 11); // sans dépassement
-  function tracerTige() {
-    const bas = HAUTEUR / 2 + SOUS + TIGE;
-    const courbe = new CourbeRail(-demiL - 1.2, demiL + 1.2, (x, v) => {
-      const pente = railPente(x);
-      return v.set(x + Math.sin(pente) * bas, railY(x) - Math.cos(pente) * bas, railZ(x));
-    });
-    tige.geometry?.dispose();
-    tige.geometry = new TubeGeometry(courbe, 160, TIGE, 10, false);
-  }
 
   // --- Le reflet dans le sol -------------------------------------------------------------------------------------
   // Les cartes sont dessinées une seconde fois, renversées sous le sol, dans une image à part ; cette image est
@@ -475,7 +445,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     // le rail : un peu plus d'une vague dans la largeur ; sur un écran étroit la vague se tasse, sa pente reste la même
     onde = RAIL.onde * 2 * demiL;
     creux = Math.min(RAIL.haut, (RAIL.haut / 4.2) * onde);
-    tracerTige();
     camera.getWorldDirection(versAvant);
     droite.crossVectors(versAvant, camera.up).normalize();
     haut.crossVectors(droite, versAvant).normalize();
@@ -766,7 +735,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.clarte.pas(h);
         c.rail.pas(h);
       }
-      tigeAlpha.pas(h);
     }
 
     defiler();
@@ -802,11 +770,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         }
       }
     }
-    // La tige du rail apparaît avec les cartes, et s'efface quand un site est ouvert
-    tigeAlpha.cible = arrivees && !ouverte && temps > premiere + 0.25 ? 1 : 0;
-    matTige.opacity = borner(tigeAlpha.x, 0, 1);
-    tige.visible = matTige.opacity > 0.004;
-
     // 1. Le reflet : la rangée renversée sous le sol, dessinée à part
     const reflet = !ouverte || cartes.some((c) => !c.plan && c.g.visible);
     if (reflet) {

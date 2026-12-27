@@ -954,14 +954,17 @@ html.menu-ouvert {
   position: fixed;
   top: 0;
   bottom: 0;
-  left: 54%;
+  /* Le panneau défile, donc il rogne ce qui dépasse : il commence plus à gauche que son contenu, de la largeur
+     de la lueur des boutons (--halo), pour qu'elle ne soit pas coupée net. */
+  --halo: 96px;
+  left: calc(54% - var(--halo));
   right: 0;
   z-index: 3;
   display: grid;
   align-content: safe center;
   justify-items: start;
   gap: 0;
-  padding: 120px var(--marge) 56px 0;
+  padding: 120px var(--marge) 96px var(--halo);
   overflow-y: auto;
   overscroll-behavior: contain;
   visibility: hidden;
@@ -1134,7 +1137,7 @@ html.menu-ouvert {
 }
 
 .sans-3d .detail {
-  left: var(--marge);
+  left: calc(var(--marge) - var(--halo));
 }
 
 /* --- Écran étroit : la carte en haut, la description dessous -------------------------------------------- */

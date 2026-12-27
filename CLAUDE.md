@@ -6,7 +6,7 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 
 - Vite + JavaScript natif + three.js. Entrée : `index.html`. Code : `src/`.
   - `src/main.js` : démarrage, fiche projet (panneau de droite), accessibilité.
-  - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer. Les cartes glissent vers la droite sur un rail : un tracé fixe en forme de vague (`RAIL`), dont elles tirent leur hauteur et leur inclinaison ; une tige de métal le matérialise, un sol poli renvoie leur reflet (pas de halo ni de lueur).
+  - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer. Les cartes glissent vers la droite sur un rail : un tracé fixe en forme de vague (`RAIL`), dont elles tirent leur hauteur et leur inclinaison ; le rail ne se voit pas, un sol poli renvoie leur reflet (pas de halo ni de lueur).
   - Premier écran (`.heros` dans `index.html` et `src/style.css`) : un film en boucle plein écran, la mer de nuages au lever du jour (`public/heros/montagne.mp4`, `montagne-720.mp4` pour les écrans étroits, `montagne.jpg` en image fixe), et le mot « echo » en grand, en Sora (`public/fonts/Sora-latin.woff2`). Le film vient d'une photo Unsplash (`photo-1506905925346-21bda4d32df4`) animée avec Kling (24 images par seconde), passée à 60 images par seconde par calcul des images intermédiaires, fin fondue dans le début pour boucler sans saut (8 s). Il se met en pause hors de l'écran ; avec « animations réduites », seule l'image fixe reste.
   - La page fait quatre écrans de haut : le film, les cartes, un grand cadre vers `/restaurant/` (`.resto` : une photo fondue au noir vers la droite, `public/accueil/restaurant.webp`), puis « Êtes-vous prêt ? » (`.suite`), la même page que l'entrée de `/experience/` : son bouton ouvre `/experience/?depart`. Le nombre d'écrans est écrit à trois endroits qui doivent rester d'accord (`main` dans `src/style.css`, `ECRANS` dans `src/scene.js`, les `data-ecran` du menu) et les styles de `.suite` recopient ceux de `.entree` dans `src/experience/style.css` : `scripts/accueil.test.mjs` vérifie les deux. La toile 3D reste fixe et transparente, c'est le défilement de la page qui fait monter l'image (`defile` dans `src/scene.js`). Le petit logo de l'en-tête n'apparaît qu'après avoir défilé.
   - `src/ressort.js` : les ressorts amortis qui pilotent tous les mouvements.
@@ -35,7 +35,7 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 - Sites de démonstration : `/demos/<site>/` (`demos/<site>/index.html`, images et objets dans
   `public/demos/<site>/`). Dix commerces de bouche inventés, un site chacun, autonomes (rien de `src/`).
   Règles et liste : `demos/LISEZMOI.md`. Provenance : `demos/<site>/SOURCES.md`. `vite.config.js` les trouve seul.
-  Aucune page d'echo n'y mène pour l'instant.
+  Chacun a sa carte sur l'accueil (`src/projets.js`) ; « Voir le site » y mène dans le même onglet.
 - Troisième page : `/restaurant/` (`restaurant/index.html`, code dans `src/restaurant/`), la page de vente pour les petits
   restaurants indépendants, dont le lien part dans les mails de démarchage. Ligne « Pour votre restaurant » du menu.
   - Tout le texte est en HTML (lisible sans JavaScript) ; `main.js` ne fait qu'animer. Sora seule, aucune bibliothèque :

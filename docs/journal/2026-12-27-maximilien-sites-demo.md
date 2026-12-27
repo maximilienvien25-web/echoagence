@@ -18,7 +18,12 @@ restaurants, en s'inspirant des sites déjà faits ensemble. Chacun est une page
   photos, photos Unsplash, polices libres hébergées sur place. Provenance dans chaque `SOURCES.md`.
 - Règles communes dans `demos/LISEZMOI.md` : tout est inventé et c'est dit, pas d'indexation, téléphones des
   tranches réservées à la fiction, formulaires qui n'envoient rien.
-- `vite.config.js` trouve seul les dossiers de `demos/`. Aucune page d'echo ne mène encore à ces sites.
+- `vite.config.js` trouve seul les dossiers de `demos/`.
+- Après avoir vu les dix sites, Maximilien demande de les mettre dans les cartes de l'accueil : les dix-huit cartes
+  de couleur laissent la place à une carte par démonstration (treize cartes avec les trois réalisations).
+  « Voir le site » mène à la page du site, dans echo, dans le même onglet (`src/projets.js`, `src/main.js`).
+- Le fil gris sous les cartes est retiré (`src/scene.js`) : le rail reste, il ne se voit plus.
+- La lueur de « Retour » et de « Voir le site » n'est plus coupée à gauche dans la fiche d'un site.
 
 ## Difficultés rencontrées
 - La limite d'usage a arrêté les dix agents de construction avant la fin : plusieurs sites sont restés à moitié
@@ -27,6 +32,8 @@ restaurants, en s'inspirant des sites déjà faits ensemble. Chacun est une page
   sortaient de l'écran.
 - Des liens censés disparaître sur téléphone restaient affichés sur trois sites.
 - Le premier nom du comptoir de sushis était celui d'un vrai restaurant parisien.
+- Dans la fiche, la lueur des boutons s'arrêtait net à gauche : le panneau défile (`overflow-y: auto`), donc il
+  rogne tout ce qui dépasse de son bord, et les boutons étaient collés à ce bord.
 
 ## Comment elles ont été résolues
 - Reprise à la main, site par site, sur captures d'ordinateur et de téléphone ; les images fixes manquantes ont
@@ -35,3 +42,4 @@ restaurants, en s'inspirant des sites déjà faits ensemble. Chacun est une page
   (grilles en `minmax(0, 1fr)`, grandes heures réduites).
 - La règle qui cachait ces liens était moins précise que celle qui les affichait : sélecteur renforcé.
 - Le comptoir s'appelle Shiosai, « le bruit des vagues » ; les noms sont listés comme « à vérifier » dans `TODO.md`.
+- Le panneau de la fiche commence 96 px plus à gauche que son contenu (`--halo`) : la lueur a la place de s'éteindre.

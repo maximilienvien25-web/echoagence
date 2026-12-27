@@ -46,4 +46,5 @@ Ce n'est pas une recherche de marque : à refaire sérieusement avant de montrer
 « Shiosai » s'appelait d'abord autrement ; le premier nom était celui d'un vrai restaurant de sushis à Paris.
 Une pizzeria « Forno Nero » existe en Pologne.
 
-Ces pages ne sont liées depuis aucune page d'echo tant que Maximilien ne l'a pas décidé.
+Chaque site a sa carte sur l'accueil d'echo (`src/projets.js`, images dans `public/sites/demos/`) : « Voir le site »
+y mène, dans le même onglet. Pas d'adresse à part : les démonstrations vivent dans le site d'echo.

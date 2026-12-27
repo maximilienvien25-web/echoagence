@@ -93,7 +93,7 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 ## Sites de démonstration (`/demos/`, 27 décembre 2026)
 
 - [ ] Maximilien : regarder les dix et dire lesquels garder, lesquels reprendre.
-- [ ] Décider où les montrer (accueil, page restaurant, mails) : aucune page n'y mène pour l'instant.
+- [x] Où les montrer : une carte par site sur l'accueil, à la place des cartes de couleur (demande du 27 décembre).
 - [ ] Noms : simple recherche web faite, pas de recherche de marque. À refaire avant de montrer un site à un client.
 - [ ] Crédits photo : quelques auteurs Unsplash non relevés (`SOURCES.md` de chaque site), et la correspondance
   photo par photo de La Table d'Anselme.
