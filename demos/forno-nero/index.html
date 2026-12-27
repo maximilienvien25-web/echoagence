@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Forno Nero, pizza napolitaine au feu de bois à Nice (site de démonstration)</title>
+    <meta name="description" content="Forno Nero, pizzeria napolitaine du quartier du Port à Nice : pâte levée 48 heures, four à bois à 450 °C, 90 secondes de cuisson. Sur place et à emporter. Site de démonstration imaginé par echo : ce lieu n’existe pas." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0E0C0B" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E0C0B'/%3E%3Cpath d='M5 27V17a11 11 0 0 1 22 0v10z' fill='%23FF6A1F'/%3E%3Cpath d='M10 27v-9a6 6 0 0 1 12 0v9z' fill='%230E0C0B'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/forno-nero/fonts/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/demos/forno-nero/film/four-affiche.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>document.documentElement.classList.add('js');</script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <header class="entete">
+      <a class="entete__nom" href="#haut" aria-label="Forno Nero, haut de la page">Forno Nero</a>
+      <nav class="entete__nav" aria-label="Sections de la page">
+        <a href="#pate">La pâte</a>
+        <a href="#margherita">La margherita</a>
+        <a href="#carte">La carte</a>
+        <a href="#emporter">À emporter</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <p class="entete__etat" data-etat-court></p>
+      <a class="bouton bouton--petit entete__commander" href="#emporter">Commander</a>
+    </header>
+
+    <main id="contenu">
+      <!-- Héros : le film du four en boucle. Dessous, sa première image : elle reste seule sans JavaScript,
+           avec « animations réduites », ou si le film ne se charge pas. -->
+      <section class="heros" id="haut" data-heros>
+        <div class="heros__fond">
+          <img class="heros__image" src="/demos/forno-nero/film/four-affiche.webp" width="1760" height="1176" alt="Une pizza sur la sole du four, les flammes roulent sous la voûte." fetchpriority="high" />
+          <video class="heros__film" muted loop playsinline preload="none" poster="/demos/forno-nero/film/four-affiche.webp" aria-hidden="true" tabindex="-1" data-film>
+            <source src="/demos/forno-nero/film/four-720.mp4" type="video/mp4" media="(max-width: 800px)" />
+            <source src="/demos/forno-nero/film/four.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        <div class="heros__nom-cadre">
+          <h1 class="nom" data-nom><span class="nom__mot">Forno</span> <span class="nom__mot">Nero</span></h1>
+        </div>
+
+        <div class="heros__bas">
+          <ul class="chiffres" aria-label="La maison en trois chiffres">
+            <li style="--i: 0"><strong style="--w: 125">48&nbsp;h</strong> <span>de levée pour la pâte</span></li>
+            <li style="--i: 1"><strong style="--w: 96">450&nbsp;°C</strong> <span>sous la voûte du four</span></li>
+            <li style="--i: 2"><strong style="--w: 62">90&nbsp;s</strong> <span>de cuisson, pas une de plus</span></li>
+          </ul>
+          <div class="heros__actions" style="--i: 3">
+            <p class="heros__phrase">Pizza napolitaine au feu de bois. Quartier du Port, Nice. Sur place et à emporter.</p>
+            <a class="bouton" href="#emporter">Commander à emporter</a>
+            <a class="lien" href="#carte">Lire la carte</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- La pâte : les 48 heures, heure par heure. -->
+      <section class="pate" id="pate">
+        <div class="cadre">
+          <h2 class="titre" data-etire style="--fin: 125">La pâte</h2>
+          <p class="pate__dit">Une pâte à pizza, ça se fait en deux heures. La nôtre en prend quarante-huit. Elle n’est pas pressée&nbsp;; elle se rattrape au four.</p>
+
+          <div class="pate__corps" data-pate>
+            <div class="compteur" aria-hidden="true">
+              <p class="compteur__heure"><span data-compteur>48</span>&nbsp;h</p>
+              <p class="compteur__note">depuis le pétrin</p>
+            </div>
+
+            <ol class="etapes">
+              <li class="etape" data-heure="0">
+                <h3><span class="etape__heure" style="--w: 62">0&nbsp;h</span> <span class="etape__quoi">On pétrit</span></h3>
+                <p>Farine de blé tendre type&nbsp;00, eau, sel de mer, et un seul gramme de levure fraîche par kilo de farine. Vingt minutes au pétrin, pas davantage&nbsp;: la pâte doit en sortir à 23&nbsp;°C, souple et à peine collante.</p>
+              </li>
+              <li class="etape" data-heure="2">
+                <h3><span class="etape__heure" style="--w: 70">2&nbsp;h</span> <span class="etape__quoi">Au froid, en masse</span></h3>
+                <p>Deux heures à la température de la salle, puis vingt-quatre heures à 4&nbsp;°C dans un seul grand bac. La levure travaille au ralenti. C’est là que le goût se fait, et que la pizza devient légère à digérer.</p>
+              </li>
+              <li class="etape etape--photo" data-heure="26">
+                <h3><span class="etape__heure" style="--w: 96">26&nbsp;h</span> <span class="etape__quoi">En pâtons</span></h3>
+                <p>On divise à la main&nbsp;: des boules de 270&nbsp;grammes, serrées, rangées en caisses de bois. Vingt heures de plus au frais, puis deux heures dehors avant le service. Un pâton froid se déchire, un pâton tempéré s’étire.</p>
+                <img class="etape__photo etape__photo--haute" src="/demos/forno-nero/img/paton.webp" srcset="/demos/forno-nero/img/paton-900.webp 900w, /demos/forno-nero/img/paton.webp 1400w" sizes="(max-width: 760px) 70vw, 30vw" width="1400" height="2114" loading="lazy" alt="Deux mains farinées tiennent un pâton rond et lisse." />
+              </li>
+              <li class="etape etape--photo" data-heure="48">
+                <h3><span class="etape__heure" style="--w: 125">48&nbsp;h</span> <span class="etape__quoi">À la main, puis au feu</span></h3>
+                <p>Jamais de rouleau. On étale du centre vers le bord, pour chasser l’air dans la bordure&nbsp;: c’est lui qui la fera gonfler. Puis 90&nbsp;secondes à 450&nbsp;°C, avec un demi-tour à la pelle à mi-cuisson.</p>
+                <img class="etape__photo" src="/demos/forno-nero/img/etalage.webp" srcset="/demos/forno-nero/img/etalage-900.webp 900w, /demos/forno-nero/img/etalage.webp 1500w" sizes="(max-width: 760px) 100vw, 55vw" width="1500" height="1040" loading="lazy" alt="Deux mains étirent un disque de pâte sur un plan de travail fariné." />
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Le moment signature : la margherita en 3D, qu'on attrape et qu'on fait tourner. -->
+      <section class="margherita" id="margherita" data-margherita>
+        <div class="cadre">
+          <h2 class="titre" data-etire style="--fin: 100; --fin-tel: 85">Margherita</h2>
+
+          <div class="margherita__corps">
+            <div class="margherita__texte">
+              <p class="margherita__dit">Cinq choses, dans l’ordre où on les pose. Attrapez-la et faites-la tourner&nbsp;: chacune s’allume en passant devant.</p>
+
+              <ol class="reperes" data-reperes>
+                <li class="repere" data-x="-0.705" data-z="-0.44">
+                  <h3 class="repere__nom">Cornicione</h3>
+                  <div class="repere__texte"><p>La bordure. Soufflée par 48&nbsp;heures de levée, tachetée par 450&nbsp;°C&nbsp;: deux centimètres d’air et de croûte, à finir avec les doigts.</p></div>
+                </li>
+                <li class="repere" data-x="0.125" data-z="-0.655">
+                  <h3 class="repere__nom">San Marzano</h3>
+                  <div class="repere__texte"><p>Une tomate longue de Campanie, peu acide, écrasée à la main et posée crue&nbsp;: 80&nbsp;grammes, du sel, rien d’autre. Elle cuit sur la pizza.</p></div>
+                </li>
+                <li class="repere" data-x="0.46" data-z="0">
+                  <h3 class="repere__nom">Fior di latte</h3>
+                  <div class="repere__texte"><p>Mozzarella au lait de vache, coupée en lanières le matin et égouttée quatre heures&nbsp;: 90&nbsp;grammes qui fondent sans noyer la pâte.</p></div>
+                </li>
+                <li class="repere" data-x="0.14" data-z="0.37">
+                  <h3 class="repere__nom">Basilic</h3>
+                  <div class="repere__texte"><p>Quatre feuilles, glissées avant le four pour qu’elles parfument la tomate. Elles poussent dans l’arrière-pays, à vingt kilomètres d’ici.</p></div>
+                </li>
+                <li class="repere" data-x="-0.32" data-z="0.33">
+                  <h3 class="repere__nom">Huile d’olive</h3>
+                  <div class="repere__texte"><p>Un filet en spirale, du centre vers le bord, juste avant d’enfourner&nbsp;: une cuillère à soupe d’huile vierge extra des Pouilles, pas plus.</p></div>
+                </li>
+              </ol>
+            </div>
+
+            <div class="pizza">
+              <div class="pizza__scene" data-scene>
+                <img class="pizza__fixe" src="/demos/forno-nero/img/margherita-3d.webp" width="1331" height="984" loading="lazy" draggable="false" alt="Une margherita vue de trois quarts : bordure gonflée et tachetée, tomate, fior di latte, quatre feuilles de basilic." />
+              </div>
+              <p class="pizza__aide" id="aide-pizza" data-aide>Glissez pour la faire tourner. Au clavier&nbsp;: flèches gauche et droite.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- La carte : la section claire. -->
+      <section class="carte" id="carte">
+        <div class="cadre">
+          <h2 class="titre" data-etire style="--fin: 125">La carte</h2>
+          <p class="carte__dit">Huit pizzas, pas une de plus. La même pâte de 48&nbsp;heures pour toutes, cuites à la commande.</p>
+
+          <h3 class="carte__rang">Pizzas</h3>
+          <ul class="pizzas" data-pizzas>
+            <li class="plat" data-photo="marinara">
+              <img class="plat__photo" src="/demos/forno-nero/img/marinara.webp" width="900" height="1350" loading="lazy" alt="Une pizza rouge sur la pelle, à l’entrée du four." />
+              <h4 class="plat__nom">Marinara <i class="vege" title="Sans viande ni poisson">sans viande ni poisson</i></h4>
+              <p class="plat__quoi">Tomate San Marzano, ail, origan, huile d’olive. Sans fromage, et c’est voulu.</p>
+              <p class="plat__prix">9&nbsp;€</p>
+            </li>
+            <li class="plat" data-photo="margherita">
+              <img class="plat__photo" src="/demos/forno-nero/img/margherita.webp" width="900" height="601" loading="lazy" alt="Une margherita sur sa planche, devant le four allumé." />
+              <h4 class="plat__nom">Margherita <i class="vege" title="Sans viande ni poisson">sans viande ni poisson</i></h4>
+              <p class="plat__quoi">Tomate San Marzano, fior di latte, basilic, huile d’olive.</p>
+              <p class="plat__prix">11&nbsp;€</p>
+            </li>
+            <li class="plat" data-photo="napoli">
+              <img class="plat__photo" src="/demos/forno-nero/img/napoli.webp" width="900" height="1350" loading="lazy" alt="Une pizza glissée dans le four sur une pelle ronde." />
+              <h4 class="plat__nom">Napoli</h4>
+              <p class="plat__quoi">Tomate, fior di latte, anchois, câpres, olives de Nice, origan.</p>
+              <p class="plat__prix">13&nbsp;€</p>
+            </li>
+            <li class="plat" data-photo="diavola">
+              <img class="plat__photo" src="/demos/forno-nero/img/diavola.webp" width="900" height="1350" loading="lazy" alt="Une pizza au saucisson piquant cuit sur la pierre, tout près des flammes." />
+              <h4 class="plat__nom">Diavola</h4>
+              <p class="plat__quoi">Tomate, fior di latte, saucisson piquant de Calabre, piment, basilic.</p>
+              <p class="plat__prix">14&nbsp;€</p>
+            </li>
+            <li class="plat" data-photo="bufala">
+              <img class="plat__photo" src="/demos/forno-nero/img/bufala.webp" width="900" height="600" loading="lazy" alt="Une pizza blanche et rouge sort du four sur la pelle, la flamme derrière elle." />
+              <h4 class="plat__nom">Bufala <i class="vege" title="Sans viande ni poisson">sans viande ni poisson</i></h4>
+              <p class="plat__quoi">Tomate, mozzarella de bufflonne posée à la sortie du four, basilic, huile d’olive.</p>
+              <p class="plat__prix">15&nbsp;€</p>
+            </li>
+            <li class="plat" data-photo="nera">
+              <img class="plat__photo" src="/demos/forno-nero/img/nera.webp" width="900" height="720" loading="lazy" alt="Une pizza garnie dans la pénombre, devant un feu rouge sombre." />
+              <h4 class="plat__nom">Nera <i class="vege" title="Sans viande ni poisson">sans viande ni poisson</i></h4>
+              <p class="plat__quoi">Crème d’ail noir, provola fumée, olives noires, champignons, poivre. Celle de la maison.</p>
+              <p class="plat__prix">15&nbsp;€</p>
+            </li>
+            <li class="plat" data-photo="salsiccia">
+              <img class="plat__photo" src="/demos/forno-nero/img/salsiccia.webp" width="900" height="1125" loading="lazy" alt="Une pizza sur la pelle dans la bouche du four, braises et flammes au fond." />
+              <h4 class="plat__nom">Salsiccia e friarielli</h4>
+              <p class="plat__quoi">Provola fumée, saucisse au fenouil, pousses de navet poêlées à l’ail. Sans tomate.</p>
+              <p class="plat__prix">15&nbsp;€</p>
+            </li>
+            <li class="plat" data-photo="heros-900">
+              <img class="plat__photo" src="/demos/forno-nero/img/heros-900.webp" width="900" height="601" loading="lazy" alt="Une pizza au jambon cru et à la roquette devant le feu." />
+              <h4 class="plat__nom">Crudo</h4>
+              <p class="plat__quoi">Fior di latte, jambon cru affiné 18&nbsp;mois, roquette, copeaux de parmesan, posés après cuisson.</p>
+              <p class="plat__prix">16&nbsp;€</p>
+            </li>
+          </ul>
+          <p class="carte__note"><i class="vege vege--legende"></i> Sans viande ni poisson. Supplément bufala&nbsp;: 3&nbsp;€. Pâte sans gluten&nbsp;: non, désolés, il y a de la farine jusque sur les murs. Allergènes sur demande au comptoir.</p>
+
+          <div class="carte__suite">
+            <section class="rang" aria-labelledby="rang-antipasti">
+              <h3 class="carte__rang" id="rang-antipasti">Antipasti</h3>
+              <ul class="petits">
+                <li><h4>Montanara</h4><p>Petite pizza frite, tomate, parmesan, basilic.</p><p class="petits__prix">6&nbsp;€</p></li>
+                <li><h4>Crocchè</h4><p>Croquettes de pomme de terre à la provola, par quatre.</p><p class="petits__prix">6&nbsp;€</p></li>
+                <li><h4>Burrata</h4><p>Tomates confites au four à bois, huile d’olive, pain de pâte à pizza.</p><p class="petits__prix">10&nbsp;€</p></li>
+                <li><h4>Artichauts violets</h4><p>Crus, en lamelles, citron et parmesan. D’octobre à mai.</p><p class="petits__prix">9&nbsp;€</p></li>
+              </ul>
+            </section>
+            <section class="rang" aria-labelledby="rang-dolci">
+              <h3 class="carte__rang" id="rang-dolci">Dolci</h3>
+              <ul class="petits">
+                <li><h4>Tiramisù</h4><p>Monté le matin, servi à la cuillère dans le plat.</p><p class="petits__prix">7&nbsp;€</p></li>
+                <li><h4>Babà au rhum</h4><p>Le dessert de Naples, imbibé à la commande, crème fouettée.</p><p class="petits__prix">7&nbsp;€</p></li>
+              </ul>
+            </section>
+            <section class="rang" aria-labelledby="rang-boissons">
+              <h3 class="carte__rang" id="rang-boissons">Boissons</h3>
+              <ul class="petits">
+                <li><h4>Bière blonde italienne</h4><p>33&nbsp;cl, en bouteille.</p><p class="petits__prix">5&nbsp;€</p></li>
+                <li><h4>Rouge ou blanc de Campanie</h4><p>Aglianico ou falanghina. Le verre, ou la bouteille à 26&nbsp;€.</p><p class="petits__prix">6&nbsp;€</p></li>
+                <li><h4>Spritz</h4><p>Amer, prosecco, eau gazeuse, une tranche d’orange.</p><p class="petits__prix">8&nbsp;€</p></li>
+                <li><h4>Citronnade</h4><p>Citrons de Menton pressés, peu sucrée.</p><p class="petits__prix">4,50&nbsp;€</p></li>
+                <li><h4>Eau plate ou gazeuse</h4><p>75&nbsp;cl.</p><p class="petits__prix">4&nbsp;€</p></li>
+                <li><h4>Café</h4><p>Serré, à l’italienne.</p><p class="petits__prix">2&nbsp;€</p></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- À emporter : la commande (le formulaire n'envoie rien, et le dit). -->
+      <section class="emporter" id="emporter">
+        <div class="cadre">
+          <h2 class="titre" data-etire style="--fin: 105; --fin-tel: 89">À emporter</h2>
+
+          <div class="emporter__corps">
+            <div class="emporter__comment">
+              <ol class="marche">
+                <li><strong>Vous commandez.</strong> Par téléphone, ou avec le bon ci-contre, dès 18&nbsp;h&nbsp;30.</li>
+                <li><strong>On enfourne.</strong> Comptez 15&nbsp;minutes, 25 le vendredi et le samedi soir. La cuisson, elle, ne change pas&nbsp;: 90&nbsp;secondes.</li>
+                <li><strong>Vous passez.</strong> Retrait au comptoir, porte de gauche. On règle sur place, par carte ou en espèces.</li>
+              </ol>
+              <p class="emporter__tel"><a href="tel:+33465712048">04&nbsp;65&nbsp;71&nbsp;20&nbsp;48</a></p>
+              <p class="emporter__mot">Une pizza napolitaine voyage mal&nbsp;: dix minutes de trajet, pas plus, et on ouvre la boîte en arrivant.</p>
+            </div>
+
+            <form class="bon" data-bon novalidate>
+              <fieldset class="bon__pizzas">
+                <legend>Votre commande</legend>
+                <ul>
+                  <li><label for="q-marinara">Marinara</label><span class="bon__prix">9&nbsp;€</span><input id="q-marinara" name="marinara" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="9" /></li>
+                  <li><label for="q-margherita">Margherita</label><span class="bon__prix">11&nbsp;€</span><input id="q-margherita" name="margherita" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="11" /></li>
+                  <li><label for="q-napoli">Napoli</label><span class="bon__prix">13&nbsp;€</span><input id="q-napoli" name="napoli" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="13" /></li>
+                  <li><label for="q-diavola">Diavola</label><span class="bon__prix">14&nbsp;€</span><input id="q-diavola" name="diavola" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="14" /></li>
+                  <li><label for="q-bufala">Bufala</label><span class="bon__prix">15&nbsp;€</span><input id="q-bufala" name="bufala" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="15" /></li>
+                  <li><label for="q-nera">Nera</label><span class="bon__prix">15&nbsp;€</span><input id="q-nera" name="nera" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="15" /></li>
+                  <li><label for="q-salsiccia">Salsiccia e friarielli</label><span class="bon__prix">15&nbsp;€</span><input id="q-salsiccia" name="salsiccia" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="15" /></li>
+                  <li><label for="q-crudo">Crudo</label><span class="bon__prix">16&nbsp;€</span><input id="q-crudo" name="crudo" type="number" inputmode="numeric" min="0" max="12" value="0" data-prix="16" /></li>
+                </ul>
+              </fieldset>
+
+              <div class="bon__champs">
+                <p class="champ">
+                  <label for="bon-heure">Retrait</label>
+                  <select id="bon-heure" name="heure">
+                    <option value="">Dès que c’est prêt</option>
+                    <option>19&nbsp;h</option><option>19&nbsp;h&nbsp;15</option><option>19&nbsp;h&nbsp;30</option><option>19&nbsp;h&nbsp;45</option>
+                    <option>20&nbsp;h</option><option>20&nbsp;h&nbsp;15</option><option>20&nbsp;h&nbsp;30</option><option>20&nbsp;h&nbsp;45</option>
+                    <option>21&nbsp;h</option><option>21&nbsp;h&nbsp;15</option><option>21&nbsp;h&nbsp;30</option><option>21&nbsp;h&nbsp;45</option>
+                    <option>22&nbsp;h</option><option>22&nbsp;h&nbsp;15</option>
+                  </select>
+                </p>
+                <p class="champ">
+                  <label for="bon-prenom">Prénom</label>
+                  <input id="bon-prenom" name="prenom" type="text" autocomplete="given-name" required />
+                </p>
+                <p class="champ">
+                  <label for="bon-tel">Téléphone</label>
+                  <input id="bon-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required />
+                </p>
+              </div>
+
+              <div class="bon__pied">
+                <p class="bon__total">Total <output data-total>0&nbsp;€</output></p>
+                <button class="bouton" type="submit">Envoyer la commande</button>
+              </div>
+              <p class="bon__retour" role="status" data-retour>Site de démonstration&nbsp;: ce bon n’envoie rien.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Venir : horaires, quartier, téléphone. -->
+      <section class="venir" id="venir">
+        <div class="cadre">
+          <h2 class="titre" data-etire style="--fin: 125">Venir</h2>
+          <p class="venir__etat" data-etat>Tous les soirs sauf le lundi, et le midi le week-end.</p>
+
+          <div class="venir__corps">
+            <div class="venir__bloc">
+              <h3>Horaires</h3>
+              <table class="horaires">
+                <tbody>
+                  <tr data-jours="2 3 4"><th scope="row">Mardi, mercredi, jeudi</th><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+                  <tr data-jours="5"><th scope="row">Vendredi</th><td>19&nbsp;h – 23&nbsp;h</td></tr>
+                  <tr data-jours="6"><th scope="row">Samedi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30, 19&nbsp;h – 23&nbsp;h</td></tr>
+                  <tr data-jours="0"><th scope="row">Dimanche</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30, 19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+                  <tr data-jours="1"><th scope="row">Lundi</th><td>Four éteint</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="venir__bloc">
+              <h3>Quartier du Port, Nice</h3>
+              <p>À deux rues des quais, du côté des antiquaires. Tramway ligne&nbsp;2, arrêt Port Lympia, puis quatre minutes à pied. Vous reconnaîtrez la façade au tas de bûches sous la vitrine.</p>
+              <p>Quarante-deux couverts, dont douze au comptoir, face au four.</p>
+            </div>
+
+            <div class="venir__bloc">
+              <h3>Sans réservation</h3>
+              <p>On arrive, on donne son prénom, on prend un verre. Ça tourne vite&nbsp;: une pizza, c’est 90&nbsp;secondes. À partir de huit personnes, appelez-nous la veille.</p>
+              <p class="venir__contact"><a href="tel:+33465712048">04&nbsp;65&nbsp;71&nbsp;20&nbsp;48</a><br /><a href="mailto:ciao@fornonero.example">ciao@fornonero.example</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <div class="cadre">
+        <div class="pied__haut">
+          <p>Pizza napolitaine au feu de bois.<br />Quartier du Port, Nice.</p>
+          <p>Tous les soirs sauf le lundi.<br />Le midi, samedi et dimanche.</p>
+          <p><a href="tel:+33465712048">04&nbsp;65&nbsp;71&nbsp;20&nbsp;48</a><br /><a href="#emporter">Commander à emporter</a></p>
+        </div>
+        <p class="pied__nom nom" aria-hidden="true"><span class="nom__mot" data-etire style="--fin: 125; --fin-tel: 96">Forno</span> <span class="nom__mot" data-etire style="--fin: 125">Nero</span></p>
+        <p class="pied__mention">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas. Photos&nbsp;: Unsplash. Film et pizza en 3D&nbsp;: echo.</p>
+      </div>
+    </footer>
+
+    <!-- Au téléphone : les trois actions, toujours sous le pouce. -->
+    <nav class="pouce" aria-label="Actions rapides">
+      <a href="#carte">La carte</a>
+      <a class="pouce__commander" href="#emporter">Commander</a>
+      <a href="tel:+33465712048">Appeler</a>
+    </nav>
+
+    <!-- La photo qui suit le curseur sur la carte (ordinateur). -->
+    <div class="suiveuse" aria-hidden="true" data-suiveuse><img alt="" width="900" height="1125" /></div>
+  </body>
+</html>

@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Grain Noir, torréfacteur et comptoir à café à Nantes</title>
+    <meta name="description" content="Grain Noir, torréfacteur aux Olivettes à Nantes&nbsp;: quatre cafés d’origine torréfiés chaque mardi, en grains ou moulus, servis au comptoir, et un abonnement à 13&nbsp;€ par mois. Site de démonstration imaginé par echo." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#EDE8DF" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EDE8DF'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='8.5' transform='rotate(-28 16 16)' fill='%230A0A0A'/%3E%3Cpath d='M5.5 21.5c6-2.500 5.500-7 10.500-5.500s5.500-3 10.500-5.500' stroke='%23EDE8DF' stroke-width='1.800' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/grain-noir/fonts/Unbounded-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/grain-noir/fonts/Onest-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="evitement" href="#courbe">Aller à la courbe de torréfaction</a>
+
+    <header class="barre">
+      <a class="barre-nom" href="#haut">Grain Noir</a>
+      <nav class="barre-liens" aria-label="Sections">
+        <a href="#courbe">La courbe</a>
+        <a href="#cafes">Les cafés</a>
+        <a href="#mardi">Le mardi</a>
+        <a href="#comptoir">Le comptoir</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <a class="bouton bouton--petit barre-action" href="#abonnement">S’abonner</a>
+    </header>
+
+    <main id="haut">
+      <!-- Héros : le nom, et le grain à la place du « o » -->
+      <section class="heros">
+        <h1 class="nom">
+          <span class="nom-ligne nom-ligne--1"><span class="nom-mot">Grain</span></span>
+          <span class="nom-ligne nom-ligne--2"><span class="nom-mot">N<span class="nom-o">o<span class="nom-ancre" data-ancre="heros"></span></span>ir</span></span>
+        </h1>
+
+        <div class="heros-bas">
+          <p class="heros-phrase">Torréfacteur et comptoir à café aux Olivettes, à Nantes. Quatre cafés d’origine, cuits chaque mardi au fond de la boutique.</p>
+          <dl class="heros-faits">
+            <div>
+              <dt>Prochaine torréfaction</dt>
+              <dd data-prochain-mardi>mardi, comme chaque semaine</dd>
+            </div>
+            <div>
+              <dt>Le comptoir</dt>
+              <dd data-ouverture>du mardi au samedi, 8&nbsp;h à 18&nbsp;h&nbsp;30</dd>
+            </div>
+          </dl>
+          <p class="heros-actions">
+            <a class="bouton" href="#courbe">Suivre une torréfaction</a>
+            <a class="lien" href="#cafes">Voir les quatre cafés</a>
+          </p>
+        </div>
+
+        <ol class="echelle" aria-label="Le spectre du grain, du vert au noir">
+          <li style="--c: var(--vert)"><span>Vert</span> <span>0&nbsp;min</span></li>
+          <li style="--c: var(--blond)"><span>Blond</span> <span>6&nbsp;min</span></li>
+          <li style="--c: var(--cannelle)"><span>Cannelle</span> <span>8&nbsp;min&nbsp;30</span></li>
+          <li style="--c: var(--brun)"><span>Brun</span> <span>10&nbsp;min&nbsp;30</span></li>
+          <li style="--c: var(--fonce)"><span>Foncé</span> <span>11&nbsp;min&nbsp;40</span></li>
+        </ol>
+      </section>
+
+      <!-- Le moment signature : la courbe de torréfaction -->
+      <section class="courbe" id="courbe" aria-labelledby="t-courbe">
+        <div class="tete">
+          <h2 id="t-courbe">Du vert au noir, en douze minutes</h2>
+          <p class="chapo">Voici la température du grain pendant une cuisson, relevée par la sonde du tambour. Faites glisser le curseur le long de la courbe&nbsp;: tout le goût se décide là.</p>
+        </div>
+
+        <div class="instrument" data-instrument>
+          <div class="scene" data-ancre="courbe">
+            <svg class="scene-dessin" viewBox="0 0 400 400" role="img" aria-label="Un grain de café, à la couleur de l’étape en cours">
+              <g transform="rotate(-18 200 200)">
+                <ellipse cx="200" cy="200" rx="172" ry="104" />
+                <path d="M34 214c70-10 96-46 166-14s104-2 166-14" />
+              </g>
+            </svg>
+          </div>
+
+          <p class="etape" data-etape>Chargement</p>
+
+          <p class="mesures">
+            <span class="mesure"><b data-temp>200</b><span class="unite">°C</span></span>
+            <span class="mesure"><b data-min>0</b><span class="unite">min</span><b data-sec>00</b></span>
+          </p>
+
+          <div class="textes">
+            <p><strong>Dans le grain.</strong> <span data-grain>Quatre kilos de grain vert, dur et dense, tombent dans le tambour chauffé à 200&nbsp;°C.</span></p>
+            <p><strong>En tasse.</strong> <span data-tasse>Rien à boire encore&nbsp;: un grain vert sent le foin et le petit pois.</span></p>
+          </div>
+
+          <div class="jauges" data-jauges>
+            <p class="jauge" style="--v: 0"><span>Acidité</span><i></i></p>
+            <p class="jauge" style="--v: 0"><span>Sucre</span><i></i></p>
+            <p class="jauge" style="--v: 0"><span>Amertume</span><i></i></p>
+          </div>
+
+          <dl class="releves">
+            <div><dt>Montée</dt><dd data-montee>−106&nbsp;°C/min</dd></div>
+            <div><dt>Couleur</dt><dd data-couleur>vert</dd></div>
+            <div><dt>Poids perdu</dt><dd data-poids>0&nbsp;%</dd></div>
+          </dl>
+
+          <div class="graphe" data-graphe>
+            <svg class="graphe-trace" viewBox="0 0 720 170" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="spectre" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="720" y2="0">
+                  <stop offset="0.0000" stop-color="#8A9A5B" /><stop offset="0.2083" stop-color="#94A062" /><stop offset="0.3333" stop-color="#A8A766" /><stop offset="0.4167" stop-color="#C4AE6E" /><stop offset="0.5000" stop-color="#C9A26B" /><stop offset="0.6250" stop-color="#C0843F" /><stop offset="0.7083" stop-color="#B5651D" /><stop offset="0.8750" stop-color="#6B3A1E" /><stop offset="0.9722" stop-color="#3B2314" /><stop offset="1.0000" stop-color="#1E110A" />
+                </linearGradient>
+                <clipPath id="parcouru"><rect data-parcouru x="-10" y="-20" width="740" height="210" /></clipPath>
+              </defs>
+              <rect class="graphe-fenetre" x="570" y="0" width="150" height="170" />
+              <g class="graphe-grille">
+                <line x1="0" x2="720" y1="150" y2="150" />
+                <line x1="0" x2="720" y1="100" y2="100" />
+                <line x1="0" x2="720" y1="50" y2="50" />
+              </g>
+              <line class="graphe-fil" data-fil x1="0" x2="0" y1="50" y2="170" />
+              <path class="graphe-reste" data-trace d="M0 50C10 67.33 20 87.36 30 102C40 116.64 50 132.83 60 140C70 147.17 80 155 90 155C100 155 110 150.56 120 148C130 145.44 140 142.41 150 139.5C160 136.59 170 133.34 180 130.5C200 124.82 220 119.57 240 114.5C260 109.43 280 104.75 300 100C320 95.25 340 90.58 360 86C380 81.42 400 76.83 420 72.5C440 68.17 460 64.07 480 60C490 57.96 500 55.74 510 54C530 50.52 550 47.54 570 45C585 43.1 600 41.69 615 40C626.7 38.68 638.3 37.35 650 36C670 33.69 690 31.12 710 29C713.3 28.65 716.7 28.33 720 28" />
+              <path class="graphe-courbe" data-trace clip-path="url(#parcouru)" d="M0 50C10 67.33 20 87.36 30 102C40 116.64 50 132.83 60 140C70 147.17 80 155 90 155C100 155 110 150.56 120 148C130 145.44 140 142.41 150 139.5C160 136.59 170 133.34 180 130.5C200 124.82 220 119.57 240 114.5C260 109.43 280 104.75 300 100C320 95.25 340 90.58 360 86C380 81.42 400 76.83 420 72.5C440 68.17 460 64.07 480 60C490 57.96 500 55.74 510 54C530 50.52 550 47.54 570 45C585 43.1 600 41.69 615 40C626.7 38.68 638.3 37.35 650 36C670 33.69 690 31.12 710 29C713.3 28.65 716.7 28.33 720 28" />
+            </svg>
+
+            <span class="degre" style="--y: 88.24%">100&nbsp;°C</span>
+            <span class="degre" style="--y: 58.82%">150&nbsp;°C</span>
+            <span class="degre" style="--y: 29.41%">200&nbsp;°C</span>
+
+            <span class="repere repere--droite" style="--x: 0%; --y: 29.41%"><i></i><span>Chargement, 200&nbsp;°C</span></span>
+            <span class="repere repere--bas" style="--x: 12.5%; --y: 91.18%"><i></i><span>Retournement, 95&nbsp;°C</span></span>
+            <span class="repere repere--bas repere--large" style="--x: 41.667%; --y: 58.82%"><i></i><span>Le grain jaunit, 150&nbsp;°C</span></span>
+            <span class="repere repere--haut" style="--x: 70.833%; --y: 31.76%"><i></i><span>Premier crac, 196&nbsp;°C</span></span>
+            <span class="graphe-zone">Sorties, de 205 à 222&nbsp;°C</span>
+
+            <span class="sortie-point" style="--x: 79.167%; --y: 26.47%; --teinte: var(--c-ethiopie)" data-point="570"><i></i><span>Éthiopie</span></span>
+            <span class="sortie-point sortie-point--haut" style="--x: 85.417%; --y: 23.53%; --teinte: var(--c-colombie)" data-point="615"><i></i><span>Colombie</span></span>
+            <span class="sortie-point" style="--x: 90.278%; --y: 21.18%; --teinte: var(--c-guatemala)" data-point="650"><i></i><span>Guatemala</span></span>
+            <span class="sortie-point sortie-point--haut" style="--x: 98.611%; --y: 17.06%; --teinte: var(--c-bresil)" data-point="710"><i></i><span>Brésil</span></span>
+
+            <span class="poignee" data-poignee style="--x: 0%; --y: 29.41%"></span>
+          </div>
+
+          <div class="reglage">
+            <label class="hors-ecran" for="curseur">Temps de cuisson</label>
+            <input class="curseur" id="curseur" type="range" min="0" max="720" step="5" value="0" data-curseur aria-valuetext="0 min 00, 200 °C, chargement" />
+            <ol class="phases" aria-label="Les phases de la cuisson">
+              <li style="--de: 0; --a: 90"><button type="button" data-aller="0"><b>La chute</b> <span>0&nbsp;min</span></button></li>
+              <li style="--de: 90; --a: 300"><button type="button" data-aller="90"><b>Séchage</b> <span>1&nbsp;min&nbsp;30</span></button></li>
+              <li style="--de: 300; --a: 510"><button type="button" data-aller="300"><b>Maillard</b> <span>5&nbsp;min</span></button></li>
+              <li style="--de: 510; --a: 720"><button type="button" data-aller="510"><b>Développement</b> <span>8&nbsp;min&nbsp;30</span></button></li>
+            </ol>
+          </div>
+
+          <div class="sorties">
+            <p id="t-sorties">Envoyer le curseur à la sortie d’un café&nbsp;:</p>
+            <ul aria-labelledby="t-sorties">
+              <li><button type="button" class="sortie" data-sortie="570" style="--teinte: var(--c-ethiopie)"><i></i><b>Éthiopie</b> <span>9&nbsp;min&nbsp;30</span></button></li>
+              <li><button type="button" class="sortie" data-sortie="615" style="--teinte: var(--c-colombie)"><i></i><b>Colombie</b> <span>10&nbsp;min&nbsp;15</span></button></li>
+              <li><button type="button" class="sortie" data-sortie="650" style="--teinte: var(--c-guatemala)"><i></i><b>Guatemala</b> <span>10&nbsp;min&nbsp;50</span></button></li>
+              <li><button type="button" class="sortie" data-sortie="710" style="--teinte: var(--c-bresil)"><i></i><b>Brésil</b> <span>11&nbsp;min&nbsp;50</span></button></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Les quatre cafés : une fiche technique par origine -->
+      <section class="cafes" id="cafes" aria-labelledby="t-cafes">
+        <div class="tete">
+          <h2 id="t-cafes">Quatre cafés, quatre sorties</h2>
+          <p class="chapo">Plus un café sort tard, plus il est foncé, rond et amer. Chaque origine a son moment&nbsp;: on le cherche lot après lot, puis on n’en bouge plus. En grains, ou moulus devant vous pour votre cafetière.</p>
+        </div>
+
+        <div class="fiches">
+          <article class="fiche" style="--teinte: var(--c-ethiopie); --marche: 0">
+            <header class="fiche-tete">
+              <h3>Éthiopie</h3>
+              <p>Sortie à 9&nbsp;min&nbsp;30, 205&nbsp;°C</p>
+            </header>
+            <p class="fiche-gout">Jasmin, citron, thé noir. Une tasse claire et vive.</p>
+            <dl class="fiche-donnees">
+              <div><dt>Région</dt><dd>Sidama, dans le sud</dd></div>
+              <div><dt>Altitude</dt><dd>1&#8239;900 à 2&#8239;200&nbsp;m</dd></div>
+              <div><dt>Procédé</dt><dd>Lavé</dd></div>
+              <div><dt>Après le crac</dt><dd>1&nbsp;min de développement</dd></div>
+              <div><dt>À préparer</dt><dd>En filtre, en piston</dd></div>
+            </dl>
+            <p class="fiche-prix"><span><b>16&nbsp;€</b> les 250&nbsp;g</span> <span><b>58&nbsp;€</b> le kilo</span></p>
+            <p class="fiche-action"><button type="button" class="lien" data-sortie="570" data-vers-courbe>Le voir sur la courbe</button></p>
+          </article>
+
+          <article class="fiche" style="--teinte: var(--c-colombie); --marche: 1">
+            <header class="fiche-tete">
+              <h3>Colombie</h3>
+              <p>Sortie à 10&nbsp;min&nbsp;15, 210&nbsp;°C</p>
+            </header>
+            <p class="fiche-gout">Pomme rouge, caramel, noisette. Le café de tous les jours.</p>
+            <dl class="fiche-donnees">
+              <div><dt>Région</dt><dd>Huila, dans les Andes</dd></div>
+              <div><dt>Altitude</dt><dd>1&#8239;650 à 1&#8239;900&nbsp;m</dd></div>
+              <div><dt>Procédé</dt><dd>Lavé</dd></div>
+              <div><dt>Après le crac</dt><dd>1&nbsp;min&nbsp;45 de développement</dd></div>
+              <div><dt>À préparer</dt><dd>En filtre ou en espresso</dd></div>
+            </dl>
+            <p class="fiche-prix"><span><b>13&nbsp;€</b> les 250&nbsp;g</span> <span><b>46&nbsp;€</b> le kilo</span></p>
+            <p class="fiche-action"><button type="button" class="lien" data-sortie="615" data-vers-courbe>Le voir sur la courbe</button></p>
+          </article>
+
+          <article class="fiche" style="--teinte: var(--c-guatemala); --marche: 2">
+            <header class="fiche-tete">
+              <h3>Guatemala</h3>
+              <p>Sortie à 10&nbsp;min&nbsp;50, 214&nbsp;°C</p>
+            </header>
+            <p class="fiche-gout">Orange, chocolat au lait, amande. Rond, peu acide.</p>
+            <dl class="fiche-donnees">
+              <div><dt>Région</dt><dd>Huehuetenango, à l’ouest</dd></div>
+              <div><dt>Altitude</dt><dd>1&#8239;700 à 2&#8239;000&nbsp;m</dd></div>
+              <div><dt>Procédé</dt><dd>Honey</dd></div>
+              <div><dt>Après le crac</dt><dd>2&nbsp;min&nbsp;20 de développement</dd></div>
+              <div><dt>À préparer</dt><dd>En espresso, à l’italienne</dd></div>
+            </dl>
+            <p class="fiche-prix"><span><b>14&nbsp;€</b> les 250&nbsp;g</span> <span><b>50&nbsp;€</b> le kilo</span></p>
+            <p class="fiche-action"><button type="button" class="lien" data-sortie="650" data-vers-courbe>Le voir sur la courbe</button></p>
+          </article>
+
+          <article class="fiche" style="--teinte: var(--c-bresil); --marche: 3">
+            <header class="fiche-tete">
+              <h3>Brésil</h3>
+              <p>Sortie à 11&nbsp;min&nbsp;50, 221&nbsp;°C</p>
+            </header>
+            <p class="fiche-gout">Cacao, noisette grillée, sucre brun. Du corps, pour le lait.</p>
+            <dl class="fiche-donnees">
+              <div><dt>Région</dt><dd>Sud du Minas Gerais</dd></div>
+              <div><dt>Altitude</dt><dd>1&#8239;100 à 1&#8239;300&nbsp;m</dd></div>
+              <div><dt>Procédé</dt><dd>Nature</dd></div>
+              <div><dt>Après le crac</dt><dd>3&nbsp;min&nbsp;20 de développement</dd></div>
+              <div><dt>À préparer</dt><dd>En espresso, en cappuccino</dd></div>
+            </dl>
+            <p class="fiche-prix"><span><b>11&nbsp;€</b> les 250&nbsp;g</span> <span><b>38&nbsp;€</b> le kilo</span></p>
+            <p class="fiche-action"><button type="button" class="lien" data-sortie="710" data-vers-courbe>Le voir sur la courbe</button></p>
+          </article>
+        </div>
+
+        <div class="lexique">
+          <p class="lexique-entree">Le procédé, c’est la façon de sortir le grain de son fruit, à la ferme. Il pèse autant que la cuisson dans le goût.</p>
+          <dl>
+          <div><dt>Lavé</dt><dd>La pulpe du fruit est retirée à l’eau avant le séchage. Goût net, acidité franche.</dd></div>
+          <div><dt>Nature</dt><dd>Le grain sèche dans son fruit entier, trois semaines au soleil. Plus sucré, plus lourd.</dd></div>
+          <div><dt>Honey</dt><dd>On retire la peau, on laisse une partie de la pulpe. Entre les deux, rond et doux.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Le mardi, on torréfie : le film -->
+      <section class="mardi" id="mardi" aria-labelledby="t-mardi">
+        <div class="tete">
+          <h2 id="t-mardi">Le mardi, on torréfie</h2>
+          <p class="chapo">Douze cuissons dans la matinée, boutique ouverte. À la sortie du tambour, le grain tombe dans le bac et refroidit en quatre minutes, brassé par les pales.</p>
+        </div>
+
+        <figure class="film">
+          <video class="film-video" data-film muted loop playsinline preload="metadata" poster="/demos/grain-noir/film/grains-affiche.webp" width="1760" height="1174" aria-label="Des grains de café tout juste torréfiés refroidissent dans le bac, un filet de fumée s’en échappe.">
+            <source src="/demos/grain-noir/film/grains-720.mp4" type="video/mp4" media="(max-width: 800px)" />
+            <source src="/demos/grain-noir/film/grains.mp4" type="video/mp4" />
+          </video>
+          <figcaption>Le bac de refroidissement, juste après une sortie à 214&nbsp;°C.</figcaption>
+        </figure>
+
+        <ol class="journee">
+          <li><b>7&nbsp;h&nbsp;30</b><span>On allume le brûleur. Le tambour en fonte met quarante minutes à atteindre 200&nbsp;°C.</span></li>
+          <li><b>8&nbsp;h&nbsp;15</b><span>Premier lot. Quatre kilos de café vert, jamais cinq&nbsp;: le grain a besoin de place pour tourner.</span></li>
+          <li><b>12&nbsp;h&nbsp;30</b><span>Douzième et dernière sortie. Quatre kilos de vert donnent 3,4&nbsp;kg de café&nbsp;: le reste est parti en vapeur.</span></li>
+          <li><b>14&nbsp;h</b><span>On goûte chaque lot à la cuillère avant de remplir les sachets. Un lot raté ne part pas.</span></li>
+          <li><b>Mercredi</b><span>En vente dès 8&nbsp;h. Le café est au mieux entre le 7<sup>e</sup> et le 30<sup>e</sup>&nbsp;jour&nbsp;: la date de cuisson est sur chaque sachet.</span></li>
+        </ol>
+
+        <div class="machine">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/demos/grain-noir/img/torrefacteur-900.webp" />
+            <img src="/demos/grain-noir/img/torrefacteur.webp" alt="Un torréfacteur à tambour verse ses grains encore chauds dans le bac de refroidissement, sous une lampe d’atelier." width="1600" height="1068" loading="lazy" decoding="async" />
+          </picture>
+          <div class="machine-texte">
+            <h3>Cinq kilos, au fond de la boutique</h3>
+            <p>Le torréfacteur est derrière le comptoir, à six mètres de la porte. Un tambour en fonte chauffé au gaz, une sonde dans le grain, une autre dans l’air, et Maël devant, la main sur la trappe.</p>
+            <p>Petite machine, petits lots&nbsp;: 45&nbsp;kg par semaine, vendus dans le mois. Rien ne vieillit sur l’étagère.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Au comptoir -->
+      <section class="comptoir" id="comptoir" aria-labelledby="t-comptoir">
+        <div class="tete">
+          <h2 id="t-comptoir">Au comptoir</h2>
+          <p class="chapo">Sur place ou à emporter. Cette semaine, le Brésil passe en espresso et l’Éthiopie en filtre.</p>
+        </div>
+
+        <div class="carte">
+          <div class="carte-groupe">
+            <h3>À la machine</h3>
+            <ul class="carte-liste">
+              <li><span class="carte-nom">Espresso</span><span class="carte-detail">18&nbsp;g de café, 36&nbsp;g en tasse, 28&nbsp;secondes</span><span class="carte-prix">2&nbsp;€</span></li>
+              <li><span class="carte-nom">Double espresso</span><span class="carte-detail">Deux fois plus, dans une grande tasse</span><span class="carte-prix">2,80&nbsp;€</span></li>
+              <li><span class="carte-nom">Allongé</span><span class="carte-detail">Un espresso, de l’eau chaude à part</span><span class="carte-prix">2,20&nbsp;€</span></li>
+              <li><span class="carte-nom">Noisette</span><span class="carte-detail">Une cuillère de mousse de lait</span><span class="carte-prix">2,40&nbsp;€</span></li>
+              <li><span class="carte-nom">Cappuccino</span><span class="carte-detail">15&nbsp;cl, lait entier ou boisson d’avoine</span><span class="carte-prix">3,80&nbsp;€</span></li>
+              <li><span class="carte-nom">Flat white</span><span class="carte-detail">Double espresso, peu de lait, peu de mousse</span><span class="carte-prix">4&nbsp;€</span></li>
+            </ul>
+          </div>
+
+          <div class="carte-groupe">
+            <h3>En filtre</h3>
+            <ul class="carte-liste">
+              <li><span class="carte-nom">Filtre du jour</span><span class="carte-detail">Prêt, tenu au chaud une heure au plus</span><span class="carte-prix">2,50&nbsp;€</span></li>
+              <li><span class="carte-nom">Filtre à la main</span><span class="carte-detail">Le café de votre choix. 15&nbsp;g, 250&nbsp;g d’eau à 94&nbsp;°C, 3&nbsp;minutes</span><span class="carte-prix">3,50&nbsp;€</span></li>
+              <li><span class="carte-nom">Infusé à froid</span><span class="carte-detail">16&nbsp;heures au frais, servi sur glace, de mai à septembre</span><span class="carte-prix">4&nbsp;€</span></li>
+            </ul>
+            <h3>À côté</h3>
+            <ul class="carte-liste">
+              <li><span class="carte-nom">Chocolat chaud</span><span class="carte-detail">Chocolat noir à 70&nbsp;%, lait entier</span><span class="carte-prix">4&nbsp;€</span></li>
+              <li><span class="carte-nom">Cookie</span><span class="carte-detail">Chocolat noir, fleur de sel de Guérande</span><span class="carte-prix">2,80&nbsp;€</span></li>
+              <li><span class="carte-nom">Financier</span><span class="carte-detail">Beurre noisette, cuit le matin</span><span class="carte-prix">2,20&nbsp;€</span></li>
+            </ul>
+          </div>
+
+          <div class="carte-photos">
+            <picture class="photo photo--filtre">
+              <source media="(max-width: 700px)" srcset="/demos/grain-noir/img/filtre-900.webp" />
+              <img src="/demos/grain-noir/img/filtre.webp" alt="Un filet d’eau chaude tombe sur le café moulu, dans un filtre en papier posé sur une carafe en verre." width="1600" height="2400" loading="lazy" decoding="async" />
+            </picture>
+            <picture class="photo photo--espresso">
+              <source media="(max-width: 700px)" srcset="/demos/grain-noir/img/espresso-900.webp" />
+              <img src="/demos/grain-noir/img/espresso.webp" alt="Deux filets d’espresso coulent dans une tasse blanche." width="1600" height="1067" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+        </div>
+
+        <ul class="carte-notes">
+          <li>Boisson d’avoine au même prix que le lait.</li>
+          <li>0,30&nbsp;€ de moins si vous venez avec votre tasse.</li>
+          <li>Un sachet acheté, un espresso offert.</li>
+        </ul>
+      </section>
+
+      <!-- L'abonnement -->
+      <section class="abonnement" id="abonnement" aria-labelledby="t-abonnement">
+        <div class="abo-texte">
+          <h2 id="t-abonnement">Un sachet par mois</h2>
+          <p class="abo-prix"><b>13&nbsp;€</b> <span>par mois, pour 250&nbsp;g</span></p>
+          <ul class="abo-points">
+            <li>Torréfié le premier mardi du mois, parti le mercredi.</li>
+            <li>À retirer au comptoir, ou envoyé chez vous pour 4,50&nbsp;€ de port.</li>
+            <li>Un café différent chaque mois, ou toujours le vôtre.</li>
+            <li>Vous arrêtez quand vous voulez, sans préavis.</li>
+          </ul>
+        </div>
+
+        <form class="abo-form" data-abonnement novalidate>
+          <fieldset class="champ-groupe">
+            <legend>Quel café&nbsp;?</legend>
+            <div class="choix">
+              <label><input type="radio" name="cafe" value="Le café du mois" checked /><span>Le café du mois</span></label>
+              <label><input type="radio" name="cafe" value="l’Éthiopie" /><span>Éthiopie</span></label>
+              <label><input type="radio" name="cafe" value="la Colombie" /><span>Colombie</span></label>
+              <label><input type="radio" name="cafe" value="le Guatemala" /><span>Guatemala</span></label>
+              <label><input type="radio" name="cafe" value="le Brésil" /><span>Brésil</span></label>
+            </div>
+          </fieldset>
+
+          <div class="champs">
+            <p class="champ">
+              <label for="abo-mouture">Mouture</label>
+              <select id="abo-mouture" name="mouture">
+                <option value="en grains">En grains</option>
+                <option value="moulu pour filtre">Moulu pour filtre</option>
+                <option value="moulu pour piston">Moulu pour piston</option>
+                <option value="moulu pour cafetière italienne">Moulu pour cafetière italienne</option>
+                <option value="moulu pour espresso">Moulu pour espresso</option>
+              </select>
+            </p>
+            <p class="champ">
+              <label for="abo-reception">Réception</label>
+              <select id="abo-reception" name="reception">
+                <option value="à retirer au comptoir">Retrait au comptoir</option>
+                <option value="envoyé chez vous">Envoi postal, 4,50&nbsp;€</option>
+              </select>
+            </p>
+            <p class="champ">
+              <label for="abo-prenom">Prénom</label>
+              <input id="abo-prenom" name="prenom" type="text" autocomplete="given-name" required />
+            </p>
+            <p class="champ">
+              <label for="abo-courriel">Courriel</label>
+              <input id="abo-courriel" name="courriel" type="email" autocomplete="email" inputmode="email" placeholder="vous@exemple.fr" required />
+            </p>
+          </div>
+
+          <p class="abo-envoi">
+            <button class="bouton" type="submit">M’abonner, 13&nbsp;€ par mois</button>
+            <span class="abo-mention">Site de démonstration&nbsp;: ce formulaire n’envoie rien.</span>
+          </p>
+          <p class="abo-retour" data-retour role="status" aria-live="polite" tabindex="-1"></p>
+        </form>
+      </section>
+
+      <!-- Infos pratiques -->
+      <section class="venir" id="venir" aria-labelledby="t-venir">
+        <div class="venir-texte">
+          <h2 id="t-venir">Aux Olivettes, à Nantes</h2>
+          <p class="chapo">Entre la gare et la Loire, dans le quartier des anciens ateliers. Dix minutes à pied depuis la sortie sud de la gare.</p>
+
+          <table class="horaires">
+            <caption>Horaires <span data-etat-ouverture></span></caption>
+            <tbody>
+              <tr data-jour="2"><th scope="row">Mardi</th><td>8&nbsp;h à 18&nbsp;h&nbsp;30</td><td>On torréfie le matin</td></tr>
+              <tr data-jour="3"><th scope="row">Mercredi</th><td>8&nbsp;h à 18&nbsp;h&nbsp;30</td><td>Café frais en rayon</td></tr>
+              <tr data-jour="4"><th scope="row">Jeudi</th><td>8&nbsp;h à 18&nbsp;h&nbsp;30</td><td></td></tr>
+              <tr data-jour="5"><th scope="row">Vendredi</th><td>8&nbsp;h à 18&nbsp;h&nbsp;30</td><td></td></tr>
+              <tr data-jour="6"><th scope="row">Samedi</th><td>8&nbsp;h à 18&nbsp;h&nbsp;30</td><td>Dégustation à 11&nbsp;h</td></tr>
+              <tr data-jour="0"><th scope="row">Dimanche</th><td>Fermé</td><td></td></tr>
+              <tr data-jour="1"><th scope="row">Lundi</th><td>Fermé</td><td>On reçoit le café vert</td></tr>
+            </tbody>
+          </table>
+
+          <p class="venir-contact">
+            <a class="venir-tel" href="tel:+33261914720">02&nbsp;61&nbsp;91&nbsp;47&nbsp;20</a>
+            <a class="lien" href="mailto:bonjour@grainnoir.example">bonjour@grainnoir.example</a>
+          </p>
+        </div>
+
+        <picture class="venir-photo">
+          <source media="(max-width: 700px)" srcset="/demos/grain-noir/img/salle-900.webp" />
+          <img src="/demos/grain-noir/img/salle.webp" alt="Une table ronde en bois, un café au lait, un croissant et un magazine ouvert sur un tabouret, dans une lumière rasante." width="1600" height="2400" loading="lazy" decoding="async" />
+        </picture>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <div class="pied-haut">
+        <p class="pied-phrase">Grain Noir, torréfacteur et comptoir à café. Quartier des Olivettes, Nantes. Du mardi au samedi, de 8&nbsp;h à 18&nbsp;h&nbsp;30.</p>
+        <nav class="pied-liens" aria-label="Pied de page">
+          <a href="#courbe">La courbe</a>
+          <a href="#cafes">Les cafés</a>
+          <a href="#comptoir">Le comptoir</a>
+          <a href="#abonnement">L’abonnement</a>
+          <a href="tel:+33261914720">02&nbsp;61&nbsp;91&nbsp;47&nbsp;20</a>
+        </nav>
+        <div class="pied-mentions">
+          <p class="pied-demo">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas.</p>
+          <p>Photos&nbsp;: Unsplash (@__humanbean, @yaanapi, @kvncnls, @goldcoastmedialab, @subagjav). Grain en 3D et film&nbsp;: echo. Polices&nbsp;: Unbounded et Onest, licence OFL.</p>
+        </div>
+      </div>
+      <p class="pied-nom" aria-hidden="true"><span>Grain</span> <span>N<span class="nom-o">o<span class="nom-ancre" data-ancre="pied"></span></span>ir</span></p>
+    </footer>
+
+    <nav class="pouce" aria-label="Raccourcis">
+      <a href="#cafes">Les cafés</a>
+      <a href="#venir">Venir</a>
+      <a class="pouce-action" href="#abonnement">S’abonner, 13&nbsp;€</a>
+    </nav>
+
+    <canvas class="toile" data-toile aria-hidden="true"></canvas>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

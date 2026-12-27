@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La Mie du Lavoir, boulangerie au levain à Annecy</title>
+    <meta name="description" content="La Mie du Lavoir, boulangerie au levain dans un ancien lavoir de la vieille ville d’Annecy&nbsp;: les fournées heure par heure, huit pains, les viennoiseries, la commande pour le lendemain. Site de démonstration imaginé par echo." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#2F4A63" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F4A63'/%3E%3Ccircle cx='16' cy='17' r='9' fill='%23B9772E'/%3E%3Cpath d='M10.5 14.5c3-3 8-3 11 0' fill='none' stroke='%23FBFAF6' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/la-mie-du-lavoir/fonts/YoungSerif-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/la-mie-du-lavoir/img/miche.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="evitement" href="#fournees">Aller aux fournées du jour</a>
+
+    <header class="tete">
+      <p class="tete__lieu">Boulangerie au levain, Annecy</p>
+      <nav class="tete__nav" aria-label="Sections">
+        <a href="#fournees">Les fournées</a>
+        <a href="#pains">Les pains</a>
+        <a href="#levain" class="tete__large">Le levain</a>
+        <a href="#viennoiseries" class="tete__large">Les viennoiseries</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <a class="bouton bouton--croute tete__action" href="#commander">Commander pour demain</a>
+    </header>
+
+    <main id="haut">
+      <!-- Le héros : la miche posée sur le nom, et l'heure qu'il est au fournil -->
+      <section class="heros" aria-labelledby="titre">
+        <h1 class="heros__titre" id="titre"><span>La Mie</span> <span>du Lavoir</span></h1>
+        <div class="heros__texte">
+          <p class="heros__heure" data-heros>Baguettes à 6&nbsp;h&nbsp;40, miches à 7&nbsp;h&nbsp;30, du mardi au dimanche.</p>
+          <p class="heros__intro">Une boulangerie au levain dans un ancien lavoir, au bord du canal. Farines de meule de Savoie et de l’Ain, fermentations longues, et une miche qui se garde une semaine.</p>
+          <p class="heros__actions">
+            <a class="bouton bouton--farine" href="#fournees">Voir les fournées du jour</a>
+            <a class="lien" href="#commander">Commander pour demain</a>
+          </p>
+        </div>
+        <div class="heros__miche objet" data-objet="miche">
+          <img class="objet__fixe" src="/demos/la-mie-du-lavoir/img/miche.webp" width="900" height="900" alt="Une miche au levain ronde, à la croûte farinée et grignée." fetchpriority="high" />
+          <canvas class="objet__toile" aria-hidden="true"></canvas>
+        </div>
+      </section>
+
+      <!-- Le moment signature : la journée du fournil sur une frise, à l'heure réelle d'Annecy -->
+      <section class="fournees" id="fournees" aria-labelledby="t-fournees" data-lumiere="aube">
+        <div class="fournees__tete">
+          <h2 class="grand" id="t-fournees">Les fournées</h2>
+          <div class="fournees__reglage" data-reglage hidden>
+            <div class="jours" role="group" aria-label="Jour de la semaine" data-jours></div>
+            <p class="fournees__mode">
+              <span class="fournees__direct" data-direct>En direct, à l’heure d’Annecy</span>
+              <button class="bouton bouton--plein" type="button" data-retour hidden>Revenir à maintenant</button>
+            </p>
+          </div>
+        </div>
+
+        <div class="fournees__maintenant">
+          <p class="cadran" data-cadran aria-hidden="true"><span class="cadran__h">6</span><span class="cadran__sep">h</span><span class="cadran__m"><i>4</i><i>0</i></span></p>
+          <div class="fournees__dit">
+            <p class="fournees__jour" data-jour>Du mardi au dimanche</p>
+            <p class="fournees__titre" data-titre>La première fournée sort à 6&nbsp;h&nbsp;40, dix minutes après l’ouverture.</p>
+            <p class="fournees__details" data-details>Le pétrin tourne dès 4&nbsp;h. La boutique ferme à 19&nbsp;h&nbsp;30, à 13&nbsp;h le dimanche.</p>
+            <p class="fournees__conseil" data-conseil>Si vous passez tard&nbsp;: un quart de miche ou de tourte de seigle. Ce sont les pains qui se gardent, et il en reste.</p>
+          </div>
+        </div>
+
+        <div class="frise" data-frise hidden></div>
+        <p class="fournees__aide" data-aide hidden>Faites glisser le repère pour parcourir la journée, ou touchez une fournée dans la liste. Au clavier&nbsp;: les flèches.</p>
+
+        <ol class="journee" data-journee>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">4&nbsp;h</span><span class="ligne__nom">Le pétrin</span><span class="ligne__detail">Farine, eau, sel, levain&nbsp;: la pâte de demain, huit minutes en première vitesse.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">5&nbsp;h</span><span class="ligne__nom">Le façonnage</span><span class="ligne__detail">Les pâtons d’hier sortent du froid. Tout est façonné à la main.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">6&nbsp;h&nbsp;40</span><span class="ligne__nom">Baguettes de tradition</span><span class="ligne__detail">Première fournée. Pas trop cuites ou bien cuites&nbsp;: on sort les deux.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">6&nbsp;h&nbsp;50</span><span class="ligne__nom">Viennoiseries</span><span class="ligne__detail">Croissants, pains au chocolat, pains aux raisins.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">7&nbsp;h&nbsp;30</span><span class="ligne__nom">Miches au levain</span><span class="ligne__detail">Deux kilos pièce, vendues à la coupe, avec les pains de campagne.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">9&nbsp;h</span><span class="ligne__nom">Viennoiseries, deuxième fournée</span><span class="ligne__detail">Avec les chaussons aux pommes et la brioche. Après, il n’y en a plus.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">11&nbsp;h&nbsp;15</span><span class="ligne__nom">Pains spéciaux</span><span class="ligne__detail">Tourte de seigle, petit épeautre, noix, graines, pain de mie.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">14&nbsp;h</span><span class="ligne__nom">Le levain est nourri</span><span class="ligne__detail">Farine de seigle, eau tiède. Tous les jours, lundi compris.</span></div></li>
+          <li class="ligne"><div class="ligne__corps"><span class="ligne__heure">16&nbsp;h&nbsp;30</span><span class="ligne__nom">Baguettes de tradition, deuxième fournée</span><span class="ligne__detail">Pour le dîner. Encore tièdes à la sortie du bureau.</span></div></li>
+        </ol>
+        <p class="fournees__note">Le dimanche, la brioche aux pralines roses sort à 8&nbsp;h&nbsp;30 et la boutique ferme à 13&nbsp;h&nbsp;: pas de fournée de 16&nbsp;h&nbsp;30. Le lundi, tout le monde dort, sauf le levain.</p>
+      </section>
+
+      <!-- Les pains -->
+      <section class="pains" id="pains" aria-labelledby="t-pains">
+        <div class="pains__tete">
+          <h2 class="grand" id="t-pains">Huit pains, un seul levain.</h2>
+          <p class="pains__intro">Tous au levain naturel, façonnés à la main, cuits sur la sole du four. Les prix sont à la pièce, sauf la miche et la tourte, vendues à la coupe&nbsp;: dites un poids, ou montrez avec les mains.</p>
+        </div>
+        <div class="pains__corps">
+          <figure class="pains__photo">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/la-mie-du-lavoir/img/mie-900.webp" />
+              <img src="/demos/la-mie-du-lavoir/img/mie.webp" width="1200" height="1600" loading="lazy" decoding="async" alt="Une miche au levain coupée en deux&nbsp;: croûte brune épaisse, mie crème très alvéolée." />
+            </picture>
+            <figcaption>La mie, donc. Alvéolée, un peu nacrée, encore souple au bout de cinq jours.</figcaption>
+          </figure>
+          <ul class="pains__liste">
+            <li class="pain" data-voie="baguettes">
+              <h3 class="pain__nom">Baguette de tradition</h3>
+              <p class="pain__prix">1,35&nbsp;€</p>
+              <p class="pain__farine">Blé T65 de meule, Ain</p>
+              <p class="pain__poids">250&nbsp;g</p>
+              <p class="pain__temps">18&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 6&nbsp;h&nbsp;40 et à 16&nbsp;h&nbsp;30.</span> Croûte fine, mie crème, et ce petit crépitement à la sortie.</p>
+            </li>
+            <li class="pain" data-voie="pains" data-id="miches">
+              <h3 class="pain__nom">Miche au levain</h3>
+              <p class="pain__prix">9,80&nbsp;€ <small>le kilo</small></p>
+              <p class="pain__farine">Blé T80 de meule, Savoie</p>
+              <p class="pain__poids">2&nbsp;kg, à la coupe</p>
+              <p class="pain__temps">24&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 7&nbsp;h&nbsp;30.</span> Le quart, 500&nbsp;g environ&nbsp;: 4,90&nbsp;€. Elle se garde une semaine dans un torchon, et fait les meilleures tartines le quatrième jour.</p>
+            </li>
+            <li class="pain" data-voie="pains" data-id="miches">
+              <h3 class="pain__nom">Pain de campagne</h3>
+              <p class="pain__prix">6,20&nbsp;€</p>
+              <p class="pain__farine">Blé T80, 15&nbsp;% de seigle</p>
+              <p class="pain__poids">800&nbsp;g</p>
+              <p class="pain__temps">20&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 7&nbsp;h&nbsp;30.</span> Le pain de la semaine, tranché sur demande.</p>
+            </li>
+            <li class="pain" data-voie="pains" data-id="speciaux">
+              <h3 class="pain__nom">Tourte de seigle</h3>
+              <p class="pain__prix">8,60&nbsp;€ <small>le kilo</small></p>
+              <p class="pain__farine">Seigle T130, Savoie</p>
+              <p class="pain__poids">1,5&nbsp;kg, à la coupe</p>
+              <p class="pain__temps">16&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 11&nbsp;h&nbsp;15.</span> Dense, acidulée, faite pour le fromage. Dix jours sans faiblir.</p>
+            </li>
+            <li class="pain" data-voie="pains" data-id="speciaux">
+              <h3 class="pain__nom">Petit épeautre</h3>
+              <p class="pain__prix">6,90&nbsp;€</p>
+              <p class="pain__farine">Petit épeautre de meule, Ain</p>
+              <p class="pain__poids">500&nbsp;g</p>
+              <p class="pain__temps">20&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 11&nbsp;h&nbsp;15.</span> Goût de noisette, mie serrée. Moulé, parce que la pâte n’en fait qu’à sa tête.</p>
+            </li>
+            <li class="pain" data-voie="pains" data-id="speciaux">
+              <h3 class="pain__nom">Pain aux noix</h3>
+              <p class="pain__prix">5,40&nbsp;€</p>
+              <p class="pain__farine">Blé T80, cerneaux de noix de l’Isère</p>
+              <p class="pain__poids">400&nbsp;g</p>
+              <p class="pain__temps">20&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 11&nbsp;h&nbsp;15.</span> Un cinquième du poids en noix&nbsp;: la mie en devient violette.</p>
+            </li>
+            <li class="pain" data-voie="pains" data-id="speciaux">
+              <h3 class="pain__nom">Pain aux graines</h3>
+              <p class="pain__prix">5,60&nbsp;€</p>
+              <p class="pain__farine">Blé T80, lin, tournesol, courge, sésame</p>
+              <p class="pain__poids">500&nbsp;g</p>
+              <p class="pain__temps">20&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 11&nbsp;h&nbsp;15.</span> Les graines trempent une nuit avant d’entrer dans la pâte.</p>
+            </li>
+            <li class="pain" data-voie="pains" data-id="speciaux">
+              <h3 class="pain__nom">Pain de mie du Lavoir</h3>
+              <p class="pain__prix">5,80&nbsp;€</p>
+              <p class="pain__farine">Blé T65, beurre, lait entier</p>
+              <p class="pain__poids">500&nbsp;g</p>
+              <p class="pain__temps">14&nbsp;h de fermentation</p>
+              <p class="pain__note"><span data-four>Au four à 11&nbsp;h&nbsp;15.</span> Avec un nom pareil, on n’avait pas le choix. Au levain lui aussi.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Le levain et le pétrissage : le film -->
+      <section class="levain" id="levain" aria-labelledby="t-levain">
+        <h2 class="grand" id="t-levain">Le levain a l’âge de la boutique.</h2>
+        <div class="levain__film film" data-film>
+          <video class="film__video" muted loop playsinline preload="none" poster="/demos/la-mie-du-lavoir/film/farine-affiche.webp" width="1760" height="1174" aria-label="Au ralenti, de la farine tombe en pluie sur un pâton, éclairée de côté par une fenêtre.">
+            <source data-src="/demos/la-mie-du-lavoir/film/farine-720.mp4" media="(max-width: 800px)" type="video/mp4" />
+            <source data-src="/demos/la-mie-du-lavoir/film/farine.mp4" type="video/mp4" />
+          </video>
+          <button class="film__pause" type="button" data-film-pause hidden aria-pressed="false">Mettre le film en pause</button>
+        </div>
+        <ul class="levain__chiffres">
+          <li><strong>4&nbsp;h</strong> le pétrin démarre, tous les matins sauf le lundi</li>
+          <li><strong>8&nbsp;min</strong> de pétrissage lent, pas une de plus</li>
+          <li><strong>24&nbsp;h</strong> de fermentation pour une miche, 18&nbsp;h pour une baguette</li>
+          <li><strong>7&nbsp;jours</strong> c’est le temps que la miche se garde</li>
+        </ul>
+        <div class="levain__recit">
+          <div class="levain__texte">
+            <p>Il est né en mars 2017, la semaine de l’ouverture, dans un seau de farine de seigle et d’eau tiède. Depuis, Élise le nourrit tous les jours à 14&nbsp;h, lundi compris. Il n’a jamais pris de vacances&nbsp;; nous, si.</p>
+            <p>Le pétrin tourne huit minutes en première vitesse&nbsp;: on mélange, on ne brutalise pas. Le reste se fait à la main, par rabats, puis au froid. C’est ce temps-là qui donne la croûte épaisse, la mie crème, et un pain encore bon le dimanche suivant.</p>
+            <p>Quant au lavoir&nbsp;: un toit bas, quatre piliers, le canal au pied. On y a rincé le linge du quartier pendant plus d’un siècle. La margelle de pierre sert aujourd’hui de comptoir. Et non, l’eau de la pâte ne vient pas du canal. On le regarde, on ne le boit pas.</p>
+          </div>
+          <figure class="levain__photo levain__photo--farine">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/la-mie-du-lavoir/img/farine-900.webp" />
+              <img src="/demos/la-mie-du-lavoir/img/farine.webp" width="1200" height="1800" loading="lazy" decoding="async" alt="Un boulanger en tablier farine d’un geste une rangée de pâtons couchés sur une toile de lin." />
+            </picture>
+          </figure>
+          <figure class="levain__photo levain__photo--faconnage">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/la-mie-du-lavoir/img/faconnage-900.webp" />
+              <img src="/demos/la-mie-du-lavoir/img/faconnage.webp" width="1600" height="1280" loading="lazy" decoding="async" alt="Deux mains façonnent un pâton rond sur un plan de travail fariné." />
+            </picture>
+            <figcaption>5&nbsp;h&nbsp;: le façonnage. Les pâtons ont passé la nuit à 6&nbsp;°C.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Les viennoiseries -->
+      <section class="viennoiseries" id="viennoiseries" aria-labelledby="t-viennoiseries">
+        <h2 class="grand" id="t-viennoiseries">Les viennoiseries</h2>
+        <div class="viennoiseries__heures">
+          <p class="horaire"><strong>6&nbsp;h&nbsp;50</strong> <span>la première fournée, pour ceux qui partent tôt</span></p>
+          <p class="horaire"><strong>9&nbsp;h</strong> <span>la deuxième. Après, il n’y en a plus, en général vers 11&nbsp;h</span></p>
+        </div>
+        <div class="viennoiseries__croissant objet" data-objet="croissant">
+          <img class="objet__fixe" src="/demos/la-mie-du-lavoir/img/croissant.webp" width="900" height="900" loading="lazy" decoding="async" alt="Un croissant au beurre doré, au feuilletage bien marqué." />
+          <canvas class="objet__toile" aria-hidden="true"></canvas>
+        </div>
+        <div class="viennoiseries__corps">
+          <div class="viennoiseries__texte">
+            <p>Beurre de baratte de Savoie, trois tours, une nuit de pousse lente. Le croissant pèse 70&nbsp;g et ne laisse pas les doigts propres&nbsp;: c’est le signe.</p>
+            <p class="viennoiseries__geste" data-geste hidden>Faites-le tourner, il n’a rien à cacher.</p>
+          </div>
+          <ul class="tarif">
+            <li><span class="tarif__nom">Croissant</span><span class="tarif__prix">1,40&nbsp;€</span></li>
+            <li><span class="tarif__nom">Pain au chocolat <small>deux barres, évidemment</small></span><span class="tarif__prix">1,50&nbsp;€</span></li>
+            <li><span class="tarif__nom">Pain aux raisins <small>crème pâtissière maison</small></span><span class="tarif__prix">1,90&nbsp;€</span></li>
+            <li><span class="tarif__nom">Chausson aux pommes <small>compote de pommes de Savoie</small></span><span class="tarif__prix">2,10&nbsp;€</span></li>
+            <li><span class="tarif__nom">Brioche nature <small>350&nbsp;g, à 9&nbsp;h</small></span><span class="tarif__prix">5,90&nbsp;€</span></li>
+            <li><span class="tarif__nom">Brioche aux pralines roses <small>la part, le dimanche à 8&nbsp;h&nbsp;30</small></span><span class="tarif__prix">2,80&nbsp;€</span></li>
+          </ul>
+        </div>
+        <figure class="viennoiseries__photo">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/demos/la-mie-du-lavoir/img/croissants-900.webp" />
+            <img src="/demos/la-mie-du-lavoir/img/croissants.webp" width="1600" height="1067" loading="lazy" decoding="async" alt="Une plaque de croissants dorés à la sortie du four, serrés les uns contre les autres." />
+          </picture>
+        </figure>
+      </section>
+
+      <!-- Commander pour le lendemain -->
+      <section class="commander" id="commander" aria-labelledby="t-commander">
+        <div class="commander__tete">
+          <h2 class="grand" id="t-commander">Commander pour demain</h2>
+          <p class="commander__regle">On vous met de côté ce que vous voulez, pour l’heure que vous voulez. Avant 17&nbsp;h pour le lendemain&nbsp;: après, la pâte est déjà comptée.</p>
+          <p class="commander__direct" data-limite hidden></p>
+          <figure class="commander__photo">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/la-mie-du-lavoir/img/mains-900.webp" />
+              <img src="/demos/la-mie-du-lavoir/img/mains.webp" width="1200" height="1664" loading="lazy" decoding="async" alt="Deux mains posent une miche ronde sur une planche, dans un linge de lin." />
+            </picture>
+          </figure>
+        </div>
+        <form class="commande" action="#commander" method="dialog" data-commande novalidate>
+          <fieldset class="commande__quoi">
+            <legend>Qu’est-ce qu’on vous garde&nbsp;?</legend>
+            <div class="compteur" data-prix="1.35" data-un="baguette" data-des="baguettes">
+              <label for="c-baguette">Baguette de tradition <small>1,35&nbsp;€</small></label>
+              <button type="button" data-pas="-1" aria-label="Une baguette de moins">−</button>
+              <input id="c-baguette" name="baguette" type="number" inputmode="numeric" min="0" max="30" value="0" />
+              <button type="button" data-pas="1" aria-label="Une baguette de plus">+</button>
+            </div>
+            <div class="compteur" data-prix="4.9" data-un="quart de miche" data-des="quarts de miche">
+              <label for="c-miche">Miche au levain, le quart <small>4,90&nbsp;€ environ</small></label>
+              <button type="button" data-pas="-1" aria-label="Un quart de miche de moins">−</button>
+              <input id="c-miche" name="miche" type="number" inputmode="numeric" min="0" max="16" value="0" />
+              <button type="button" data-pas="1" aria-label="Un quart de miche de plus">+</button>
+            </div>
+            <div class="compteur" data-prix="1.4" data-un="croissant" data-des="croissants">
+              <label for="c-croissant">Croissant <small>1,40&nbsp;€</small></label>
+              <button type="button" data-pas="-1" aria-label="Un croissant de moins">−</button>
+              <input id="c-croissant" name="croissant" type="number" inputmode="numeric" min="0" max="40" value="0" />
+              <button type="button" data-pas="1" aria-label="Un croissant de plus">+</button>
+            </div>
+            <div class="compteur" data-prix="1.5" data-un="pain au chocolat" data-des="pains au chocolat">
+              <label for="c-chocolat">Pain au chocolat <small>1,50&nbsp;€</small></label>
+              <button type="button" data-pas="-1" aria-label="Un pain au chocolat de moins">−</button>
+              <input id="c-chocolat" name="chocolat" type="number" inputmode="numeric" min="0" max="40" value="0" />
+              <button type="button" data-pas="1" aria-label="Un pain au chocolat de plus">+</button>
+            </div>
+          </fieldset>
+          <p class="champ champ--large">
+            <label for="c-autre">Autre chose&nbsp;? <small>facultatif</small></label>
+            <input id="c-autre" name="autre" type="text" autocomplete="off" placeholder="Un pain aux noix, une demi-tourte…" />
+          </p>
+          <p class="champ">
+            <label for="c-jour">Pour quel jour&nbsp;?</label>
+            <select id="c-jour" name="jour" data-jour-retrait>
+              <option>Le prochain jour d’ouverture</option>
+            </select>
+          </p>
+          <p class="champ">
+            <label for="c-heure">Vers quelle heure&nbsp;?</label>
+            <select id="c-heure" name="heure">
+              <option value="dès 6 h 45">Dès 6&nbsp;h&nbsp;45</option>
+              <option value="dès 7 h 45" selected>Dès 7&nbsp;h&nbsp;45, avec les miches</option>
+              <option value="vers 9 h 15">Vers 9&nbsp;h&nbsp;15</option>
+              <option value="à midi">À midi</option>
+              <option value="après 16 h 45">Après 16&nbsp;h&nbsp;45 (sauf le dimanche)</option>
+            </select>
+          </p>
+          <p class="champ">
+            <label for="c-prenom">Votre prénom</label>
+            <input id="c-prenom" name="prenom" type="text" autocomplete="given-name" required aria-describedby="c-erreur" />
+          </p>
+          <p class="champ">
+            <label for="c-tel">Un téléphone <small>au cas où</small></label>
+            <input id="c-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" />
+          </p>
+          <div class="commande__pied">
+            <p class="commande__total" data-total>Rien pour l’instant.</p>
+            <button class="bouton bouton--bleu" type="submit">Mettre de côté</button>
+          </div>
+          <p class="commande__erreur" id="c-erreur" data-erreur role="alert" hidden></p>
+          <p class="commande__retour" data-reponse role="status" tabindex="-1" hidden></p>
+          <p class="commande__demo">Démonstration&nbsp;: ce formulaire n’envoie rien, nulle part. On règle sur place, en vrai comme ici.</p>
+        </form>
+      </section>
+
+      <!-- Infos pratiques -->
+      <section class="venir" id="venir" aria-labelledby="t-venir">
+        <h2 class="grand" id="t-venir">Venir au lavoir</h2>
+        <div class="venir__horaires">
+          <p class="horaire horaire--large"><strong>6&nbsp;h&nbsp;30 <i>à</i> 19&nbsp;h&nbsp;30</strong> <span>du mardi au samedi</span></p>
+          <p class="horaire horaire--large"><strong>6&nbsp;h&nbsp;30 <i>à</i> 13&nbsp;h</strong> <span>le dimanche</span></p>
+          <p class="venir__lundi">Fermé le lundi. <span data-statut></span></p>
+        </div>
+        <div class="venir__corps">
+          <div class="venir__bloc">
+            <h3>Où</h3>
+            <p>Vieille ville d’Annecy, au bord du canal. Cherchez l’ancien lavoir&nbsp;: un toit bas, quatre piliers de pierre, et l’odeur. Le lac est à cinq minutes à pied.</p>
+            <p>À vélo, il y a des arceaux devant. En voiture, n’y pensez pas&nbsp;: la vieille ville est piétonne, et c’est très bien comme ça.</p>
+          </div>
+          <div class="venir__bloc">
+            <h3>Nous joindre</h3>
+            <p><a class="venir__tel" href="tel:+33465710238">04&nbsp;65&nbsp;71&nbsp;02&nbsp;38</a></p>
+            <p>On décroche de 6&nbsp;h&nbsp;30 à 13&nbsp;h. L’après-midi, les mains sont dans la pâte&nbsp;: écrivez plutôt à <a class="lien" href="mailto:bonjour@lamiedulavoir.example">bonjour@lamiedulavoir.example</a>.</p>
+            <p><a class="bouton bouton--farine" href="#commander">Commander pour demain</a></p>
+          </div>
+          <figure class="venir__photo">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/la-mie-du-lavoir/img/four-900.webp" />
+              <img src="/demos/la-mie-du-lavoir/img/four.webp" width="1800" height="1200" loading="lazy" decoding="async" alt="Vu de dos, un boulanger en casquette devant la gueule du four, une longue rangée de pains grignés au premier plan." />
+            </picture>
+            <figcaption>7&nbsp;h&nbsp;30, les miches. Le moment où il ne faut pas nous parler.</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <p class="pied__nom" aria-hidden="true">La Mie du Lavoir</p>
+      <div class="pied__bas">
+        <p class="pied__adresse">La Mie du Lavoir, boulangerie au levain. Vieille ville, Annecy. Du mardi au dimanche, dès 6&nbsp;h&nbsp;30.</p>
+        <p class="pied__demo">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas.</p>
+        <details class="pied__credits">
+          <summary>Crédits des images et des objets</summary>
+          <p>Photographies Unsplash (licence Unsplash)&nbsp;: @maite_paternain, @skylerewing, @commonboxturtle, @moino007, @we_the_royal, et deux photographes dont les pages figurent dans les sources du site. Film de la farine&nbsp;: animé à partir d’une photographie de we_the_royal. Miche et croissant en 3D&nbsp;: objets générés par echo. Polices Young Serif et Hanken Grotesk (licence OFL).</p>
+        </details>
+      </div>
+    </footer>
+
+    <!-- La barre du bas : l'heure qu'il est au fournil, et la commande à portée de pouce -->
+    <aside class="barre" data-barre aria-label="En ce moment à la boulangerie" hidden>
+      <p class="barre__dit"><span class="barre__phrase" data-barre-phrase></span><span class="barre__statut" data-barre-statut></span></p>
+      <nav class="barre__nav" aria-label="Raccourcis">
+        <a href="#fournees">Fournées</a>
+        <a href="#pains">Pains</a>
+        <a href="#viennoiseries">Viennoiseries</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <a class="bouton bouton--croute barre__action" href="#commander">Commander<span class="barre__long">&nbsp;pour demain</span></a>
+    </aside>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

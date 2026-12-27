@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shiosai, comptoir de sushis à Paris 2ᵉ : huit places, un omakase</title>
+    <meta
+      name="description"
+      content="Shiosai, comptoir de sushis de huit places à Paris 2ᵉ. Un seul menu omakase, deux services par soir, du mardi au samedi. Poisson de ligne des côtes françaises, riz au vinaigre rouge. Site de démonstration."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0F2A3D" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F2A3D'/%3E%3Crect x='7' y='16' width='18' height='8' rx='4' fill='%23F3F0E8'/%3E%3Crect x='5' y='10' width='22' height='9' rx='4.5' fill='%23F08A6B'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="/demos/shiosai/fonts/shippori-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/shiosai/fonts/shippori-400-japonais.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/shiosai/img/nigiri-saumon.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <header class="entete">
+      <a class="entete__nom" href="#haut">Shiosai</a>
+      <nav class="entete__nav" aria-label="Sections de la page">
+        <a href="#omakase">L’omakase</a>
+        <a href="#menus">Les menus</a>
+        <a href="#maison">La maison</a>
+        <a href="#comptoir">Le comptoir</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <a class="bouton bouton--mince entete__action" href="#comptoir">Réserver</a>
+    </header>
+
+    <main id="contenu">
+      <!-- ───────── Héros ───────── -->
+      <section class="heros" id="haut">
+        <p class="heros__signe vertical">
+          <span class="heros__kanji" lang="ja"><span>潮</span><span>騒</span></span>
+          <span class="vertical__sens">shiosai, «&nbsp;le bruit des vagues&nbsp;»</span>
+        </p>
+
+        <div class="heros__texte">
+          <p class="heros__phrase">Huit places.<br />Le chef décide.</p>
+          <p class="heros__faits">
+            Comptoir de sushis, Paris&nbsp;2ᵉ. Du mardi au samedi, deux services&nbsp;: 19&nbsp;h et 21&nbsp;h&nbsp;15.
+          </p>
+          <a class="bouton heros__action" href="#comptoir">Choisir sa place</a>
+        </div>
+
+        <div class="heros__piece nigiri" data-nigiri="saumon" data-nigiri-pose>
+          <img
+            src="/demos/shiosai/img/nigiri-saumon.webp"
+            alt="Un nigiri de saumon : une tranche épaisse posée sur une bouchée de riz."
+            width="1350"
+            height="900"
+            fetchpriority="high"
+          />
+          <canvas aria-hidden="true"></canvas>
+        </div>
+
+        <h1 class="heros__nom" aria-label="Shiosai">
+          <span aria-hidden="true">S</span><span aria-hidden="true">h</span><span aria-hidden="true">i</span
+          ><span aria-hidden="true">o</span><span aria-hidden="true">s</span><span aria-hidden="true">a</span
+          ><span aria-hidden="true">i</span>
+        </h1>
+      </section>
+
+      <!-- ───────── L'omakase : la séquence ───────── -->
+      <section class="omakase" id="omakase" aria-labelledby="t-omakase">
+        <div class="omakase__cadre" data-omakase>
+          <div class="omakase__piste" data-piste>
+            <header class="omakase__tete">
+              <h2 id="t-omakase">L’omakase</h2>
+              <p class="omakase__kana vertical">
+                <span lang="ja">おまかせ</span>
+                <span class="vertical__sens">omakase, «&nbsp;je m’en remets à vous&nbsp;»</span>
+              </p>
+              <p class="omakase__intro">
+                Il n’y a pas de carte. Douze pièces arrivent une à une, de la plus claire à la plus grasse. Voici
+                l’ordre de cette semaine&nbsp;; il change avec la pêche.
+              </p>
+              <p class="omakase__geste" aria-hidden="true">
+                <span class="omakase__geste-ordi">Défilez&nbsp;: les pièces arrivent par la droite.</span>
+                <span class="omakase__geste-doigt">Faites glisser vers la gauche.</span>
+              </p>
+            </header>
+
+            <ol class="pieces" data-pieces tabindex="0" aria-label="Les douze pièces, dans l’ordre du service">
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">一</span><span class="piece__chiffre">1</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Daurade royale</h3>
+                  <p class="piece__origine">Méditerranée</p>
+                  <p class="piece__ligne">Trois jours de repos. Sel, une goutte de citron.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">二</span><span class="piece__chiffre">2</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Bar de ligne</h3>
+                  <p class="piece__origine">Bretagne nord</p>
+                  <p class="piece__ligne">Tranché épais. Un trait de sauce soja, au pinceau.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">三</span><span class="piece__chiffre">3</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Seiche</h3>
+                  <p class="piece__origine">Bretagne sud</p>
+                  <p class="piece__ligne">Incisée très fin, pour qu’elle fonde. Zeste de citron vert.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">四</span><span class="piece__chiffre">4</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Saint-Jacques</h3>
+                  <p class="piece__origine">Baie de Seine, d’octobre à avril</p>
+                  <p class="piece__ligne">Crue, ouverte en deux. Du sel, rien d’autre.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">五</span><span class="piece__chiffre">5</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Maquereau mariné</h3>
+                  <p class="piece__origine">Bretagne sud</p>
+                  <p class="piece__ligne">Une heure de sel, vingt minutes de vinaigre. Gingembre frais.</p>
+                </div>
+              </li>
+              <li class="piece piece--objet">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">六</span><span class="piece__chiffre">6</span></p>
+                <div class="piece__objet nigiri" data-nigiri="saumon">
+                  <img src="/demos/shiosai/img/nigiri-saumon.webp" alt="" width="1350" height="900" loading="lazy" />
+                  <canvas aria-hidden="true"></canvas>
+                </div>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Saumon</h3>
+                  <p class="piece__origine">Cotentin, élevé en pleine mer</p>
+                  <p class="piece__ligne">Salé la veille, tranché large. Le riz tiède fait le reste.</p>
+                </div>
+              </li>
+              <li class="piece piece--objet">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">七</span><span class="piece__chiffre">7</span></p>
+                <div class="piece__objet nigiri" data-nigiri="thon">
+                  <img src="/demos/shiosai/img/nigiri-thon.webp" alt="" width="1350" height="900" loading="lazy" />
+                  <canvas aria-hidden="true"></canvas>
+                </div>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Thon rouge, le maigre</h3>
+                  <p class="piece__origine">Méditerranée, pêché à la canne</p>
+                  <p class="piece__ligne">L’<i lang="ja-Latn">akami</i>, près du dos. Dix minutes dans la sauce soja.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">八</span><span class="piece__chiffre">8</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Thon rouge, le mi-gras</h3>
+                  <p class="piece__origine">Le même poisson</p>
+                  <p class="piece__ligne">Le <i lang="ja-Latn">chūtoro</i>, au milieu du ventre. Servi tel quel.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">九</span><span class="piece__chiffre">9</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Thon rouge, le gras</h3>
+                  <p class="piece__origine">Le même poisson</p>
+                  <p class="piece__ligne">L’<i lang="ja-Latn">ōtoro</i>. Une seconde à la flamme, un grain de sel.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">十</span><span class="piece__chiffre">10</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Langoustine</h3>
+                  <p class="piece__origine">Bretagne sud</p>
+                  <p class="piece__ligne">À peine saisie. Son corail, passé au pinceau.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">十一</span><span class="piece__chiffre">11</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Anguille</h3>
+                  <p class="piece__origine">Loire</p>
+                  <p class="piece__ligne">Grillée sur la braise, laquée trois fois.</p>
+                </div>
+              </li>
+              <li class="piece">
+                <p class="piece__rang"><span lang="ja" aria-hidden="true">十二</span><span class="piece__chiffre">12</span></p>
+                <div class="piece__texte">
+                  <h3 class="piece__nom">Omelette tamago</h3>
+                  <p class="piece__origine">La dernière</p>
+                  <p class="piece__ligne">Œufs, crevette grise, un peu de sucre. Elle clôt le repas.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <p class="omakase__avance" data-avance hidden>
+            <span class="omakase__compte">Pièce <b data-avance-rang>1</b> sur 12</span>
+            <span class="omakase__reperes" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+            ></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ───────── Les menus ───────── -->
+      <section class="menus" id="menus" aria-labelledby="t-menus">
+        <div class="menus__tete">
+          <h2 id="t-menus">Les menus</h2>
+          <p class="menus__signe vertical">
+            <span lang="ja">鮨</span>
+            <span class="vertical__sens">sushi</span>
+          </p>
+        </div>
+
+        <figure class="menus__photo">
+          <img
+            src="/demos/shiosai/img/pieces.webp"
+            srcset="/demos/shiosai/img/pieces-900.webp 900w, /demos/shiosai/img/pieces.webp 1800w"
+            sizes="(min-width: 900px) 34vw, 100vw"
+            alt="Des nigiris alignés sur une ardoise noire : thon, saumon, maquereau, omelette."
+            width="1800"
+            height="2700"
+            loading="lazy"
+          />
+        </figure>
+
+        <ul class="menus__liste">
+          <li class="formule">
+            <h3 class="formule__nom">Omakase, douze pièces</h3>
+            <p class="formule__prix">95&nbsp;€</p>
+            <p class="formule__detail">
+              La séquence entière. Un bouillon de poisson de roche pour commencer, un thé grillé pour finir. Comptez
+              une heure et demie.
+            </p>
+          </li>
+          <li class="formule">
+            <h3 class="formule__nom">Omakase, seize pièces</h3>
+            <p class="formule__prix">135&nbsp;€</p>
+            <p class="formule__detail">
+              Les douze, et quatre pièces selon l’arrivage&nbsp;: oursin, couteau, sériole, ventrèche de thon grillée.
+              Comptez deux heures.
+            </p>
+          </li>
+          <li class="formule">
+            <h3 class="formule__nom">Accord sakés</h3>
+            <p class="formule__prix">45&nbsp;€</p>
+            <p class="formule__detail">Cinq sakés, servis par petites coupes au fil des pièces. Du plus sec au plus rond.</p>
+          </li>
+          <li class="formule">
+            <h3 class="formule__nom">Chirashi du samedi midi</h3>
+            <p class="formule__prix">34&nbsp;€</p>
+            <p class="formule__detail">
+              Un bol de riz vinaigré, le poisson de la semaine par-dessus. Le samedi de 12&nbsp;h à 14&nbsp;h, sans
+              réservation, tant qu’il y en a.
+            </p>
+          </li>
+        </ul>
+        <p class="menus__note">Prix par personne, service compris. Thé et eau à volonté.</p>
+      </section>
+
+      <!-- ───────── La maison ───────── -->
+      <section class="maison" id="maison" aria-labelledby="t-maison">
+        <div class="maison__tete">
+          <h2 id="t-maison">La maison</h2>
+          <p class="maison__phrase">
+            Shiosai, c’est le bruit des vagues. Ici on parle bas, et l’on entend le couteau.
+          </p>
+        </div>
+
+        <div class="maison__rouleaux">
+          <article class="rouleau">
+            <p class="rouleau__signe vertical">
+              <span lang="ja">米</span>
+              <span class="vertical__sens">kome, «&nbsp;le riz&nbsp;»</span>
+            </p>
+            <figure class="rouleau__photo">
+              <img
+                src="/demos/shiosai/img/bois.webp"
+                srcset="/demos/shiosai/img/bois-900.webp 900w, /demos/shiosai/img/bois.webp 1800w"
+                sizes="(min-width: 900px) 24vw, 80vw"
+                alt="Un nigiri posé sur une planchette de bois clair, au bord d’un comptoir."
+                width="1800"
+                height="2688"
+                loading="lazy"
+              />
+            </figure>
+            <h3>Le riz</h3>
+            <p>
+              Un riz rond, cuit par petites quantités pendant le service. Il est assaisonné au vinaigre rouge, tiré de
+              lies de saké vieillies, qui lui donne sa teinte brune et sa longueur en bouche. Il arrive tiède&nbsp;:
+              c’est lui qui fait la pièce.
+            </p>
+          </article>
+
+          <article class="rouleau">
+            <p class="rouleau__signe vertical">
+              <span lang="ja">魚</span>
+              <span class="vertical__sens">sakana, «&nbsp;le poisson&nbsp;»</span>
+            </p>
+            <figure class="rouleau__photo">
+              <img
+                src="/demos/shiosai/img/decoupe.webp"
+                srcset="/demos/shiosai/img/decoupe-900.webp 900w, /demos/shiosai/img/decoupe.webp 1800w"
+                sizes="(min-width: 900px) 24vw, 80vw"
+                alt="Deux mains et un long couteau tranchent un filet de thon sur une planche de bois."
+                width="1800"
+                height="1200"
+                loading="lazy"
+              />
+            </figure>
+            <h3>Le poisson</h3>
+            <p>
+              Du poisson de ligne, débarqué en Bretagne et en Méditerranée, livré entier trois matins par semaine.
+              Certains sont servis le jour même. D’autres attendent deux, cinq, parfois dix jours au froid, le temps
+              que la chair se détende.
+            </p>
+          </article>
+
+          <article class="rouleau">
+            <p class="rouleau__signe vertical">
+              <span lang="ja">手</span>
+              <span class="vertical__sens">te, «&nbsp;la main&nbsp;»</span>
+            </p>
+            <figure class="rouleau__photo">
+              <img
+                src="/demos/shiosai/img/geste.webp"
+                srcset="/demos/shiosai/img/geste-900.webp 900w, /demos/shiosai/img/geste.webp 1800w"
+                sizes="(min-width: 900px) 24vw, 80vw"
+                alt="Une main tient un nigiri, l’autre le nappe de sauce avec un pinceau."
+                width="1800"
+                height="2250"
+                loading="lazy"
+              />
+            </figure>
+            <h3>Le geste</h3>
+            <p>
+              Kenta, le chef, forme chaque pièce devant vous et la pose sur le comptoir. Elle se mange dans la
+              minute, avec les doigts si vous voulez. La sauce est déjà dessus&nbsp;: il n’y a rien à ajouter.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ───────── Le comptoir : choisir sa place (moment signature) ───────── -->
+      <section class="comptoir" id="comptoir" aria-labelledby="t-comptoir">
+        <figure class="comptoir__photo">
+          <img
+            src="/demos/shiosai/img/comptoir.webp"
+            srcset="/demos/shiosai/img/comptoir-900.webp 900w, /demos/shiosai/img/comptoir.webp 1800w"
+            sizes="100vw"
+            alt="Un comptoir en bois clair, vide avant le service : un baquet à riz, trois pots à pinceaux, deux étagères."
+            width="1800"
+            height="1200"
+            loading="lazy"
+          />
+        </figure>
+
+        <form class="reserver" data-reserver>
+          <div class="reserver__tete">
+            <h2 id="t-comptoir">Choisir sa place</h2>
+            <p class="reserver__intro">
+              Huit tabourets, pas de table. Choisissez le soir et le service, puis touchez vos places sur le plan.
+            </p>
+          </div>
+
+          <div class="reserver__choix">
+            <fieldset class="champ champ--soirs">
+              <legend>Le soir</legend>
+              <div class="soirs" data-soirs>
+                <p class="soirs__attente">Du mardi au samedi. Les soirs à venir s’affichent ici.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="champ">
+              <legend>Le service</legend>
+              <div class="services">
+                <label class="service">
+                  <input class="cache" type="radio" name="service" value="19 h" checked />
+                  <span class="service__rang vertical" aria-hidden="true">premier</span>
+                  <span class="service__heure">19&nbsp;h</span>
+                  <span class="service__etat" data-etat="19 h">Jusqu’à 21&nbsp;h</span>
+                </label>
+                <label class="service">
+                  <input class="cache" type="radio" name="service" value="21 h 15" />
+                  <span class="service__rang vertical" aria-hidden="true">second</span>
+                  <span class="service__heure">21&nbsp;h&nbsp;15</span>
+                  <span class="service__etat" data-etat="21 h 15">Jusqu’à 23&nbsp;h&nbsp;15</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="reserver__plan">
+            <div class="plan" data-plan>
+              <svg class="plan__dessin" viewBox="0 0 640 520" aria-hidden="true" focusable="false">
+                <!-- les murs, la porte en bas à gauche -->
+                <path class="plan__mur" d="M118 514 H634 V6 H6 V514 H40" />
+                <path class="plan__porte" d="M40 514 A78 78 0 0 1 118 436" />
+                <path class="plan__mur" d="M118 514 V436" />
+                <!-- l'étagère du fond -->
+                <rect class="plan__meuble" x="60" y="18" width="330" height="16" />
+                <!-- le comptoir en L, bois clair -->
+                <path class="plan__bois" d="M48 296 H452 V52 H532 V372 H48 Z" />
+                <path class="plan__rebord" d="M48 296 H452 V52 H466 V310 H48 Z" />
+                <path class="plan__veine" d="M62 330 H470 M62 350 H500 M494 66 V300 M514 66 V330 M466 310 L532 372" />
+                <!-- côté chef : le baquet de riz, la planche et le couteau, les sakés -->
+                <circle class="plan__meuble" cx="175" cy="248" r="31" />
+                <circle class="plan__riz" cx="175" cy="248" r="23" />
+                <rect class="plan__meuble" x="236" y="218" width="134" height="60" />
+                <path class="plan__lame" d="M256 258 L318 236 L338 232 L340 238 L322 243 Z" />
+                <circle class="plan__meuble" cx="424" cy="190" r="9" />
+                <circle class="plan__meuble" cx="424" cy="214" r="9" />
+                <circle class="plan__meuble" cx="424" cy="238" r="9" />
+                <circle class="plan__chef" cx="303" cy="150" r="17" />
+                <!-- les couverts : une planchette et sa pièce, devant chaque place choisie -->
+                <g class="plan__couvert" data-couvert="1"><rect x="72" y="330" width="36" height="22" /><ellipse cx="90" cy="341" rx="10" ry="5.5" /></g>
+                <g class="plan__couvert" data-couvert="2"><rect x="157" y="330" width="36" height="22" /><ellipse cx="175" cy="341" rx="10" ry="5.5" /></g>
+                <g class="plan__couvert" data-couvert="3"><rect x="242" y="330" width="36" height="22" /><ellipse cx="260" cy="341" rx="10" ry="5.5" /></g>
+                <g class="plan__couvert" data-couvert="4"><rect x="327" y="330" width="36" height="22" /><ellipse cx="345" cy="341" rx="10" ry="5.5" /></g>
+                <g class="plan__couvert" data-couvert="5"><rect x="412" y="330" width="36" height="22" /><ellipse cx="430" cy="341" rx="10" ry="5.5" /></g>
+                <g class="plan__couvert" data-couvert="6"><rect x="488" y="300" width="22" height="36" /><ellipse cx="499" cy="318" rx="5.5" ry="10" /></g>
+                <g class="plan__couvert" data-couvert="7"><rect x="488" y="198" width="22" height="36" /><ellipse cx="499" cy="216" rx="5.5" ry="10" /></g>
+                <g class="plan__couvert" data-couvert="8"><rect x="488" y="96" width="22" height="36" /><ellipse cx="499" cy="114" rx="5.5" ry="10" /></g>
+              </svg>
+
+              <span class="plan__mot" style="--x: 47.3%; --y: 20.5%">le chef</span>
+              <span class="plan__mot" style="--x: 27.3%; --y: 38.2%">le riz</span>
+              <span class="plan__mot" style="--x: 47.3%; --y: 38.2%">la découpe</span>
+              <span class="plan__mot plan__mot--droite" style="--x: 68.6%; --y: 32.4%">les sakés</span>
+              <span class="plan__mot" style="--x: 12.4%; --y: 93%">l’entrée</span>
+
+              <ol class="plan__places" aria-label="Les huit places du comptoir">
+                <li><button type="button" class="place" data-place="1" data-mot="près de l’entrée" style="--x: 14.06%; --y: 84.6%"><span>1</span></button></li>
+                <li><button type="button" class="place" data-place="2" data-mot="face au riz" style="--x: 27.34%; --y: 84.6%"><span>2</span></button></li>
+                <li><button type="button" class="place" data-place="3" data-mot="face à la découpe" style="--x: 40.63%; --y: 84.6%"><span>3</span></button></li>
+                <li><button type="button" class="place" data-place="4" data-mot="face à la découpe" style="--x: 53.91%; --y: 84.6%"><span>4</span></button></li>
+                <li><button type="button" class="place" data-place="5" data-mot="à l’angle" style="--x: 67.19%; --y: 84.6%"><span>5</span></button></li>
+                <li><button type="button" class="place" data-place="6" data-mot="à l’angle" style="--x: 93.1%; --y: 61.15%"><span>6</span></button></li>
+                <li><button type="button" class="place" data-place="7" data-mot="face aux sakés" style="--x: 93.1%; --y: 41.54%"><span>7</span></button></li>
+                <li><button type="button" class="place" data-place="8" data-mot="au fond, au calme" style="--x: 93.1%; --y: 21.92%"><span>8</span></button></li>
+              </ol>
+            </div>
+
+            <p class="plan__legende" data-legende>
+              Place&nbsp;1, près de l’entrée. Places&nbsp;3 et&nbsp;4, face à la découpe. Place&nbsp;8, au fond, au calme.
+            </p>
+            <ul class="plan__etats" aria-hidden="true">
+              <li><i class="pastille"></i>libre</li>
+              <li><i class="pastille pastille--prise"></i>prise</li>
+              <li><i class="pastille pastille--choisie"></i>la vôtre</li>
+            </ul>
+          </div>
+
+          <div class="reserver__suite">
+            <fieldset class="champ">
+              <legend>Le menu</legend>
+              <div class="formules">
+                <label class="option">
+                  <input type="radio" name="menu" value="12" checked />
+                  <span>Douze pièces</span><span class="option__prix">95&nbsp;€</span>
+                </label>
+                <label class="option">
+                  <input type="radio" name="menu" value="16" />
+                  <span>Seize pièces</span><span class="option__prix">135&nbsp;€</span>
+                </label>
+                <label class="option">
+                  <input type="checkbox" name="sakes" />
+                  <span>Avec l’accord sakés</span><span class="option__prix">45&nbsp;€</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="recap" data-recap aria-live="polite">
+              <p class="recap__titre" data-recap-titre>Aucune place choisie.</p>
+              <p class="recap__detail" data-recap-detail>Touchez un tabouret sur le plan.</p>
+              <p class="recap__total" data-recap-total hidden></p>
+            </div>
+
+            <div class="coordonnees">
+              <label class="saisie">
+                <span>Votre nom</span>
+                <input type="text" name="nom" autocomplete="name" required />
+              </label>
+              <label class="saisie">
+                <span>Votre téléphone</span>
+                <input type="tel" name="telephone" autocomplete="tel" inputmode="tel" required />
+              </label>
+              <label class="saisie saisie--large">
+                <span>Allergies, régimes, remarques <small>(facultatif)</small></span>
+                <textarea name="remarques" rows="2"></textarea>
+              </label>
+            </div>
+
+            <button type="submit" class="bouton reserver__envoi" disabled data-envoi>Demander ces places</button>
+            <p class="reserver__message" data-message role="status"></p>
+            <noscript>
+              <p class="reserver__message">Le plan a besoin de JavaScript. Pour réserver, appelez le 01&nbsp;99&nbsp;00&nbsp;28&nbsp;14.</p>
+            </noscript>
+          </div>
+        </form>
+      </section>
+
+      <!-- ───────── Venir ───────── -->
+      <section class="venir" id="venir" aria-labelledby="t-venir">
+        <h2 id="t-venir">Venir</h2>
+
+        <figure class="venir__photo">
+          <img
+            src="/demos/shiosai/img/planche.webp"
+            srcset="/demos/shiosai/img/planche-900.webp 900w, /demos/shiosai/img/planche.webp 1800w"
+            sizes="(min-width: 900px) 30vw, 100vw"
+            alt="Un couteau à sushi posé sur le comptoir, deux couverts dressés devant."
+            width="1800"
+            height="2700"
+            loading="lazy"
+          />
+        </figure>
+
+        <div class="venir__blocs">
+          <div class="bloc">
+            <h3>Quand</h3>
+            <dl class="horaires">
+              <div><dt>Du mardi au samedi</dt><dd>19&nbsp;h et 21&nbsp;h&nbsp;15</dd></div>
+              <div><dt>Samedi midi</dt><dd>12&nbsp;h à 14&nbsp;h, chirashi</dd></div>
+              <div><dt>Dimanche, lundi</dt><dd>fermé</dd></div>
+            </dl>
+          </div>
+
+          <div class="bloc">
+            <h3>Où</h3>
+            <p>
+              Paris&nbsp;2ᵉ, quartier de la Bourse.<br />
+              Une porte en bois clair, sans enseigne lumineuse.<br />
+              Métro Bourse ou Sentier.
+            </p>
+          </div>
+
+          <div class="bloc">
+            <h3>Nous joindre</h3>
+            <p>
+              <a class="lien lien--grand" href="tel:+33199002814">01&nbsp;99&nbsp;00&nbsp;28&nbsp;14</a><br />
+              du mardi au samedi, de 14&nbsp;h à 18&nbsp;h<br />
+              <a class="lien" href="mailto:comptoir@shiosai.example">comptoir@shiosai.example</a>
+            </p>
+          </div>
+
+          <div class="bloc bloc--regles">
+            <h3>Quatre règles simples</h3>
+            <ol class="regles">
+              <li>
+                <b>L’heure.</b> Le service commence pour les huit places en même temps. Arrivez dix minutes avant&nbsp;;
+                après un quart d’heure de retard, les premières pièces sont perdues.
+              </li>
+              <li>
+                <b>Les allergies.</b> Dites-les en réservant, pas en arrivant. Le menu ne peut se faire ni sans poisson
+                cru, ni sans riz.
+              </li>
+              <li><b>Le parfum.</b> Venez sans&nbsp;: il couvre le poisson, pour vous et pour vos voisins.</li>
+              <li><b>L’annulation.</b> Sans frais jusqu’à 48&nbsp;heures avant. Ensuite, la place vous est comptée.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <div class="pied__haut">
+        <p class="pied__adresse">
+          Comptoir de sushis, huit places.<br />
+          Paris&nbsp;2ᵉ, quartier de la Bourse.<br />
+          <a class="lien" href="tel:+33199002814">01&nbsp;99&nbsp;00&nbsp;28&nbsp;14</a>
+        </p>
+        <p class="pied__horaires">
+          Du mardi au samedi, 19&nbsp;h et 21&nbsp;h&nbsp;15.<br />
+          Samedi midi, chirashi de 12&nbsp;h à 14&nbsp;h.<br />
+          <a class="lien" href="#comptoir">Choisir sa place</a>
+        </p>
+        <p class="pied__signe vertical">
+          <span lang="ja">潮騒</span>
+          <span class="vertical__sens">«&nbsp;le bruit des vagues&nbsp;»</span>
+        </p>
+      </div>
+      <p class="pied__nom" aria-hidden="true"><span>S</span><span>h</span><span>i</span><span>o</span><span>s</span><span>a</span><span>i</span></p>
+      <div class="pied__bas">
+        <p class="pied__mention">
+          Site de démonstration imaginé par <a class="lien" href="/">echo</a>. Ce lieu n’existe pas.
+        </p>
+        <p class="pied__credits">Photographies&nbsp;: Unsplash. Plats, prix et téléphone inventés.</p>
+      </div>
+    </footer>
+
+    <!-- Téléphone : l'action principale, toujours sous le pouce -->
+    <div class="pouce" data-pouce>
+      <button type="button" class="pouce__menu" popovertarget="menu">Menu</button>
+      <a class="pouce__appel" href="tel:+33199002814" aria-label="Appeler le 01 99 00 28 14">Appeler</a>
+      <a class="bouton pouce__action" href="#comptoir">Choisir sa place</a>
+    </div>
+
+    <div class="menu" id="menu" popover>
+      <nav aria-label="Sections de la page">
+        <a href="#omakase">L’omakase</a>
+        <a href="#menus">Les menus</a>
+        <a href="#maison">La maison</a>
+        <a href="#comptoir">Le comptoir</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <p class="menu__faits">Du mardi au samedi, 19&nbsp;h et 21&nbsp;h&nbsp;15.<br />Paris&nbsp;2ᵉ, quartier de la Bourse.</p>
+      <button type="button" class="menu__fermer" popovertarget="menu" popovertargetaction="hide">Fermer</button>
+    </div>
+  </body>
+</html>

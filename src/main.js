@@ -30,12 +30,16 @@ function remplir(p) {
   texte.hidden = !p.texte;
   detail.querySelector('.detail__prestations').replaceChildren(...p.prestations.map((t) => el('li', '', t)));
 
-  // « Photos » : des extraits de la capture du site, ou des carrés de sa couleur pour une carte d'exemple
+  // « Photos » : trois images du site, des extraits de sa capture pleine page, ou des carrés de sa couleur
+  // pour une carte d'exemple
   const photos = detail.querySelector('.detail__photos');
   photos.replaceChildren(
     ...[0, 1, 2].map((k) => {
       const d = el('div', 'photo');
-      if (p.capture) {
+      if (p.photos?.[k]) {
+        d.style.backgroundImage = `url(${p.photos[k]})`;
+        d.style.backgroundSize = 'cover';
+      } else if (p.capture) {
         d.style.backgroundImage = `url(${p.capture})`;
         d.style.backgroundPosition = `0 ${[34, 62, 92][k]}%`;
       } else {
@@ -50,6 +54,14 @@ function remplir(p) {
   lien.hidden = !p.url;
   if (p.url) {
     lien.href = p.url;
+    // une page de ce site (les démonstrations) s'ouvre ici même ; un autre site, dans un nouvel onglet
+    if (p.url.startsWith('/')) {
+      lien.removeAttribute('target');
+      lien.removeAttribute('rel');
+    } else {
+      lien.target = '_blank';
+      lien.rel = 'noopener';
+    }
     lien.innerHTML = `<span>Voir le site</span>${FLECHE}`;
   }
 }

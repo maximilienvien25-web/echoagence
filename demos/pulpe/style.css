@@ -1,0 +1,1687 @@
+/* Pulpe, bar à smoothies (site de démonstration d'echo).
+   Une couleur par parfum, en aplats ; une seule famille, Bricolage Grotesque, dont on presse la largeur. */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url('/demos/pulpe/fonts/BricolageGrotesque-latin.woff2') format('woff2');
+}
+
+:root {
+  --fraise: #f2566a;
+  --banane: #ffd23f;
+  --myrtille: #5b4fd6;
+  --kiwi: #8cc63f;
+  --encre: #1b1230;
+  --lait: #fff8ee;
+  --lait-creux: #f4e7d3;
+
+  --marge: clamp(16px, 2.3vw, 36px);
+  --section: clamp(72px, 13vh, 170px);
+  --tete: 72px;
+  --barre: 64px;
+  --barre-heros: clamp(96px, 14vh, 132px);
+  --levee: 12px; /* ce dont l'onglet choisi dépasse des autres */
+
+  --corps: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --petit: 0.9375rem;
+  --grand: clamp(1.55rem, 1.05rem + 2.1vw, 2.9rem);
+  --titre: clamp(3.6rem, 12.4vw, 11.5rem);
+
+  --ressort: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --sortie: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --bouton: var(--encre);
+  --bouton-sur: var(--lait);
+}
+
+/* Une teinte = un parfum : sa couleur, l'encre qui se lit dessus, la couleur de ses très grands mots. */
+[data-teinte='fraise'] {
+  --t: var(--fraise);
+  --t-sur: var(--encre);
+  --t-fort: var(--lait);
+  --t-btn: var(--encre);
+  --t-btn-sur: var(--lait);
+  --t-creux: #de3f56;
+}
+[data-teinte='banane'] {
+  --t: var(--banane);
+  --t-sur: var(--encre);
+  --t-fort: var(--encre);
+  --t-btn: var(--encre);
+  --t-btn-sur: var(--lait);
+  --t-creux: #f4bd17;
+}
+[data-teinte='myrtille'] {
+  --t: var(--myrtille);
+  --t-sur: var(--lait);
+  --t-fort: var(--lait);
+  --t-btn: var(--lait);
+  --t-btn-sur: var(--encre);
+  --t-creux: #483cc0;
+}
+[data-teinte='kiwi'] {
+  --t: var(--kiwi);
+  --t-sur: var(--encre);
+  --t-fort: var(--encre);
+  --t-btn: var(--encre);
+  --t-btn-sur: var(--lait);
+  --t-creux: #76b02b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--t);
+  overflow-x: clip;
+  scroll-padding-top: 12px;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--corps);
+  font-weight: 450;
+  font-stretch: 100%;
+  line-height: 1.42;
+  color: var(--encre);
+  background: var(--lait);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--encre);
+  color: var(--lait);
+}
+[hidden] {
+  display: none !important;
+}
+
+.evitement {
+  position: absolute;
+  left: 8px;
+  top: -80px;
+  z-index: 60;
+  padding: 12px 18px;
+  background: var(--encre);
+  color: var(--lait);
+  font-weight: 700;
+}
+.evitement:focus {
+  top: 8px;
+}
+
+/* --- Les formes communes ---------------------------------------------------------------------------------- */
+
+.titre {
+  font-size: var(--titre);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.84;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.sous-titre {
+  font-size: var(--grand);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.chapo {
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem);
+  font-weight: 550;
+  font-stretch: 92%;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  max-width: 27em;
+  text-wrap: pretty;
+}
+.prix {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.geant {
+  display: inline-block;
+  font-size: var(--taille, 21vw);
+  font-weight: 800;
+  font-stretch: var(--wdth, 75%);
+  line-height: 0.8;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 1.6em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bouton);
+  color: var(--bouton-sur);
+  font-size: var(--corps);
+  font-weight: 750;
+  font-stretch: 92%;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.45s var(--ressort);
+}
+.bouton--grand {
+  min-height: 64px;
+  padding: 0 2em;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+}
+.bouton:hover {
+  transform: scale(1.045);
+}
+.bouton:active {
+  transform: scale(0.94);
+  transition-duration: 0.12s;
+}
+
+/* Un emplacement : là où le verre vient se poser. */
+.emplacement {
+  position: relative;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.js .emplacement {
+  cursor: grab;
+}
+.emplacement img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+/* le verre vivant est là : son image fixe s'efface */
+.vivant .emplacement img {
+  visibility: hidden;
+}
+.vivant .bande:not(.choisie) .emplacement img {
+  visibility: visible;
+}
+
+/* --- En-tête ------------------------------------------------------------------------------------------------- */
+
+.tete {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--tete);
+  padding: 0 var(--marge);
+  color: var(--t-sur);
+}
+.tete__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 100%;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-decoration: none;
+}
+.tete__nav {
+  display: flex;
+  gap: clamp(4px, 1.6vw, 28px);
+}
+.tete__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: var(--petit);
+  font-weight: 650;
+  text-decoration: none;
+}
+.tete__nav a:hover,
+.pied__nav a:hover {
+  text-decoration: underline;
+}
+
+/* --- Héros --------------------------------------------------------------------------------------------------- */
+
+.heros {
+  background: var(--t);
+  color: var(--t-sur);
+  --bouton: var(--t-btn);
+  --bouton-sur: var(--t-btn-sur);
+}
+.heros__corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--marge);
+  min-height: max(100svh, 600px);
+  padding: calc(var(--tete) + 1.5vh) var(--marge) calc(var(--barre-heros) + env(safe-area-inset-bottom, 0px));
+}
+.heros__titre {
+  grid-area: 1 / 1;
+  font-size: clamp(1.05rem, 0.9rem + 0.75vw, 1.6rem);
+  font-weight: 700;
+  font-stretch: 92%;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.heros__titre span {
+  font-weight: 450;
+}
+.heros__nom {
+  grid-area: 2 / 1;
+  display: flex;
+  align-items: flex-end;
+  height: calc(var(--cap, 21vw) * 0.9);
+  margin-top: clamp(4px, 1.2vh, 14px);
+  color: var(--t-fort);
+}
+.heros__nom .geant {
+  transform-origin: 0 100%;
+}
+.heros__fiche {
+  grid-area: 3 / 1;
+  align-self: end;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px 28px;
+  padding-bottom: clamp(20px, 4.5vh, 48px);
+}
+.heros__recette {
+  grid-column: 1 / -1;
+  max-width: 22em;
+  font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem);
+  font-weight: 600;
+  font-stretch: 90%;
+  line-height: 1.16;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.heros__prix {
+  font-size: var(--corps);
+  font-weight: 550;
+}
+.heros__prix strong {
+  margin-right: 0.15em;
+  font-size: var(--grand);
+  font-weight: 800;
+  font-stretch: 85%;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.heros__fiche .bouton {
+  justify-self: start;
+}
+.heros__verre {
+  grid-area: 1 / 2 / 4 / 3;
+  min-height: 300px;
+}
+
+/* --- La carte ------------------------------------------------------------------------------------------------ */
+
+.carte {
+  background: var(--lait);
+}
+.carte__tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px var(--marge);
+  padding: var(--section) var(--marge) clamp(40px, 7vh, 90px);
+}
+.carte__tete .chapo {
+  padding-bottom: 0.5em;
+}
+
+.bande {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3.7fr) 9.5rem 11.75rem minmax(0, 2fr);
+  align-items: center;
+  column-gap: var(--marge);
+  min-height: clamp(180px, 23vh, 250px);
+  padding: 18px var(--marge);
+  background: var(--t);
+  color: var(--t-sur);
+  --bouton: var(--t-btn);
+  --bouton-sur: var(--t-btn-sur);
+}
+.js .bande {
+  cursor: pointer;
+}
+.bande__nom {
+  font-size: clamp(4.6rem, 10.2vw, 10rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: var(--t-fort);
+  transform-origin: 0 60%;
+  transition: transform 0.6s var(--ressort);
+}
+.bande__recette {
+  font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.45rem);
+  font-weight: 650;
+  font-stretch: 92%;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.bande__mot {
+  margin-top: 0.5em;
+  font-size: var(--petit);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.bande__prix {
+  display: grid;
+  gap: 2px;
+  font-size: var(--petit);
+  font-variant-numeric: tabular-nums;
+}
+.bande__prix div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bande__prix dt {
+  font-weight: 500;
+}
+.bande__prix dd {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bande__verre {
+  align-self: end;
+  height: calc(100% + clamp(70px, 9vh, 120px));
+  margin-bottom: -18px;
+  min-width: 120px;
+}
+/* le parfum choisi : son nom se relâche, son bouton le dit */
+.bande.choisie .bande__nom,
+.bande:hover .bande__nom {
+  transform: scaleX(1.06);
+}
+.bande__choix {
+  justify-self: start;
+}
+.bande.choisie .bande__choix {
+  background: transparent;
+  color: var(--t-sur);
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+.js .bande.choisie .bande__choix span {
+  font-size: 0;
+}
+.js .bande.choisie .bande__choix span::after {
+  content: 'Dans ton verre';
+  font-size: var(--corps);
+}
+
+/* les bols : la photo à bord perdu, la liste à côté */
+.bols {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.bols__photo {
+  position: relative;
+  min-height: min(92vh, 860px);
+  background: var(--lait-creux);
+  overflow: hidden;
+}
+.bols__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 58%;
+}
+.bols__corps {
+  display: grid;
+  align-content: center;
+  gap: clamp(18px, 3vh, 30px);
+  padding: var(--section) var(--marge) var(--section) clamp(24px, 5vw, 80px);
+}
+.bols__titre {
+  font-size: clamp(3.2rem, 1.6rem + 6.6vw, 7.6rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.84;
+  letter-spacing: -0.025em;
+}
+.bols__chapo {
+  max-width: 26em;
+  font-weight: 550;
+}
+.bols__liste {
+  display: grid;
+  gap: clamp(20px, 3.6vh, 38px);
+  margin-top: clamp(10px, 2vh, 24px);
+}
+.bols__liste li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 24px;
+}
+.bols__liste h4,
+.bols__liste .prix {
+  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.6rem);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+}
+.bols__liste p:not(.prix) {
+  grid-column: 1 / -1;
+  max-width: 30em;
+}
+
+/* les ajouts : une bande d'un ton plus bas */
+.ajouts {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 28px 0;
+  padding: clamp(40px, 8vh, 96px) var(--marge);
+  background: var(--lait-creux);
+}
+.ajouts__tete {
+  display: grid;
+  gap: 12px;
+  padding-right: var(--marge);
+}
+.ajouts__tete p {
+  max-width: 25em;
+}
+.ajouts__liste {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-left: clamp(24px, 5vw, 80px);
+}
+.ajouts__liste li {
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+  min-height: clamp(120px, 17vh, 170px);
+  padding: 16px 18px;
+  background: var(--lait);
+}
+.ajouts__nom {
+  font-size: clamp(1.25rem, 0.9rem + 1.1vw, 1.9rem);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+/* --- Compose ton verre --------------------------------------------------------------------------------------- */
+
+.composer {
+  background: var(--t);
+  color: var(--t-sur);
+  padding: var(--section) var(--marge);
+  --bouton: var(--t-btn);
+  --bouton-sur: var(--t-btn-sur);
+}
+.composer .titre {
+  color: var(--t-fort);
+}
+.composer__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--marge);
+  margin-top: clamp(28px, 6vh, 72px);
+}
+.composer__verre {
+  position: sticky;
+  top: 9vh;
+  height: min(72vh, 680px);
+}
+.composer__prix {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: clamp(3.4rem, 2rem + 6.4vw, 8rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-fort);
+  white-space: nowrap;
+}
+.commande {
+  display: grid;
+  gap: clamp(22px, 3.6vh, 36px);
+  align-content: start;
+}
+.champ legend,
+.saisie > span {
+  display: block;
+  margin-bottom: 10px;
+  font-size: var(--petit);
+  font-weight: 700;
+}
+.choix {
+  display: grid;
+  gap: 6px;
+}
+.choix--parfums {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.choix--tailles,
+.choix--ajouts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pastille,
+.case {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.pastille input,
+.case input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pastille span,
+.case span {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(76px, 11vh, 112px);
+  padding: 12px 14px;
+  line-height: 1.1;
+  transition: transform 0.5s var(--ressort);
+}
+.pastille span {
+  background: var(--t);
+  color: var(--t-sur);
+  font-size: clamp(1.25rem, 0.9rem + 1.3vw, 2.1rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+}
+.pastille span::before,
+.case span::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform 0.45s var(--ressort);
+}
+.pastille input:checked + span::before,
+.case input:checked + span::before {
+  transform: scale(1);
+}
+.pastille input:checked + span {
+  box-shadow: inset 0 0 0 4px var(--t-sur);
+}
+.case span {
+  background: var(--lait);
+  color: var(--encre);
+  font-size: var(--petit);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.case b {
+  font-size: clamp(1.25rem, 0.9rem + 1.3vw, 2.1rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+}
+.case input:checked + span {
+  background: var(--encre);
+  color: var(--lait);
+}
+.pastille input:active + span,
+.case input:active + span {
+  transform: scale(0.95);
+}
+.pastille input:focus-visible + span,
+.case input:focus-visible + span {
+  outline: 3px solid var(--t-sur);
+  outline-offset: 3px;
+}
+.champ--double {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 6px;
+}
+.saisie input,
+.saisie select {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--lait);
+  color: var(--encre);
+  font-weight: 600;
+}
+.saisie input::placeholder {
+  color: color-mix(in srgb, var(--encre) 62%, var(--lait));
+}
+.saisie input:focus-visible,
+.saisie select:focus-visible {
+  outline: 3px solid var(--t-sur);
+  outline-offset: 3px;
+}
+.commande__pied {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 14px 24px;
+}
+.commande__total {
+  display: grid;
+  font-size: var(--petit);
+  font-weight: 700;
+}
+.commande__total output {
+  font-size: clamp(3.4rem, 2rem + 6vw, 7.5rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-fort);
+  white-space: nowrap;
+  transform-origin: 0 100%;
+}
+.commande__total output.bat {
+  animation: battre 0.5s var(--ressort);
+}
+.commande__note {
+  grid-column: 1 / -1;
+  max-width: 44em;
+  font-size: var(--petit);
+}
+
+/* --- Pressé minute ------------------------------------------------------------------------------------------- */
+
+.minute {
+  background: var(--encre);
+  color: var(--lait);
+  padding: var(--section) var(--marge);
+  --bouton: var(--lait);
+  --bouton-sur: var(--encre);
+}
+.minute__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--marge);
+  margin-top: clamp(28px, 6vh, 72px);
+}
+.minute__verre {
+  position: sticky;
+  top: 12vh;
+  height: min(70vh, 660px);
+}
+.minute__texte {
+  display: grid;
+  gap: clamp(36px, 7vh, 80px);
+  padding-bottom: 6vh;
+}
+.etapes {
+  display: grid;
+  gap: clamp(28px, 6vh, 64px);
+}
+.etapes h3 {
+  font-size: clamp(2.6rem, 1.4rem + 5.4vw, 6.6rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+}
+.etapes p {
+  max-width: 28em;
+  margin-top: 0.7em;
+}
+.origine {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--marge);
+  margin-top: var(--section);
+  align-items: start;
+}
+.origine__photo {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--encre) 80%, var(--lait));
+}
+.origine__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.origine__photo--a {
+  grid-column: 1 / 6;
+  grid-row: 1 / 3;
+  aspect-ratio: 4 / 5;
+}
+.origine__texte {
+  grid-column: 7 / 13;
+  display: grid;
+  gap: 0.9em;
+  align-content: start;
+}
+.origine__texte .sous-titre {
+  margin-bottom: 0.3em;
+}
+.origine__texte p {
+  max-width: 30em;
+}
+.origine__photo--b {
+  grid-column: 7 / 12;
+  aspect-ratio: 3 / 2;
+  align-self: end;
+}
+
+/* --- Fidélité ------------------------------------------------------------------------------------------------ */
+
+.fidelite {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(32px, 6vh, 72px) var(--marge);
+  padding: var(--section) var(--marge);
+  background: var(--t);
+  color: var(--t-sur);
+  --bouton: var(--t-btn);
+  --bouton-sur: var(--t-btn-sur);
+  overflow: clip;
+}
+.fidelite__texte {
+  display: contents;
+}
+.fidelite .titre {
+  grid-column: 1 / -1;
+  color: var(--t-fort);
+}
+.fidelite .chapo {
+  grid-column: 1;
+  align-self: start;
+}
+.fidelite__actions {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  align-self: start;
+}
+.fidelite__etat {
+  font-weight: 650;
+}
+.carton {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  display: grid;
+  gap: clamp(8px, 1.4vw, 18px);
+  padding: clamp(18px, 2.6vw, 40px);
+  background: var(--lait);
+  color: var(--encre);
+  transform: rotate(-3deg);
+  transition: transform 0.6s var(--ressort);
+}
+.carton.tape {
+  transform: rotate(-1.4deg) scale(0.985);
+  transition-duration: 0.1s;
+}
+.carton__nom {
+  font-size: clamp(2.2rem, 1.4rem + 3vw, 4.4rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+.carton__ligne {
+  font-size: var(--petit);
+  font-weight: 600;
+}
+.carton__cases {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 14px);
+  margin-top: clamp(6px, 1vw, 14px);
+}
+.carton__cases li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lait-creux);
+  color: color-mix(in srgb, var(--encre) 70%, var(--lait-creux));
+  font-size: clamp(0.8rem, 0.5rem + 1vw, 1.5rem);
+  font-weight: 800;
+  font-stretch: 80%;
+}
+.carton__cases li.pris {
+  background: var(--t);
+  color: var(--t-sur);
+}
+.carton__cases li.pris span {
+  transform: rotate(var(--angle, -8deg));
+}
+.carton__cases li.frappe {
+  animation: frapper 0.55s var(--ressort);
+}
+.carton__cases .carton__offert {
+  font-size: clamp(0.62rem, 0.3rem + 0.85vw, 1.05rem);
+}
+.carton__cases .carton__offert.pris {
+  background: var(--encre);
+  color: var(--lait);
+}
+/* --- Infos ----------------------------------------------------------------------------------------------------- */
+
+.infos {
+  display: grid;
+  gap: clamp(36px, 7vh, 80px);
+  padding: var(--section) var(--marge);
+  background: var(--lait);
+}
+.infos__grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(32px, 5vh, 56px) var(--marge);
+}
+.infos__bloc {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.infos__bloc p {
+  max-width: 26em;
+}
+.infos__grand {
+  font-size: var(--grand);
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.infos__grand a {
+  text-decoration: none;
+}
+.infos__grand a:hover {
+  text-decoration: underline;
+}
+.horaires {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.horaires th,
+.horaires td {
+  padding: 10px 0;
+  text-align: left;
+  font-weight: 500;
+  vertical-align: baseline;
+}
+.horaires td {
+  text-align: right;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.horaires tr.aujourdhui th::after {
+  content: ' (aujourd’hui)';
+  font-weight: 700;
+}
+.infos__ouvert {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--encre);
+  color: var(--lait);
+  font-weight: 700;
+}
+.infos__ouvert::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--kiwi);
+}
+.infos__ouvert.ferme::before {
+  background: var(--fraise);
+}
+.infos > .bouton {
+  justify-self: start;
+}
+
+/* --- Pied ------------------------------------------------------------------------------------------------------ */
+
+.pied {
+  display: grid;
+  gap: 0;
+  padding: var(--section) var(--marge) calc(var(--barre) + var(--levee) + env(safe-area-inset-bottom, 0px));
+  background: var(--t);
+  color: var(--t-sur);
+  overflow: clip;
+}
+.pied__haut {
+  display: grid;
+  gap: 14px;
+  max-width: min(62%, 46em);
+}
+.pied__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin-left: -8px;
+}
+.pied__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pied__ligne a {
+  font-weight: 750;
+  white-space: nowrap;
+}
+/* les liens pris dans une phrase gardent une zone de toucher de 44 px sans écarter les lignes */
+.pied__ligne a,
+.pied__demo a,
+.infos__bloc p a {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
+}
+.infos__grand a {
+  padding-block: 8px;
+  margin-block: -8px;
+}
+.pied__demo {
+  margin-top: 10px;
+  font-weight: 750;
+}
+.pied__credits {
+  font-size: var(--petit);
+}
+/* le mot, pleine largeur ; le verre vient se poser sur sa dernière lettre */
+.pied__mot {
+  margin-top: clamp(40px, 9vh, 110px);
+  color: var(--t-fort);
+}
+.pied__mot .geant {
+  position: relative;
+  margin-left: -0.035em;
+  font-size: var(--taille, 36vw);
+  font-stretch: var(--wdth, 100%);
+  letter-spacing: -0.045em;
+  line-height: 0.74;
+  padding-bottom: 0.14em;
+}
+.pied__verre {
+  position: absolute;
+  right: -0.035em;
+  bottom: calc(100% - 0.158em);
+  width: 0.44em;
+  height: 0.6em;
+}
+
+/* --- La barre des parfums ------------------------------------------------------------------------------------- */
+
+.barre {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  height: calc(var(--barre) + var(--levee) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  transition: height 0.55s var(--sortie);
+}
+.au-heros .barre {
+  height: calc(var(--barre-heros) + var(--levee) + env(safe-area-inset-bottom, 0px));
+}
+.barre__parfums {
+  display: none;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+}
+.js .barre__parfums {
+  display: flex;
+}
+.onglet {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  height: calc(100% - var(--levee));
+  padding: 0 clamp(12px, 1.6vw, 24px) env(safe-area-inset-bottom, 0px);
+  border: 0;
+  border-radius: 0;
+  background: var(--t);
+  color: var(--t-sur);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  overflow: hidden;
+  transition:
+    flex-grow 0.6s var(--ressort),
+    height 0.5s var(--ressort);
+}
+.onglet[aria-pressed='true'] {
+  flex-grow: 1.7;
+  height: 100%;
+}
+.onglet:hover {
+  height: calc(100% - var(--levee) * 0.4);
+}
+.onglet[aria-pressed='true']:hover {
+  height: 100%;
+}
+.onglet:focus-visible {
+  outline-offset: -5px;
+}
+.onglet__nom {
+  font-size: clamp(1.25rem, 0.8rem + 1.2vw, 1.9rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: font-size 0.5s var(--sortie);
+}
+.au-heros .onglet__nom {
+  font-size: clamp(1.9rem, 0.6rem + 3.6vw, 4.2rem);
+  letter-spacing: -0.03em;
+}
+.onglet__prix {
+  font-size: var(--petit);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.barre__commander {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  height: calc(100% - var(--levee));
+  max-width: 24rem;
+  padding: 0 clamp(18px, 2.4vw, 38px) env(safe-area-inset-bottom, 0px);
+  background: var(--encre);
+  color: var(--lait);
+  font-weight: 750;
+  font-stretch: 92%;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: auto;
+  transition:
+    max-width 0.55s var(--sortie),
+    padding 0.55s var(--sortie);
+}
+.barre__commander:hover span:first-child {
+  text-decoration: underline;
+}
+.js.au-heros .barre__commander {
+  max-width: 0;
+  padding-inline: 0;
+}
+html:not(.js) .barre__commander {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+/* --- Le changement de parfum : la couleur de l'onglet prend toute la page ------------------------------------ */
+
+.maree {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  visibility: hidden;
+  pointer-events: none;
+}
+.toile {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+html:not(.vivant) .toile {
+  visibility: hidden;
+}
+
+/* --- Le récapitulatif ------------------------------------------------------------------------------------------ */
+
+.recap {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: clamp(22px, 4vw, 40px);
+  border: 0;
+  background: var(--lait);
+  color: var(--encre);
+  overflow: auto;
+}
+.recap[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.recap::backdrop {
+  background: color-mix(in srgb, var(--encre) 78%, transparent);
+}
+.recap__titre {
+  font-size: clamp(3rem, 2rem + 5vw, 5rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+}
+.recap__lignes {
+  display: grid;
+  gap: 4px;
+}
+.recap__lignes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 14px;
+  background: var(--lait-creux);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.recap__lignes li span:last-child {
+  font-weight: 800;
+  text-align: right;
+}
+.recap__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  font-weight: 700;
+}
+.recap__total strong {
+  font-size: var(--grand);
+  font-weight: 800;
+  font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+}
+.recap__demo {
+  padding: 16px 18px;
+  background: var(--t);
+  color: var(--t-sur);
+  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.5rem);
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 1.1;
+}
+.recap__note {
+  font-size: var(--petit);
+}
+.recap .bouton {
+  width: 100%;
+}
+
+/* --- Le mouvement ---------------------------------------------------------------------------------------------- */
+
+@keyframes lacher {
+  from {
+    transform: scale(0.55, 1.22);
+  }
+}
+@keyframes monter {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes venir {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+@keyframes battre {
+  30% {
+    transform: scale(1.09, 0.9);
+  }
+}
+@keyframes frapper {
+  from {
+    transform: scale(1.7) rotate(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heros__nom .geant {
+    animation: lacher 0.95s var(--ressort) 0.05s both;
+  }
+  .heros__titre,
+  .heros__fiche > * {
+    animation: venir 0.7s var(--sortie) both;
+  }
+  .heros__fiche > :nth-child(1) {
+    animation-delay: 0.25s;
+  }
+  .heros__fiche > :nth-child(2) {
+    animation-delay: 0.33s;
+  }
+  .heros__fiche > :nth-child(3) {
+    animation-delay: 0.41s;
+  }
+  .onglet {
+    animation: monter 0.8s var(--ressort) both;
+  }
+  .onglet:nth-child(1) {
+    animation-delay: 0.3s;
+  }
+  .onglet:nth-child(2) {
+    animation-delay: 0.37s;
+  }
+  .onglet:nth-child(3) {
+    animation-delay: 0.44s;
+  }
+  .onglet:nth-child(4) {
+    animation-delay: 0.51s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- Écrans étroits -------------------------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .tete__nav .tete__large {
+    display: none;
+  }
+  .bande {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30%;
+    grid-template-areas:
+      'nom nom verre'
+      'texte texte verre'
+      'prix choix verre';
+    row-gap: 14px;
+    align-items: start;
+    padding: 30px var(--marge) 26px;
+  }
+  .bande__nom {
+    grid-area: nom;
+    font-size: clamp(4.4rem, 19vw, 9rem);
+  }
+  .bande__texte {
+    grid-area: texte;
+  }
+  .bande__prix {
+    grid-area: prix;
+    max-width: 12em;
+  }
+  .bande__choix {
+    grid-area: choix;
+    justify-self: start;
+    align-self: end;
+  }
+  .bande__verre {
+    grid-area: verre;
+    height: 100%;
+    margin-bottom: 0;
+    min-height: 240px;
+  }
+  .ajouts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ajouts__liste {
+    padding-left: 0;
+  }
+  .fidelite {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .infos__grille {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --tete: 60px;
+    --barre: 60px;
+    --barre-heros: 78px;
+    --levee: 10px;
+    --titre: clamp(3.3rem, 16.5vw, 6rem);
+  }
+  .tete__logo {
+    font-size: 1.75rem;
+  }
+  .tete__nav {
+    margin-right: -8px;
+  }
+
+  .heros__corps {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(200px, 1fr) auto;
+    padding-top: calc(var(--tete) + 4px);
+  }
+  .heros__titre span {
+    display: block;
+  }
+  .heros__verre {
+    grid-area: 3 / 1;
+    min-height: 0;
+    margin: 6px 0 0 8%;
+  }
+  .heros__fiche {
+    grid-area: 4 / 1;
+    gap: 12px 18px;
+    padding-bottom: 22px;
+  }
+  .heros__recette {
+    max-width: none;
+  }
+  .heros__prix {
+    font-size: var(--petit);
+    line-height: 1.15;
+  }
+  .heros__prix strong {
+    display: block;
+    font-size: 2rem;
+  }
+
+  .carte__tete {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bande {
+    grid-template-columns: minmax(0, 1fr) 40%;
+    grid-template-areas:
+      'nom nom'
+      'texte verre'
+      'prix verre'
+      'choix verre';
+  }
+  .bande__nom {
+    font-size: 25vw;
+    margin-bottom: 4px;
+  }
+  .bande__prix {
+    max-width: 11em;
+  }
+  .bande__verre {
+    min-height: 250px;
+    margin-right: calc(var(--marge) * -0.5);
+  }
+
+  .bols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bols__photo {
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+  .bols__corps {
+    padding: 44px var(--marge) 64px;
+  }
+  .ajouts__liste {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ajouts__liste li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    min-height: 0;
+    padding: 16px 14px;
+  }
+
+  .composer__grille {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 12px;
+  }
+  .composer__prix {
+    display: block;
+    left: var(--marge);
+    top: 12px;
+  }
+  .composer__verre {
+    top: 0;
+    z-index: 3;
+    height: 30svh;
+    min-height: 210px;
+    margin: 0 calc(var(--marge) * -1);
+    background: var(--t);
+  }
+  .commande {
+    padding-top: 10px;
+  }
+  .choix--parfums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pastille span,
+  .case span {
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+  .choix--ajouts .case span,
+  .choix--tailles .case span {
+    font-size: 0.8125rem;
+  }
+  .champ--double {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .commande__pied {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .commande__pied .bouton {
+    width: 100%;
+  }
+
+  .minute__grille {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 12px;
+  }
+  .minute__verre {
+    position: relative;
+    top: auto;
+    height: 300px;
+  }
+  .origine__photo--a,
+  .origine__texte,
+  .origine__photo--b {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .origine__photo--a {
+    margin-right: 16%;
+  }
+  .origine__photo--b {
+    margin-left: 16%;
+  }
+
+  .fidelite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fidelite .chapo,
+  .fidelite__actions,
+  .carton {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .carton {
+    margin: 10px 4px 20px;
+  }
+
+  .infos__grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .infos > .bouton {
+    justify-self: stretch;
+  }
+
+  .pied__haut {
+    max-width: none;
+  }
+  .pied__nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .pied__mot {
+    margin-top: 28vw;
+  }
+
+  /* la barre étroite : en haut de page, quatre noms ; ensuite, quatre pastilles et le bouton */
+  .onglet {
+    padding-inline: 10px;
+    justify-content: center;
+  }
+  .onglet__prix {
+    display: none;
+  }
+  .au-heros .onglet {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+  }
+  .au-heros .onglet__prix {
+    display: block;
+    font-size: 0.75rem;
+  }
+  .au-heros .onglet__nom {
+    font-size: 1.32rem;
+  }
+  html:not(.au-heros) .barre__parfums {
+    flex: 0 0 auto;
+  }
+  html:not(.au-heros) .onglet {
+    flex: 0 0 46px;
+  }
+  html:not(.au-heros) .onglet[aria-pressed='true'] {
+    flex-basis: 58px;
+  }
+  html:not(.au-heros) .onglet__nom {
+    font-size: 1.5rem;
+  }
+  html:not(.au-heros) .onglet__nom span {
+    display: none;
+  }
+  html:not(.au-heros) .barre__commander {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+}
+
+/* Un fieldset refuse par défaut de rétrécir sous son contenu : on le lui permet. */
+fieldset.champ {
+  min-width: 0;
+}
+.commande {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+  .commande__pied {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .commande__pied .bouton {
+    width: 100%;
+  }
+}

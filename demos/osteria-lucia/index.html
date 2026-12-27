@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Osteria Lucia, pâtes faites chaque matin à Marseille (site de démonstration)</title>
+    <meta
+      name="description"
+      content="Osteria Lucia, osteria de quartier au Camas, à Marseille : quatre pâtes faites à la main chaque matin dans la vitrine, carte courte, vin au pichet. Site de démonstration imaginé par echo : ce lieu n’existe pas."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#D2331F" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D2331F'/%3E%3Cpath d='M12 40c10 0 14 10 24 4s4-22-6-16 6 22 22 12' fill='none' stroke='%23F2C14E' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="/demos/osteria-lucia/fonts/Fraunces-italique-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/osteria-lucia/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/demos/osteria-lucia/img/heros.webp"
+      imagesrcset="/demos/osteria-lucia/img/heros-900.webp 900w, /demos/osteria-lucia/img/heros.webp 1100w"
+      imagesizes="(max-width: 760px) 78vw, 30vw"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="evitement" href="#paste">Aller aux pâtes de la semaine</a>
+
+    <div class="page" id="page">
+      <header class="tete">
+        <p class="tete-lieu">Marseille, quartier du Camas</p>
+        <nav class="tete-nav" aria-label="Sections de la page">
+          <a href="#paste">Les pâtes</a>
+          <a href="#carte">La carte</a>
+          <a href="#maison">La maison</a>
+          <a href="#venir">Venir</a>
+        </nav>
+      </header>
+
+      <main>
+        <!-- Héros : le nom, la main, le départ du fil -->
+        <section class="heros" id="haut" data-f="s-heros">
+          <h1 class="nom" aria-label="Osteria Lucia">
+            <span class="nom-osteria" aria-hidden="true">Osteria</span>
+            <span class="nom-lucia" aria-hidden="true" data-f="lucia"
+              ><span class="lettre" data-f="l-l">L</span><span class="lettre">u</span><span class="lettre">c</span
+              ><span class="lettre" data-f="l-i">i</span><span class="lettre" data-f="l-a">a</span><span class="repere" data-f="base"></span></span
+            >
+          </h1>
+
+          <figure class="heros-photo sur" data-f="hphoto">
+            <img
+              src="/demos/osteria-lucia/img/heros.webp"
+              srcset="/demos/osteria-lucia/img/heros-900.webp 900w, /demos/osteria-lucia/img/heros.webp 1100w"
+              sizes="(max-width: 760px) 78vw, 30vw"
+              width="1100"
+              height="1650"
+              alt="Une main farinée soulève une poignée de tagliatelle fraîches."
+              fetchpriority="high"
+            />
+          </figure>
+
+          <div class="heros-bas">
+            <p class="heros-phrase">
+              Les pâtes se font chaque matin dans la vitrine, devant qui passe. À&nbsp;midi, elles sont dans l’assiette.
+            </p>
+            <p class="heros-infos">
+              Du mardi au samedi, midi et soir.<br />
+              Vingt-huit couverts, vin au pichet.
+            </p>
+          </div>
+        </section>
+
+        <!-- Les quatre pâtes de la semaine -->
+        <section class="paste" id="paste" data-f="s-paste">
+          <div class="paste-tete">
+            <h2 class="titre sur" data-f="paste-titre">Fatta a mano, stamattina</h2>
+            <figure class="assiette sur" data-f="plat">
+              <img
+                src="/demos/osteria-lucia/img/assiette.webp"
+                srcset="/demos/osteria-lucia/img/assiette-600.webp 600w, /demos/osteria-lucia/img/assiette.webp 1000w"
+                sizes="(max-width: 760px) 62vw, 34vw"
+                width="1000"
+                height="1000"
+                loading="lazy"
+                alt="Une assiette de tagliatelle à la tomate, aux olives et aux câpres, vue de dessus."
+              />
+            </figure>
+            <p class="paste-intro" data-f="paste-intro">
+              Faites à la main, ce matin. Quatre pâtes par semaine, pas une de plus&nbsp;: la carte change le mardi, selon
+              le marché et ce que Chiara a envie de pétrir.
+            </p>
+          </div>
+
+          <ul class="paste-liste" data-f="paste-liste">
+            <li class="pasta">
+              <svg class="pasta-dessin" viewBox="0 0 120 90" aria-hidden="true">
+                <g transform="rotate(-16 60 45)">
+                  <ellipse cx="22" cy="45" rx="9" ry="20" />
+                  <ellipse cx="22" cy="45" rx="4" ry="11" />
+                  <path d="M22 25H98A9 20 0 0 1 98 65H22" />
+                  <path d="M30 35H106M31 45H107M30 55H106" />
+                </g>
+              </svg>
+              <h3 class="pasta-nom">Rigatoni <span>all’amatriciana</span></h3>
+              <p class="pasta-avec">Guanciale croustillant, tomate, pecorino, poivre noir.</p>
+              <p class="pasta-prix">15&nbsp;€</p>
+            </li>
+            <li class="pasta">
+              <svg class="pasta-dessin" viewBox="0 0 120 90" aria-hidden="true">
+                <g transform="rotate(-14 60 46)">
+                  <ellipse cx="60" cy="46" rx="41" ry="31" />
+                  <ellipse cx="65" cy="51" rx="25" ry="16" />
+                  <path d="M24 40l9 4M30 27l8 7M43 18l5 9M59 15l1 10" />
+                </g>
+              </svg>
+              <h3 class="pasta-nom">Orecchiette <span>alle cime di rapa</span></h3>
+              <p class="pasta-avec">Brocoli-rave, anchois, ail, piment, chapelure grillée.</p>
+              <p class="pasta-prix">13&nbsp;€</p>
+            </li>
+            <li class="pasta">
+              <svg class="pasta-dessin" viewBox="0 0 120 90" aria-hidden="true">
+                <path d="M10 42C28 10 44 66 61 38C77 12 92 60 110 32" />
+                <path d="M10 58C28 26 44 82 61 54C77 28 92 76 110 48" />
+                <path d="M10 42V58M110 32V48" />
+              </svg>
+              <h3 class="pasta-nom">Tagliatelle <span>alla puttanesca</span></h3>
+              <p class="pasta-avec">Tomate, olives noires, câpres, anchois, origan.</p>
+              <p class="pasta-prix">16&nbsp;€</p>
+            </li>
+            <li class="pasta pasta-filo">
+              <!-- ici, pas de dessin : c’est le fil lui-même qui vient faire sa boucle -->
+              <span class="pasta-dessin pasta-boucle" data-f="boucle" aria-hidden="true">
+                <svg viewBox="0 0 120 90"><path d="M4 62C30 62 52 76 72 56C88 40 74 18 60 30C44 44 70 68 116 50" /></svg>
+              </span>
+              <h3 class="pasta-nom">Spaghetti <span>alla chitarra, alle vongole</span></h3>
+              <p class="pasta-avec">Palourdes, vin blanc, ail, persil plat.</p>
+              <p class="pasta-prix">19&nbsp;€</p>
+            </li>
+          </ul>
+
+          <p class="paste-note" data-f="paste-note">
+            Demi-portion pour les enfants&nbsp;: 8&nbsp;€. Parmesan râpé à la demande, sans supplément. Tout est fait à
+            la semoule de blé dur et aux œufs&nbsp;: pas de version sans gluten, on préfère le dire.
+          </p>
+        </section>
+
+        <!-- Le reste de la carte -->
+        <section class="carte" id="carte" data-f="s-carte">
+          <h2 class="titre sur" data-f="carte-titre">Avant, après et pour la soif</h2>
+
+          <div class="carte-colonnes">
+            <div class="carte-bloc carte-g" data-f="c-anti">
+              <h3 class="carte-rang">Antipasti</h3>
+              <ul class="plats">
+                <li><span>Focaccia du matin, huile d’olive de Provence</span><b>4&nbsp;€</b></li>
+                <li><span>Poivrons grillés, anchois, ail confit</span><b>8&nbsp;€</b></li>
+                <li><span>Burrata des Pouilles, tomates rôties, basilic</span><b>11&nbsp;€</b></li>
+                <li><span>Vitello tonnato, câpres à queue</span><b>12&nbsp;€</b></li>
+              </ul>
+            </div>
+
+            <div class="carte-bloc carte-d" data-f="c-secondi">
+              <h3 class="carte-rang">Secondi</h3>
+              <p class="carte-apart">Pour ceux qui ne veulent pas de pâtes. Ça arrive.</p>
+              <ul class="plats">
+                <li><span>Polpette al sugo, polenta crémeuse</span><b>16&nbsp;€</b></li>
+                <li><span>Poisson du jour au four, fenouil, citron</span><b>21&nbsp;€</b></li>
+              </ul>
+            </div>
+
+            <figure class="carte-photo sur" data-f="burrata">
+              <img
+                src="/demos/osteria-lucia/img/burrata.webp"
+                width="900"
+                height="1350"
+                loading="lazy"
+                alt="Une burrata entourée de tomates rôties et de feuilles de basilic."
+              />
+            </figure>
+
+            <div class="carte-bloc carte-g" data-f="c-dolci">
+              <h3 class="carte-rang">Dolci</h3>
+              <ul class="plats">
+                <li><span>Tiramisù de Lucia, monté le matin</span><b>7&nbsp;€</b></li>
+                <li><span>Panna cotta, agrumes de saison</span><b>6&nbsp;€</b></li>
+                <li><span>Affogato&nbsp;: glace vanille, café serré</span><b>5&nbsp;€</b></li>
+              </ul>
+            </div>
+
+            <div class="carte-bloc carte-d carte-vin" data-f="c-vino">
+              <h3 class="carte-rang">Vino</h3>
+              <table class="pichets">
+                <caption>
+                  Au pichet
+                </caption>
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">25&nbsp;cl</th>
+                    <th scope="col">50&nbsp;cl</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Rouge des Pouilles</th>
+                    <td>6&nbsp;€</td>
+                    <td>11&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Blanc de Sicile</th>
+                    <td>6&nbsp;€</td>
+                    <td>11&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Rosé de Provence</th>
+                    <td>6&nbsp;€</td>
+                    <td>11&nbsp;€</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="carte-sous">En bouteille</p>
+              <ul class="plats">
+                <li><span>Lambrusco sec, servi frais</span><b>24&nbsp;€</b></li>
+                <li><span>Montepulciano d’Abruzzo</span><b>26&nbsp;€</b></li>
+                <li><span>Vermentino de Sardaigne</span><b>28&nbsp;€</b></li>
+                <li><span>Chianti Classico</span><b>34&nbsp;€</b></li>
+              </ul>
+              <p class="carte-apart">Café 2&nbsp;€, limoncello maison 4&nbsp;€. La carafe d’eau est déjà sur la table.</p>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- La maison -->
+        <section class="maison" id="maison" data-f="s-maison">
+          <h2 class="titre" data-f="maison-titre">La cuisine de sa grand-mère</h2>
+
+          <div class="maison-recit">
+            <figure class="maison-photo sur" data-f="petrir">
+              <img
+                src="/demos/osteria-lucia/img/petrir.webp"
+                srcset="/demos/osteria-lucia/img/petrir-900.webp 900w, /demos/osteria-lucia/img/petrir.webp 1100w"
+                sizes="(max-width: 760px) 80vw, 38vw"
+                width="1100"
+                height="1650"
+                loading="lazy"
+                alt="Deux mains farinées aplatissent un pâton sur un plan de travail couvert de farine."
+              />
+            </figure>
+            <div class="maison-texte" data-f="m-texte">
+              <p>
+                Lucia a roulé des orecchiette tous les matins de sa vie, à Bari puis à Marseille, sur une planche en bois
+                que sa petite-fille utilise encore.
+              </p>
+              <p>
+                Chiara a ouvert l’osteria en 2019 avec le carnet de recettes de sa grand-mère et une idée fixe&nbsp;:
+                faire les pâtes devant tout le monde, dans la vitrine.
+              </p>
+            </div>
+          </div>
+
+          <div class="matin" data-f="matin">
+            <h3 class="matin-titre">Le matin, dans la vitrine</h3>
+            <ol class="matin-heures">
+              <li>
+                <time datetime="07:30">7&nbsp;h&nbsp;30</time>
+                <p>On pétrit. Semoule de blé dur, œufs, eau. Rien d’autre.</p>
+              </li>
+              <li>
+                <time datetime="09:00">9&nbsp;h</time>
+                <p>On étale, on coupe. Les voisins s’arrêtent, on fait signe.</p>
+              </li>
+              <li>
+                <time datetime="11:00">11&nbsp;h</time>
+                <p>Les pâtes reposent sur les claies. On lance les sauces.</p>
+              </li>
+              <li>
+                <time datetime="12:00">12&nbsp;h</time>
+                <p>À table. Ce que vous avez vu faire est dans l’assiette.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="maison-salle">
+            <figure class="salle-photo sur" data-f="salle">
+              <img
+                src="/demos/osteria-lucia/img/salle.webp"
+                srcset="/demos/osteria-lucia/img/salle-900.webp 900w, /demos/osteria-lucia/img/salle.webp 1600w"
+                sizes="(max-width: 760px) 100vw, 58vw"
+                width="1600"
+                height="1067"
+                loading="lazy"
+                alt="Une table nappée de blanc et des chaises en bois dans une petite salle."
+              />
+            </figure>
+            <p class="salle-mot" data-f="salle-mot">
+              Vingt-huit couverts. Quand c’est plein, c’est plein&nbsp;: on ne pousse pas les tables.
+            </p>
+            <figure class="nids-photo sur" data-f="nids">
+              <img
+                src="/demos/osteria-lucia/img/nids-900.webp"
+                width="900"
+                height="1350"
+                loading="lazy"
+                alt="Des mains posent des nids de tagliatelle fraîches sur une feuille de papier."
+              />
+            </figure>
+          </div>
+        </section>
+
+        <!-- Infos pratiques -->
+        <section class="venir" id="venir" data-f="s-venir">
+          <h2 class="titre sur" data-f="venir-titre">Du mardi au samedi</h2>
+          <p class="venir-etat" id="aujourdhui" hidden></p>
+
+          <div class="venir-grille" data-f="v-grille">
+            <div class="venir-bloc venir-horaires">
+              <h3>Horaires</h3>
+              <dl>
+                <div>
+                  <dt>Du mardi au samedi</dt>
+                  <dd>12&nbsp;h à 14&nbsp;h<br />19&nbsp;h&nbsp;30 à 22&nbsp;h</dd>
+                </div>
+                <div>
+                  <dt>Dimanche et lundi</dt>
+                  <dd>Fermé</dd>
+                </div>
+                <div>
+                  <dt>La vitrine</dt>
+                  <dd>Pâtes fraîches à emporter, au poids, de 9&nbsp;h à 11&nbsp;h&nbsp;30</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="venir-bloc">
+              <h3>Où</h3>
+              <p>
+                Marseille, quartier du Camas (5<sup>e</sup>).<br />
+                Tram et métro à cinq minutes à pied.
+              </p>
+              <p>Quatre tables sur le trottoir dès qu’il fait beau.</p>
+            </div>
+
+            <div class="venir-bloc">
+              <h3>Nous joindre</h3>
+              <p><a class="venir-tel" href="tel:+33465710228">04&nbsp;65&nbsp;71&nbsp;02&nbsp;28</a></p>
+              <p><a href="mailto:ciao@osteria-lucia.example">ciao@osteria-lucia.example</a></p>
+              <p>Carte bancaire, espèces et titres-restaurant. Les chiens sages sont les bienvenus.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Réserver : le fil finit autour de la fourchette -->
+        <section class="reserver" id="reserver" data-f="s-reserver">
+          <div class="reserver-texte">
+            <h2 class="titre" data-f="res-titre">On vous garde une assiette&#8239;?</h2>
+            <p class="reserver-intro" data-f="res-intro">
+              Jusqu’à huit couverts, réservez ici. Au-delà, appelez au
+              <a href="tel:+33465710228">04&nbsp;65&nbsp;71&nbsp;02&nbsp;28</a>&nbsp;: on rapprochera des tables.
+            </p>
+
+            <form class="formulaire sur" id="formulaire" data-f="formulaire" novalidate>
+              <div class="champ">
+                <label for="r-date">Date</label>
+                <input id="r-date" name="date" type="date" required />
+              </div>
+              <div class="champ">
+                <label for="r-heure">Heure</label>
+                <select id="r-heure" name="heure" required>
+                  <optgroup label="Midi">
+                    <option value="12:00">12&nbsp;h</option>
+                    <option value="12:30">12&nbsp;h&nbsp;30</option>
+                    <option value="13:00">13&nbsp;h</option>
+                    <option value="13:30">13&nbsp;h&nbsp;30</option>
+                  </optgroup>
+                  <optgroup label="Soir">
+                    <option value="19:30">19&nbsp;h&nbsp;30</option>
+                    <option value="20:00" selected>20&nbsp;h</option>
+                    <option value="20:30">20&nbsp;h&nbsp;30</option>
+                    <option value="21:00">21&nbsp;h</option>
+                    <option value="21:30">21&nbsp;h&nbsp;30</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="champ champ-couverts">
+                <label for="r-couverts">Couverts</label>
+                <div class="compteur">
+                  <button type="button" class="compteur-bouton" data-pas="-1" aria-label="Un couvert de moins">−</button>
+                  <input id="r-couverts" name="couverts" type="number" inputmode="numeric" min="1" max="8" value="2" required />
+                  <button type="button" class="compteur-bouton" data-pas="1" aria-label="Un couvert de plus">+</button>
+                </div>
+              </div>
+              <div class="champ champ-nom">
+                <label for="r-nom">Nom</label>
+                <input id="r-nom" name="nom" type="text" autocomplete="name" required />
+              </div>
+              <button class="bouton bouton-encre" type="submit">Gardez-moi une assiette</button>
+              <p class="formulaire-etat" id="etat" role="status" aria-live="polite">
+                Site de démonstration&nbsp;: ce formulaire n’envoie rien.
+              </p>
+            </form>
+          </div>
+
+          <div class="fourchette sur" data-f="fourchette" aria-hidden="true">
+            <svg viewBox="0 0 300 640">
+              <g transform="rotate(12 150 320)">
+                <path
+                  class="fourchette-forme"
+                  d="M100 48a8 8 0 0 1 16 0v150h12V48a8 8 0 0 1 16 0v150h12V48a8 8 0 0 1 16 0v150h12V48a8 8 0 0 1 16 0v176c0 44-34 58-36 84l-3 44c8 56 14 124 12 180a17 17 0 0 1-34 0c-2-56 4-124 12-180l-3-44c-2-26-36-40-36-84Z"
+                />
+                <!-- sans JavaScript : la pelote est dessinée d’avance -->
+                <g class="pelote-fixe">
+                  <path id="pelote" d="M52 92c30 22 160 24 196-2M46 118c40 26 170 28 210-2M44 146c44 26 176 26 214-2M48 174c40 24 166 24 204-4M58 200c36 20 150 18 184-6" />
+                  <use href="#pelote" class="pelote-ame" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </main>
+
+      <footer class="pied">
+        <div class="pied-colonnes">
+          <p>
+            Du mardi au samedi<br />12&nbsp;h à 14&nbsp;h, 19&nbsp;h&nbsp;30 à 22&nbsp;h
+          </p>
+          <p>
+            Marseille, quartier du Camas<br />
+            <a href="tel:+33465710228">04&nbsp;65&nbsp;71&nbsp;02&nbsp;28</a>
+          </p>
+          <nav class="pied-nav" aria-label="Pied de page">
+            <a href="#paste">Les pâtes</a>
+            <a href="#carte">La carte</a>
+            <a href="#maison">La maison</a>
+            <a href="#reserver">Réserver</a>
+          </nav>
+        </div>
+        <p class="pied-nom" aria-hidden="true">Lucia</p>
+        <p class="pied-mention">
+          Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas. Photos&nbsp;: Unsplash.
+        </p>
+      </footer>
+
+      <!-- il filo : deux calques, l’un sous les photos et certains titres, l’autre par-dessus tout -->
+      <svg class="fil fil-dessous" id="fil-dessous" aria-hidden="true" focusable="false"></svg>
+      <svg class="fil fil-dessus" id="fil-dessus" aria-hidden="true" focusable="false"></svg>
+    </div>
+
+    <nav class="pouce" id="pouce" aria-label="Actions">
+      <a href="#paste">La carte</a>
+      <a href="tel:+33465710228">Appeler</a>
+      <a class="pouce-reserver" href="#reserver">Réserver</a>
+    </nav>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
