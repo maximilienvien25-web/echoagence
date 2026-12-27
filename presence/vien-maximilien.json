@@ -4,7 +4,12 @@
   "fichiers": [
     "demos",
     "public/demos",
-    "vite.config.js"
+    "vite.config.js",
+    "src/projets.js",
+    "src/scene.js",
+    "src/style.css",
+    "src/main.js",
+    "public/sites/demos"
   ],
-  "depuis": "2026-12-27T03:30:29.235Z"
+  "depuis": "2026-12-27T17:28:18.037Z"
 }
