@@ -4,23 +4,26 @@
 // l'image. Le premier écran est la section d'accueil de la page (le film et le mot « echo », hors de la toile) ;
 // les cartes sont un écran plus bas.
 //
-// Les cartes sont de vrais volumes (deux faces, une tranche), toutes tournées du même angle : vues en perspective,
-// celles de gauche montrent leur face, celles de droite passent sur la tranche puis montrent leur dos. La rangée
-// glisse de gauche à droite ; la carte qui sort à droite rentre à gauche.
+// Les cartes sont de vrais volumes (deux faces, une tranche biseautée), toutes tournées du même angle : vues en
+// perspective, celles de gauche montrent leur face, celles de droite passent sur la tranche puis montrent leur dos.
 //
-// Tout mouvement passe par des ressorts amortis (ressort.js), sauf le défilement, que l'image suit sans retard :
-// une carte a de l'élan, dépasse un peu sa cible, se pose. Elle flotte (léger tangage, roulis), suit la rangée avec un
-// temps de retard quand on la lance à la main, se tourne vers le visiteur au survol en écartant ses voisines, et vient
-// se placer en grand quand on l'ouvre.
+// Elles glissent vers la droite sur un rail : un seul tracé, fixe dans l'espace, qui dessine une vague (voir RAIL).
+// La hauteur, la profondeur et l'inclinaison d'une carte ne dépendent que de l'endroit du rail où elle se trouve :
+// elle monte, descend et se penche comme un wagon suit sa voie, à écart et à vitesse réguliers. La carte qui sort à
+// droite rentre à gauche, hors champ. Une tige sombre matérialise le rail sous les cartes ; un sol poli, dessous,
+// renvoie leur reflet.
+//
+// Tout le reste passe par des ressorts amortis (ressort.js), sauf le défilement, que l'image suit sans retard :
+// une carte a de l'élan quand on lance la rangée à la main, se tourne vers le visiteur au survol en écartant ses
+// voisines, et quitte le rail pour venir se placer en grand quand on l'ouvre.
 import {
-  AdditiveBlending,
   CanvasTexture,
   Color,
   DirectionalLight,
+  Curve,
   ExtrudeGeometry,
   Group,
   Mesh,
-  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   NoToneMapping,
@@ -29,15 +32,16 @@ import {
   PMREMGenerator,
   Raycaster,
   Scene,
+  ShaderMaterial,
   Shape,
   ShapeGeometry,
-  Sprite,
-  SpriteMaterial,
   SRGBColorSpace,
   TextureLoader,
+  TubeGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Ressort } from './ressort.js';
@@ -49,12 +53,19 @@ const borner = (v, a, b) => Math.min(b, Math.max(a, v));
 const LARGEUR = 1.6;
 const HAUTEUR = 1;
 const RAYON = 0.075;
-const EPAISSEUR = 0.026;
+const EPAISSEUR = 0.034; // tranche comprise
+const BISEAU = 0.005; // arête adoucie : c'est elle qui accroche la lumière
 
 const ANGLE = 72 * DEG; // lacet des cartes dans la rangée
 const PAS = 0.44; // écart entre deux cartes
-// Glissement de la rangée, unités par seconde. Négatif : vers la gauche ; une dérive calme.
-const VITESSE = -0.0875;
+// Glissement de la rangée, unités par seconde. Positif : vers la droite, face en avant ; une allure calme et régulière.
+const VITESSE = 0.095;
+// Le rail : une vague fixe dans l'espace, que les cartes suivent. Hauteur y = HAUT · sin(2π x / ONDE + PHASE) ;
+// la crête vient un peu vers le visiteur (z = AVANCE · sin, même phase). L'onde est donnée en part de la largeur
+// visible, pour qu'on voie toujours un peu plus d'une vague à l'écran.
+const RAIL = { haut: 0.19, avance: 0.3, onde: 0.86, phase: 0.55 };
+const TIGE = 0.011; // rayon de la tige du rail
+const SOUS = 0.06; // jour entre le bas des cartes et la tige
 // Carte survolée : la rangée s'arrête, la carte vient au centre et se tourne face à la caméra
 const SURVOL_DELAI = 0.22; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
 const SURVOL_TOLERANCE = 70; // la carte s'écarte de la souris en venant au centre : elle reste choisie tant que la souris bouge moins que ça (px)
@@ -64,12 +75,14 @@ const SURVOL_ECHELLE = 1.12; // taille de la carte survolée
 const SURVOL_AVANCE = 0.7; // elle avance vers la caméra
 const SURVOL_MARGE = 0.14; // jour minimal entre deux cartes voisines (les voisines s'écartent juste ce qu'il faut)
 const SURVOL_ATTENUEE = 0.68; // éclat des autres cartes pendant ce temps : assombries, et non transparentes (sinon on voit à travers)
-const SOL = -0.88; // hauteur des flaques de lumière sous les cartes
+const SOL = -0.8; // hauteur du sol poli (le reflet des cartes s'y renverse) : juste sous le creux du rail
+const REFLET = 0.2; // force du reflet au ras du sol ; il s'éteint en descendant
 const FOV = 30;
+const ECRANS = 4; // hauteur de <main>, en écrans (style.css) : le film, les cartes, le restaurant, l'expérience
 const SEUIL_ARRIVEE = 0.3; // part du défilement à partir de laquelle les cartes font leur entrée
 
 const DOUX = 26; // raideur des ressorts pendant le survol (plus bas : plus lent) ; sans rebond
-const MOUVEMENTS = ['x', 'y', 'z', 'lacet', 'tangage', 'echelle'];
+const MOUVEMENTS = ['x', 'y', 'z', 'lacet', 'tangage', 'echelle', 'rail'];
 
 /** Ressorts d'une carte : souples et sans dépassement pendant un survol, leur vivacité d'origine le reste du temps. */
 function adoucir(carte, doux) {
@@ -201,17 +214,33 @@ function textureDos() {
   return t;
 }
 
-/** Tache de lumière ronde, pour les halos et les flaques. */
-function textureLueur() {
-  const [c, x] = toile(128, 128);
-  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.42)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 128, 128);
-  return new CanvasTexture(c);
+/** Le tracé du rail, pour en tirer la tige (TubeGeometry). */
+class CourbeRail extends Curve {
+  constructor(de, a, point) {
+    super();
+    Object.assign(this, { de, a, point });
+  }
+  getPoint(t, cible = new Vector3()) {
+    return this.point(this.de + (this.a - this.de) * t, cible);
+  }
 }
+
+// Le reflet : l'image des cartes renversées, posée plein écran, qui s'éteint en s'éloignant de la ligne du sol.
+const REFLET_SOMMETS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const REFLET_FRAGMENTS = `
+  uniform sampler2D uImage;
+  uniform float uSol;    // ligne du sol à l'écran (0 en bas, 1 en haut)
+  uniform float uPortee; // hauteur d'écran sur laquelle le reflet s'éteint
+  uniform float uForce;
+  varying vec2 vUv;
+  void main() {
+    float fond = clamp((uSol - vUv.y) / uPortee, 0.0, 1.0);
+    float f = uForce * (1.0 - fond) * (1.0 - fond);
+    gl_FragColor = texture2D(uImage, vUv); // couleurs déjà multipliées par l'opacité
+    #include <colorspace_fragment>
+    gl_FragColor *= f;
+  }
+`;
 
 export function creerScene({ canvas, projets, reduit = false, surOuverture = () => {}, surFermeture = () => {} }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -222,14 +251,22 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; // reflets sur le vernis des cartes
-  scene.environmentIntensity = 0.6;
+  // Le décor qui se reflète : en plein sur le métal des tranches et du rail, à peine sur les faces (voir matFace)
+  const reflets = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = reflets;
+  scene.environmentIntensity = 0.9;
   // Lumière d'en haut et de l'arrière : elle accroche les tranches et le haut des cartes, sans jeter de reflet
   // gris sur une face tournée vers le visiteur (un site sombre doit rester sombre).
-  const contre = new DirectionalLight(0xffffff, 2.2);
+  const contre = new DirectionalLight(0xffffff, 2.4);
   contre.position.set(-1.5, 4, -3);
   contre.layers.enableAll();
   scene.add(contre);
+  // Lumière principale, de la droite et d'un peu haut : elle éclaire les faces, qui regardent vers la droite. Quand
+  // une carte se penche sur le rail, son éclairage change un peu : c'est ce qui lui donne du poids.
+  const principale = new DirectionalLight(0xfff6ea, 3);
+  principale.position.set(4.5, 2.6, 3.2);
+  principale.layers.enableAll();
+  scene.add(principale);
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
   const raycaster = new Raycaster();
@@ -245,12 +282,22 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const uv = geoFace.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / LARGEUR + 0.5, p.getY(i) / HAUTEUR + 0.5);
   }
-  const geoCorps = new ExtrudeGeometry(forme, { depth: EPAISSEUR, bevelEnabled: false, curveSegments: 10 });
-  geoCorps.translate(0, 0, -EPAISSEUR / 2);
-  const geoFlaque = new PlaneGeometry(1, 1);
+  // la tranche : biseautée vers l'intérieur, pour que le contour reste celui de la carte
+  const geoCorps = new ExtrudeGeometry(forme, {
+    depth: EPAISSEUR - 2 * BISEAU,
+    bevelEnabled: true,
+    bevelThickness: BISEAU,
+    bevelSize: BISEAU,
+    bevelOffset: -BISEAU,
+    bevelSegments: 3,
+    curveSegments: 10,
+  });
+  geoCorps.translate(0, 0, -(EPAISSEUR - 2 * BISEAU) / 2);
   const dos = textureDos();
   dos.anisotropy = anisotropie;
-  const lueur = textureLueur();
+  // tout ce qui se reflète dans le sol : les cartes et la tige du rail
+  const rangee = new Group();
+  scene.add(rangee);
 
   // --- Les cartes -------------------------------------------------------------------------------------------
   const N = projets.length;
@@ -261,15 +308,17 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     face.anisotropy = anisotropie;
     const matFace = new MeshPhysicalMaterial({
       map: face,
-      color: 0x707070,
+      color: 0x9a9a9a,
       emissive: 0xffffff,
       emissiveMap: face,
-      emissiveIntensity: 0.82, // un écran : il garde sa couleur dans le noir
-      roughness: 0.55,
+      emissiveIntensity: 0.62, // un écran : il garde sa couleur dans le noir, le reste vient de la lumière
+      roughness: 0.5,
       specularIntensity: 0.3,
-      clearcoat: 0.55, // un vernis discret : assez pour accrocher la lumière, pas assez pour voiler un site sombre
-      clearcoatRoughness: 0.38,
-      envMapIntensity: 0.12,
+      clearcoat: 0.7, // un verre fin sur l'écran
+      clearcoatRoughness: 0.3,
+      // son propre réglage du décor reflété (celui de la scène voilerait de gris un site sombre vu de face)
+      envMap: reflets,
+      envMapIntensity: 0.2,
     });
     const matDos = new MeshPhysicalMaterial({
       map: dos,
@@ -280,7 +329,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       clearcoat: 0.7,
       clearcoatRoughness: 0.25,
     });
-    const matCorps = new MeshStandardMaterial({ color: couleur.clone().multiplyScalar(0.55), metalness: 0.75, roughness: 0.28 });
+    // la tranche : un métal sombre qui garde un peu de la couleur du site
+    const matCorps = new MeshStandardMaterial({ color: couleur.clone().multiplyScalar(0.34).addScalar(0.1), metalness: 0.9, roughness: 0.3 });
 
     // Vraie réalisation : le haut de la capture pleine page (format 16:10) sur la face
     if (p.capture) {
@@ -291,31 +341,26 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         t.repeat.set(1, part);
         t.offset.set(0, 1 - part);
         matFace.map = matFace.emissiveMap = t;
-        matFace.emissiveIntensity = matFace.userData.eclat = 0.88;
+        matFace.emissiveIntensity = matFace.userData.eclat = 0.7;
         matFace.needsUpdate = true;
         face.dispose();
       });
     }
 
     const g = new Group();
-    g.rotation.order = 'YXZ';
+    // lacet, puis tangage, et en dernier l'inclinaison autour de l'axe qui vient vers le visiteur : la pente du rail
+    g.rotation.order = 'ZYX';
     const corps = new Mesh(geoCorps, matCorps);
+    // les faces tiennent dans le plat laissé par le biseau
     const avant = new Mesh(geoFace, matFace);
     avant.position.z = EPAISSEUR / 2 + 0.0006;
+    avant.scale.set(1 - (2 * BISEAU) / LARGEUR, 1 - (2 * BISEAU) / HAUTEUR, 1);
     const arriere = new Mesh(geoFace, matDos);
     arriere.position.z = -(EPAISSEUR / 2 + 0.0006);
     arriere.rotation.y = Math.PI;
+    arriere.scale.copy(avant.scale);
     g.add(corps, avant, arriere);
-    scene.add(g);
-
-    // Halo derrière la carte et flaque de lumière sous elle : elle éclaire, donc elle flotte
-    const halo = new Sprite(new SpriteMaterial({ map: lueur, color: couleur, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-    halo.scale.set(2.0, 1.6, 1);
-    halo.renderOrder = -2;
-    const flaque = new Mesh(geoFlaque, new MeshBasicMaterial({ map: lueur, color: couleur, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-    flaque.rotation.x = -Math.PI / 2;
-    flaque.renderOrder = -1;
-    scene.add(halo, flaque);
+    rangee.add(g);
 
     // couleur et éclat d'origine, pour pouvoir assombrir la carte puis la rendre telle qu'elle était
     for (const m of [matFace, matDos, matCorps]) m.userData = { couleur: m.color.clone(), eclat: m.emissiveIntensity };
@@ -324,8 +369,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       i,
       p,
       g,
-      halo,
-      flaque,
       mats: [matFace, matDos, matCorps],
       volumes: [corps, avant, arriere],
       plan: 0, // 1 : ouverte (ou revenant de la fiche), dessinée par-dessus la rangée
@@ -334,11 +377,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       doux: false,
       fente: 0, // sa place dans la rangée (x), à cette image
       depart: 0,
-      phase: Math.random() * 6.283,
-      phase2: Math.random() * 6.283,
+      // x : sa place le long du rail. y et z : son écart au rail (0 : posée dessus), ou sa place dans l'espace
+      // quand elle l'a quitté (rail : 1 sur le rail, 0 ouverte en grand).
       x: new Ressort(0, 70, 11.5),
       y: new Ressort(0, 60, 9.5),
       z: new Ressort(0, 70, 11),
+      rail: new Ressort(1, 45, 13.5), // sans dépassement
       lacet: new Ressort(ANGLE, 55, 8.5),
       tangage: new Ressort(0, 60, 9),
       echelle: new Ressort(1, 120, 15),
@@ -359,6 +403,50 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let baisse = 1; // de combien l'image des cartes est descendue (part de la hauteur) : 1 en haut de page, 0 sur les cartes, −1 en bas
   let longueur = N * PAS; // longueur de la boucle
   let pas = PAS;
+
+  // --- Le rail -------------------------------------------------------------------------------------------------
+  // Une vague fixe dans l'espace. Tout part de x, la place le long du rail : la hauteur, l'avancée vers le
+  // visiteur et la pente (l'angle dont une carte se penche pour rester d'aplomb sur sa voie).
+  let onde = 4; // longueur d'onde (recalculée au cadrage)
+  let creux = RAIL.haut; // hauteur de la vague
+  const tour = (x) => (2 * Math.PI * x) / onde + RAIL.phase;
+  const railY = (x) => creux * Math.sin(tour(x));
+  const railZ = (x) => (RAIL.avance / RAIL.haut) * creux * Math.sin(tour(x));
+  const railPente = (x) => Math.atan(((creux * 2 * Math.PI) / onde) * Math.cos(tour(x)));
+  // La tige : elle passe sous le bas des cartes, à distance constante de leur centre (le long de leur aplomb)
+  const matTige = new MeshStandardMaterial({ color: 0x8d8d92, metalness: 1, roughness: 0.32, transparent: true, opacity: 0 });
+  const tige = new Mesh(undefined, matTige);
+  tige.visible = false;
+  rangee.add(tige);
+  const tigeAlpha = new Ressort(0, 30, 11); // sans dépassement
+  function tracerTige() {
+    const bas = HAUTEUR / 2 + SOUS + TIGE;
+    const courbe = new CourbeRail(-demiL - 1.2, demiL + 1.2, (x, v) => {
+      const pente = railPente(x);
+      return v.set(x + Math.sin(pente) * bas, railY(x) - Math.cos(pente) * bas, railZ(x));
+    });
+    tige.geometry?.dispose();
+    tige.geometry = new TubeGeometry(courbe, 160, TIGE, 10, false);
+  }
+
+  // --- Le reflet dans le sol -------------------------------------------------------------------------------------
+  // Les cartes sont dessinées une seconde fois, renversées sous le sol, dans une image à part ; cette image est
+  // posée sur la toile avant les cartes, très atténuée, et s'éteint en s'éloignant du sol.
+  const cibleReflet = new WebGLRenderTarget(2, 2, { samples: 4 });
+  const matReflet = new ShaderMaterial({
+    uniforms: { uImage: { value: cibleReflet.texture }, uSol: { value: 0 }, uPortee: { value: 0.2 }, uForce: { value: REFLET } },
+    vertexShader: REFLET_SOMMETS,
+    fragmentShader: REFLET_FRAGMENTS,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const sceneReflet = new Scene();
+  const plein = new Mesh(new PlaneGeometry(2, 2), matReflet);
+  plein.frustumCulled = false;
+  sceneReflet.add(plein);
+  const auSol = new Vector3();
   const versAvant = new Vector3();
   const droite = new Vector3();
   const haut = new Vector3();
@@ -370,8 +458,10 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(W, Hh, false);
     const tan = Math.tan((FOV * DEG) / 2);
-    // Paysage : une carte fait ~30 % de la hauteur ; portrait : on recule pour garder plusieurs cartes à l'écran
-    const hauteurVisible = Math.max(3.3, 2.7 / aspect);
+    const dpr = renderer.getPixelRatio();
+    cibleReflet.setSize(Math.max(2, Math.round(W * dpr * 0.75)), Math.max(2, Math.round(Hh * dpr * 0.75)));
+    // Paysage : une carte fait ~36 % de la hauteur ; portrait : on recule pour garder plusieurs cartes à l'écran
+    const hauteurVisible = Math.max(2.75, 2.3 / aspect);
     const d = hauteurVisible / (2 * tan);
     camera.aspect = aspect;
     camera.position.set(0, d * 0.07, d);
@@ -382,6 +472,10 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     // La boucle doit dépasser l'écran des deux côtés : le retour à gauche se fait hors champ
     pas = Math.max(PAS, (2 * demiL + 2.6) / N);
     longueur = N * pas;
+    // le rail : un peu plus d'une vague dans la largeur ; sur un écran étroit la vague se tasse, sa pente reste la même
+    onde = RAIL.onde * 2 * demiL;
+    creux = Math.min(RAIL.haut, (RAIL.haut / 4.2) * onde);
+    tracerTige();
     camera.getWorldDirection(versAvant);
     droite.crossVectors(versAvant, camera.up).normalize();
     haut.crossVectors(droite, versAvant).normalize();
@@ -392,10 +486,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   // Suivi tel quel, sans ressort : le film et le bouton défilent avec la page, les cartes doivent bouger avec eux.
   let defile = 0;
   let pose0 = -1;
+  const principal = document.querySelector('main');
   function lireDefilement() {
-    // deux écrans à parcourir : la hauteur de <main>, pas celle de la page (le pied de page vient en plus, dessous)
-    const portee = (document.querySelector('main')?.offsetHeight ?? 0) - window.innerHeight;
-    return portee > 1 ? borner((2 * window.scrollY) / portee, 0, 2) : 1;
+    // un écran = <main> divisé par son nombre d'écrans (la fenêtre, elle, change de hauteur sur téléphone quand la
+    // barre du navigateur se replie). Au-delà du troisième écran les cartes sont sorties : on s'arrête à 2.
+    const ecran = (principal?.offsetHeight ?? 0) / ECRANS;
+    return ecran > 1 ? borner(window.scrollY / ecran, 0, 2) : 1;
   }
   function defiler(force = false) {
     if (!force && Math.abs(defile - pose0) < 1e-5) return;
@@ -440,16 +536,19 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   // Arrivée : quand la page arrive jusqu'à elles, les cartes tombent une à une, de gauche à droite, et se posent
   // en rebondissant. D'ici là elles attendent, invisibles, au-dessus de leur place.
   let arrivees = false;
+  let premiere = 0; // instant où la première carte tombe
   function preparerArrivee() {
     for (const c of cartes) {
       c.fente = placeDe(c.i);
       c.depart = Infinity;
       c.alpha.poser(0);
+      c.rail.poser(1);
     }
   }
   function lancerArrivee(tout = false) {
     if (arrivees) return;
     arrivees = true;
+    premiere = temps;
     const ordre = [...cartes].sort((a, b) => a.fente - b.fente);
     ordre.forEach((c, rang) => {
       c.depart = reduit || tout ? 0 : temps + 0.05 + rang * 0.055;
@@ -620,6 +719,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.tangage.cible = camera.rotation.x - (pointeur.dedans ? pointeur.y * 0.1 : 0);
         c.echelle.cible = 1;
         c.alpha.cible = 1;
+        c.rail.cible = 0; // elle quitte le rail
       } else if (ouverte) {
         // les autres s'effacent en reculant
         c.x.cible = place;
@@ -629,16 +729,18 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.tangage.cible = 0;
         c.echelle.cible = 0.94;
         c.alpha.cible = 0;
+        c.rail.cible = 1;
       } else {
         const survolee = c === survol;
-        // une vague suit la souris : les cartes proches se tournent un peu et avancent
-        // (éteinte pendant un survol : des angles différents feraient se croiser les cartes)
-        const vague = !survol && pointeur.fin && pointeur.dedans ? Math.exp(-(((place - xPointeur) / 0.8) ** 2)) : 0;
+        // près de la souris, les cartes se tournent un peu vers le visiteur et avancent, sans quitter leur hauteur
+        // (éteint pendant un survol : des angles différents feraient se croiser les cartes)
+        const proche = !survol && pointeur.fin && pointeur.dedans ? Math.exp(-(((place - xPointeur) / 0.8) ** 2)) : 0;
         c.x.cible = place;
-        c.y.cible = survolee ? 0.07 : 0.03 * vague;
-        c.z.cible = survolee ? SURVOL_AVANCE : 0.16 * vague;
+        c.y.cible = survolee ? 0.07 : 0;
+        c.z.cible = survolee ? SURVOL_AVANCE : 0.14 * proche;
+        c.rail.cible = 1;
         // survolée : face à la caméra, où qu'elle soit en chemin vers le centre
-        c.lacet.cible = survolee ? Math.atan2(camera.position.x - c.x.x, camera.position.z - c.z.x) : ANGLE - 15 * DEG * vague + penche.x;
+        c.lacet.cible = survolee ? Math.atan2(camera.position.x - c.g.position.x, camera.position.z - c.g.position.z) : ANGLE - 13 * DEG * proche + penche.x;
         c.tangage.cible = survolee ? camera.rotation.x - pointeur.y * 0.05 : 0;
         c.echelle.cible = survolee ? SURVOL_ECHELLE : 1;
         c.alpha.cible = 1;
@@ -662,7 +764,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.echelle.pas(h);
         c.alpha.pas(h);
         c.clarte.pas(h);
+        c.rail.pas(h);
       }
+      tigeAlpha.pas(h);
     }
 
     defiler();
@@ -676,17 +780,15 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     // Pendant un survol, les voisines font place à la carte qui pivote, à l'aller comme au retour
     if (calmer) ecarter(cartes.filter((c) => !c.plan && temps >= c.depart).sort((a, b) => a.fente - b.fente));
 
-    // Poses
+    // Poses : sur le rail, la hauteur, l'avancée et l'inclinaison d'une carte viennent de sa place le long du tracé
     for (const c of cartes) {
       const a = borner(c.alpha.x, 0, 1);
-      const calme = c === ouverte ? 0.45 : 1;
-      // lévitation : chacune flotte à son rythme
-      const flotte = reduit ? 0 : (0.034 * Math.sin(temps * 0.9 + c.phase) + 0.012 * Math.sin(temps * 2.1 + c.phase2)) * calme;
-      const roulis = reduit ? 0 : 0.014 * Math.sin(temps * 0.7 + c.phase2) * calme;
-      const y = c.y.x + flotte;
+      const r = borner(c.rail.x, 0, 1);
       const x = c.x.x + c.ecart;
-      c.g.position.set(x, y, c.z.x);
-      c.g.rotation.set(c.tangage.x + (reduit ? 0 : 0.018 * Math.sin(temps * 0.8 + c.phase) * calme), c.lacet.x, roulis);
+      // d'aplomb sur le rail tant qu'elle est dans la rangée ; droite dès qu'elle se tourne vers le visiteur
+      const aplomb = r * borner(c.lacet.x / ANGLE, 0, 1);
+      c.g.position.set(x, c.y.x + r * railY(x), c.z.x + r * railZ(x));
+      c.g.rotation.set(c.tangage.x, c.lacet.x, aplomb * railPente(x));
       c.g.scale.setScalar(c.echelle.x);
       c.g.visible = a > 0.004;
       const transparent = a < 0.995;
@@ -699,20 +801,34 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
           m.needsUpdate = true;
         }
       }
-      // halo et flaque : plus la carte est basse, plus la lumière au sol est nette
-      const ouverture = c === ouverte ? 0 : 1;
-      c.halo.position.set(x, y, c.z.x - 0.4);
-      const mise = borner((c.echelle.x - 1) / (SURVOL_ECHELLE - 1), 0, 1); // 1 : carte mise en valeur
-      c.halo.material.opacity = (0.09 + 0.1 * mise) * a * ouverture;
-      c.halo.visible = c.halo.material.opacity > 0.004;
-      const hauteur = y - SOL;
-      const etale = 0.9 + hauteur * 0.55;
-      c.flaque.position.set(x, SOL, c.z.x);
-      c.flaque.scale.set(0.9 * etale, 1.5 * etale, 1);
-      c.flaque.material.opacity = borner(0.36 - (hauteur - 0.85) * 0.5, 0.05, 0.5) * a * ouverture;
-      c.flaque.visible = c.flaque.material.opacity > 0.004;
     }
+    // La tige du rail apparaît avec les cartes, et s'efface quand un site est ouvert
+    tigeAlpha.cible = arrivees && !ouverte && temps > premiere + 0.25 ? 1 : 0;
+    matTige.opacity = borner(tigeAlpha.x, 0, 1);
+    tige.visible = matTige.opacity > 0.004;
+
+    // 1. Le reflet : la rangée renversée sous le sol, dessinée à part
+    const reflet = !ouverte || cartes.some((c) => !c.plan && c.g.visible);
+    if (reflet) {
+      rangee.scale.y = -1;
+      rangee.position.y = 2 * SOL;
+      rangee.updateMatrixWorld(true);
+      camera.layers.set(0);
+      renderer.setRenderTarget(cibleReflet);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      rangee.scale.y = 1;
+      rangee.position.y = 0;
+      rangee.updateMatrixWorld(true);
+      // la ligne du sol à l'écran, sous le milieu de la rangée
+      auSol.set(0, SOL, 0).project(camera);
+      matReflet.uniforms.uSol.value = auSol.y * 0.5 + 0.5;
+    }
+    // 2. L'image : le reflet d'abord, puis la rangée, puis la carte ouverte par-dessus
     renderer.clear();
+    if (reflet) renderer.render(sceneReflet, camera);
     for (let plan = 0; plan < 2; plan++) {
       if (plan && !cartes.some((c) => c.plan === plan && c.g.visible)) continue;
       if (plan) renderer.clearDepth();

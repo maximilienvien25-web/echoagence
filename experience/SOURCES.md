@@ -8,8 +8,8 @@ plats sont là pour la démonstration. Les objets sous licence CC BY sont crédi
 ## Photos (licence Unsplash)
 
 - Statue en particules : `photo-1574359587026-daf1bfd26baa` (recadrée, en niveaux de gris) → `public/experience/statue.jpg`.
-- Maison du curseur liquide : `photo-1748063578185-3d68121b11ff` → `maison.webp`. Le « plan » dessous est calculé
-  dans la page à partir de la photo (contours).
+- Maison du curseur liquide : `photo-1748063578185-3d68121b11ff` → `maison.webp`. Ce qu'on voit dessous (le gros
+  œuvre) est une image générée à partir de cette photo : voir « Images et objets générés ».
 - Les 110 photos de la page d'images et du tunnel (`public/experience/images/001.webp` à `110.webp`, 480 px au plus),
   dans l'ordre des fichiers. Adresse d'origine : `https://images.unsplash.com/photo-<identifiant>`.
 
@@ -139,20 +139,30 @@ allégé, compression meshopt, textures en WebP.
 | `bistecca.glb` | Florence Steak - Fiorentina bistecca | Shahriar Shahrabi | https://sketchfab.com/models/969285ae788c41cd914387cecf088708 |
 | `burger.glb` | Burger | Keith Ito | https://sketchfab.com/models/0d339a3a91304192b4fc8d61ebd48bb1 |
 | `tarte.glb` | Fruit Tart | Keith Ito | https://sketchfab.com/models/e7822dcde0c448289e62daeb6075d680 |
-| `fraise.glb` | Strawberry 3D Scan | Arkify 3D | https://sketchfab.com/models/b2496a1228354ec3bfd86f83337bef26 |
-| `kiwi-moitie.glb` | Kiwi Slice 3D Fruit Scan | Arkify 3D | https://sketchfab.com/models/0a7b87d8b90744678766b2e6a0a09a07 |
-| `myrtille.glb` | Gourmet Blueberry | inciprocal | https://sketchfab.com/models/62f6c6368c484dd6a85a2a162133d2e0 |
 
 Précisions :
 
 - `bras.glb` : le mouvement enregistré par l'auteur est gardé tel quel ; ses 64 pièces restent séparées (c'est ce
   qui permet de l'ouvrir pièce par pièce).
-- `myrtille.glb` : la copie récupérée n'a que le relief de la peau ; sa couleur est refaite dans le code.
 
-Domaine public (CC0), Poly Haven : les bananes (`bananes.glb`), le kiwi entier (`kiwi.glb`, « food_kiwi_01 ») et le
-bois de la table (noyer). Compressés de la même façon.
+Domaine public (CC0), Poly Haven : le bois de la table (noyer).
 
-Dessinés dans le code : le verre, le smoothie, la paille, l'assiette de la tarte, la table.
+Dessinés dans le code : l'assiette de la tarte, la table et ce qui la dresse (bougies, verres à vin, serviettes,
+couverts), et un verre de smoothie de secours, montré seulement si le modèle d'un parfum ne se charge pas.
+
+## Images et objets générés
+
+Rien ici ne vient d'un tiers à citer ; on le note pour savoir d'où viennent les fichiers et pouvoir les refaire.
+
+- Fruits (`fraise.glb`, `banane.glb`, `myrtille.glb`, `kiwi-moitie.glb`) et verres de smoothie (`verre-fraise.glb`,
+  `verre-banane.glb`, `verre-myrtille.glb`, `verre-kiwi.glb`) : une image de référence par objet, faite avec ChatGPT
+  (fond uni, lumière de studio), puis passée dans Meshy (image vers 3D, modèle « Meshy 7.5 », texture 4K). Allégés
+  ensuite comme les autres (maillage réduit, meshopt, textures WebP). Le kiwi, trop dense pour être réduit
+  proprement, a été refait dans Blender : nouvelle surface lisse, couleur du modèle d'origine recuite dessus.
+- `maison-structure.webp` (et `-1200`) : la photo de la maison redessinée par ChatGPT en gros œuvre seul (dalles,
+  poteaux, poutres, fondations), au même cadrage, pour que la goutte découvre ce qui porte la maison.
+- `restaurant-fond.webp` (et `-900`) : une salle de restaurant le soir, floue, faite avec ChatGPT, posée derrière la
+  table des plats.
 
 ## Polices
 

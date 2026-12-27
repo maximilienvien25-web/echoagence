@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Contact — echo</title>
+    <meta name="description" content="Écrire à echo, agence de création de sites web." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" src="/src/contact/main.js"></script>
+  </head>
+  <body>
+    <header class="entete">
+      <a class="logo" href="/" aria-label="echo, accueil">echo</a>
+      <a class="pilule" href="/">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M13 8H3M7 3.5L2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Accueil</span>
+      </a>
+    </header>
+
+    <main class="page">
+      <!-- à gauche : l'adresse, qui marche même sans rien remplir -->
+      <section class="adresse" aria-labelledby="titre">
+        <h1 class="adresse__titre" id="titre">Un projet&nbsp;? Parlons-en.</h1>
+        <p class="adresse__mail" data-adresse>contact@echoagence.com</p>
+        <div class="adresse__actions">
+          <button class="pilule" type="button" data-copier="adresse">
+            <span>Copier l’adresse</span>
+          </button>
+          <p class="adresse__etat" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- à droite : le message, préparé ici puis ouvert dans la messagerie du visiteur (rien ne part d'ici) -->
+      <form class="message" novalidate>
+        <h2 class="message__titre">Ou préparez votre message ici</h2>
+        <label class="champ">
+          <span class="champ__nom">Votre nom</span>
+          <input type="text" name="nom" autocomplete="name" />
+        </label>
+        <label class="champ">
+          <span class="champ__nom">Votre activité</span>
+          <input type="text" name="activite" autocomplete="organization-title" />
+        </label>
+        <label class="champ">
+          <span class="champ__nom">Votre message</span>
+          <textarea name="message" rows="5" required aria-describedby="message-erreur"></textarea>
+          <span class="champ__erreur" id="message-erreur" hidden>Écrivez votre message avant de l’ouvrir.</span>
+        </label>
+
+        <fieldset class="envoi">
+          <legend class="envoi__titre">Ouvrir mon message dans</legend>
+          <div class="envoi__choix">
+            <button class="pilule pilule--pleine" type="submit" name="via" value="gmail"><span>Gmail</span></button>
+            <button class="pilule" type="submit" name="via" value="outlook"><span>Outlook</span></button>
+            <button class="pilule" type="submit" name="via" value="appli"><span>Mon application mail</span></button>
+          </div>
+          <button class="lien" type="button" data-copier="message">Copier le message</button>
+        </fieldset>
+        <p class="message__etat" role="status" aria-live="polite"></p>
+        <p class="message__note">Rien n’est envoyé depuis cette page. Votre message s’ouvre dans votre messagerie, déjà rempli&nbsp;: il vous reste à l’envoyer.</p>
+      </form>
+    </main>
+
+    <noscript>
+      <p class="sans-js">Écrivez-nous à contact@echoagence.com.</p>
+    </noscript>
+  </body>
+</html>

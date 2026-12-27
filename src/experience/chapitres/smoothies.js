@@ -2,8 +2,9 @@
 // nom du parfum en très grand derrière, sur un fond de sa couleur. Le défilement passe d'un parfum au suivant
 // (et la page le fait seule si le visiteur ne bouge pas) ; on peut faire tourner le verre à la main.
 //
-// Les fruits sont de vrais fruits, scannés en 3D (voir experience/SOURCES.md). Le verre, le smoothie et la paille
-// sont fabriqués ici.
+// Les fruits et les quatre verres sont des modèles 3D faits pour cette page (une image de référence, puis Meshy :
+// voir experience/SOURCES.md). Un verre fabriqué ici, en formes simples, reste en secours si un modèle manque.
+import { recit } from '../recit.js';
 import {
   Box3,
   CanvasTexture,
@@ -101,6 +102,9 @@ export function smoothies(ctx) {
   // --- Le verre -----------------------------------------------------------------------------------------------
   const verre = new Group();
   const pivot = new Group(); // tourne sur lui-même
+  const secours = new Group(); // le verre fabriqué ici : montré seulement si le modèle du parfum manque
+  const verres = []; // le verre de chaque parfum
+  pivot.add(secours);
   verre.add(pivot);
   scene.add(verre);
   const BAS = -1.2;
@@ -134,7 +138,7 @@ export function smoothies(ctx) {
       teinte.set([v, v, v], i * 3);
     }
     gl.setAttribute('color', new Float32BufferAttribute(teinte, 3));
-    pivot.add(new Mesh(gl, liquide));
+    secours.add(new Mesh(gl, liquide));
 
     // la mousse : de petites bulles serrées contre le bord
     const NB = 90;
@@ -150,7 +154,7 @@ export function smoothies(ctx) {
       bulles.setMatrixAt(i, o.matrix);
     }
     bulles.renderOrder = 1;
-    pivot.add(bulles);
+    secours.add(bulles);
 
     // la paroi : l'extérieur, l'intérieur au-dessus du smoothie, le fond épais et le buvant
     const dehors = new LatheGeometry([new Vector2(0, BAS), new Vector2(rayon(BAS) - 0.05, BAS), new Vector2(rayon(BAS), BAS + 0.05), new Vector2(rayon(HAUT), HAUT)], 96);
@@ -167,7 +171,7 @@ export function smoothies(ctx) {
     for (const [g, m, ordre] of pieces) {
       const mesh = new Mesh(g, m);
       mesh.renderOrder = ordre;
-      pivot.add(mesh);
+      secours.add(mesh);
     }
     const buvant = new Mesh(new TorusGeometry(rayon(HAUT) - 0.017, 0.018, 12, 96), reflets);
     buvant.rotation.x = Math.PI / 2;
@@ -177,13 +181,13 @@ export function smoothies(ctx) {
     lisere.rotation.x = Math.PI / 2;
     lisere.position.y = HAUT;
     lisere.renderOrder = 3;
-    pivot.add(buvant, lisere);
+    secours.add(buvant, lisere);
 
     // la paille, en inox
     const paille = new Mesh(new CylinderGeometry(0.052, 0.052, 2.9, 24, 1, true), new MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.22, side: DoubleSide }));
     paille.position.set(0.2, 0.86, 0.04);
     paille.rotation.z = -0.15;
-    pivot.add(paille);
+    secours.add(paille);
 
     // la buée : de petites gouttes sur la paroi, plus serrées là où le smoothie est froid
     const NG = 260;
@@ -200,7 +204,7 @@ export function smoothies(ctx) {
       gouttes.setMatrixAt(i, o.matrix);
     }
     gouttes.renderOrder = 5;
-    pivot.add(gouttes);
+    secours.add(gouttes);
 
     // l'ombre, au sol
     const sol = new Mesh(new PlaneGeometry(3.4, 3.4), new MeshBasicMaterial({ map: ombre(), transparent: true, depthWrite: false, toneMapped: false }));
@@ -251,49 +255,54 @@ export function smoothies(ctx) {
   }
 
   const fichier = (nom) => modele(`/experience/modeles/${nom}.glb`).catch((e) => (console.warn(nom, e), null));
-  /** La peau d'un fruit scanné : la photo seule est mate ; un fruit frais brille un peu. */
+  /** Un fruit frais brille un peu : un vernis léger par-dessus la matière du modèle. */
   const peau = (objet, rugosite, vernis = 0) =>
     objet?.traverse((o) => {
       if (!o.isMesh) return;
       const m = o.material;
-      o.material = new MeshPhysicalMaterial({ map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, roughness: rugosite, metalness: 0, clearcoat: vernis, clearcoatRoughness: 0.35 });
+      o.material = new MeshPhysicalMaterial({ map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, roughness: rugosite, metalness: 0, clearcoat: vernis, clearcoatRoughness: 0.3 });
     });
+
+  /** Pose un verre : debout sur le pied de l'ancien, à la taille qui remplit le milieu de l'écran. */
+  function poser(objet, i) {
+    peau(objet, 0.9, 0.25);
+    const g = normer(objet);
+    boite.setFromObject(g);
+    g.userData = { taille: 2.95, presence: i ? 0 : 1 };
+    g.position.y = BAS - 0.38 - boite.min.y * g.userData.taille;
+    g.scale.setScalar(i ? 0 : g.userData.taille);
+    g.visible = !i;
+    verres[i] = g;
+    pivot.add(g);
+  }
 
   async function charger() {
     await document.fonts.load("800 100px 'Bricolage Grotesque'");
     construire();
-    const [fraise, bananes, myrtille, kiwi, moitie] = await Promise.all(['fraise', 'bananes', 'myrtille', 'kiwi', 'kiwi-moitie'].map(fichier));
+    const [fraise, banane, myrtille, kiwi, ...coupes] = await Promise.all(['fraise', 'banane', 'myrtille', 'kiwi-moitie', ...PARFUMS.map((p) => `verre-${p.id}`)].map(fichier));
 
     if (fraise) {
-      peau(fraise, 0.38, 0.45);
+      peau(fraise, 0.62, 0.5);
       groupes[0] = semer([normer(fraise)], 13, [0.6, 1.05]);
     }
-    if (bananes) {
-      // le scan contient quatre bananes : chacune devient un morceau
-      const pieces = [];
-      bananes.updateMatrixWorld(true);
-      bananes.traverse((o) => {
-        if (!o.isMesh || !/bananas_[abcd]$/.test(o.name)) return;
-        const b = new Mesh(o.geometry, o.material);
-        b.applyMatrix4(o.matrixWorld);
-        pieces.push(normer(new Group().add(b)));
-      });
-      if (pieces.length) groupes[1] = semer(pieces, 10, [1.5, 2.1]);
+    if (banane) {
+      peau(banane, 0.75, 0.2);
+      groupes[1] = semer([normer(banane)], 10, [1.5, 2.1]);
     }
     if (myrtille) {
-      // le scan n'a gardé que le relief de la peau : sa couleur est refaite ici, bleu nuit sous une fleur blanchâtre
+      // sa pruine : un voile mat, bleu clair, qui accroche la lumière de biais
       myrtille.traverse((o) => {
         if (!o.isMesh) return;
-        o.material = new MeshPhysicalMaterial({ color: 0x2a3160, normalMap: o.material.normalMap, roughness: 0.62, sheen: 1, sheenColor: new Color(0x9fb0ff), sheenRoughness: 0.55 });
+        const m = o.material;
+        o.material = new MeshPhysicalMaterial({ map: m.map, normalMap: m.normalMap, roughness: 0.7, metalness: 0, sheen: 0.6, sheenColor: new Color(0x9fb0ff), sheenRoughness: 0.5 });
       });
       groupes[2] = semer([normer(myrtille)], 26, [0.3, 0.62]);
     }
-    if (kiwi || moitie) {
-      peau(kiwi, 0.85);
-      peau(moitie, 0.5, 0.25);
-      const pieces = [moitie, kiwi, moitie].filter(Boolean).map(normer);
-      groupes[3] = semer(pieces, 14, [0.75, 1.2]);
+    if (kiwi) {
+      peau(kiwi, 0.72, 0.12);
+      groupes[3] = semer([normer(kiwi)], 11, [0.8, 1.25]);
     }
+    coupes.forEach((c, i) => c && poser(c, i));
     ecrire(0, 0, true);
   }
 
@@ -393,14 +402,18 @@ export function smoothies(ctx) {
     etale = borner(aspect * 0.72, 0.42, 1.45);
     etroit = aspect < 0.8;
     camera.position.set(0, 0.1, recul);
-    camera.lookAt(0, aspect < 0.8 ? 0.35 : 0, 0);
+    // grand écran : on vise plus bas, le verre monte et laisse sa place à la phrase, dessous
+    camera.lookAt(0, aspect < 0.8 ? 0.35 : -0.5, 0);
     camera.updateProjectionMatrix();
     mots.forEach(ajusterMot);
   }
 
+  const phrase = recit(ctx.el('.smoothies__recit'));
+
   function maj(t) {
     const dt = ctx.dt;
     const s = ctx.souris;
+    phrase.maj(dt, t > ARRETS[0] - 0.03 && t < DEPART);
     // arrivée : la couleur monte comme une lueur, sans bord franc, pendant que les points s'en vont
     const lueur = lisse(t, 0, 0.15);
     fond.style.setProperty('--lueur', `${(lueur * 480).toFixed(2)}vmax`);
@@ -423,6 +436,16 @@ export function smoothies(ctx) {
     pivot.rotation.y = lacet;
     teinte.lerp(teinteCible, 1 - Math.exp(-dt * 4));
     liquide.color.copy(teinte);
+    // le verre du parfum : l'ancien rentre, le nouveau sort, pendant que tout tourne
+    secours.visible = !verres[parfum];
+    const libre = verres.every((g, k) => !g || k === parfum || g.userData.presence < 0.12);
+    verres.forEach((g, k) => {
+      if (!g) return;
+      const u = g.userData;
+      u.presence = borner(u.presence + (k === parfum && libre ? dt / 0.42 : k === parfum ? 0 : -dt / 0.26));
+      g.visible = u.presence > 0.001;
+      g.scale.setScalar(u.taille * sortieDouce(u.presence));
+    });
 
     // les fruits : ils arrivent de derrière le verre, flottent, et repartent
     const penche = (s.la || s.auto ? s.nx : 0) * 0.12;
@@ -443,6 +466,7 @@ export function smoothies(ctx) {
         if (etroit) {
           // écran étroit : les fruits se rangent au-dessus et au-dessous du verre, ou tout contre les bords
           y *= 1.9;
+          if (y < -1.7) y = -y * 0.92; // rien en bas : c'est la place de la phrase
           if (Math.abs(y) < 1.9) x = Math.sign(x) * Math.max(Math.abs(x), 1.25);
         }
         f.m.position.set(x * melange(0.2, 1, e), y * melange(0.3, 1, e) + flotte * 0.1, f.but.z * e);

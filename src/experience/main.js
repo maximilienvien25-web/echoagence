@@ -10,6 +10,7 @@ import { NeutralToneMapping, PMREMGenerator, SRGBColorSpace, WebGLRenderer } fro
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { borner, suivre } from './outils.js';
 import { geste } from './geste.js';
+import { boutons } from './boutons.js';
 import { particules } from './chapitres/particules.js';
 import { smoothies } from './chapitres/smoothies.js';
 import { images } from './chapitres/images.js';
@@ -134,6 +135,7 @@ function demarrerPage() {
 
   // --- Le petit signe « à vous » (souris, doigt, molette) ---------------------------------------------------
   const signe = geste(ctx.el('.geste'), tactile);
+  const pas = boutons(ctx.el('.cadre'), arrets.length, { precedent: () => sauter(-1, true), suivant: () => sauter(1, true) });
 
   // --- Souris ---------------------------------------------------------------------------------------------------
   const s = ctx.souris;
@@ -179,9 +181,11 @@ function demarrerPage() {
     dernierePoussee = ctx.temps;
   }
   /** Clavier : d'un arrêt au suivant. */
-  function sauter(d) {
+  function sauter(d, expres = false) {
     if (!parti) return;
-    if (d > 0 && conduite && !reduit && ctx.temps < tenu) return;
+    // (un bouton « suivant » est un geste voulu : il passe même pendant la retenue de la première visite)
+    if (d > 0 && conduite && !reduit && ctx.temps < tenu && !expres) return;
+    if (expres) for (const a of arrets) if (Math.abs(a.p - P) < PRES) a.vu = true;
     const a = d > 0 ? arrets.find((x) => x.p > Math.max(P, but) + PRES) : [...arrets].reverse().find((x) => x.p < Math.min(P, but) - PRES);
     but = a ? a.p : d > 0 ? longueur : 0;
     sens = d;
@@ -245,8 +249,8 @@ function demarrerPage() {
     if (!parti) return;
     const espace = e.key === ' ' || e.key === 'Spacebar';
     if (espace && e.target.closest?.('button, a')) return; // la barre d'espace active un bouton
-    if (['ArrowDown', 'PageDown'].includes(e.key) || (espace && !e.shiftKey)) sauter(1);
-    else if (['ArrowUp', 'PageUp'].includes(e.key) || (espace && e.shiftKey)) sauter(-1);
+    if (['ArrowDown', 'PageDown'].includes(e.key) || (espace && !e.shiftKey)) (sauter(1), pas.touche(1));
+    else if (['ArrowUp', 'PageUp'].includes(e.key) || (espace && e.shiftKey)) (sauter(-1), pas.touche(-1));
     else if (e.key === 'Home') {
       but = 0;
       pilote = false;
@@ -350,6 +354,11 @@ function demarrerPage() {
     dernierePoussee = -10; // le pilote emmène tout de suite vers le premier écran
   }
   document.querySelector('.entree__bouton').addEventListener('click', () => partir());
+  // venu de l'accueil, où l'on a déjà cliqué sur « Commencer l'expérience » : on part tout de suite
+  if (new URLSearchParams(location.search).has('depart')) {
+    history.replaceState(null, '', location.pathname);
+    setTimeout(partir, 450);
+  }
 
   // --- Boucle -------------------------------------------------------------------------------------------------
   let t0 = 0;
@@ -424,6 +433,12 @@ function demarrerPage() {
       if (calme > (demande && !signe.fait(demande.cle) ? 9 : 2.5)) demande = { type: 'molette', cle: `molette:${ici.p.toFixed(2)}`, garder: true };
     }
     signe.maj(demande);
+
+    // les boutons « précédent » et « suivant »
+    if (parti) {
+      const i = arrets.filter((a) => a.p <= P + PRES).length;
+      pas.maj({ i, part: borner(P / longueur), debut: !arrets.length || P <= arrets[0].p + PRES, fin: P >= longueur - PRES });
+    }
 
     // dessin : chaque chapitre à l'écran dessine sa scène par-dessus la précédente
     const scenes = chapitres.filter((c) => c.actif && c.pret && c.rendre);

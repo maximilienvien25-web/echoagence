@@ -12,6 +12,7 @@ export default defineConfig({
         experience: resolve(import.meta.dirname, 'experience/index.html'),
         credits: resolve(import.meta.dirname, 'experience/credits.html'),
         restaurant: resolve(import.meta.dirname, 'restaurant/index.html'),
+        contact: resolve(import.meta.dirname, 'contact/index.html'),
       },
     },
   },

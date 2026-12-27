@@ -57,10 +57,10 @@ html.ouvert {
   overflow: hidden;
 }
 
-/* trois écrans de haut : le film d'accueil, les cartes, puis le bouton vers l'expérience */
+/* quatre écrans de haut : le film d'accueil, les cartes, le cadre « restaurant », puis « Êtes-vous prêt ? » */
 main {
-  height: 300vh;
-  height: 300svh;
+  height: 400vh;
+  height: 400svh;
 }
 
 html,
@@ -603,23 +603,150 @@ html.menu-ouvert {
   }
 }
 
-/* --- Troisième écran : le bouton vers l'expérience ------------------------------------------------------ */
-.suite {
+/* --- Troisième écran : le cadre vers la page « restaurant » ---------------------------------------------- */
+/* Un grand rectangle : la photo à gauche, qui se fond au noir vers la droite, et la phrase posée sur le noir. */
+.resto {
   position: absolute;
   top: 200vh;
   top: 200svh;
   left: 0;
   z-index: 2; /* au-dessus des cartes, qui sortent par le haut */
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: clamp(20px, 3.4vh, 36px);
   width: 100%;
   height: 100vh;
   height: 100svh;
-  padding: 96px var(--marge) var(--marge);
-  box-sizing: border-box;
-  pointer-events: none; /* seul le bouton prend la souris : les cartes restent attrapables autour */
+  padding: clamp(84px, 12vh, 124px) var(--marge) clamp(28px, 6vh, 64px);
+  pointer-events: none; /* seul le cadre prend la souris */
+  transition: opacity 0.4s ease;
+}
+
+.ouvert .resto {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.resto__cadre {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  justify-items: end;
+  gap: clamp(16px, 2vw, 32px);
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 64px);
+  border-radius: clamp(18px, 2.2vw, 34px);
+  background: #0b0908;
+  color: var(--blanc);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.resto__image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 62%;
+  transition: scale 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* le fondu au noir vers la droite, et un filet qui garde le rectangle lisible là où la photo a disparu */
+.resto__cadre::before,
+.resto__cadre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.resto__cadre::before {
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0) 18%, rgb(0 0 0 / 0.55) 44%, rgb(0 0 0 / 0.92) 62%, #000 78%);
+}
+
+.resto__cadre::after {
+  box-shadow: inset 0 0 0 1px var(--filet);
+  transition: box-shadow 0.5s ease;
+}
+
+.resto__titre {
+  grid-column: 1;
+  justify-self: end;
+  align-self: center;
+  width: min(46%, 11.5em);
+  margin: 0;
+  font-family: 'Sora', var(--police);
+  font-weight: 500;
+  font-size: clamp(30px, 4.3vw, 72px);
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.resto__fleche {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 5vw, 76px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(245 245 247 / 0.5);
+  border-radius: 50%;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.resto__fleche svg {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.resto__cadre:focus-visible {
+  outline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .resto__cadre:hover .resto__image {
+    scale: 1.04;
+  }
+
+  .resto__cadre:hover::after {
+    box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.46);
+  }
+
+  .resto__cadre:hover .resto__fleche {
+    border-color: #fff;
+    background: #fff;
+    color: #000;
+  }
+
+  .resto__cadre:hover .resto__fleche svg {
+    transform: translate(3px, -3px);
+  }
+}
+
+/* --- Quatrième écran : « Êtes-vous prêt ? » --------------------------------------------------------------- */
+/* La même page que l'entrée de /experience/ (.entree dans src/experience/style.css) : mêmes polices, mêmes tailles,
+   mêmes places, pour qu'on ne voie pas le passage d'une page à l'autre. Toute retouche se fait des deux côtés. */
+.suite {
+  position: absolute;
+  top: 300vh;
+  top: 300svh;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(22px, 3.2vh, 36px);
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  padding: var(--marge);
+  text-align: center;
+  pointer-events: none; /* seul le bouton prend la souris */
   transition: opacity 0.4s ease;
 }
 
@@ -628,52 +755,72 @@ html.menu-ouvert {
   visibility: hidden;
 }
 
-.suite__bouton {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: min(52vh, 560px);
-  padding: 0.5em 0.4em 0.58em;
-  box-sizing: border-box;
-  border-radius: clamp(44px, 9vw, 170px);
-  background: #fff;
-  color: #000;
+.suite__question {
+  margin: 0;
   font-family: 'Sora', var(--police);
   font-weight: 500;
-  font-size: clamp(46px, 9.8vw, 200px);
-  letter-spacing: -0.065em;
+  font-size: clamp(40px, 7vw, 112px);
+  letter-spacing: -0.055em;
   line-height: 0.95;
-  text-align: center;
+}
+
+.suite__bouton {
+  position: relative;
+  padding: clamp(18px, 2.2vh, 24px) clamp(30px, 3.4vw, 46px);
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-size: clamp(16px, 1.25vw, 19px);
+  font-weight: 650;
+  line-height: 1;
   text-decoration: none;
   pointer-events: auto;
-  transition:
-    box-shadow 0.5s ease,
-    scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: box-shadow 0.45s ease;
+}
+
+/* l'anneau qui s'écarte du bouton, de temps en temps */
+.suite__bouton::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: inherit;
+  animation: halo 2.6s ease-out 2s infinite;
+}
+
+@keyframes halo {
+  from {
+    opacity: 1;
+    transform: scale(0.94, 0.86);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.12, 1.5);
+  }
 }
 
 .suite__bouton:focus-visible {
   outline-offset: 8px;
 }
 
-.suite__texte {
-  max-width: 46ch;
+.suite__note {
+  max-width: 34ch;
   margin: 0;
-  color: rgb(245 245 247 / 0.62);
-  font-size: clamp(15px, 1.2vw, 18px);
-  line-height: 1.5;
-  text-align: center;
+  color: rgb(245 245 247 / 0.56);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 @media (hover: hover) {
   .suite__bouton:hover {
-    scale: 0.985;
     box-shadow:
-      0 0 26px 4px rgb(255 255 255 / 0.5),
-      0 0 120px 30px rgb(255 255 255 / 0.26);
+      0 0 18px 2px rgb(255 255 255 / 0.55),
+      0 0 70px 14px rgb(255 255 255 / 0.28);
   }
 }
 
-/* --- Pied de page : sous les trois écrans, noir plein, devant la toile 3D -------------------------------- */
+/* --- Pied de page : sous les quatre écrans, noir plein, devant la toile 3D -------------------------------- */
 .pied {
   position: relative;
   z-index: 2;
@@ -946,8 +1093,10 @@ html.menu-ouvert {
   height: 100svh; /* la grille des projets est fixe : le pied de page vient après un écran */
 }
 
-/* l'expérience a besoin de la 3D : sans elle, pas de bouton */
-.sans-3d .suite {
+/* l'expérience a besoin de la 3D : sans elle, pas de bouton. Le cadre « restaurant » disparaît avec les écrans
+   (la page reste au bout du menu et du pied de page). */
+.sans-3d .suite,
+.sans-3d .resto {
   display: none;
 }
 
@@ -1014,6 +1163,33 @@ html.menu-ouvert {
   .contact {
     padding: 10px 16px 10px 18px;
     font-size: 14px;
+  }
+
+  /* le cadre « restaurant » : la photo en haut, le fondu vers le bas, la phrase en bas */
+  .resto {
+    padding-top: clamp(76px, 11vh, 100px);
+  }
+
+  .resto__cadre {
+    padding: 22px;
+  }
+
+  .resto__cadre::before {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0) 36%, rgb(0 0 0 / 0.55) 56%, rgb(0 0 0 / 0.93) 70%, #000 82%);
+  }
+
+  /* agrandie et remontée : les tables dressées, en bas de la photo, restent au-dessus du fondu */
+  .resto__image {
+    top: -26%;
+    height: 126%;
+    object-position: 12% 50%;
+  }
+
+  .resto__titre {
+    justify-self: start;
+    align-self: end;
+    width: auto;
+    font-size: clamp(28px, 8.4vw, 44px);
   }
 
 

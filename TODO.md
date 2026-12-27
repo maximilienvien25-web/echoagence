@@ -3,7 +3,7 @@
 Nouvelle page d'accueil : fond noir, « echo » en haut à gauche, bouton **Contact** en haut à droite (flèche ; au
 survol il se remplit de blanc et son bord brille), et la rangée de **cartes 3D en lévitation** (`src/scene.js`,
 three.js) : toutes les réalisations + des cartes de couleur qui tiennent la place des prochains sites
-(`src/projets.js`). La rangée glisse de gauche à droite en boucle ; survol : la carte se tourne un peu vers le
+(`src/projets.js`). La rangée glisse vers la droite en boucle, sur un rail en forme de vague (27 décembre) ; survol : la carte se tourne un peu vers le
 visiteur et écarte ses voisines ; clic : elle vient en grand, le noir du fond prend des lueurs de sa couleur, et la
 description arrive (prestations, trois « photos », lien, bouton Retour). Mouvements par ressorts amortis
 (`src/ressort.js`). L'ancien site (couloir, vitrine mobile, formulaire Réserver) reste dans l'historique de `main`
@@ -14,13 +14,40 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   d'images, page derrière un trait, carte de restaurant, bras robotisé, contact « Faites vivre votre site. »).
   L'accueil gagne un troisième écran : un seul grand bouton « Vivre l'expérience ».
   Contrôle : `node scripts/experience-captures.mjs`. Pas vérifié sur de vrais téléphones (Safari iPhone surtout).
+- [x] Expérience, retours du 27 décembre (Maximilien) : fruits et verres refaits (images ChatGPT, puis Meshy),
+  phrase sous les verres, la goutte découvre le gros œuvre de la maison (image ChatGPT) au lieu d'un plan bleu,
+  bandeaux de mots à vitesse constante, table dressée dans une salle de restaurant, robot qui fait un tour complet
+  puis ouvre sa pince, dernier écran qui arrive par une déchirure.
+- [ ] Expérience, boutons « précédent » et « suivant » : cinq dessins à l'essai (`/experience/?boutons=1` à `5`),
+  aucun sur le site tant que Maximilien n'a pas choisi. Une fois choisi : afficher ce dessin sans le paramètre,
+  retirer les quatre autres et la barre d'essai (`src/experience/boutons.js`, bloc `.pas` de `style.css`).
+- [ ] Expérience, textes du 27 décembre à valider : « Mettez l'eau à la bouche de vos clients, rien qu'en leur
+  montrant vos produits. », « Une maison, et sous la maison, ce qui la porte. Passez la main : ce qui vous tient
+  debout se voit aussi. »
 - [ ] Expérience, textes à valider par Maximilien : « Êtes-vous prêt ? », le texte à lire (« Un site, ce n'est
   pas une affiche… »), les titres du bras, la phrase pour les restaurateurs, « Vivre l'expérience ».
 - [x] Page « restaurants » (21 décembre, Emile) : c'est la page `/restaurant/`, liée par la ligne « Pour votre fast
   food » du menu ; reste à décider avec Maximilien si l'accueil garde aussi un grand bouton (voir « Page restaurant »).
   Ancienne note :
-- [ ] Section « restaurants » de l'accueil (un grand bouton « Voir les restaurants » vers une page dédiée) :
-  prévue, pas encore faite.
+- [x] Section « restaurants » de l'accueil (27 décembre, demandée par Maximilien) : troisième écran, entre les
+  cartes et l'expérience. Un grand cadre, une photo de salle de restaurant fondue au noir vers la droite, la phrase
+  « Voir ce que nous pouvons faire pour votre restaurant » ; tout le cadre mène à `/restaurant/`. La ligne « Pour
+  votre restaurant » du menu et du pied de page fait glisser jusqu'à ce cadre. Phrase et photo à valider.
+  Images de l'accueil : `public/accueil/restaurant.webp` (1920 px) et `restaurant-900.webp`, photo de Vitor Paladini
+  sur Unsplash (https://unsplash.com/photos/V2nhzJm-2FM, `photo-1608816042754-d69cb2271bea`), licence Unsplash
+  (usage commercial libre, sans mention obligatoire), retournée de gauche à droite pour que les tables soient du
+  côté de la photo et le noir du côté du texte.
+- [x] Accueil, retours du 27 décembre (Maximilien) : le grand bouton blanc « Vivre l'expérience » est retiré, le
+  quatrième écran est directement « Êtes-vous prêt ? » (même page que l'entrée de l'expérience, qui démarre dès le
+  clic). Cartes plus grandes, qui vont vers la droite sur un rail en vague (plus de flottement carte par carte),
+  tranche biseautée en métal, lumière de côté, reflet dans le sol, plus de halo.
+- [x] Page contact (27 décembre, Maximilien : « le bouton Contact ne marche pas », c'était un lien `mailto:`) :
+  `/contact/`, l'adresse à copier et un formulaire (nom, activité, message) qui ouvre le message déjà rempli dans
+  Gmail, Outlook ou l'application mail. Rien n'est envoyé par le site. Textes à valider : « Ou préparez votre
+  message ici », « Ouvrir mon message dans », la note « Rien n'est envoyé depuis cette page… », l'objet du message
+  (« Projet de site : <activité> »). Suite possible : envoi direct depuis la page (Resend), la clé est à saisir par
+  Maximilien lui-même.
+- [ ] Accueil sur de vrais téléphones : le cadre « restaurant » et le rail n'ont été vus qu'en captures (390 x 844).
 - [x] Nouvel accueil (19 décembre, demandé par Maximilien) : le tube de points est retiré (`src/nuage.js`, dans
   l'historique : commit `3e673a2`). Le premier écran est un film en boucle plein écran, la mer de nuages au
   lever du jour, avec « echo » en grand au milieu, en Sora. Image de départ : la photo de fond d'une template
@@ -42,11 +69,11 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 - [ ] Rien n'indique au premier écran qu'il faut défiler pour voir les cartes : à décider avec Maximilien.
 - [ ] Cartes d'exemple : titre « Projet à venir », texte et prestations d'exemple, carrés de couleur à la place
   des photos — à remplacer par de vrais projets au fur et à mesure.
-- [ ] Bouton Contact : adresse mail à mettre à jour. Les boutons Contact de l'accueil (`index.html`, en-tête et pied de page) et de
+- [ ] Bouton Contact : adresse mail à mettre à jour. La page contact (`contact/index.html`, `src/contact/message.js` ; les boutons de l'accueil y mènent depuis le 27 décembre), le bouton de
   l'expérience (`experience/index.html`), et les trois boutons de la page restaurant (`restaurant/index.html`, où l'adresse est aussi écrite en clair), écrivent à contact@echoagence.com, alors que le site est sur byecho.fr.
   Gardée pour l'instant (Emile, 21 décembre). À confirmer aussi : formulaire, téléphone ?
 - [ ] Reste du site (sous la rangée de cartes) : à définir.
-- [x] Pied de page de l'accueil (21 décembre, Emile) : sous le bouton « Vivre l'expérience » (`index.html`, `.pied`) :
+- [x] Pied de page de l'accueil (21 décembre, Emile) : sous le dernier écran (`index.html`, `.pied`) :
   l'adresse mail en grand, les liens du site (réalisations, expérience, restaurant),
   l'année, les mentions légales et « Haut de page ». Textes à valider : « Un projet ? Parlons-en. » et
   « echo, agence de création de sites web ». Pas encore sur `/experience/` ni sur `/restaurant/`.

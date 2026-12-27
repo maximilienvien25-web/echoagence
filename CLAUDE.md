@@ -6,12 +6,13 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 
 - Vite + JavaScript natif + three.js. Entrée : `index.html`. Code : `src/`.
   - `src/main.js` : démarrage, fiche projet (panneau de droite), accessibilité.
-  - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer.
+  - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer. Les cartes glissent vers la droite sur un rail : un tracé fixe en forme de vague (`RAIL`), dont elles tirent leur hauteur et leur inclinaison ; une tige de métal le matérialise, un sol poli renvoie leur reflet (pas de halo ni de lueur).
   - Premier écran (`.heros` dans `index.html` et `src/style.css`) : un film en boucle plein écran, la mer de nuages au lever du jour (`public/heros/montagne.mp4`, `montagne-720.mp4` pour les écrans étroits, `montagne.jpg` en image fixe), et le mot « echo » en grand, en Sora (`public/fonts/Sora-latin.woff2`). Le film vient d'une photo Unsplash (`photo-1506905925346-21bda4d32df4`) animée avec Kling (24 images par seconde), passée à 60 images par seconde par calcul des images intermédiaires, fin fondue dans le début pour boucler sans saut (8 s). Il se met en pause hors de l'écran ; avec « animations réduites », seule l'image fixe reste.
-  - La page fait trois écrans de haut : l'accueil, les cartes, puis un grand bouton vers `/experience/` (`.suite`). La toile 3D reste fixe et transparente, c'est le défilement de la page qui fait monter l'image (`defile` dans `src/scene.js`). Le petit logo de l'en-tête n'apparaît qu'après avoir défilé.
+  - La page fait quatre écrans de haut : le film, les cartes, un grand cadre vers `/restaurant/` (`.resto` : une photo fondue au noir vers la droite, `public/accueil/restaurant.webp`), puis « Êtes-vous prêt ? » (`.suite`), la même page que l'entrée de `/experience/` : son bouton ouvre `/experience/?depart`. Le nombre d'écrans est écrit à trois endroits qui doivent rester d'accord (`main` dans `src/style.css`, `ECRANS` dans `src/scene.js`, les `data-ecran` du menu) et les styles de `.suite` recopient ceux de `.entree` dans `src/experience/style.css` : `scripts/accueil.test.mjs` vérifie les deux. La toile 3D reste fixe et transparente, c'est le défilement de la page qui fait monter l'image (`defile` dans `src/scene.js`). Le petit logo de l'en-tête n'apparaît qu'après avoir défilé.
   - `src/ressort.js` : les ressorts amortis qui pilotent tous les mouvements.
   - `src/projets.js` : la liste des cartes (réalisations + cartes d'exemple).
   - `src/style.css` : accueil, en-tête, bouton Contact, fiche projet.
+  - Page contact : `/contact/` (`contact/index.html`, code dans `src/contact/`), où mènent le bouton Contact et le pied de page de l'accueil. Pas de serveur d'envoi : l'adresse à copier, et un court formulaire qui prépare le message et l'ouvre dans Gmail, Outlook ou l'application mail du visiteur (`src/contact/message.js`). Rien ne part du site.
 - Images des réalisations : `public/sites/realisations/`.
 - Deuxième page : `/experience/` (`experience/index.html`, code dans `src/experience/`), une démonstration à faire
   défiler, en onze écrans : bouton qui se défait en points et forme une statue, boutique de smoothies en 3D,
@@ -26,6 +27,10 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     Sur la toile transparente, une matière « lumière » doit utiliser `LUMIERE` (le mélange additif de three.js
     noircirait la page derrière).
   - Images et objets : `public/experience/`. Provenance et licences : `experience/SOURCES.md`.
+  - `src/experience/boutons.js` : les boutons « précédent » et « suivant », cinq dessins à l'essai. Ils ne
+    s'affichent qu'avec `?boutons=1` à `5` dans l'adresse, tant que Maximilien n'a pas choisi.
+  - Le dernier écran arrive par une déchirure (`chapitres/contact.js` découpe la page, `chapitres/bras.js` dessine
+    la scène en deux moitiés qui s'écartent) : les deux se parlent par `ctx.partage.ecart`.
   - Les marques, plats et prix montrés là sont inventés et annoncés comme démonstration (légende en bas à gauche).
 - Troisième page : `/restaurant/` (`restaurant/index.html`, code dans `src/restaurant/`), la page de vente pour les petits
   restaurants indépendants, dont le lien part dans les mails de démarchage. Ligne « Pour votre restaurant » du menu.
@@ -52,7 +57,7 @@ npm run build    # doit passer avant tout envoi
 
 Contrôle visuel sans interface : `node scripts/v4-captures.mjs <url> <dossier>` (cartes),
 `node scripts/heros-captures.mjs <url> <dossier>` (accueil), `node scripts/accueil-captures.mjs <url> <dossier> [l h]`
-(les trois écrans de l'accueil) et `node scripts/experience-captures.mjs <url> <dossier> [l h] [plans…]`
+(les quatre écrans de l'accueil) et `node scripts/experience-captures.mjs <url> <dossier> [l h] [plans…]`
 (l'expérience ; un plan s'écrit `chapitre:t`, par exemple `tunnel:0.5`), et
 `node scripts/restaurant-captures.mjs <url> <dossier> [l h] [--reduit] [--sans-js]` (la page restaurant : chaque section,
 chaque carte, la page entière ; erreur si la page déborde sur le côté).
