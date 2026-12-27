@@ -149,9 +149,9 @@ window.addEventListener('resize', situer);
 situer();
 
 // --- Menu (3 traits) -----------------------------------------------------------------------------------------
-// Comme sur le site Kleos : les 3 traits ouvrent un menu plein écran. « Nos réalisations » fait glisser la page jusqu'à
-// l'écran des cartes ; « Vivez l'expérience » jusqu'à l'écran du grand bouton, sans rien lancer : la page expérience ne
-// s'ouvre qu'en cliquant ce bouton.
+// Comme sur le site Kleos : les 3 traits ouvrent un menu plein écran. Chaque ligne fait glisser la page jusqu'à son
+// écran : les cartes, le cadre « restaurant », puis « Êtes-vous prêt ? ». Rien ne se lance : la page restaurant et
+// l'expérience ne s'ouvrent qu'en cliquant, sur place, le cadre ou le bouton.
 const burger = document.querySelector('.burger');
 const menu = document.querySelector('.menu');
 const liens = [...menu.querySelectorAll('.menu__lien')];
@@ -193,27 +193,34 @@ function basculerMenu(v) {
 
 burger.addEventListener('click', () => basculerMenu(!menuOuvert));
 
-// Les lignes avec data-ecran font défiler l'accueil ; les autres (« Pour votre restaurant ») ouvrent leur page.
+/** Fait glisser l'accueil jusqu'à un écran (0 : le film, 1 : les cartes, 2 : le restaurant, 3 : l'expérience). */
+const allerEcran = (n) => window.scrollTo({ top: window.innerHeight * Number(n), behavior: reduit ? 'auto' : 'smooth' });
+// Sans 3D, l'accueil tient en un écran (la grille des projets) : un lien qui a une vraie adresse l'ouvre, au lieu de
+// faire défiler vers un écran qui n'existe pas.
+const ouvreSaPage = (a) => a.dataset.ecran === undefined || (racine.classList.contains('sans-3d') && !a.getAttribute('href').startsWith('#'));
+
+// Les lignes du menu font défiler l'accueil jusqu'à leur écran.
 for (const a of liens) {
   a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (a.dataset.ecran === undefined) {
+    if (ouvreSaPage(a)) {
       basculerMenu(false); // au retour sur l'accueil (page gardée en mémoire), le menu est fermé
       return;
     }
     e.preventDefault();
     basculerMenu(false);
-    window.scrollTo({ top: window.innerHeight * Number(a.dataset.ecran), behavior: reduit ? 'auto' : 'smooth' });
+    allerEcran(a.dataset.ecran);
   });
 }
 
 // --- Pied de page ----------------------------------------------------------------------------------------------
-// « Nos réalisations » et « Haut de page » font glisser l'accueil jusqu'à leur écran, comme les lignes du menu.
+// « Nos réalisations », « Pour votre restaurant » et « Haut de page » font glisser l'accueil jusqu'à leur écran,
+// comme les lignes du menu.
 for (const a of document.querySelectorAll('.pied [data-ecran]')) {
   a.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || ouvreSaPage(a)) return;
     e.preventDefault();
-    window.scrollTo({ top: window.innerHeight * Number(a.dataset.ecran), behavior: reduit ? 'auto' : 'smooth' });
+    allerEcran(a.dataset.ecran);
   });
 }
 const annee = document.querySelector('.pied__annee');

@@ -111,7 +111,11 @@ test('maquettes : quand elles s’animent', () => {
 });
 
 test('le menu de l’accueil mène à la page', () => {
-  assert.match(lire('index.html'), /<a class="menu__lien" href="\/restaurant\/"><span>Pour votre restaurant<\/span><\/a>/);
+  // la ligne du menu fait glisser l'accueil jusqu'au cadre « restaurant » (data-ecran), et le cadre ouvre la page ;
+  // sans JavaScript, la ligne l'ouvre directement
+  const accueil = lire('index.html');
+  assert.match(accueil, /<a class="menu__lien" href="\/restaurant\/"( data-ecran="\d")?><span>Pour votre restaurant<\/span><\/a>/);
+  assert.match(accueil, /<a class="resto__cadre" href="\/restaurant\/">/);
 });
 
 test('sans JavaScript, la légende « Démonstration » reste visible', () => {

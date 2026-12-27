@@ -12,8 +12,8 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 await p.setViewport({ width: 1440, height: 810, deviceScaleFactor: 2 });
 await p.goto(`${url}/?capture`, { waitUntil: 'networkidle0' });
 await p.waitForFunction(() => window.__echo, { timeout: 20000 });
-// les cartes sont au second écran : on descend en bas de page
-await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+// les cartes sont au second écran (la page en compte quatre, puis le pied de page)
+await p.evaluate(() => window.scrollTo(0, window.innerHeight));
 await attendre(900);
 await p.screenshot({ path: `${dossier}/1-arrivee.png` });
 await attendre(3500);

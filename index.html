@@ -31,14 +31,14 @@
     <nav id="menu" class="menu" aria-label="Menu principal" hidden>
       <ul class="menu__liste">
         <li style="--i: 0"><a class="menu__lien" href="#realisations" data-ecran="1"><span>Nos réalisations</span></a></li>
-        <li style="--i: 1"><a class="menu__lien" href="#experience" data-ecran="2"><span>Vivez l’expérience</span></a></li>
-        <li style="--i: 2"><a class="menu__lien" href="/restaurant/"><span>Pour votre restaurant</span></a></li>
+        <li style="--i: 1"><a class="menu__lien" href="/restaurant/" data-ecran="2"><span>Pour votre restaurant</span></a></li>
+        <li style="--i: 2"><a class="menu__lien" href="#experience" data-ecran="3"><span>Vivez l’expérience</span></a></li>
       </ul>
     </nav>
 
     <header class="entete">
       <a class="logo" href="/" aria-label="echo, accueil">echo</a>
-      <a class="contact" href="mailto:contact@echoagence.com">
+      <a class="contact" href="/contact/">
         <span>Contact</span>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -65,19 +65,35 @@
         <a class="detail__lien" target="_blank" rel="noopener"></a>
       </section>
 
-      <!-- troisième écran : un seul bouton, vers la page « expérience » -->
-      <section class="suite" aria-label="L’expérience">
-        <a class="suite__bouton" href="/experience/"><span>Vivre l’expérience</span></a>
-        <p class="suite__texte">3D, particules, immersion : onze écrans à faire défiler pour voir ce qu’un site peut faire.</p>
+      <!-- troisième écran : un grand cadre (photo de restaurant, fondue au noir vers la droite) qui mène à la page
+           « restaurant ». Photo : voir « Images de l'accueil » dans TODO.md -->
+      <section class="resto" id="restaurant" aria-labelledby="resto-titre">
+        <a class="resto__cadre" href="/restaurant/">
+          <img class="resto__image" src="/accueil/restaurant.webp" srcset="/accueil/restaurant-900.webp 900w, /accueil/restaurant.webp 1920w" sizes="100vw" width="1920" height="1280" alt="" loading="lazy" decoding="async" />
+          <h2 class="resto__titre" id="resto-titre">Voir ce que nous pouvons faire pour votre restaurant</h2>
+          <span class="resto__fleche" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="22" height="22">
+              <path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </a>
+      </section>
+
+      <!-- quatrième écran : la page « Êtes-vous prêt ? », la même que l'entrée de /experience/ (mêmes tailles, mêmes
+           places : src/experience/style.css, .entree). Le bouton ouvre l'expérience, qui démarre aussitôt. -->
+      <section class="suite" id="experience" aria-labelledby="suite-question">
+        <h2 class="suite__question" id="suite-question">Êtes-vous prêt&nbsp;?</h2>
+        <a class="suite__bouton" href="/experience/?depart"><span>Commencer l’expérience</span></a>
+        <p class="suite__note">Une page à faire défiler, plus belle avec une souris.</p>
       </section>
     </main>
 
-    <!-- pied de page : sous les trois écrans, sur fond noir plein (il passe devant la toile 3D) -->
+    <!-- pied de page : sous les quatre écrans, sur fond noir plein (il passe devant la toile 3D) -->
     <footer class="pied">
       <div class="pied__haut">
         <div class="pied__appel">
           <p class="pied__question">Un projet&nbsp;? Parlons-en.</p>
-          <a class="pied__mail" href="mailto:contact@echoagence.com">
+          <a class="pied__mail" href="/contact/">
             <span>contact@echoagence.com</span>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -88,8 +104,8 @@
           <p class="pied__titre" id="pied-site">Le site</p>
           <ul aria-labelledby="pied-site">
             <li><a href="#realisations" data-ecran="1">Nos réalisations</a></li>
+            <li><a href="/restaurant/" data-ecran="2">Pour votre restaurant</a></li>
             <li><a href="/experience/">Vivez l’expérience</a></li>
-            <li><a href="/restaurant/">Pour votre restaurant</a></li>
           </ul>
         </nav>
       </div>

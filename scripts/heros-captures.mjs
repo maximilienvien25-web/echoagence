@@ -26,7 +26,8 @@ const film = () =>
     const f = document.querySelector('.heros__film');
     return { enLecture: !f.paused, temps: +f.currentTime.toFixed(2), duree: +f.duration.toFixed(2), taille: `${f.videoWidth}×${f.videoHeight}` };
   });
-const defiler = (part) => p.evaluate((q) => window.scrollTo(0, q * (document.documentElement.scrollHeight - window.innerHeight)), part);
+// en écrans : 1 = les cartes (la page en compte quatre, puis le pied de page)
+const defiler = (part) => p.evaluate((q) => window.scrollTo(0, q * window.innerHeight), part);
 
 await attendre(500);
 await p.screenshot({ path: `${dossier}/1-arrivee.png` });
@@ -41,7 +42,7 @@ await p.screenshot({ path: `${dossier}/3-mi-chemin.png` });
 await defiler(1);
 await attendre(2600);
 await p.screenshot({ path: `${dossier}/4-cartes.png` });
-console.log('défilement :', (await etat()).defile.toFixed(3), '· film en bas de page :', JSON.stringify(await film()));
+console.log('défilement :', (await etat()).defile.toFixed(3), '· film, à hauteur des cartes :', JSON.stringify(await film()));
 
 await p.evaluate(() => window.__echo.scene.ouvrir(4));
 await attendre(1900);
