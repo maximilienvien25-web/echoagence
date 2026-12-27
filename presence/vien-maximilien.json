@@ -1,0 +1,10 @@
+{
+  "qui": "Vien Maximilien",
+  "sujet": "sites-demo",
+  "fichiers": [
+    "demos",
+    "public/demos",
+    "vite.config.js"
+  ],
+  "depuis": "2026-12-27T03:30:29.235Z"
+}
