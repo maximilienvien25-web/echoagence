@@ -1,0 +1,16 @@
+{
+  "qui": "Vien Maximilien",
+  "sujet": "Retours du 27/12 : expérience (boutons, fruits, maison, bandeaux, plats, robot) et accueil (section restaurant, cartes sur rail, page contact)",
+  "fichiers": [
+    "experience/index.html",
+    "src/experience",
+    "index.html",
+    "src/main.js",
+    "src/scene.js",
+    "src/style.css",
+    "src/projets.js",
+    "contact",
+    "vite.config.js"
+  ],
+  "depuis": "2026-12-27T02:15:17.879Z"
+}
