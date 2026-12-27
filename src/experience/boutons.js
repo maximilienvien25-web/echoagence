@@ -1,12 +1,13 @@
 // Les deux boutons « écran précédent » et « écran suivant ».
 //
-// Cinq dessins sont à l'essai, choisis par l'adresse : /experience/?boutons=1 … 5 (une petite réglette en haut de
+// Six dessins sont à l'essai, choisis par l'adresse : /experience/?boutons=1 … 6 (une petite réglette en haut de
 // l'écran permet alors de passer de l'un à l'autre). Sans ce paramètre, aucun bouton : Maximilien choisit d'abord.
 //   1 « ronds »   deux petits ronds en bas à droite ; l'anneau du second se remplit avec l'avancée dans la page
 //   2 « bords »   les deux bords de l'écran sont les boutons, sur toute la hauteur
 //   3 « mots »    « Précédent » et « Suivant » en très grandes lettres au trait, à moitié sorties du bas de l'écran
 //   4 « rail »    un rail vertical dans la marge droite : un cran par écran, deux chevrons, un compteur
 //   5 « touches » deux touches de clavier, qui s'enfoncent (aussi quand on appuie sur les vraies flèches)
+//   6 « arcs »    comme les bords, mais en haut et en bas : un arc sur toute la largeur de l'écran, en dégradé noir
 
 const trait = (d, l = 24, h = 24) =>
   `<svg viewBox="0 0 ${l} ${h}" width="${l}" height="${h}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -14,6 +15,9 @@ const HAUT = trait('M12 19V5M5.5 11.5 12 5l6.5 6.5');
 const BAS = trait('M12 5v14M5.5 12.5 12 19l6.5-6.5');
 const CHEVRON_HAUT = trait('M5 14.5 12 8l7 6.5');
 const CHEVRON_BAS = trait('M5 9.5 12 16l7-6.5');
+// l'arc : une calotte qui part du bord de l'écran, noire au bord, transparente à son sommet, ourlée d'un trait fin
+const arc = (cle) =>
+  `<svg class="pas__arc" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pas-arc-${cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.92"/><stop offset="0.55" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0.08"/></linearGradient></defs><path class="pas__calotte" d="M0 0Q50 20 100 0Z" fill="url(#pas-arc-${cle})"/><path class="pas__ourlet" d="M0 0Q50 20 100 0" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
 const b = (sens, nom, dedans, classe = '') => `<button type="button" class="pas__bouton ${classe}" data-pas="${sens}" aria-label="${nom}">${dedans}</button>`;
 
 const GABARITS = {
@@ -25,9 +29,10 @@ const GABARITS = {
     `<ol class="pas__rail" aria-hidden="true">${'<li></li>'.repeat(n)}</ol>` +
     b(1, 'Écran suivant', CHEVRON_BAS) +
     '<p class="pas__compte" aria-hidden="true"><b></b><span></span></p>',
+  6: () => b(-1, 'Écran précédent', arc('h') + CHEVRON_HAUT) + b(1, 'Écran suivant', arc('b') + CHEVRON_BAS),
   5: () => b(-1, 'Écran précédent', HAUT, 'pas__touche') + b(1, 'Écran suivant', BAS, 'pas__touche') + '<span class="pas__aide">ou les flèches du clavier</span>',
 };
-const NOMS = { 1: 'Ronds', 2: 'Bords', 3: 'Mots', 4: 'Rail', 5: 'Touches' };
+const NOMS = { 1: 'Ronds', 2: 'Bords', 3: 'Mots', 4: 'Rail', 5: 'Touches', 6: 'Arcs' };
 
 /**
  * @param hote     l'élément du cadre où poser les boutons
@@ -63,7 +68,10 @@ export function boutons(hote, n, actions) {
     reglette.innerHTML = `<span>Boutons à l’essai</span>${Object.keys(GABARITS)
       .map((k) => `<button type="button" data-style="${k}">${k} · ${NOMS[k]}</button>`)
       .join('')}`;
-    const marquer = () => reglette.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.style) === style)));
+    const marquer = () => {
+      reglette.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.style) === style)));
+      reglette.classList.toggle('pas-essai--bas', style === 6); // l'arc du haut prend sa place
+    };
     reglette.addEventListener('click', (e) => {
       const k = Number(e.target.closest('button')?.dataset.style);
       if (!k) return;

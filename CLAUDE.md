@@ -27,8 +27,8 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     Sur la toile transparente, une matière « lumière » doit utiliser `LUMIERE` (le mélange additif de three.js
     noircirait la page derrière).
   - Images et objets : `public/experience/`. Provenance et licences : `experience/SOURCES.md`.
-  - `src/experience/boutons.js` : les boutons « précédent » et « suivant », cinq dessins à l'essai. Ils ne
-    s'affichent qu'avec `?boutons=1` à `5` dans l'adresse, tant que Maximilien n'a pas choisi.
+  - `src/experience/boutons.js` : les boutons « précédent » et « suivant », six dessins à l'essai. Ils ne
+    s'affichent qu'avec `?boutons=1` à `6` dans l'adresse, tant que Maximilien n'a pas choisi.
   - Le dernier écran arrive par une déchirure (`chapitres/contact.js` découpe la page, `chapitres/bras.js` dessine
     la scène en deux moitiés qui s'écartent) : les deux se parlent par `ctx.partage.ecart`.
   - Les marques, plats et prix montrés là sont inventés et annoncés comme démonstration (légende en bas à gauche).
