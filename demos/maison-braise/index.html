@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Maison Braise, bœuf maturé cuit sur la braise à Lyon (site de démonstration)</title>
+    <meta name="description" content="Maison Braise, restaurant de viande à la Croix-Rousse : bœuf maturé sur place de 30 à 60 jours, cuit sur la braise de chêne et de sarments, servi au poids. Site de démonstration imaginé par echo : ce lieu n’existe pas." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#120D0A" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23120D0A'/%3E%3Ccircle cx='16' cy='18' r='9' fill='%237A1E12'/%3E%3Ccircle cx='16' cy='19' r='6' fill='%23E2622B'/%3E%3Ccircle cx='16' cy='20' r='3' fill='%23F6C76B'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/maison-braise/fonts/BigShouldersDisplay-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/demos/maison-braise/film/braise-affiche.webp" imagesrcset="/demos/maison-braise/film/braise-affiche-900.webp 900w, /demos/maison-braise/film/braise-affiche.webp 1920w" imagesizes="100vw" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <!-- Sans JavaScript : l’en-tête ne suit pas la page (il ne saurait pas prendre son fond) et le bouton du menu, inutile, disparaît. -->
+    <noscript><style>.entete{position:absolute}.entete__menu{display:none}</style></noscript>
+    <script>document.documentElement.classList.add('js');</script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <header class="entete" data-entete>
+      <a class="entete__nom" href="#haut" aria-label="Maison Braise, haut de la page">Maison Braise</a>
+      <nav class="entete__nav" id="menu" aria-label="Sections de la page">
+        <a href="#feu">Le feu</a>
+        <a href="#decoupe">La découpe</a>
+        <a href="#carte">La carte</a>
+        <a href="#cave">La cave</a>
+        <a href="#venir">Venir</a>
+        <a class="entete__nav-reserver" href="#reserver">Réserver</a>
+      </nav>
+      <a class="bouton bouton--petit entete__reserver" href="#reserver">Réserver</a>
+      <button class="entete__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button>
+    </header>
+
+    <main id="contenu">
+      <!-- Héros : le film du gril, en boucle. Dessous, sa première image : elle reste seule sans JavaScript,
+           avec « animations réduites », ou si le film ne se charge pas. -->
+      <section class="heros" id="haut" data-heros>
+        <div class="heros__fond">
+          <img
+            class="heros__image"
+            src="/demos/maison-braise/film/braise-affiche.webp"
+            srcset="/demos/maison-braise/film/braise-affiche-900.webp 900w, /demos/maison-braise/film/braise-affiche.webp 1920w"
+            sizes="100vw"
+            width="1920"
+            height="1080"
+            alt="Une côte de bœuf saisie sur la grille, tenue par l’os, les flammes juste derrière."
+            fetchpriority="high"
+          />
+          <video class="heros__film" muted loop playsinline preload="metadata" poster="/demos/maison-braise/film/braise-affiche-900.webp" width="1920" height="1080" aria-hidden="true" tabindex="-1" disablepictureinpicture data-film>
+            <source src="/demos/maison-braise/film/braise-720.mp4" type="video/mp4" media="(max-width: 800px)" />
+            <source src="/demos/maison-braise/film/braise.mp4" type="video/mp4" />
+          </video>
+          <script>
+            // Avant que le film ne charge : l’affiche en pleine taille sur écran large (la même image que dessous, déjà en cache),
+            // et rien du tout à télécharger si le visiteur a demandé moins de mouvement.
+            (function (film) {
+              if (matchMedia('(min-width: 801px)').matches) film.poster = '/demos/maison-braise/film/braise-affiche.webp';
+              if (matchMedia('(prefers-reduced-motion: reduce)').matches) film.preload = 'none';
+            })(document.currentScript.previousElementSibling);
+          </script>
+        </div>
+        <div class="heros__texte">
+          <p class="heros__accroche">Du bœuf maturé ici, de 30 à 60&nbsp;jours. Cuit sur la braise de chêne et de sarments. Servi au poids, au milieu de la table.</p>
+          <div class="heros__actions">
+            <a class="bouton" href="#reserver">Réserver une table</a>
+            <a class="lien" href="#carte">Lire la carte</a>
+          </div>
+          <p class="heros__lieu">Lyon, Croix-Rousse. Du mardi au samedi, dès 19&nbsp;h.</p>
+        </div>
+        <h1 class="heros__nom" aria-label="Maison Braise">
+          <span class="heros__mot" aria-hidden="true"><span style="--i:0">M</span><span style="--i:1">a</span><span style="--i:2">i</span><span style="--i:3">s</span><span style="--i:4">o</span><span style="--i:5">n</span></span>
+          <span class="heros__mot" aria-hidden="true"><span style="--i:6">B</span><span style="--i:7">r</span><span style="--i:8">a</span><span style="--i:9">i</span><span style="--i:10">s</span><span style="--i:11">e</span></span>
+        </h1>
+      </section>
+
+      <!-- Ce qu’on fait, en une phrase -->
+      <section class="propos">
+        <p class="propos__phrase">On ne fait qu’une chose&nbsp;: du bœuf. Il mûrit derrière la vitre, vous choisissez la pièce, on la pèse devant vous, et elle revient de la braise tranchée, sur sa planche.</p>
+        <p class="propos__note">Des vaches de six à neuf ans, limousines de Corrèze et aubracs de l’Aveyron, élevées à l’herbe. Elles arrivent en demi-carcasses le mardi matin, et tout est découpé ici.</p>
+      </section>
+
+      <!-- Le feu : trois temps réels, dans l’ordre -->
+      <section class="feu" id="feu">
+        <header class="feu__tete">
+          <h2 class="titre" style="--em:2.36">Le feu</h2>
+          <p class="chapo">Ni four, ni plancha, ni gaz. Un foyer ouvert, deux mètres de grille, et trois temps qu’on ne raccourcit pas.</p>
+        </header>
+        <ol class="feu__temps">
+          <li class="temps">
+            <figure class="temps__image">
+              <img src="/demos/maison-braise/img/flamme.webp" srcset="/demos/maison-braise/img/flamme-900.webp 900w, /demos/maison-braise/img/flamme.webp 1400w" sizes="(max-width: 760px) 100vw, 30vw" width="1400" height="1050" loading="lazy" alt="Des bûches en flammes sous une grille de fer." />
+            </figure>
+            <p class="temps__chiffre"><span data-compte="90">90</span><small>min</small></p>
+            <h3 class="temps__nom">Le bois</h3>
+            <p>On allume à 17&nbsp;h&nbsp;30. Du chêne fendu, sec de deux ans, pour le fond de braise. Des sarments de vigne du Beaujolais, jetés au dernier moment, pour le parfum. Rien ne touche la grille avant une heure et demie.</p>
+          </li>
+          <li class="temps">
+            <figure class="temps__image">
+              <img src="/demos/maison-braise/img/braise.webp" srcset="/demos/maison-braise/img/braise-900.webp 900w, /demos/maison-braise/img/braise.webp 1400w" sizes="(max-width: 760px) 100vw, 30vw" width="1400" height="933" loading="lazy" alt="Un lit de braises rouges sous un voile de cendre." />
+            </figure>
+            <p class="temps__chiffre"><span data-compte="280">280</span><small>°C</small></p>
+            <h3 class="temps__nom">La braise</h3>
+            <p>Plus de flamme&nbsp;: une braise rouge sous un voile de cendre. 280&nbsp;°C au ras de la grille pour saisir, 120&nbsp;°C à trente centimètres pour finir. La grille monte et descend, c’est notre seul réglage.</p>
+          </li>
+          <li class="temps">
+            <figure class="temps__image">
+              <img src="/demos/maison-braise/img/repos.webp" srcset="/demos/maison-braise/img/repos-900.webp 900w, /demos/maison-braise/img/repos.webp 1200w" sizes="(max-width: 760px) 100vw, 30vw" width="1200" height="1714" loading="lazy" alt="Une pièce de bœuf grillée, retirée du feu à la pince." />
+            </figure>
+            <p class="temps__chiffre"><span data-compte="10">10</span><small>min</small></p>
+            <h3 class="temps__nom">Le repos</h3>
+            <p>Une côte repose au moins dix minutes sur sa planche, près du foyer. Le jus se replace, la température monte encore de 3&nbsp;°C. Ensuite seulement, on tranche.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- La découpe : le schéma interactif -->
+      <section class="decoupe" id="decoupe" data-decoupe>
+        <header class="decoupe__tete">
+          <h2 class="titre" style="--em:4.4">La découpe</h2>
+          <p class="chapo">Sept morceaux passent sur notre braise, pas un de plus. Choisissez-en un sur la planche&nbsp;: sa fiche donne les jours, le feu, le prix.</p>
+        </header>
+
+        <div class="decoupe__corps">
+          <figure class="planche">
+            <svg class="planche__dessin" viewBox="40 14 1080 668" role="img" aria-labelledby="planche-titre" data-planche>
+              <title id="planche-titre">Schéma de découpe du bœuf, de profil. Sept morceaux sont servis par la maison : paleron, côte de bœuf, entrecôte, faux-filet, filet, onglet et bavette.</title>
+              <defs>
+                <path id="corps" d="M72 296C92 262 124 222 152 196C162 180 176 162 196 152C244 150 300 140 352 138C420 138 520 152 640 150C740 148 830 138 900 140C950 142 992 150 1024 166C1050 184 1062 232 1062 292C1062 342 1052 384 1042 420C1036 450 1048 482 1044 512C1038 544 1024 584 1022 640L1024 668L968 668L972 640C978 592 986 552 974 522C952 492 932 470 912 442C900 426 880 430 860 438C780 470 700 486 620 484C540 484 470 480 430 470C426 500 432 540 424 580C420 610 420 630 420 646L422 668L368 668L370 640C372 600 366 560 364 520C360 490 350 470 336 456C310 440 288 420 274 392C262 368 250 350 236 334C196 352 150 350 116 346C96 348 74 344 66 330C60 318 64 304 72 296Z" />
+                <!-- Les sept morceaux servis : une forme chacun, dessinée trois fois (halo, trait, feu) -->
+                <path id="m-paleron" d="M326 284Q394 280 462 288Q466 346 470 404Q390 410 310 402Q316 340 326 284Z" />
+                <path id="m-cote" d="M454 100L548 100Q548 200 556 292Q509 286 462 288Q452 200 454 100Z" />
+                <path id="m-entrecote" d="M548 100L640 100Q641 175 645 246Q648 270 652 296Q624 293 596 293Q576 291 556 292Q548 200 548 100Z" />
+                <path id="m-faux-filet" d="M640 100L802 100Q806 175 812 244Q730 256 645 246Q641 175 640 100Z" />
+                <path id="m-filet" d="M645 246Q730 256 812 244Q818 272 822 300Q740 312 652 296Q648 270 645 246Z" />
+                <path id="m-onglet" d="M596 293Q624 293 652 296Q672 350 660 408Q628 416 598 410Q584 350 596 293Z" />
+                <path id="m-bavette" d="M652 296Q740 312 822 300Q858 312 896 316Q900 356 884 392Q770 404 660 408Q672 350 652 296Z" />
+                <clipPath id="dans-le-corps"><use href="#corps" /></clipPath>
+                <radialGradient id="feu-morceau" cx="50%" cy="62%" r="75%">
+                  <stop offset="0" stop-color="#F6C76B" />
+                  <stop offset="0.34" stop-color="#E2622B" />
+                  <stop offset="1" stop-color="#7A1E12" />
+                </radialGradient>
+                <filter id="croute" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.03 0.045" numOctaves="3" seed="11" result="bruit" />
+                  <feColorMatrix in="bruit" type="matrix" values="0 0 0 0 0.07  0 0 0 0 0.05  0 0 0 0 0.04  0 0 0 -2.6 1.12" result="suie" />
+                  <feComposite in="suie" in2="SourceGraphic" operator="in" result="veines" />
+                  <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="veines" /></feMerge>
+                </filter>
+                <filter id="halo" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="26" />
+                </filter>
+              </defs>
+
+              <!-- Les pattes du fond, la queue, la tête : le trait seul -->
+              <g class="planche__fond">
+                <path d="M320 448C314 520 320 600 314 650L312 668L354 668L356 644C358 610 362 580 366 556" />
+                <path d="M850 442C872 468 902 492 918 524C930 556 922 604 918 646L916 668L962 668L964 648" />
+                <path d="M1028 170C1078 188 1092 290 1082 392C1080 420 1090 440 1080 462C1068 446 1070 420 1072 396" />
+              </g>
+
+              <!-- La chaleur du morceau choisi, qui déborde sur ses voisins -->
+              <g clip-path="url(#dans-le-corps)" class="planche__halos" aria-hidden="true">
+                <use class="halo" href="#m-paleron" data-morceau="paleron" />
+                <use class="halo" href="#m-cote" data-morceau="cote" />
+                <use class="halo" href="#m-entrecote" data-morceau="entrecote" />
+                <use class="halo" href="#m-faux-filet" data-morceau="faux-filet" />
+                <use class="halo" href="#m-filet" data-morceau="filet" />
+                <use class="halo" href="#m-onglet" data-morceau="onglet" />
+                <use class="halo" href="#m-bavette" data-morceau="bavette" />
+              </g>
+
+              <!-- Les morceaux, découpés dans la silhouette -->
+              <g clip-path="url(#dans-le-corps)">
+                <g class="planche__autres">
+                  <path d="M352 100Q334 190 326 284Q316 340 310 402Q304 446 296 490L220 500L238 336Q206 250 214 140L214 100Z" />
+                  <path d="M352 100L454 100Q452 200 462 288Q394 280 326 284Q334 190 352 100Z" />
+                  <path d="M310 402Q390 410 470 404L474 520L445 520L445 478Q388 488 330 465L296 490Q304 446 310 402Z" />
+                  <path d="M330 465Q388 488 445 478L445 700L330 700Z" />
+                  <path d="M462 288Q509 286 556 292Q576 291 596 293Q584 350 598 410Q534 412 470 404Q466 346 462 288Z" />
+                  <path d="M470 404Q534 412 598 410Q628 416 660 408L654 520L474 520Z" />
+                  <path d="M660 408Q770 404 884 392L900 452L900 520L654 520Z" />
+                  <path d="M802 100L906 100Q914 210 896 316Q858 312 822 300Q818 272 812 244Q806 175 802 100Z" />
+                  <path d="M906 100L1100 100L1100 320L1080 320Q980 350 896 316Q914 210 906 100Z" />
+                  <path d="M896 316Q980 350 1080 320L1100 320L1100 424L1070 424Q975 455 900 452L884 392Q900 356 896 316Z" />
+                  <path d="M900 452Q975 455 1070 424L1100 424L1100 700L900 700Z" />
+                </g>
+                <g class="morceau" data-morceau="paleron"><use class="morceau__forme" href="#m-paleron" /><use class="morceau__feu" href="#m-paleron" /></g>
+                <g class="morceau" data-morceau="cote"><use class="morceau__forme" href="#m-cote" /><use class="morceau__feu" href="#m-cote" /></g>
+                <g class="morceau" data-morceau="entrecote"><use class="morceau__forme" href="#m-entrecote" /><use class="morceau__feu" href="#m-entrecote" /></g>
+                <g class="morceau" data-morceau="faux-filet"><use class="morceau__forme" href="#m-faux-filet" /><use class="morceau__feu" href="#m-faux-filet" /></g>
+                <g class="morceau" data-morceau="filet"><use class="morceau__forme" href="#m-filet" /><use class="morceau__feu" href="#m-filet" /></g>
+                <g class="morceau" data-morceau="onglet"><use class="morceau__forme" href="#m-onglet" /><use class="morceau__feu" href="#m-onglet" /></g>
+                <g class="morceau" data-morceau="bavette"><use class="morceau__forme" href="#m-bavette" /><use class="morceau__feu" href="#m-bavette" /></g>
+              </g>
+
+              <!-- La silhouette et les détails de la tête -->
+              <use class="planche__contour" href="#corps" />
+              <g class="planche__details">
+                <path d="M202 158C228 140 260 148 270 168C254 186 224 188 206 176" />
+                <path d="M190 154C180 132 162 118 138 116C152 130 160 146 166 172" />
+                <circle cx="160" cy="228" r="4.5" class="plein" />
+                <path d="M72 310C76 305 82 306 84 312" />
+                <path d="M67 331C80 336 94 335 106 328" />
+                <path d="M370 646L420 646M970 646L1022 646M314 650L356 648M918 648L964 650" />
+              </g>
+
+              <!-- Les noms des morceaux laissés au repos -->
+              <g class="planche__noms" aria-hidden="true">
+                <text x="262" y="296">collier</text>
+                <text x="428" y="200" text-anchor="middle">basses</text>
+                <text x="428" y="226" text-anchor="middle">côtes</text>
+                <text x="388" y="446">poitrine</text>
+                <text x="526" y="346">plat de</text>
+                <text x="526" y="372">côtes</text>
+                <text x="562" y="456">tendron</text>
+                <text x="776" y="446">flanchet</text>
+                <text x="856" y="222">rumsteck</text>
+                <text x="986" y="238">tranche</text>
+                <text x="986" y="392">gîte</text>
+                <text x="186" y="312">joue</text>
+                <text x="1000" y="560" transform="rotate(-78 1000 560)">jarret</text>
+                <text x="396" y="566" transform="rotate(-90 396 566)">jarret</text>
+              </g>
+
+              <!-- Les étiquettes des sept morceaux servis -->
+              <g class="planche__etiquettes" aria-hidden="true">
+                <g class="etiquette" data-morceau="paleron"><path d="M392 340L392 104" /><circle cx="392" cy="340" r="5" /><text x="392" y="90" text-anchor="middle">Paleron</text></g>
+                <g class="etiquette" data-morceau="cote"><path d="M504 214L504 104" /><circle cx="504" cy="214" r="5" /><text x="504" y="90" text-anchor="middle">Côte</text></g>
+                <g class="etiquette" data-morceau="entrecote"><path d="M598 220L598 62" /><circle cx="598" cy="220" r="5" /><text x="598" y="48" text-anchor="middle">Entrecôte</text></g>
+                <g class="etiquette" data-morceau="faux-filet"><path d="M724 198L724 104" /><circle cx="724" cy="198" r="5" /><text x="724" y="90" text-anchor="middle">Faux-filet</text></g>
+                <g class="etiquette" data-morceau="filet"><path d="M716 278L716 600" /><circle cx="716" cy="278" r="5" /><text x="716" y="634" text-anchor="middle">Filet</text></g>
+                <g class="etiquette" data-morceau="onglet"><path d="M626 356L626 540" /><circle cx="626" cy="356" r="5" /><text x="626" y="574" text-anchor="middle">Onglet</text></g>
+                <g class="etiquette" data-morceau="bavette"><path d="M812 352L812 540" /><circle cx="812" cy="352" r="5" /><text x="812" y="574" text-anchor="middle">Bavette</text></g>
+              </g>
+            </svg>
+            <figcaption class="planche__legende">Bœuf, profil gauche. En trait plein, les sept morceaux de la maison&nbsp;; le reste part en pot-au-feu, en jus et en tartare.</figcaption>
+          </figure>
+
+          <ul class="morceaux" aria-label="Les sept morceaux de la maison">
+            <li><button type="button" class="morceaux__bouton" data-morceau="paleron" aria-controls="fiche-paleron">Paleron</button></li>
+            <li><button type="button" class="morceaux__bouton" data-morceau="cote" aria-controls="fiche-cote">Côte de bœuf</button></li>
+            <li><button type="button" class="morceaux__bouton" data-morceau="entrecote" aria-controls="fiche-entrecote">Entrecôte</button></li>
+            <li><button type="button" class="morceaux__bouton" data-morceau="faux-filet" aria-controls="fiche-faux-filet">Faux-filet</button></li>
+            <li><button type="button" class="morceaux__bouton" data-morceau="filet" aria-controls="fiche-filet">Filet</button></li>
+            <li><button type="button" class="morceaux__bouton" data-morceau="onglet" aria-controls="fiche-onglet">Onglet</button></li>
+            <li><button type="button" class="morceaux__bouton" data-morceau="bavette" aria-controls="fiche-bavette">Bavette</button></li>
+          </ul>
+
+          <div class="fiches" aria-live="polite">
+            <article class="fiche" id="fiche-paleron" data-morceau="paleron">
+              <h3 class="fiche__nom">Paleron</h3>
+              <p class="fiche__mot">Le morceau du pot-au-feu, traité comme une grande pièce. Il se coupe à la cuillère.</p>
+              <dl class="fiche__chiffres">
+                <div><dt>de maturation</dt><dd><b data-n="30">30</b> jours</dd></div>
+                <div><dt>les 100&nbsp;g</dt><dd><b data-n="5.2" data-d="2">5,20</b> €</dd></div>
+                <div><dt>à cœur</dt><dd><b data-n="88">88</b> °C</dd></div>
+                <div><dt>à table</dt><dd><b>2 à 4</b></dd></div>
+              </dl>
+              <p class="fiche__cuisson"><strong>Sur la braise.</strong> Douze heures sous la cendre, à 90&nbsp;°C, puis marqué deux minutes à feu vif. Pas de repos&nbsp;: il a eu la nuit.</p>
+              <p class="fiche__poids">Pièces de 800&nbsp;g environ.</p>
+              <p class="fiche__suite"><a class="lien" href="#reserver" data-piece="paleron">La faire mettre de côté</a></p>
+            </article>
+            <article class="fiche" id="fiche-cote" data-morceau="cote">
+              <h3 class="fiche__nom">Côte de bœuf</h3>
+              <p class="fiche__mot">Avec l’os, épaisse de quatre doigts. C’est elle qu’on vient chercher.</p>
+              <dl class="fiche__chiffres">
+                <div><dt>de maturation</dt><dd><b data-n="45">45</b> jours</dd></div>
+                <div><dt>les 100&nbsp;g</dt><dd><b data-n="9.8" data-d="2">9,80</b> €</dd></div>
+                <div><dt>à cœur</dt><dd><b data-n="52">52</b> °C</dd></div>
+                <div><dt>à table</dt><dd><b>2 à 3</b></dd></div>
+              </dl>
+              <p class="fiche__cuisson"><strong>Sur la braise.</strong> Saisie 3&nbsp;min par face au ras de la grille, puis 14&nbsp;min grille haute, retournée toutes les deux minutes. Repos 12&nbsp;min.</p>
+              <p class="fiche__poids">Pièces de 1 à 1,4&nbsp;kg, os compris.</p>
+              <p class="fiche__suite"><a class="lien" href="#reserver" data-piece="cote">La faire mettre de côté</a></p>
+            </article>
+            <article class="fiche" id="fiche-entrecote" data-morceau="entrecote">
+              <h3 class="fiche__nom">Entrecôte</h3>
+              <p class="fiche__mot">Le cœur de la côte, sans l’os. Large, persillée, et le gras qui grille au bord.</p>
+              <dl class="fiche__chiffres">
+                <div><dt>de maturation</dt><dd><b data-n="40">40</b> jours</dd></div>
+                <div><dt>les 100&nbsp;g</dt><dd><b data-n="8.6" data-d="2">8,60</b> €</dd></div>
+                <div><dt>à cœur</dt><dd><b data-n="52">52</b> °C</dd></div>
+                <div><dt>à table</dt><dd><b>1 à 2</b></dd></div>
+              </dl>
+              <p class="fiche__cuisson"><strong>Sur la braise.</strong> 2&nbsp;min&nbsp;30 par face, braise vive, un quart de tour à mi-cuisson. Repos 6&nbsp;min.</p>
+              <p class="fiche__poids">Pièces de 350 à 500&nbsp;g.</p>
+              <p class="fiche__suite"><a class="lien" href="#reserver" data-piece="entrecote">La faire mettre de côté</a></p>
+            </article>
+            <article class="fiche" id="fiche-faux-filet" data-morceau="faux-filet">
+              <h3 class="fiche__nom">Faux-filet</h3>
+              <p class="fiche__mot">Le long du dos. Grain serré, goût net, un liseré de gras qu’on laisse dorer.</p>
+              <dl class="fiche__chiffres">
+                <div><dt>de maturation</dt><dd><b data-n="35">35</b> jours</dd></div>
+                <div><dt>les 100&nbsp;g</dt><dd><b data-n="7.9" data-d="2">7,90</b> €</dd></div>
+                <div><dt>à cœur</dt><dd><b data-n="52">52</b> °C</dd></div>
+                <div><dt>à table</dt><dd><b>1 à 2</b></dd></div>
+              </dl>
+              <p class="fiche__cuisson"><strong>Sur la braise.</strong> 2&nbsp;min par face au ras de la grille, puis 4&nbsp;min grille haute, côté gras vers le feu. Repos 6&nbsp;min.</p>
+              <p class="fiche__poids">Pièces de 300 à 450&nbsp;g.</p>
+              <p class="fiche__suite"><a class="lien" href="#reserver" data-piece="faux-filet">La faire mettre de côté</a></p>
+            </article>
+            <article class="fiche" id="fiche-filet" data-morceau="filet">
+              <h3 class="fiche__nom">Filet</h3>
+              <p class="fiche__mot">Le plus tendre, le moins gras. On le cuit entier, en cœur, jamais en médaillons.</p>
+              <dl class="fiche__chiffres">
+                <div><dt>de maturation</dt><dd><b data-n="30">30</b> jours</dd></div>
+                <div><dt>les 100&nbsp;g</dt><dd><b data-n="12.4" data-d="2">12,40</b> €</dd></div>
+                <div><dt>à cœur</dt><dd><b data-n="50">50</b> °C</dd></div>
+                <div><dt>à table</dt><dd><b>2</b></dd></div>
+              </dl>
+              <p class="fiche__cuisson"><strong>Sur la braise.</strong> Roulé 8&nbsp;min sur la grille, un quart de tour toutes les deux minutes. Repos 8&nbsp;min, sous un linge.</p>
+              <p class="fiche__poids">Cœurs de 400 à 500&nbsp;g.</p>
+              <p class="fiche__suite"><a class="lien" href="#reserver" data-piece="filet">La faire mettre de côté</a></p>
+            </article>
+            <article class="fiche" id="fiche-onglet" data-morceau="onglet">
+              <h3 class="fiche__nom">Onglet</h3>
+              <p class="fiche__mot">Un seul par bête. Sombre, ferme, presque ferreux. Quand il n’y en a plus, il n’y en a plus.</p>
+              <dl class="fiche__chiffres">
+                <div><dt>de maturation</dt><dd><b data-n="8">8</b> jours</dd></div>
+                <div><dt>les 100&nbsp;g</dt><dd><b data-n="6.4" data-d="2">6,40</b> €</dd></div>
+                <div><dt>à cœur</dt><dd><b data-n="50">50</b> °C</dd></div>
+                <div><dt>à table</dt><dd><b>1</b></dd></div>
+              </dl>
+              <p class="fiche__cuisson"><strong>Sur la braise.</strong> 2&nbsp;min par face, braise vive. Repos 5&nbsp;min, puis tranché en travers de la fibre. Saignant, pas au-delà.</p>
+              <p class="fiche__poids">250&nbsp;g environ. Huit jours suffisent&nbsp;: au-delà, il n’y gagne rien.</p>
+              <p class="fiche__suite"><a class="lien" href="#reserver" data-piece="onglet">La faire mettre de côté</a></p>
+            </article>
+            <article class="fiche" id="fiche-bavette" data-morceau="bavette">
+              <h3 class="fiche__nom">Bavette</h3>
+              <p class="fiche__mot">La bavette d’aloyau. Fibres longues, jus abondant, tranchée fin et en biais.</p>
+              <dl class="fiche__chiffres">
+                <div><dt>de maturation</dt><dd><b data-n="14">14</b> jours</dd></div>
+                <div><dt>les 100&nbsp;g</dt><dd><b data-n="5.9" data-d="2">5,90</b> €</dd></div>
+                <div><dt>à cœur</dt><dd><b data-n="50">50</b> °C</dd></div>
+                <div><dt>à table</dt><dd><b>1</b></dd></div>
+              </dl>
+              <p class="fiche__cuisson"><strong>Sur la braise.</strong> 90&nbsp;secondes par face, au plus fort du feu. Repos 4&nbsp;min. Échalotes confites dans la cendre, à côté.</p>
+              <p class="fiche__poids">Pièces de 220 à 280&nbsp;g.</p>
+              <p class="fiche__suite"><a class="lien" href="#reserver" data-piece="bavette">La faire mettre de côté</a></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- La carte -->
+      <section class="carte" id="carte">
+        <header class="carte__tete">
+          <h2 class="titre" style="--em:3.4">La carte</h2>
+          <p class="chapo">Les pièces se choisissent au poids, à la table, sur le plateau du jour. Comptez 300&nbsp;g par personne, os compris.</p>
+        </header>
+
+        <div class="carte__pieces">
+          <h3 class="carte__rubrique">Les pièces, aux 100&nbsp;g</h3>
+          <ul class="pieces">
+            <li class="piece"><span class="piece__nom">Côte de bœuf</span><span class="piece__note">45&nbsp;jours, sur l’os, pour deux ou trois</span><span class="piece__prix">9,80&nbsp;€</span></li>
+            <li class="piece"><span class="piece__nom">Côte, 60&nbsp;jours</span><span class="piece__note">le vendredi et le samedi, tant qu’il y en a</span><span class="piece__prix">11,90&nbsp;€</span></li>
+            <li class="piece"><span class="piece__nom">Entrecôte</span><span class="piece__note">40&nbsp;jours, de 350 à 500&nbsp;g</span><span class="piece__prix">8,60&nbsp;€</span></li>
+            <li class="piece"><span class="piece__nom">Faux-filet</span><span class="piece__note">35&nbsp;jours, de 300 à 450&nbsp;g</span><span class="piece__prix">7,90&nbsp;€</span></li>
+            <li class="piece"><span class="piece__nom">Filet en cœur</span><span class="piece__note">30&nbsp;jours, cuit entier, pour deux</span><span class="piece__prix">12,40&nbsp;€</span></li>
+            <li class="piece"><span class="piece__nom">Onglet</span><span class="piece__note">un par bête, 250&nbsp;g environ</span><span class="piece__prix">6,40&nbsp;€</span></li>
+            <li class="piece"><span class="piece__nom">Bavette d’aloyau</span><span class="piece__note">échalotes confites dans la cendre</span><span class="piece__prix">5,90&nbsp;€</span></li>
+            <li class="piece"><span class="piece__nom">Paleron sous la cendre</span><span class="piece__note">douze heures, pour deux à quatre</span><span class="piece__prix">5,20&nbsp;€</span></li>
+          </ul>
+        </div>
+
+        <div class="carte__reste">
+          <div class="rubrique">
+            <h3 class="carte__rubrique">Avant</h3>
+            <ul class="plats">
+              <li><span>Os à moelle grillé, fleur de sel, pain de campagne</span><span>9&nbsp;€</span></li>
+              <li><span>Tartare au couteau, moelle fumée, câpres frites</span><span>14&nbsp;€</span></li>
+              <li><span>Poireaux brûlés sur la braise, vinaigrette aux noisettes</span><span>9&nbsp;€</span></li>
+              <li><span>Saucisson brioché tiède, pickles de la maison</span><span>11&nbsp;€</span></li>
+              <li><span>Cervelle de canut, radis, pain grillé au feu</span><span>8&nbsp;€</span></li>
+            </ul>
+          </div>
+          <div class="rubrique">
+            <h3 class="carte__rubrique">À côté</h3>
+            <ul class="plats">
+              <li><span>Pommes de terre sous la cendre, beurre demi-sel</span><span>6&nbsp;€</span></li>
+              <li><span>Frites au gras de bœuf</span><span>6&nbsp;€</span></li>
+              <li><span>Cœurs de sucrine, échalote, vinaigre de vin vieux</span><span>5&nbsp;€</span></li>
+              <li><span>Oignons doux des Cévennes rôtis entiers</span><span>6&nbsp;€</span></li>
+              <li><span>Béarnaise montée à la minute, ou jus de bœuf réduit</span><span>3&nbsp;€</span></li>
+            </ul>
+          </div>
+          <div class="rubrique">
+            <h3 class="carte__rubrique">Après</h3>
+            <ul class="plats">
+              <li><span>Saint-marcellin affiné, noix fraîches</span><span>7&nbsp;€</span></li>
+              <li><span>Tarte aux pralines roses</span><span>9&nbsp;€</span></li>
+              <li><span>Pomme rôtie dans la braise, crème crue</span><span>8&nbsp;€</span></li>
+              <li><span>Glace au lait fumé, caramel au beurre noisette</span><span>8&nbsp;€</span></li>
+            </ul>
+          </div>
+          <div class="rubrique">
+            <h3 class="carte__rubrique">Dans le verre</h3>
+            <ul class="plats plats--vins">
+              <li><span>Morgon</span><span>7&nbsp;€</span><span>36&nbsp;€</span></li>
+              <li><span>Crozes-hermitage</span><span>8&nbsp;€</span><span>42&nbsp;€</span></li>
+              <li><span>Saint-joseph</span><span>9&nbsp;€</span><span>48&nbsp;€</span></li>
+              <li><span>Côte-rôtie</span><span>14&nbsp;€</span><span>82&nbsp;€</span></li>
+              <li><span>Condrieu, le seul blanc</span><span>13&nbsp;€</span><span>74&nbsp;€</span></li>
+            </ul>
+            <p class="rubrique__note">Le verre de 12&nbsp;cl, puis la bouteille. Quarante autres références en cave, presque toutes entre Lyon et Valence.</p>
+          </div>
+        </div>
+        <p class="carte__pied">Prix nets, service compris. La liste des allergènes est à votre disposition en salle.</p>
+      </section>
+
+      <!-- La cave de maturation -->
+      <section class="cave" id="cave">
+        <figure class="cave__image">
+          <img src="/demos/maison-braise/img/cave.webp" srcset="/demos/maison-braise/img/cave-900.webp 900w, /demos/maison-braise/img/cave.webp 1200w" sizes="(max-width: 900px) 100vw, 42vw" width="1200" height="1371" loading="lazy" alt="Deux côtes de bœuf suspendues à des crochets dans la cave de maturation." />
+        </figure>
+        <div class="cave__texte">
+          <h2 class="titre" style="--em:2.94">La cave</h2>
+          <p class="cave__phrase">Derrière la vitre, il fait <b>2&nbsp;°C</b>. L’air tourne sans arrêt, à <b>78&nbsp;%</b> d’humidité. Une côte y reste de <b>30</b> à <b>60&nbsp;jours</b> et y laisse <b>un quart</b> de son poids.</p>
+          <p>Les trains de côtes et les aloyaux entrent entiers, sur l’os. En surface, la viande sèche et forme une croûte sombre qu’on pare avant la cuisson. Dessous, elle se concentre et s’attendrit. À 30&nbsp;jours, elle sent la noisette&nbsp;; à 60, le beurre et la cave à fromages.</p>
+          <p>Chaque pièce porte son étiquette&nbsp;: la date d’entrée, le poids, le nombre de jours. La cave est au fond de la salle. Allez voir, on vous ouvre la lumière.</p>
+          <figure class="cave__piece">
+            <img src="/demos/maison-braise/img/piece.webp" srcset="/demos/maison-braise/img/piece-900.webp 800w, /demos/maison-braise/img/piece.webp 1100w" sizes="(max-width: 900px) 60vw, 22vw" width="1100" height="1650" loading="lazy" alt="Une entrecôte persillée, parée, posée sur son papier." />
+            <figcaption>Entrecôte, quarantième jour, parée.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Venir -->
+      <section class="venir" id="venir">
+        <img class="venir__image" src="/demos/maison-braise/img/salle.webp" srcset="/demos/maison-braise/img/salle-900.webp 900w, /demos/maison-braise/img/salle.webp 1400w" sizes="100vw" width="1400" height="933" loading="lazy" alt="La salle : banquettes de cuir, tables de bois, lumière basse." />
+        <div class="venir__contenu">
+          <h2 class="titre" style="--em:2.18">Venir</h2>
+          <div class="venir__infos">
+            <div class="venir__bloc">
+              <h3>Le soir, du mardi au samedi</h3>
+              <p>De 19&nbsp;h à 23&nbsp;h&nbsp;30. Dernière pièce sur le feu à 22&nbsp;h. Fermé le dimanche et le lundi.</p>
+            </div>
+            <div class="venir__bloc">
+              <h3>Sur le plateau de la Croix-Rousse</h3>
+              <p>Lyon, 4<sup>e</sup>&nbsp;arrondissement. À cinq minutes à pied du métro&nbsp;C. Trente-huit couverts, dont dix à la grande table, face au foyer.</p>
+            </div>
+            <div class="venir__bloc">
+              <h3>Au téléphone, dès 15&nbsp;h</h3>
+              <p><a class="venir__tel" href="tel:+33465712045">04&nbsp;65&nbsp;71&nbsp;20&nbsp;45</a></p>
+              <p><a class="lien" href="mailto:table@maisonbraise.example">table@maisonbraise.example</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Réserver -->
+      <section class="reserver" id="reserver">
+        <h2 class="titre" style="--em:3.65">Réserver</h2>
+        <div class="reserver__tete">
+          <p class="chapo">Dites-nous quand et combien. Si vous tenez à une pièce, on vous la met de côté dans la cave.</p>
+          <p class="reserver__demo">Formulaire de démonstration&nbsp;: rien n’est envoyé, rien n’est gardé.</p>
+        </div>
+        <form class="formulaire" data-reserver novalidate onsubmit="return false">
+          <div class="champ">
+            <label for="r-jour">Le jour</label>
+            <input id="r-jour" name="jour" type="date" required />
+            <p class="champ__erreur" id="e-jour" data-erreur="jour" hidden></p>
+          </div>
+          <div class="champ">
+            <label for="r-heure">L’heure</label>
+            <select id="r-heure" name="heure" required>
+              <option value="19 h">19 h</option>
+              <option value="19 h 30">19 h 30</option>
+              <option value="20 h" selected>20 h</option>
+              <option value="20 h 30">20 h 30</option>
+              <option value="21 h">21 h</option>
+              <option value="21 h 30">21 h 30</option>
+            </select>
+          </div>
+          <div class="champ champ--couverts">
+            <label for="r-couverts">Les couverts</label>
+            <div class="compteur">
+              <button type="button" data-pas="-1" aria-label="Un couvert de moins">−</button>
+              <input id="r-couverts" name="couverts" type="number" inputmode="numeric" min="1" max="10" value="2" required />
+              <button type="button" data-pas="1" aria-label="Un couvert de plus">+</button>
+            </div>
+            <p class="champ__aide">Au-delà de dix, appelez-nous.</p>
+            <p class="champ__erreur" id="e-couverts" data-erreur="couverts" hidden></p>
+          </div>
+          <div class="champ">
+            <label for="r-piece">Une pièce à mettre de côté</label>
+            <select id="r-piece" name="piece">
+              <option value="">Non, on choisira sur le plateau</option>
+              <option value="cote">Côte de bœuf, 45 jours</option>
+              <option value="cote-60">Côte de bœuf, 60 jours (vendredi et samedi)</option>
+              <option value="entrecote">Entrecôte</option>
+              <option value="faux-filet">Faux-filet</option>
+              <option value="filet">Filet en cœur</option>
+              <option value="onglet">Onglet</option>
+              <option value="bavette">Bavette d’aloyau</option>
+              <option value="paleron">Paleron sous la cendre</option>
+            </select>
+            <p class="champ__erreur" id="e-piece" data-erreur="piece" hidden></p>
+          </div>
+          <div class="champ">
+            <label for="r-nom">Votre nom</label>
+            <input id="r-nom" name="nom" type="text" autocomplete="name" required />
+            <p class="champ__erreur" id="e-nom" data-erreur="nom" hidden></p>
+          </div>
+          <div class="champ">
+            <label for="r-tel">Votre téléphone</label>
+            <input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required />
+            <p class="champ__erreur" id="e-tel" data-erreur="tel" hidden></p>
+          </div>
+          <div class="champ champ--large">
+            <label for="r-mot">Un mot pour la cuisine <span>(facultatif)</span></label>
+            <textarea id="r-mot" name="mot" rows="3"></textarea>
+          </div>
+          <div class="formulaire__pied">
+            <button class="bouton bouton--clair" type="submit">Demander la table</button>
+            <p class="formulaire__retour" role="status" data-retour></p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <div class="pied__haut">
+        <p class="pied__adresse">Maison Braise<br />Plateau de la Croix-Rousse, Lyon&nbsp;4<sup>e</sup><br />Du mardi au samedi, de 19&nbsp;h à 23&nbsp;h&nbsp;30</p>
+        <p class="pied__contact"><a href="tel:+33465712045">04&nbsp;65&nbsp;71&nbsp;20&nbsp;45</a><br /><a href="mailto:table@maisonbraise.example">table@maisonbraise.example</a></p>
+        <nav class="pied__nav" aria-label="Pied de page">
+          <a href="#feu">Le feu</a>
+          <a href="#decoupe">La découpe</a>
+          <a href="#carte">La carte</a>
+          <a href="#cave">La cave</a>
+          <a href="#reserver">Réserver</a>
+        </nav>
+      </div>
+      <p class="pied__nom" aria-hidden="true">Braise</p>
+      <p class="pied__mention">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas. Photographies&nbsp;: Unsplash.</p>
+    </footer>
+
+    <!-- Téléphone : l’action principale à portée de pouce -->
+    <nav class="pouce" aria-label="Réserver ou appeler" data-pouce>
+      <a class="bouton" href="#reserver">Réserver une table</a>
+      <a class="pouce__tel" href="tel:+33465712045" aria-label="Appeler le 04 65 71 20 45">Appeler</a>
+    </nav>
+  </body>
+</html>

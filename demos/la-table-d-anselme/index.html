@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="fr" data-saison="hiver">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La Table d’Anselme, restaurant de saison à Tours</title>
+    <meta name="description" content="Vingt-quatre couverts aux Halles de Tours. Un menu unique qui change quatre fois par an&nbsp;: légumes de la vallée, poissons de Loire, volailles et fromages de Touraine. Site de démonstration imaginé par echo." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#DCE3E1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23DCE3E1'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2314211B' stroke-width='2.4' stroke-dasharray='1.2 1.68'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%232F5D45'/%3E%3Cpath d='M16 1v7' stroke='%2314211B' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/la-table-d-anselme/fonts/InstrumentSerif-Regular-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/la-table-d-anselme/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // La saison du jour, avant le premier affichage : la page s'ouvre dans la bonne palette (?date=AAAA-MM-JJ pour essayer).
+      (function () {
+        var racine = document.documentElement;
+        var q = /[?&]date=(\d{4})-(\d\d)-(\d\d)/.exec(location.search);
+        var jour = q ? new Date(+q[1], q[2] - 1, +q[3]) : new Date();
+        var n = (jour.getMonth() + 1) * 100 + jour.getDate();
+        var s = n < 320 ? 'hiver' : n < 621 ? 'printemps' : n < 923 ? 'ete' : n < 1221 ? 'automne' : 'hiver';
+        var fonds = { printemps: '#DDE8C9', ete: '#F7E3D0', automne: '#EBD9B8', hiver: '#DCE3E1' };
+        var legumes = { printemps: 'asperges', ete: 'tomate', automne: 'potimarron', hiver: 'chou' };
+        racine.dataset.saison = s;
+        racine.classList.add('js', 'arrivee');
+        document.querySelector('meta[name="theme-color"]').content = fonds[s];
+        var lien = document.createElement('link');
+        lien.rel = 'preload';
+        lien.as = 'image';
+        lien.type = 'image/webp';
+        lien.fetchPriority = 'high';
+        lien.href = '/demos/la-table-d-anselme/img/legume-' + legumes[s] + '.webp';
+        document.head.appendChild(lien);
+      })();
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="evitement" href="#menu">Aller au menu</a>
+
+    <header class="tete">
+      <nav class="tete__nav" aria-label="Sections">
+        <a href="#menu">Le menu</a>
+        <a href="#maison" class="tete__large">La maison</a>
+        <a href="#cave" class="tete__large">La cave</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <a class="tete__nom" href="#haut">La Table d’Anselme</a>
+      <a class="bouton bouton--petit tete__action" href="#reserver">Réserver</a>
+    </header>
+
+    <main id="haut">
+      <!-- Héros : le nom, le cadran des saisons, le légume en son centre -->
+      <section class="heros" aria-label="La Table d’Anselme, restaurant de saison à Tours">
+        <h1 class="heros__nom"><span class="ligne"><span>La Table</span></span> <span class="ligne"><span>d’Anselme</span></span></h1>
+
+        <div class="heros__cadran">
+          <div class="cadran" id="cadran">
+            <div class="cadran__prise"></div>
+            <div class="cadran__coeur"></div>
+            <div class="cadran__legume">
+              <img class="cadran__affiche" data-pour="printemps" src="/demos/la-table-d-anselme/img/legume-asperges.webp" width="800" height="800" alt="Une botte d’asperges vertes" loading="lazy" decoding="async" />
+              <img class="cadran__affiche" data-pour="ete" src="/demos/la-table-d-anselme/img/legume-tomate.webp" width="800" height="800" alt="Une tomate cœur-de-bœuf" loading="lazy" decoding="async" />
+              <img class="cadran__affiche" data-pour="automne" src="/demos/la-table-d-anselme/img/legume-potimarron.webp" width="800" height="800" alt="Un potimarron" loading="lazy" decoding="async" />
+              <img class="cadran__affiche" data-pour="hiver" src="/demos/la-table-d-anselme/img/legume-chou.webp" width="800" height="800" alt="Un chou frisé" loading="lazy" decoding="async" />
+              <canvas class="cadran__toile" aria-hidden="true"></canvas>
+            </div>
+          </div>
+          <div class="lecture">
+            <p class="lecture__date"><span id="lecture-date"></span><button type="button" class="lecture__retour" id="retour" hidden>Revenir à aujourd’hui</button></p>
+            <p class="lecture__marche">Au marché ce mois-là&nbsp;: <span id="lecture-marche"></span>.</p>
+          </div>
+        </div>
+
+        <div class="heros__saison">
+          <div class="heros__texte" data-pour="printemps">
+            <p class="heros__mot">Printemps</p>
+            <p class="heros__phrase">Les asperges de Touraine arrivent en botte, encore froides du matin. Avec elles, les petits pois, l’alose de Loire et les premières fraises.</p>
+          </div>
+          <div class="heros__texte" data-pour="ete">
+            <p class="heros__mot">Été</p>
+            <p class="heros__phrase">La cœur-de-bœuf se coupe épaisse et se sert presque nue. Autour d’elle, le basilic, les courgettes, le mulet de Loire et les pêches de vigne.</p>
+          </div>
+          <div class="heros__texte" data-pour="automne">
+            <p class="heros__mot">Automne</p>
+            <p class="heros__phrase">Le potimarron se rôtit entier, avec sa peau. C’est aussi la saison des champignons de cave, du brochet, des noix fraîches et des poires.</p>
+          </div>
+          <div class="heros__texte" data-pour="hiver">
+            <p class="heros__mot">Hiver</p>
+            <p class="heros__phrase">Le chou frisé a pris le gel&nbsp;: il en sort plus tendre et plus doux. On cuisine avec lui les racines, le sandre de Loire et les poires tapées.</p>
+          </div>
+          <p class="heros__lieu">Restaurant de saison aux Halles de Tours. Vingt-quatre couverts, un seul menu.</p>
+          <div class="heros__actions">
+            <a class="bouton" href="#menu">Voir le menu <span data-pour="printemps">de printemps</span><span data-pour="ete">d’été</span><span data-pour="automne">d’automne</span><span data-pour="hiver">d’hiver</span></a>
+            <a class="lien" href="#reserver">Réserver une table</a>
+          </div>
+          <p class="heros__geste" id="geste">Tournez le cadran&nbsp;: tout le site change de saison.</p>
+        </div>
+      </section>
+
+      <!-- Le menu de la saison affichée -->
+      <section class="menu" id="menu">
+        <header class="menu__tete">
+          <h2 class="titre">
+            <span class="sans-js">Les quatre menus</span>
+            <span data-pour="printemps">Menu de printemps</span><span data-pour="ete">Menu d’été</span><span data-pour="automne">Menu d’automne</span><span data-pour="hiver">Menu d’hiver</span>
+          </h2>
+          <div class="menu__sous">
+            <p class="menu__dates">
+              <span data-pour="printemps">Servi du 20 mars au 20 juin.</span><span data-pour="ete">Servi du 21 juin au 22 septembre.</span><span data-pour="automne">Servi du 23 septembre au 20 décembre.</span><span data-pour="hiver">Servi du 21 décembre au 19 mars.</span>
+              Un seul menu pour toute la salle&nbsp;; il s’ajuste chaque semaine à ce que le marché apporte.
+            </p>
+            <div class="saisons" role="group" aria-label="Lire le menu d’une autre saison">
+              <button type="button" data-saison="printemps" aria-pressed="false">Printemps</button>
+              <button type="button" data-saison="ete" aria-pressed="false">Été</button>
+              <button type="button" data-saison="automne" aria-pressed="false">Automne</button>
+              <button type="button" data-saison="hiver" aria-pressed="false">Hiver</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="menu__corps">
+          <aside class="menu__cote">
+            <figure class="menu__photo">
+              <img data-pour="printemps" src="/demos/la-table-d-anselme/img/assiette-printemps.webp" srcset="/demos/la-table-d-anselme/img/assiette-printemps-900.webp 900w, /demos/la-table-d-anselme/img/assiette-printemps.webp 1200w" sizes="(min-width: 900px) 30vw, 92vw" width="1200" height="1500" alt="Une assiette blanche dressée à la pince, herbes fraîches et sauce jaune vif" loading="lazy" decoding="async" />
+              <img data-pour="ete" src="/demos/la-table-d-anselme/img/assiette-ete.webp" srcset="/demos/la-table-d-anselme/img/assiette-ete-900.webp 900w, /demos/la-table-d-anselme/img/assiette-ete.webp 1200w" sizes="(min-width: 900px) 30vw, 92vw" width="1200" height="1500" alt="Une assiette de poisson et de fleurs sur une table blanche, un verre et un bouquet d’été" loading="lazy" decoding="async" />
+              <img data-pour="automne" src="/demos/la-table-d-anselme/img/assiette-automne.webp" srcset="/demos/la-table-d-anselme/img/assiette-automne-900.webp 900w, /demos/la-table-d-anselme/img/assiette-automne.webp 1200w" sizes="(min-width: 900px) 30vw, 92vw" width="1200" height="1500" alt="Un dessert sur une assiette blanche à filet doré, vu du dessus, nappe écrue" loading="lazy" decoding="async" />
+              <img data-pour="hiver" src="/demos/la-table-d-anselme/img/assiette-hiver.webp" srcset="/demos/la-table-d-anselme/img/assiette-hiver-900.webp 900w, /demos/la-table-d-anselme/img/assiette-hiver.webp 1200w" sizes="(min-width: 900px) 30vw, 92vw" width="1200" height="1500" alt="Une main verse une sauce claire sur un poisson, assiette blanche, lumière froide" loading="lazy" decoding="async" />
+            </figure>
+
+            <form class="formules" id="formules" aria-label="Les formules">
+              <fieldset>
+                <legend>Les formules</legend>
+                <label class="formule">
+                  <input type="radio" name="formule" value="trois" />
+                  <span class="formule__nom">Déjeuner en trois temps</span>
+                  <span class="formule__prix">34&nbsp;€</span>
+                  <span class="formule__detail">Entrée, plat, dessert. Du mercredi au vendredi, à midi.</span>
+                </label>
+                <label class="formule">
+                  <input type="radio" name="formule" value="quatre" />
+                  <span class="formule__nom">Menu en quatre temps</span>
+                  <span class="formule__prix">58&nbsp;€</span>
+                  <span class="formule__detail">Entrée, poisson, plat, dessert.</span>
+                </label>
+                <label class="formule">
+                  <input type="radio" name="formule" value="six" checked />
+                  <span class="formule__nom">Menu en six temps</span>
+                  <span class="formule__prix">82&nbsp;€</span>
+                  <span class="formule__detail">Tout le menu, de l’amuse-bouche au dessert.</span>
+                </label>
+                <label class="formule formule--accord">
+                  <input type="checkbox" name="accord" value="oui" />
+                  <span class="formule__nom">Accord mets et vins</span>
+                  <span class="formule__prix">38&nbsp;€</span>
+                  <span class="formule__detail">Quatre verres de Loire&nbsp;:
+                    <span data-pour="printemps">montlouis pétillant, touraine sauvignon, bourgueil, coteaux-du-layon.</span><span data-pour="ete">muscadet, sancerre, rosé d’Azay-le-Rideau, saumur-champigny servi frais.</span><span data-pour="automne">savennières, vouvray demi-sec, chinon, coteaux-du-layon.</span><span data-pour="hiver">vouvray brut, montlouis sec, chinon, jasnières.</span>
+                  </span>
+                </label>
+              </fieldset>
+              <p class="formules__total" id="total" aria-live="polite">Par personne&nbsp;: <strong>82&nbsp;€</strong></p>
+              <p class="formules__note">Végétarien, sans gluten, allergie&nbsp;: dites-le à la réservation, le menu s’adapte.</p>
+            </form>
+          </aside>
+
+          <div class="menu__temps" id="temps" data-formule="six">
+            <article class="carte" data-pour="printemps">
+              <h3 class="carte__titre">Menu de printemps</h3>
+              <ol>
+                <li data-temps="amuse"><p class="temps__nom">Amuse-bouche</p><h4 class="temps__plat">Radis roses, beurre aux herbes, pain de seigle</h4><p class="temps__detail">Les premiers radis, croquants, servis avec leurs fanes. Le beurre est battu à la ciboulette et à l’oseille.</p></li>
+                <li data-temps="entree"><p class="temps__nom">Entrée</p><h4 class="temps__plat">Asperges vertes de Touraine, œuf mollet, sabayon à l’oseille</h4><p class="temps__detail">Cueillies la veille, cuites quatre minutes, servies tièdes. Les semaines de grosses blanches, ce sont elles qu’on sert.</p></li>
+                <li data-temps="poisson"><p class="temps__nom">Poisson</p><h4 class="temps__plat">Alose de Loire, beurre à l’oseille, pommes de terre nouvelles</h4><p class="temps__detail">L’alose remonte le fleuve d’avril à juin. Grillée sur la peau, désarêtée en cuisine, patiemment.</p></li>
+                <li data-temps="plat"><p class="temps__nom">Plat</p><h4 class="temps__plat">Volaille de Touraine rôtie, petits pois, jus à l’estragon</h4><p class="temps__detail">Élevée en plein air, rôtie sur le coffre et reposée longtemps. Petits pois à la française, avec la laitue et les oignons nouveaux.</p></li>
+                <li data-temps="fromage"><p class="temps__nom">Fromage</p><h4 class="temps__plat">Sainte-maure-de-touraine frais, miel de printemps, jeunes pousses</h4><p class="temps__detail">Le chèvre a dix jours&nbsp;: encore crémeux, à peine salé.</p></li>
+                <li data-temps="dessert"><p class="temps__nom">Dessert</p><h4 class="temps__plat">Fraises du Val de Loire, rhubarbe pochée, crème crue</h4><p class="temps__detail">Des fraises de plein champ, jamais passées au froid. La rhubarbe apporte l’acidité, la crème vient d’une ferme du Lochois.</p></li>
+              </ol>
+            </article>
+
+            <article class="carte" data-pour="ete">
+              <h3 class="carte__titre">Menu d’été</h3>
+              <ol>
+                <li data-temps="amuse"><p class="temps__nom">Amuse-bouche</p><h4 class="temps__plat">Eau de tomate glacée, huile de basilic</h4><p class="temps__detail">Le jus clair qui s’égoutte des tomates pendant une nuit. Rien d’autre qu’un fil d’huile.</p></li>
+                <li data-temps="entree"><p class="temps__nom">Entrée</p><h4 class="temps__plat">Tomate cœur-de-bœuf, chèvre frais, pain grillé à l’ail</h4><p class="temps__detail">Une tranche épaisse, à la température de la pièce, du sel et une huile de colza grillé. La tomate n’a jamais vu le réfrigérateur.</p></li>
+                <li data-temps="poisson"><p class="temps__nom">Poisson</p><h4 class="temps__plat">Mulet de Loire grillé, courgettes, sauce vierge</h4><p class="temps__detail">Le mulet remonte l’estuaire en été. Grillé sur la peau, servi avec des courgettes à peine saisies.</p></li>
+                <li data-temps="plat"><p class="temps__nom">Plat</p><h4 class="temps__plat">Pintade fermière, aubergine brûlée, jus au thym</h4><p class="temps__detail">Le suprême rôti, la cuisse confite. L’aubergine cuit dans la braise, on n’en garde que la chair.</p></li>
+                <li data-temps="fromage"><p class="temps__nom">Fromage</p><h4 class="temps__plat">Selles-sur-cher, cerises au vinaigre</h4><p class="temps__detail">Un chèvre cendré, mi-sec. Les cerises ont été mises en bocal en juin.</p></li>
+                <li data-temps="dessert"><p class="temps__nom">Dessert</p><h4 class="temps__plat">Pêche de vigne pochée à la verveine, glace au lait cru</h4><p class="temps__detail">La pêche à chair rouge des coteaux, cueillie mûre. La verveine pousse chez l’un des maraîchers.</p></li>
+              </ol>
+            </article>
+
+            <article class="carte" data-pour="automne">
+              <h3 class="carte__titre">Menu d’automne</h3>
+              <ol>
+                <li data-temps="amuse"><p class="temps__nom">Amuse-bouche</p><h4 class="temps__plat">Velouté de potimarron, graines grillées, huile de noix</h4><p class="temps__detail">Le potimarron rôtit entier avant d’être mixé, peau comprise&nbsp;: c’est elle qui donne le goût de châtaigne.</p></li>
+                <li data-temps="entree"><p class="temps__nom">Entrée</p><h4 class="temps__plat">Champignons de cave poêlés, jaune d’œuf confit, pain de campagne</h4><p class="temps__detail">Des champignons blonds cultivés dans les caves de tuffeau de la vallée, cueillis petits et fermes.</p></li>
+                <li data-temps="poisson"><p class="temps__nom">Poisson</p><h4 class="temps__plat">Brochet de Loire en quenelle, sauce aux écrevisses</h4><p class="temps__detail">Une quenelle soufflée, moulée à la cuillère, gratinée à la commande.</p></li>
+                <li data-temps="plat"><p class="temps__nom">Plat</p><h4 class="temps__plat">Volaille de Touraine en deux cuissons, potimarron rôti, châtaignes</h4><p class="temps__detail">Le blanc poché puis rôti, la cuisse braisée au vin de Chinon. Un quartier de potimarron caramélisé au beurre.</p></li>
+                <li data-temps="fromage"><p class="temps__nom">Fromage</p><h4 class="temps__plat">Valençay, noix fraîches, raisin</h4><p class="temps__detail">Une pyramide cendrée, affinée cinq semaines. Les noix se cassent à table.</p></li>
+                <li data-temps="dessert"><p class="temps__nom">Dessert</p><h4 class="temps__plat">Poire rôtie au miel, glace aux noix, sablé</h4><p class="temps__detail">Une poire des vergers de la vallée, rôtie entière et arrosée de son jus.</p></li>
+              </ol>
+            </article>
+
+            <article class="carte" data-pour="hiver">
+              <h3 class="carte__titre">Menu d’hiver</h3>
+              <ol>
+                <li data-temps="amuse"><p class="temps__nom">Amuse-bouche</p><h4 class="temps__plat">Bouillon de chou frisé, croûtons au beurre noisette</h4><p class="temps__detail">Les côtes et les feuilles du dehors, infusées une nuit. Servi brûlant, dans une tasse.</p></li>
+                <li data-temps="entree"><p class="temps__nom">Entrée</p><h4 class="temps__plat">Poireaux brûlés, vinaigrette aux noisettes, œuf mimosa</h4><p class="temps__detail">Cuits dans la braise jusqu’à ce que la peau noircisse, puis pelés. Le cœur reste fondant.</p></li>
+                <li data-temps="poisson"><p class="temps__nom">Poisson</p><h4 class="temps__plat">Sandre de Loire, beurre blanc, salsifis glacés</h4><p class="temps__detail">Le sandre vient des pêcheurs professionnels de Loire. Les jours sans sandre, c’est du brochet, et on vous le dit.</p></li>
+                <li data-temps="plat"><p class="temps__nom">Plat</p><h4 class="temps__plat">Chou farci à la volaille de Touraine, jus de rôti</h4><p class="temps__detail">Une feuille de chou frisé par convive, farcie de cuisse confite et de foie blond, braisée trois heures. Purée de céleri-rave.</p></li>
+                <li data-temps="fromage"><p class="temps__nom">Fromage</p><h4 class="temps__plat">Sainte-maure-de-touraine affiné, endive, noix</h4><p class="temps__detail">Un chèvre cendré de six semaines, coupé à la minute. Les noix sont celles de l’automne.</p></li>
+                <li data-temps="dessert"><p class="temps__nom">Dessert</p><h4 class="temps__plat">Poires tapées au vin de Chinon, glace au lait cru</h4><p class="temps__detail">Séchées au four puis aplaties, à la manière de Touraine, et regonflées dans un vin chaud aux épices.</p></li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- La maison -->
+      <section class="maison" id="maison">
+        <h2 class="titre">Un cuisinier, un marché, vingt-quatre couverts</h2>
+        <p class="maison__propos">Il n’y a pas de carte. Un seul menu, le même pour toute la salle, qui change aux équinoxes et aux solstices et se corrige chaque semaine selon ce que les maraîchers ont cueilli.</p>
+
+        <div class="maison__grille">
+          <figure class="maison__marche">
+            <img src="/demos/la-table-d-anselme/img/marche.webp" srcset="/demos/la-table-d-anselme/img/marche-900.webp 900w, /demos/la-table-d-anselme/img/marche.webp 1500w" sizes="(min-width: 900px) 56vw, 100vw" width="1500" height="1200" alt="Un étal de marché&nbsp;: chou frisé, blettes, épinards et tomates dans des caisses vertes" loading="lazy" decoding="async" />
+          </figure>
+          <div class="maison__bloc maison__bloc--anselme">
+            <h3>Anselme</h3>
+            <p>Anselme cuisine avec deux commis, derrière un passe ouvert sur la salle. Le légume d’abord&nbsp;: le poisson et la volaille viennent ensuite, en petite quantité, pour l’accompagner. Il écrit le menu de la semaine à la main le mardi soir, et le recopie le mercredi quand le marché en a décidé autrement.</p>
+          </div>
+          <div class="maison__bloc maison__bloc--marche">
+            <h3>Le marché</h3>
+            <p>Les Halles sont à deux rues. Le mercredi et le samedi, à sept heures, on y prend le poisson des pêcheurs de Loire, les volailles et les fromages de chèvre. S’il n’y a pas de sandre, il n’y a pas de sandre&nbsp;: ce sera du brochet ou du mulet, et le menu le dira.</p>
+          </div>
+          <div class="maison__bloc maison__bloc--fermes">
+            <h3>Les maraîchers</h3>
+            <p>Cinq fermes de la vallée, entre Amboise et Langeais, livrent le mardi et le vendredi. Aucune ne chauffe ses serres. C’est pour cela que la tomate n’arrive qu’en juillet, et qu’en février le menu compte quatre sortes de choux.</p>
+          </div>
+          <figure class="maison__salle">
+            <img src="/demos/la-table-d-anselme/img/salle.webp" srcset="/demos/la-table-d-anselme/img/salle-900.webp 900w, /demos/la-table-d-anselme/img/salle.webp 1200w" sizes="(min-width: 900px) 30vw, 100vw" width="1200" height="1500" alt="Une table ronde dressée près d’une grande fenêtre, banquette et chaises cannées" loading="lazy" decoding="async" />
+          </figure>
+          <div class="maison__bloc maison__bloc--salle">
+            <h3>La salle</h3>
+            <p>Huit tables, une grande fenêtre sur la rue. Pas de nappe, des verres fins, du pain au levain cuit le matin. On entend la cuisine, et c’est voulu.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- La cave : les vins de Loire, de l'océan vers la source -->
+      <section class="cave" id="cave">
+        <div class="cave__tete">
+          <h2 class="titre">La cave remonte la Loire</h2>
+          <p class="cave__propos">Rien que des vins du fleuve, rangés ici comme sur une carte&nbsp;: de l’océan vers la source. La liste des bouteilles change trop souvent pour un site, elle vous attend sur la table. Verres de 7 à 12&nbsp;€, bouteilles à partir de 28&nbsp;€.</p>
+        </div>
+        <div class="cave__fleuve">
+          <ol class="loire">
+            <li data-accord="ete"><h3>Muscadet-Sèvre-et-Maine</h3><p><span class="loire__cepage">Melon de Bourgogne.</span> Blanc sec et salin, pour les poissons de l’été.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="automne"><h3>Savennières</h3><p><span class="loire__cepage">Chenin.</span> Blanc sec, ample, qui tient tête à une sauce.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="printemps automne"><h3>Coteaux-du-Layon</h3><p><span class="loire__cepage">Chenin.</span> Blanc moelleux, avec les chèvres affinés et les fruits.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="ete"><h3>Saumur-Champigny</h3><p><span class="loire__cepage">Cabernet franc.</span> Rouge souple, servi frais dès les beaux jours.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="printemps"><h3>Bourgueil</h3><p><span class="loire__cepage">Cabernet franc.</span> Rouge de graviers, au fruit net.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="automne hiver"><h3>Chinon</h3><p><span class="loire__cepage">Cabernet franc.</span> Rouge de coteau, pour les jus et les rôtis.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="ete"><h3>Touraine-Azay-le-Rideau</h3><p><span class="loire__cepage">Grolleau, chenin.</span> Rosé sec et blanc tendre.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li class="loire__tours"><p>Tours. Vous êtes ici, à table.</p></li>
+            <li data-accord="automne hiver"><h3>Vouvray</h3><p><span class="loire__cepage">Chenin.</span> Sec, demi-sec, moelleux ou en bulles, selon l’année.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="printemps hiver"><h3>Montlouis-sur-Loire</h3><p><span class="loire__cepage">Chenin.</span> En face de Vouvray, sur l’autre rive. Sec ou pétillant.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="printemps"><h3>Touraine</h3><p><span class="loire__cepage">Sauvignon, gamay, côt.</span> Blancs vifs et rouges de comptoir.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="hiver"><h3>Jasnières</h3><p><span class="loire__cepage">Chenin.</span> Un blanc sec venu du Loir, un peu plus au nord.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+            <li data-accord="ete"><h3>Sancerre</h3><p><span class="loire__cepage">Sauvignon.</span> Blanc tendu, loin en amont.</p><span class="loire__moment">à l’accord en ce moment</span></li>
+          </ol>
+        </div>
+        <p class="cave__sans">Sans alcool&nbsp;: jus de pomme et de poire de Touraine, pétillant de raisin, infusions du jardin.</p>
+      </section>
+
+      <!-- Venir et réserver -->
+      <section class="venir" id="venir">
+        <div class="venir__infos">
+          <h2 class="titre">Venir</h2>
+          <p class="venir__jour" id="aujourdhui">Ouvert du mercredi au dimanche midi.</p>
+          <table class="horaires">
+            <caption>Les heures d’arrivée, service par service</caption>
+            <thead>
+              <tr><th scope="col"><span class="visuellement-cache">Jour</span></th><th scope="col">Déjeuner</th><th scope="col">Dîner</th></tr>
+            </thead>
+            <tbody>
+              <tr data-jours="3 4 5 6"><th scope="row">Du mercredi au samedi</th><td>12&nbsp;h&nbsp;15 à 13&nbsp;h&nbsp;30</td><td>19&nbsp;h&nbsp;30 à 21&nbsp;h</td></tr>
+              <tr data-jours="0"><th scope="row">Dimanche</th><td>12&nbsp;h&nbsp;15 à 13&nbsp;h&nbsp;45</td><td>fermé</td></tr>
+              <tr data-jours="1 2"><th scope="row">Lundi et mardi</th><td>fermé</td><td>fermé</td></tr>
+            </tbody>
+          </table>
+          <dl class="adresse">
+            <div><dt>Où</dt><dd>Quartier des Halles, à Tours. À deux rues du marché couvert, dix minutes à pied de la gare.</dd></div>
+            <div><dt>Téléphone</dt><dd><a href="tel:+33261912436">02&nbsp;61&nbsp;91&nbsp;24&nbsp;36</a></dd></div>
+            <div><dt>Courriel</dt><dd><a href="mailto:table@anselme.example">table@anselme.example</a></dd></div>
+            <div><dt>Groupes</dt><dd>À partir de neuf convives, la salle se réserve entière, sur appel.</dd></div>
+          </dl>
+        </div>
+
+        <form class="reserver" id="reserver" novalidate>
+          <h2 class="reserver__titre">Réserver une table</h2>
+          <div class="champs">
+            <p class="champ"><label for="r-date">Date</label><input type="date" id="r-date" name="date" required /></p>
+            <p class="champ"><label for="r-service">Service</label>
+              <select id="r-service" name="service"><option value="dejeuner">Déjeuner</option><option value="diner" selected>Dîner</option></select></p>
+            <p class="champ"><label for="r-couverts">Couverts</label>
+              <select id="r-couverts" name="couverts"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></p>
+            <p class="champ"><label for="r-formule">Formule</label>
+              <select id="r-formule" name="formule"><option value="trois">Déjeuner en trois temps, 34&nbsp;€</option><option value="quatre">Menu en quatre temps, 58&nbsp;€</option><option value="six" selected>Menu en six temps, 82&nbsp;€</option></select></p>
+            <p class="champ champ--large"><label for="r-nom">Nom</label><input type="text" id="r-nom" name="nom" autocomplete="name" required /></p>
+            <p class="champ champ--large"><label for="r-tel">Téléphone</label><input type="tel" id="r-tel" name="tel" autocomplete="tel" inputmode="tel" required /></p>
+            <p class="champ champ--large"><label for="r-mot">Allergies, régime, occasion <span class="champ__option">(facultatif)</span></label><textarea id="r-mot" name="mot" rows="2"></textarea></p>
+          </div>
+          <p class="reserver__saison" id="r-saison" aria-live="polite"></p>
+          <button type="submit" class="bouton bouton--large">Demander cette table</button>
+          <p class="reserver__retour" id="r-retour" role="status" tabindex="-1"></p>
+          <p class="reserver__note">Ceci est une démonstration&nbsp;: le formulaire n’envoie rien et ne garde rien.</p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <p class="pied__nom" aria-hidden="true">La Table d’Anselme</p>
+      <div class="pied__colonnes">
+        <p>Quartier des Halles, Tours<br />Du mercredi au dimanche midi</p>
+        <p><a href="tel:+33261912436">02&nbsp;61&nbsp;91&nbsp;24&nbsp;36</a><br /><a href="mailto:table@anselme.example">table@anselme.example</a></p>
+        <p><a href="#menu">Le menu</a><br /><a href="#reserver">Réserver</a></p>
+      </div>
+      <p class="pied__mention">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas. Photos&nbsp;: Unsplash. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>
+    </footer>
+
+    <!-- Au téléphone : la saison et la réservation toujours sous le pouce -->
+    <div class="pouce">
+      <a class="pouce__saison" href="#haut" aria-label="Revenir au cadran des saisons">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1.4 1.43" /><circle cx="12" cy="12" r="4.2" fill="var(--accent)" /></svg>
+        <span data-pour="printemps">Printemps</span><span data-pour="ete">Été</span><span data-pour="automne">Automne</span><span data-pour="hiver">Hiver</span>
+      </a>
+      <a class="bouton pouce__action" href="#reserver">Réserver une table</a>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

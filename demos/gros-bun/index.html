@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gros Bun, smash burgers à Wazemmes (Lille)</title>
+    <meta name="description" content="Gros Bun, comptoir de smash burgers à Lille-Wazemmes&nbsp;: bœuf haché du jour écrasé sur la plaque, pain brioché du quartier, frites coupées sur place. Sur place et à emporter. Site de démonstration imaginé par echo." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#F2B705" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23F2B705'/%3E%3Cpath d='M5 15c0-6 5-9 11-9s11 3 11 9z' fill='%23E9A03B' stroke='%2316120E' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='4' y='16' width='24' height='5' rx='2' fill='%235C2E17' stroke='%2316120E' stroke-width='2'/%3E%3Crect x='6' y='22' width='20' height='5' rx='2.5' fill='%23E9A03B' stroke='%2316120E' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/gros-bun/fonts/BagelFatOne-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/gros-bun/img/burger.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <a class="evitement" href="#carte">Aller à la carte</a>
+
+    <header class="tete">
+      <a class="tete__nom" href="#haut" aria-label="Gros Bun, haut de la page">Gros Bun</a>
+      <nav class="tete__nav" aria-label="Sections">
+        <a href="#carte">La carte</a>
+        <a href="#monte">Monte ton bun</a>
+        <a href="#smash" class="tete__large">Le smash</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <a class="bouton bouton--ketchup tete__appel" href="tel:+33353014712">03&nbsp;53&nbsp;01&nbsp;47&nbsp;12</a>
+    </header>
+
+    <main id="haut">
+      <!-- ——— Héros ——— -->
+      <section class="heros" aria-labelledby="titre">
+        <h1 class="heros__titre" id="titre"><span class="heros__mot">Gros</span> <span class="heros__mot">Bun</span></h1>
+
+        <div class="heros__texte">
+          <p class="heros__accroche">Le meilleur smash burger de Wazemmes. D’après une étude menée par nous, sur nous.</p>
+          <p class="heros__suite">Bœuf haché du jour écrasé sur la plaque, pain brioché du boulanger d’à côté, frites coupées ici. Sur place ou à emporter.</p>
+          <p class="heros__actions">
+            <a class="bouton bouton--ketchup bouton--gros" href="#monte">Monte ton bun</a>
+            <a class="bouton bouton--gros" href="#carte">Voir la carte</a>
+          </p>
+        </div>
+
+        <div class="heros__burger" data-burger>
+          <img class="heros__image" src="/demos/gros-bun/img/burger.webp" alt="Un double cheeseburger : deux steaks, cheddar fondu, pain brioché." width="1000" height="1000" fetchpriority="high" />
+          <canvas class="heros__toile" aria-hidden="true"></canvas>
+        </div>
+
+        <p class="autoc autoc--creme heros__horaires" style="--r: -5deg; --i: 0">
+          <span data-horaires-jour>Du mardi au dimanche, midi et soir</span>
+        </p>
+        <p class="pastille heros__des" style="--r: 9deg; --i: 1"><span>dès</span> 9,50&nbsp;€</p>
+      </section>
+
+      <p class="bande bande--ketchup">
+        <span class="bande__piste">
+          <span>Smashé à la minute <i></i> Frites coupées ici <i></i> Pain brioché du quartier <i></i> Sauce maison, recette secrète même pour nous <i></i> Fermé le lundi, on dort <i></i> </span>
+          <span aria-hidden="true">Smashé à la minute <i></i> Frites coupées ici <i></i> Pain brioché du quartier <i></i> Sauce maison, recette secrète même pour nous <i></i> Fermé le lundi, on dort <i></i> </span>
+        </span>
+      </p>
+
+      <!-- ——— La carte ——— -->
+      <section class="carte" id="carte" aria-labelledby="carte-titre">
+        <div class="carte__tete">
+          <h2 id="carte-titre">La carte</h2>
+          <p class="carte__chapo">Six burgers, pas un de plus&nbsp;: on préfère en réussir six qu’en proposer vingt. Tous smashés à la commande, dans un pain brioché livré chaque matin par le boulanger du quartier.</p>
+          <figure class="colle colle--moutarde carte__photo" style="--r: 5deg">
+            <span class="colle__photo">
+              <img src="/demos/gros-bun/img/mains-900.webp" alt="Deux mains serrent un burger à trois steaks dégoulinant de cheddar." width="900" height="1601" loading="lazy" />
+            </span>
+            <figcaption>Ça se mange à deux mains. Les couverts, c’est pour les frites, et encore.</figcaption>
+          </figure>
+        </div>
+
+        <ul class="burgers">
+          <li class="burger">
+            <div class="burger__dessin" data-dessin="1|cheddar|cornichons|maison" aria-hidden="true"></div>
+            <div class="burger__texte">
+              <h3>Le Simple d’esprit</h3>
+              <p class="burger__compo">Un steak smashé, cheddar fondu, cornichons, sauce maison.</p>
+              <p class="burger__mot">Simple, mais il a tout compris.</p>
+              <a class="burger__monter" href="#monte" data-recette="1|cheddar|cornichons|maison">Le modifier à ma sauce</a>
+            </div>
+            <p class="pastille" style="--r: -8deg">9,50&nbsp;€</p>
+          </li>
+          <li class="burger">
+            <div class="burger__dessin" data-dessin="2|cheddar|cornichons|maison" aria-hidden="true"></div>
+            <div class="burger__texte">
+              <h3>Le Double qui tache</h3>
+              <p class="burger__compo">Deux steaks smashés, deux cheddars, cornichons, sauce maison.</p>
+              <p class="burger__mot">Prends des serviettes. Non, plus que ça.</p>
+              <a class="burger__monter" href="#monte" data-recette="2|cheddar|cornichons|maison">Le modifier à ma sauce</a>
+            </div>
+            <p class="pastille" style="--r: 6deg">12&nbsp;€</p>
+          </li>
+          <li class="burger">
+            <div class="burger__dessin" data-dessin="2|maroilles|oignons|moutarde-miel" aria-hidden="true"></div>
+            <div class="burger__texte">
+              <h3>Le Ch’ti Maroilles</h3>
+              <p class="burger__compo">Deux steaks smashés, maroilles fondu, oignons grillés, sauce moutarde-miel.</p>
+              <p class="burger__mot">Ça sent fort. C’est fait exprès.</p>
+              <a class="burger__monter" href="#monte" data-recette="2|maroilles|oignons|moutarde-miel">Le modifier à ma sauce</a>
+            </div>
+            <p class="pastille" style="--r: -5deg">13&nbsp;€</p>
+          </li>
+          <li class="burger">
+            <div class="burger__dessin" data-dessin="2|cheddar|bacon,cornichons|maison" aria-hidden="true"></div>
+            <div class="burger__texte">
+              <h3>Le Bacon de compétition</h3>
+              <p class="burger__compo">Deux steaks smashés, cheddar, bacon croustillant, cornichons, sauce maison.</p>
+              <p class="burger__mot">Le bacon grille à part. On n’est pas des sauvages.</p>
+              <a class="burger__monter" href="#monte" data-recette="2|cheddar|bacon,cornichons|maison">Le modifier à ma sauce</a>
+            </div>
+            <p class="pastille" style="--r: 9deg">13,50&nbsp;€</p>
+          </li>
+          <li class="burger">
+            <div class="burger__dessin" data-dessin="2|cheddar|salade,tomate|piquante" aria-hidden="true"></div>
+            <div class="burger__texte">
+              <h3>Le Piquant pas méchant</h3>
+              <p class="burger__compo">Deux steaks smashés, cheddar, salade, tomate, sauce piquante.</p>
+              <p class="burger__mot">Il pique, mais il prévient avant.</p>
+              <a class="burger__monter" href="#monte" data-recette="2|cheddar|salade,tomate|piquante">Le modifier à ma sauce</a>
+            </div>
+            <p class="pastille" style="--r: -7deg">12,50&nbsp;€</p>
+          </li>
+          <li class="burger">
+            <div class="burger__dessin" data-dessin="3|cheddar|cornichons,oignons|maison" aria-hidden="true"></div>
+            <div class="burger__texte">
+              <h3>Le Gros Gros Bun</h3>
+              <p class="burger__compo">Trois steaks smashés, trois cheddars, cornichons, oignons grillés, sauce maison.</p>
+              <p class="burger__mot">Prévois une sieste.</p>
+              <a class="burger__monter" href="#monte" data-recette="3|cheddar|cornichons,oignons|maison">Le modifier à ma sauce</a>
+            </div>
+            <p class="pastille" style="--r: 5deg">14,50&nbsp;€</p>
+          </li>
+        </ul>
+
+
+        <div class="acotes">
+          <article class="acote acote--frites autoc autoc--moutarde" style="--r: -1.2deg">
+            <figure class="colle colle--ketchup acote__photo" style="--r: 4deg">
+              <span class="colle__photo">
+                <img src="/demos/gros-bun/img/frites-900.webp" alt="Des frites dorées en vrac sur un papier à carreaux." width="900" height="600" loading="lazy" />
+              </span>
+            </figure>
+            <h3>Frites et <span class="insecable">à-côtés</span></h3>
+            <p class="acote__intro">Pommes de terre des Hauts-de-France, épluchées et coupées ici le matin, cuites en deux bains.</p>
+            <dl class="prix">
+              <div><dt>Frites maison, la petite</dt><dd>3,50&nbsp;€</dd></div>
+              <div><dt>Frites maison, la grande</dt><dd>4,50&nbsp;€</dd></div>
+              <div><dt>Frites au maroilles gratiné <small>avec oignons frits. Un plat, en vrai.</small></dt><dd>6&nbsp;€</dd></div>
+              <div><dt>Rondelles d’oignon <small>en pâte à la bière</small></dt><dd>4,50&nbsp;€</dd></div>
+              <div><dt>Salade de chou <small>pour dire qu’on a mangé des légumes</small></dt><dd>3&nbsp;€</dd></div>
+              <div><dt>Le pot de sauce maison en plus</dt><dd>1&nbsp;€</dd></div>
+            </dl>
+          </article>
+
+          <article class="acote acote--shakes autoc autoc--ketchup" style="--r: 1.5deg">
+            <figure class="colle colle--creme acote__photo" style="--r: -6deg">
+              <span class="colle__photo">
+                <img src="/demos/gros-bun/img/milkshake-900.webp" alt="Un milkshake à la vanille dans un grand verre à pied, avec une paille." width="900" height="1500" loading="lazy" />
+              </span>
+            </figure>
+            <h3>Milkshakes</h3>
+            <p class="acote__intro">De la glace, du lait entier, un mixeur qui fait du bruit. Rien d’autre.</p>
+            <dl class="prix">
+              <div><dt>Vanille, chocolat ou fraise</dt><dd>5,50&nbsp;€</dd></div>
+              <div><dt>Spéculoos <small>il part en premier, on te prévient</small></dt><dd>6&nbsp;€</dd></div>
+              <div><dt>Limonade du Nord</dt><dd>3,50&nbsp;€</dd></div>
+              <div><dt>Bière blonde de la région, 33&nbsp;cl</dt><dd>4,50&nbsp;€</dd></div>
+            </dl>
+          </article>
+
+          <article class="acote acote--enfant autoc autoc--cornichon" style="--r: -2deg">
+            <p class="pastille pastille--moutarde acote__pastille" style="--r: 10deg">8,50&nbsp;€</p>
+            <h3>Le P’tit Bun</h3>
+            <p class="acote__intro">Le menu enfant&nbsp;: un petit burger (steak, cheddar ou pas, zéro truc vert), une petite frite, un jus de pomme et une compote.</p>
+            <p class="acote__chute">Jusqu’à dix ans. Après, tu paies comme tout le monde.</p>
+          </article>
+
+          <article class="acote acote--note autoc autoc--encre" style="--r: 1deg">
+            <h3>Deux choses encore</h3>
+            <p><strong>Sans viande.</strong> N’importe lequel avec une galette de pois chiches et légumes rôtis à la place du steak. Même prix, même croûte.</p>
+            <p><strong>En menu.</strong> Frites et boisson pour 4,50&nbsp;€ de plus.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ——— Monte ton bun ——— -->
+      <section class="monte" id="monte" aria-labelledby="monte-titre">
+        <div class="monte__tete">
+          <h2 id="monte-titre">Monte ton bun</h2>
+          <p>Tu coches, ça tombe. Le prix se calcule tout seul, le nom aussi. Nous, on n’a plus qu’à écraser.</p>
+        </div>
+
+        <form class="atelier" id="atelier" novalidate>
+          <div class="atelier__scene">
+            <div class="planche">
+              <p class="planche__nom" aria-live="polite" aria-atomic="true"><span data-nom>Le Double qui tache</span></p>
+              <p class="pastille planche__prix" aria-live="polite"><span data-prix>12&nbsp;€</span></p>
+              <svg class="planche__dessin" data-scene viewBox="-200 -415 400 450" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+                <circle cx="0" cy="-168" r="178" fill="#F2B705" />
+                <ellipse cx="6" cy="14" rx="172" ry="15" fill="#16120E" />
+                <rect x="-170" y="-4" width="340" height="20" rx="10" fill="#D7261E" stroke="#16120E" stroke-width="5" />
+                <g data-pile></g>
+              </svg>
+              <noscript><p class="planche__sans">Sans JavaScript, le bun ne se monte pas tout seul. Appelle-nous, on le fera pour toi.</p></noscript>
+            </div>
+          </div>
+
+          <div class="atelier__choix">
+            <fieldset class="choix">
+              <legend>Combien de steaks&nbsp;?</legend>
+              <div class="choix__puces">
+                <label class="puce"><input type="radio" name="steaks" value="1" /><span class="puce__corps"><b>Simple</b><small>8,50&nbsp;€</small></span></label>
+                <label class="puce"><input type="radio" name="steaks" value="2" checked /><span class="puce__corps"><b>Double</b><small>11&nbsp;€</small></span></label>
+                <label class="puce"><input type="radio" name="steaks" value="3" /><span class="puce__corps"><b>Triple</b><small>13&nbsp;€</small></span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="choix">
+              <legend>Quel fromage&nbsp;?</legend>
+              <div class="choix__puces">
+                <label class="puce"><input type="radio" name="fromage" value="cheddar" checked /><span class="puce__corps"><b>Cheddar</b><small>+ 1&nbsp;€</small></span></label>
+                <label class="puce"><input type="radio" name="fromage" value="maroilles" /><span class="puce__corps"><b>Maroilles</b><small>+ 1,50&nbsp;€</small></span></label>
+                <label class="puce"><input type="radio" name="fromage" value="sans" /><span class="puce__corps"><b>Sans</b><small>on ne juge pas</small></span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="choix">
+              <legend>Et dedans&nbsp;?</legend>
+              <div class="choix__puces">
+                <label class="puce"><input type="checkbox" name="garnitures" value="cornichons" checked /><span class="puce__corps"><b>Cornichons</b><small>offerts</small></span></label>
+                <label class="puce"><input type="checkbox" name="garnitures" value="oignons" /><span class="puce__corps"><b>Oignons grillés</b><small>+ 0,50&nbsp;€</small></span></label>
+                <label class="puce"><input type="checkbox" name="garnitures" value="salade" /><span class="puce__corps"><b>Salade</b><small>offerte</small></span></label>
+                <label class="puce"><input type="checkbox" name="garnitures" value="tomate" /><span class="puce__corps"><b>Tomate</b><small>+ 0,50&nbsp;€</small></span></label>
+                <label class="puce"><input type="checkbox" name="garnitures" value="bacon" /><span class="puce__corps"><b>Bacon</b><small>+ 1,50&nbsp;€</small></span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="choix">
+              <legend>La sauce</legend>
+              <div class="choix__puces">
+                <label class="puce"><input type="radio" name="sauce" value="maison" checked /><span class="puce__corps"><b>Maison</b><small>la secrète</small></span></label>
+                <label class="puce"><input type="radio" name="sauce" value="moutarde-miel" /><span class="puce__corps"><b>Moutarde-miel</b><small>ça colle</small></span></label>
+                <label class="puce"><input type="radio" name="sauce" value="piquante" /><span class="puce__corps"><b>Piquante</b><small>ça pique</small></span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="choix choix--fin">
+              <legend>C’est pour…</legend>
+              <div class="choix__puces">
+                <label class="puce"><input type="radio" name="service" value="sur place" checked /><span class="puce__corps"><b>Sur place</b></span></label>
+                <label class="puce"><input type="radio" name="service" value="à emporter" /><span class="puce__corps"><b>À emporter</b></span></label>
+              </div>
+              <label class="champ">
+                <span>Ton prénom, pour qu’on le crie au comptoir</span>
+                <input type="text" name="prenom" autocomplete="given-name" maxlength="30" placeholder="Camille" />
+              </label>
+            </fieldset>
+
+            <p class="atelier__envoi">
+              <button class="bouton bouton--moutarde bouton--gros" type="submit">Commander <span data-prix-bouton>12&nbsp;€</span></button>
+              <button class="atelier__raz" type="reset">Tout enlever</button>
+            </p>
+          </div>
+        </form>
+
+        <dialog class="ticket" id="ticket" aria-labelledby="ticket-titre">
+          <div class="ticket__papier">
+            <h3 id="ticket-titre">Ton ticket</h3>
+            <div class="ticket__dessin" data-ticket-dessin aria-hidden="true"></div>
+            <p class="ticket__nom" data-ticket-nom></p>
+            <ul class="ticket__lignes" data-ticket-lignes></ul>
+            <p class="ticket__total"><span>Total</span> <span data-ticket-total></span></p>
+            <p class="ticket__pour" data-ticket-pour></p>
+            <p class="ticket__demo">Démonstration&nbsp;: rien n’a été envoyé.</p>
+            <form method="dialog" class="ticket__actions">
+              <button class="bouton bouton--ketchup" value="fermer">Fermer le ticket</button>
+            </form>
+          </div>
+        </dialog>
+      </section>
+
+      <p class="bande bande--encre bande--envers">
+        <span class="bande__piste">
+          <span>Boule <i></i> Plaque <i></i> Écrasement <i></i> Croûte <i></i> Boule <i></i> Plaque <i></i> Écrasement <i></i> Croûte <i></i> </span>
+          <span aria-hidden="true">Boule <i></i> Plaque <i></i> Écrasement <i></i> Croûte <i></i> Boule <i></i> Plaque <i></i> Écrasement <i></i> Croûte <i></i> </span>
+        </span>
+      </p>
+
+      <!-- ——— Le smash ——— -->
+      <section class="smash" id="smash" aria-labelledby="smash-titre">
+        <div class="smash__tete">
+          <h2 id="smash-titre">Écrasé en 1&nbsp;min&nbsp;40</h2>
+          <p>Un smash burger, ce n’est pas un steak aplati par flemme. C’est une boule de viande qu’on écrase sur une plaque brûlante pour lui faire une croûte. Une minute quarante, pas une seconde de plus.</p>
+        </div>
+
+        <div class="smash__corps" data-smash>
+          <div class="smash__colle">
+            <div class="plaque autoc autoc--creme">
+              <svg viewBox="0 0 400 250" role="img" aria-label="Une boule de viande écrasée par une presse sur une plaque chaude.">
+                <g data-vapeur fill="none" stroke="#16120E" stroke-width="5" stroke-linecap="round">
+                  <path d="M60,188 q12,-14 0,-28 q-12,-14 0,-28" />
+                  <path d="M340,188 q12,-14 0,-28 q-12,-14 0,-28" />
+                  <path d="M96,192 q9,-10 0,-20" />
+                  <path d="M304,192 q9,-10 0,-20" />
+                </g>
+                <ellipse data-viande cx="200" cy="158" rx="42" ry="42" fill="#C9473B" stroke="#16120E" stroke-width="5" />
+                <path data-croute d="M150,196 h22 M190,193 h30 M236,196 h20" fill="none" stroke="#8D4D29" stroke-width="5" stroke-linecap="round" />
+                <g data-presse>
+                  <path d="M200,-60 V20" stroke="#16120E" stroke-width="14" stroke-linecap="round" />
+                  <rect x="150" y="-84" width="100" height="30" rx="15" fill="#D7261E" stroke="#16120E" stroke-width="5" />
+                  <rect x="80" y="18" width="240" height="24" rx="8" fill="#FFF4DC" stroke="#16120E" stroke-width="5" />
+                </g>
+                <rect x="14" y="200" width="372" height="30" rx="10" fill="#16120E" />
+                <text x="200" y="222" text-anchor="middle" font-size="19" fill="#F2B705" class="plaque__degres">250 °C</text>
+              </svg>
+            </div>
+            <figure class="colle colle--encre smash__photo" style="--r: -4deg">
+              <span class="colle__photo">
+                <img src="/demos/gros-bun/img/presse-900.webp" alt="Une main appuie une presse en inox sur un steak, au-dessus d’une plaque de cuisson." width="900" height="1350" loading="lazy" />
+              </span>
+              <figcaption>La presse. Notre seul outil compliqué.</figcaption>
+            </figure>
+          </div>
+
+          <ol class="temps">
+            <li>
+              <h3><span class="temps__chrono">0&nbsp;s</span> La boule</h3>
+              <p>Quatre-vingt-dix grammes de bœuf haché le matin même, roulés à la main, sans tasser. Elle ne sait pas encore ce qui l’attend.</p>
+            </li>
+            <li>
+              <h3><span class="temps__chrono">3&nbsp;s</span> La plaque</h3>
+              <p>De l’acier à 250&nbsp;°C, pas une goutte d’huile. Le gras de la viande suffit, merci pour lui.</p>
+            </li>
+            <li>
+              <h3><span class="temps__chrono">13&nbsp;s</span> L’écrasement</h3>
+              <p>Dix secondes, de tout notre poids, une seule fois. On n’y revient pas&nbsp;: c’est un smash, pas un massage.</p>
+            </li>
+            <li>
+              <h3><span class="temps__chrono">1&nbsp;min&nbsp;40</span> La croûte</h3>
+              <p>Les bords font de la dentelle, brune et croustillante. On retourne, on pose le fromage, trente secondes sous cloche et c’est dans ton pain.</p>
+              <figure class="colle colle--moutarde temps__photo" style="--r: 3deg">
+                <span class="colle__photo">
+                  <img src="/demos/gros-bun/img/plaque-900.webp" alt="Des steaks couverts de cheddar fondu sur une plaque noire, une spatule glissée dessous." width="900" height="600" loading="lazy" />
+                </span>
+                <figcaption>Le fromage, lui, n’a rien demandé.</figcaption>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ——— Venir ——— -->
+      <section class="venir" id="venir" aria-labelledby="venir-titre">
+        <h2 id="venir-titre">Viens manger</h2>
+
+        <div class="venir__grille">
+          <div class="venir__horaires">
+            <table class="horaires">
+              <caption>Tous les jours sauf le lundi, midi et soir</caption>
+              <thead>
+                <tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+              </thead>
+              <tbody>
+                <tr data-jour="1" class="horaires__ferme"><th scope="row">Lundi</th><td colspan="2">Fermé. On dort.</td></tr>
+                <tr data-jour="2"><th scope="row">Mardi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+                <tr data-jour="3"><th scope="row">Mercredi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+                <tr data-jour="4"><th scope="row">Jeudi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 22&nbsp;h&nbsp;30</td></tr>
+                <tr data-jour="5"><th scope="row">Vendredi</th><td>12&nbsp;h – 14&nbsp;h&nbsp;30</td><td>19&nbsp;h – 23&nbsp;h&nbsp;30</td></tr>
+                <tr data-jour="6"><th scope="row">Samedi</th><td>12&nbsp;h – 15&nbsp;h</td><td>19&nbsp;h – 23&nbsp;h&nbsp;30</td></tr>
+                <tr data-jour="0"><th scope="row">Dimanche</th><td>12&nbsp;h – 15&nbsp;h</td><td>19&nbsp;h – 22&nbsp;h</td></tr>
+              </tbody>
+            </table>
+            <article class="venir__bloc">
+              <h3>Bon à savoir</h3>
+              <p>Carte, espèces et titres-restaurant. Chaise haute sur demande. Gluten, lait, œuf, moutarde, sésame&nbsp;: la liste des allergènes est au comptoir, demande-la.</p>
+              <p><a class="lien" href="mailto:salut@grosbun.example">salut@grosbun.example</a></p>
+            </article>
+          </div>
+
+          <div class="venir__blocs">
+            <article class="venir__bloc">
+              <h3>Où ça</h3>
+              <p>À Wazemmes, à Lille, à cinq minutes à pied de la place du marché. Métro Gambetta ou Wazemmes. Tu suis l’odeur d’oignons grillés, tu ne peux pas te tromper.</p>
+            </article>
+            <article class="venir__bloc">
+              <h3>Sur place</h3>
+              <p>Vingt-huit places, un comptoir, des tabourets. On ne réserve pas&nbsp;: tu arrives, tu commandes, tu manges. Le samedi soir, tu attends un peu aussi.</p>
+            </article>
+            <article class="venir__bloc venir__bloc--emporter autoc autoc--creme" id="emporter" style="--r: 1.2deg">
+              <h3>À emporter</h3>
+              <p>Tu appelles, tu donnes ton prénom, c’est prêt en douze minutes. Les frites voyagent dans un cornet à part, pour arriver croustillantes. Pas de livraison&nbsp;: un smash qui attend dans un sac, ce n’est plus un smash.</p>
+              <p class="venir__appel">
+                <a class="bouton bouton--ketchup bouton--gros" href="tel:+33353014712">03&nbsp;53&nbsp;01&nbsp;47&nbsp;12</a>
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <p class="pied__nom" aria-hidden="true">Gros Bun</p>
+      <div class="pied__lignes">
+        <p><strong>Gros Bun</strong>, comptoir de smash burgers. Wazemmes, Lille.</p>
+        <p>Du mardi au dimanche, midi et soir. <a href="tel:+33353014712">03&nbsp;53&nbsp;01&nbsp;47&nbsp;12</a></p>
+        <p class="pied__demo">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas.</p>
+      </div>
+    </footer>
+
+    <nav class="pouce" aria-label="Actions rapides">
+      <a href="#carte">La carte</a>
+      <a href="tel:+33353014712">Appeler</a>
+      <a class="pouce__fort" href="#monte">Commander</a>
+    </nav>
+  </body>
+</html>

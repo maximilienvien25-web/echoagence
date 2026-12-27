@@ -1,0 +1,1460 @@
+/* Forno Nero : pizzeria napolitaine (site de démonstration d'echo).
+   Une seule famille, Archivo, variable en largeur (62 à 125) et en graisse (100 à 900) :
+   les titres s'étirent comme une pâte, toujours par font-variation-settings, jamais par scale. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/demos/forno-nero/fonts/Archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --four: #0e0c0b; /* noir de four */
+  --suie: #1b1614; /* un ton au-dessus du noir : surfaces posées sur le four */
+  --farine: #f4efe6;
+  --son: #e8dfd0; /* un ton sous la farine */
+  --cendre: #a89e92; /* texte secondaire sur le noir */
+  --flamme: #ff6a1f;
+  --tomate: #c62b1b;
+  --basilic: #2f6b3a;
+
+  --marge: clamp(16px, 2.3vw, 34px);
+  --entete-h: 64px;
+  --ressort: cubic-bezier(0.2, 1.45, 0.36, 1);
+  --doux: cubic-bezier(0.22, 0.8, 0.26, 1);
+  --pile: "Archivo", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--entete-h) + 12px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--four);
+  color: var(--farine);
+  font-family: var(--pile);
+  font-size: clamp(16px, 0.45vw + 14.6px, 19px);
+  line-height: 1.5;
+  font-weight: 420;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+fieldset,
+table {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--flamme);
+  outline-offset: 3px;
+}
+.carte :focus-visible,
+.emporter :focus-visible {
+  outline-color: var(--four);
+}
+.bon :focus-visible {
+  outline-color: var(--flamme);
+}
+::selection {
+  background: var(--flamme);
+  color: var(--four);
+}
+
+.evitement {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--farine);
+  color: var(--four);
+  font-weight: 700;
+  border-radius: 999px;
+}
+.evitement:focus {
+  top: 12px;
+}
+
+.cadre {
+  container-type: inline-size;
+  margin-inline: var(--marge);
+}
+
+/* ---------- Ce qui s'étire ---------- */
+
+/* Titre de section : arrive serré, s'ouvre en montant dans l'écran (main.js règle --w). Sans JavaScript : ouvert. */
+.titre {
+  --cible: var(--fin, 125);
+  font-size: calc(100cqw / 7.62);
+  line-height: 0.82;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variation-settings: "wdth" var(--w, var(--cible)), "wght" 900;
+}
+
+/* Bouton : une pilule qui s'allonge quand on y vient. */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--flamme);
+  color: var(--four);
+  font-size: 1.02rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variation-settings: "wdth" 100, "wght" 800;
+  transition: font-variation-settings 0.5s var(--ressort), background-color 0.2s;
+}
+.bouton:hover,
+.bouton:focus-visible {
+  font-variation-settings: "wdth" 125, "wght" 800;
+}
+.bouton:active {
+  font-variation-settings: "wdth" 90, "wght" 800;
+  background: var(--farine);
+}
+.bouton--petit {
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 0.95rem;
+}
+
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-variation-settings: "wdth" 100, "wght" 700;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+  transition: font-variation-settings 0.5s var(--ressort);
+}
+.lien:hover {
+  font-variation-settings: "wdth" 125, "wght" 700;
+}
+
+/* ---------- En-tête : une barre noire, comme le linteau du four ---------- */
+
+.entete {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--entete-h);
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 40px);
+  padding-inline: var(--marge);
+  background: var(--four);
+}
+.entete__nom {
+  margin-right: auto;
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 1.12rem;
+  letter-spacing: 0.01em;
+  font-variation-settings: "wdth" 125, "wght" 900;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.entete__nav {
+  display: flex;
+  gap: clamp(14px, 2vw, 32px);
+}
+.entete__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-variation-settings: "wdth" 100, "wght" 600;
+  transition: color 0.2s;
+}
+.entete__nav a:hover,
+.entete__nav a[aria-current="true"] {
+  color: var(--flamme);
+}
+.entete__etat {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.entete__etat::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cendre);
+}
+.entete__etat.est-ouvert::before {
+  background: var(--flamme);
+}
+
+/* ---------- Héros ---------- */
+
+.heros {
+  position: relative;
+  min-height: max(100svh, 600px);
+  padding-top: var(--entete-h);
+  display: grid;
+  grid-template-rows: minmax(24px, 0.36fr) auto minmax(180px, 1fr) auto;
+  overflow: clip;
+  background: var(--four);
+}
+.heros__fond {
+  position: absolute;
+  inset: var(--entete-h) 0 0 0;
+}
+.heros__image,
+.heros__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 64%;
+}
+.heros__film {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.heros__film.joue {
+  opacity: 1;
+}
+/* le bas du cadre s'enfonce dans le noir du four : c'est là que se lisent les chiffres */
+.heros__fond::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42%;
+  background: linear-gradient(to top, var(--four) 0%, rgb(14 12 11 / 0.82) 38%, rgb(14 12 11 / 0) 100%);
+}
+
+.heros__nom-cadre {
+  grid-row: 2;
+  position: relative;
+  container-type: inline-size;
+  margin-inline: var(--marge);
+}
+/* Le nom : noir de suie, découpé sur le feu. Chaque lettre a sa largeur (main.js), la moyenne reste la même. */
+.nom {
+  font-size: calc(100cqw / 7.56);
+  line-height: 0.8;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--four);
+  font-variation-settings: "wdth" 100, "wght" 900;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.js .heros .nom {
+  font-variation-settings: "wdth" 62, "wght" 900;
+}
+.nom__lettre {
+  display: inline-block;
+}
+.nom__mot + .nom__mot {
+  margin-left: 0.1em;
+}
+
+.heros__bas {
+  grid-row: 4;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 0 var(--marge) clamp(20px, 3.4vh, 40px);
+}
+.chiffres {
+  display: flex;
+  gap: clamp(20px, 3.2vw, 56px);
+}
+.chiffres li {
+  display: grid;
+  gap: 6px;
+}
+.chiffres strong {
+  font-size: clamp(40px, 5.2vw, 84px);
+  line-height: 0.85;
+  white-space: nowrap;
+  font-variation-settings: "wdth" var(--w), "wght" 900;
+}
+.chiffres span {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  max-width: 13em;
+}
+.heros__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 26px;
+  max-width: 36rem;
+}
+.heros__phrase {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 1.02rem;
+  font-weight: 500;
+}
+
+/* L'arrivée : le nom s'ouvre (main.js), puis les chiffres et les actions montent, l'un après l'autre. */
+@keyframes monte {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+.js .chiffres li,
+.js .heros__actions {
+  animation: monte 0.8s var(--doux) both;
+  animation-delay: calc(0.55s + var(--i) * 90ms);
+}
+
+/* ---------- La pâte ---------- */
+
+.pate {
+  padding-block: clamp(90px, 15vh, 190px) clamp(80px, 13vh, 170px);
+}
+.pate__dit {
+  max-width: 21em;
+  margin: clamp(28px, 5vh, 56px) 0 0 auto;
+  font-size: clamp(22px, 2.3vw, 34px);
+  line-height: 1.22;
+  font-weight: 560;
+}
+.pate__corps {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(32px, 6vw, 110px);
+  margin-top: clamp(70px, 13vh, 150px);
+}
+.compteur {
+  position: sticky;
+  top: calc(var(--entete-h) + 16vh);
+  align-self: start;
+  container-type: inline-size;
+}
+.compteur__heure {
+  font-size: calc(100cqw / 2.86);
+  line-height: 0.8;
+  white-space: nowrap;
+  color: var(--flamme);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" var(--w, 125), "wght" 900;
+}
+.compteur__note {
+  margin-top: 18px;
+  font-weight: 600;
+}
+.etapes {
+  display: grid;
+  gap: clamp(80px, 15vh, 160px);
+}
+.etape {
+  display: grid;
+  gap: 18px 36px;
+}
+.etape h3 {
+  font-size: clamp(30px, 3.5vw, 54px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 88, "wght" 900;
+}
+.etape__heure {
+  color: var(--flamme);
+}
+.etape p {
+  max-width: 34em;
+}
+.etape__photo {
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.etape__photo--haute {
+  aspect-ratio: 4 / 5;
+  object-position: 50% 62%;
+}
+@media (min-width: 761px) {
+  /* le compteur dit l'heure en grand : celle de chaque étape reste dans le texte pour les lecteurs d'écran */
+  .js .etape__heure {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .etape--photo:has(.etape__photo--haute) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: end;
+  }
+  .etape--photo:has(.etape__photo--haute) h3,
+  .etape--photo:has(.etape__photo--haute) p {
+    grid-column: 1;
+  }
+  .etape--photo:has(.etape__photo--haute) .etape__photo {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+}
+
+/* ---------- La margherita (moment signature) ---------- */
+
+.margherita {
+  padding-block: clamp(70px, 11vh, 150px) clamp(70px, 12vh, 160px);
+  overflow-x: clip;
+}
+.margherita__corps {
+  display: grid;
+  grid-template-columns: minmax(0, 4.3fr) minmax(0, 7.7fr);
+  column-gap: clamp(20px, 3vw, 56px);
+  align-items: center;
+  margin-top: clamp(10px, 2vh, 30px);
+}
+.margherita__dit {
+  max-width: 24em;
+  font-size: clamp(19px, 1.5vw, 23px);
+  line-height: 1.32;
+  font-weight: 520;
+}
+.reperes {
+  margin-top: clamp(26px, 4.5vh, 50px);
+  display: grid;
+  gap: 22px;
+}
+.repere__nom {
+  font-size: clamp(30px, 3.3vw, 52px);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--flamme);
+  font-variation-settings: "wdth" 100, "wght" 900;
+}
+.repere__texte p {
+  max-width: 30em;
+  padding-top: 8px;
+}
+.pizza {
+  position: relative;
+  margin-right: calc(-1 * var(--marge));
+}
+.pizza__scene {
+  position: relative;
+  aspect-ratio: 10 / 7.4;
+  touch-action: pan-y;
+  cursor: grab;
+  outline-offset: -6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pizza__scene.glisse {
+  cursor: grabbing;
+}
+.pizza__fixe,
+.pizza__toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pizza__fixe {
+  object-fit: contain;
+  transition: opacity 0.5s;
+}
+.pizza__toile {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.pizza--vivante .pizza__toile {
+  opacity: 1;
+}
+.pizza--vivante .pizza__fixe {
+  opacity: 0;
+}
+.pizza__aide {
+  position: absolute;
+  right: var(--marge);
+  bottom: -8px;
+  font-size: 0.88rem;
+  color: var(--cendre);
+}
+/* les cinq points posés sur la pizza (pizza.js les place à chaque image) */
+.pizza__point {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  z-index: 2;
+  will-change: transform;
+}
+.pizza--vivante .pizza__point {
+  opacity: 1;
+}
+.pizza__point::before,
+.pizza__point::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.pizza__point::before {
+  width: 12px;
+  height: 12px;
+  background: var(--four);
+  box-shadow: 0 0 0 3px var(--farine);
+  transition: background-color 0.3s, box-shadow 0.3s, width 0.4s var(--ressort), height 0.4s var(--ressort);
+}
+.pizza__point.est-actif::before {
+  width: 18px;
+  height: 18px;
+  background: var(--flamme);
+  box-shadow: 0 0 0 4px var(--four);
+}
+.pizza__point.est-actif::after {
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 0 0 3px var(--flamme);
+  animation: onde 1.8s var(--doux) infinite;
+}
+@keyframes onde {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+
+/* Avec JavaScript : un seul repère ouvert, celui qui passe devant. Son nom s'étire, les autres se serrent. */
+.js .reperes {
+  gap: 2px;
+}
+.js .repere__nom button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+  color: var(--cendre);
+  font-variation-settings: "wdth" 62, "wght" 900;
+  transition: font-variation-settings 0.7s var(--ressort), color 0.3s;
+}
+.js .repere__nom button:hover {
+  color: var(--farine);
+  font-variation-settings: "wdth" 80, "wght" 900;
+}
+.js .repere.est-actif .repere__nom button {
+  color: var(--flamme);
+  font-variation-settings: "wdth" 125, "wght" 900;
+}
+.js .repere__texte {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.55s var(--doux), opacity 0.35s;
+}
+.js .repere__texte p {
+  overflow: hidden;
+  min-height: 0;
+  padding-top: 0;
+}
+.js .repere.est-actif .repere__texte {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.js .repere.est-actif .repere__texte p {
+  padding-bottom: 14px;
+}
+.puces {
+  display: none;
+}
+
+/* ---------- La carte : la section claire ---------- */
+
+.carte {
+  background: var(--farine);
+  color: var(--four);
+  padding-block: clamp(80px, 13vh, 170px) clamp(70px, 11vh, 140px);
+}
+.carte__dit {
+  max-width: 24em;
+  margin-top: clamp(22px, 4vh, 44px);
+  font-size: clamp(20px, 1.9vw, 28px);
+  line-height: 1.25;
+  font-weight: 560;
+}
+.carte__rang {
+  margin-top: clamp(50px, 9vh, 100px);
+  font-size: 1.05rem;
+  font-variation-settings: "wdth" 125, "wght" 800;
+  color: var(--tomate);
+}
+.pizzas {
+  margin-top: 10px;
+}
+.plat {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  align-items: baseline;
+  margin-inline: calc(-1 * var(--marge));
+  padding: clamp(12px, 1.5vw, 20px) var(--marge);
+  transition: background-color 0.25s, color 0.25s;
+}
+.plat__photo {
+  display: none;
+}
+.plat__nom {
+  grid-column: 1;
+  font-size: clamp(34px, 5.2vw, 80px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variation-settings: "wdth" 66, "wght" 900;
+  transition: font-variation-settings 0.7s var(--ressort);
+}
+.plat__quoi {
+  grid-column: 1;
+  margin-top: 6px;
+  max-width: 44em;
+}
+.plat__prix {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: clamp(24px, 2.6vw, 40px);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" 100, "wght" 800;
+  color: var(--tomate);
+  transition: color 0.25s;
+}
+.plat.est-touche .plat__nom {
+  font-variation-settings: "wdth" 112, "wght" 900;
+}
+@media (hover: hover) and (pointer: fine) {
+  .plat:hover {
+    background: var(--four);
+    color: var(--farine);
+  }
+  .plat:hover .plat__nom {
+    font-variation-settings: "wdth" 125, "wght" 900;
+  }
+  .plat:hover .plat__prix {
+    color: var(--flamme);
+  }
+}
+/* la pastille verte : sans viande ni poisson (le texte reste pour les lecteurs d'écran) */
+.vege {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  min-width: 10px;
+  min-height: 10px;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--basilic);
+  vertical-align: 0.52em;
+  overflow: hidden;
+  text-indent: -99em;
+  white-space: nowrap;
+}
+.vege--legende {
+  width: 11px;
+  height: 11px;
+  margin: 0 4px 0 0;
+  vertical-align: 0;
+}
+.carte__note {
+  margin-top: 26px;
+  max-width: 50em;
+  font-size: 0.95rem;
+}
+.carte__suite {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(28px, 4vw, 70px);
+  align-items: start;
+}
+.petits {
+  margin-top: 14px;
+  display: grid;
+  gap: 18px;
+}
+.petits li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+}
+.petits h4 {
+  font-size: clamp(21px, 1.75vw, 27px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 78, "wght" 900;
+}
+.petits p {
+  grid-column: 1;
+  font-size: 0.95rem;
+  line-height: 1.38;
+}
+.petits .petits__prix {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 1.08rem;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" 100, "wght" 800;
+  color: var(--tomate);
+}
+
+/* la photo qui suit le curseur */
+.suiveuse {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: clamp(220px, 21vw, 320px);
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  background: var(--suie);
+  clip-path: inset(50% 0 50% 0);
+  transition: opacity 0.2s, clip-path 0.45s var(--doux);
+  will-change: transform;
+}
+.suiveuse.est-la {
+  opacity: 1;
+  clip-path: inset(0);
+}
+.suiveuse img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- À emporter : un champ de flamme ---------- */
+
+.emporter {
+  background: var(--flamme);
+  color: var(--four);
+  padding-block: clamp(80px, 13vh, 170px) clamp(70px, 11vh, 140px);
+}
+.emporter__corps {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  column-gap: clamp(32px, 6vw, 110px);
+  align-items: start;
+  margin-top: clamp(40px, 8vh, 90px);
+}
+.emporter__comment {
+  position: sticky;
+  top: calc(var(--entete-h) + 40px);
+}
+.marche {
+  display: grid;
+  gap: 22px;
+  counter-reset: marche;
+  font-size: 1.08rem;
+  font-weight: 500;
+}
+.marche li {
+  max-width: 27em;
+}
+.marche strong {
+  display: block;
+  font-size: clamp(26px, 2.5vw, 38px);
+  line-height: 1;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 88, "wght" 900;
+}
+.emporter__tel {
+  margin-top: clamp(34px, 6vh, 60px);
+  container-type: inline-size;
+}
+.emporter__tel a {
+  display: inline-block;
+  font-size: min(calc(100cqw / 7.9), 92px);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" 80, "wght" 900;
+  transition: font-variation-settings 0.7s var(--ressort);
+}
+.emporter__tel a:hover {
+  font-variation-settings: "wdth" 110, "wght" 900;
+}
+.emporter__mot {
+  margin-top: 16px;
+  max-width: 26em;
+  font-weight: 500;
+}
+
+/* le bon de commande : une plaque noire posée sur la flamme */
+.bon {
+  background: var(--four);
+  color: var(--farine);
+  padding: clamp(20px, 2.6vw, 40px);
+}
+.bon legend {
+  padding: 0;
+  font-size: clamp(26px, 2.5vw, 38px);
+  line-height: 1;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 88, "wght" 900;
+}
+.bon__pizzas ul {
+  margin-top: 18px;
+  display: grid;
+  gap: 4px;
+}
+.bon__pizzas li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 52px;
+}
+.bon__pizzas label {
+  font-size: 1.12rem;
+  font-variation-settings: "wdth" 100, "wght" 700;
+}
+.bon__prix {
+  color: var(--cendre);
+  font-variant-numeric: tabular-nums;
+}
+.bon__pizzas input {
+  width: 52px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--suie);
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.bon__pizzas input::-webkit-inner-spin-button,
+.bon__pizzas input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.pas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pas button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--suie);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, scale 0.2s var(--ressort);
+}
+.pas button:hover {
+  background: var(--flamme);
+  color: var(--four);
+}
+.pas button:active {
+  scale: 0.9;
+}
+.pas input {
+  background: none;
+  width: 40px;
+}
+.bon__pizzas li.a-du-monde label,
+.bon__pizzas li.a-du-monde input {
+  color: var(--flamme);
+}
+.bon__champs {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.champ {
+  display: grid;
+  gap: 6px;
+}
+.champ label {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.champ input,
+.champ select {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--suie);
+  font-size: 1rem;
+}
+.champ input[aria-invalid="true"] {
+  border-color: var(--flamme);
+}
+.bon__pied {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.bon__total {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-weight: 650;
+}
+.bon__total output {
+  font-size: clamp(34px, 3.6vw, 56px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" 100, "wght" 900;
+}
+.bon__retour {
+  margin-top: 16px;
+  font-size: 0.95rem;
+  color: var(--cendre);
+}
+.bon__retour.est-dit {
+  color: var(--farine);
+  font-weight: 600;
+}
+.bon__retour.est-dit strong {
+  color: var(--flamme);
+}
+
+/* ---------- Venir ---------- */
+
+.venir {
+  padding-block: clamp(90px, 14vh, 180px) clamp(60px, 10vh, 120px);
+}
+.venir__etat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  max-width: 26em;
+  margin-top: clamp(24px, 4.5vh, 50px);
+  font-size: clamp(22px, 2.3vw, 34px);
+  line-height: 1.2;
+  font-weight: 560;
+}
+.venir__etat::before {
+  content: "";
+  flex: none;
+  width: 0.48em;
+  height: 0.48em;
+  border-radius: 50%;
+  background: var(--cendre);
+  translate: 0 -0.08em;
+}
+.venir__etat.est-ouvert::before {
+  background: var(--flamme);
+}
+.venir__corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 70px);
+  margin-top: clamp(50px, 9vh, 100px);
+}
+.venir__bloc h3 {
+  margin-bottom: 16px;
+  font-size: clamp(22px, 1.9vw, 29px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 88, "wght" 900;
+}
+.venir__bloc p + p {
+  margin-top: 12px;
+}
+.horaires {
+  width: 100%;
+  border-collapse: collapse;
+}
+.horaires th,
+.horaires td {
+  padding: 7px 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 420;
+}
+.horaires th {
+  padding-right: 18px;
+  font-weight: 650;
+}
+.horaires td {
+  font-variant-numeric: tabular-nums;
+}
+.horaires tr.est-aujourdhui th,
+.horaires tr.est-aujourdhui td {
+  color: var(--flamme);
+  font-weight: 750;
+}
+.venir__contact {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+/* ---------- Pied : le nom, étiré d'un bord à l'autre ---------- */
+
+.pied {
+  padding-block: clamp(40px, 7vh, 80px) 26px;
+  overflow: clip;
+}
+.pied__haut {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 70px);
+  font-size: 0.95rem;
+  color: var(--cendre);
+}
+.pied__haut a {
+  color: var(--farine);
+}
+.pied__nom {
+  margin-top: clamp(40px, 8vh, 90px);
+  font-size: calc(100cqw / 8.95);
+  text-align: left;
+  color: var(--flamme);
+  font-variation-settings: normal;
+}
+.pied__nom .nom__mot {
+  --cible: var(--fin, 125);
+  font-variation-settings: "wdth" var(--w, var(--cible)), "wght" 900;
+}
+.pied__mention {
+  margin-top: 26px;
+  font-size: 0.9rem;
+  color: var(--cendre);
+}
+.pied__mention a {
+  color: var(--farine);
+  font-weight: 700;
+}
+
+.pouce {
+  display: none;
+}
+
+/* ---------- Téléphone ---------- */
+
+@media (max-width: 1020px) {
+  .entete__nav {
+    display: none;
+  }
+  .entete__etat {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --entete-h: 56px;
+  }
+  .titre {
+    --cible: var(--fin-tel, var(--fin, 125));
+    font-size: calc(100cqw / 6.62);
+  }
+  .entete__commander {
+    display: none;
+  }
+
+  /* héros : le film en haut, le nom sur deux lignes de même largeur, en farine sur le noir */
+  .heros {
+    grid-template-rows: 43svh auto auto auto;
+    min-height: 100svh;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .heros__fond {
+    inset: var(--entete-h) 0 auto 0;
+    height: 58svh;
+  }
+  .heros__image,
+  .heros__film {
+    object-position: 50% 30%;
+  }
+  .heros__fond::after {
+    height: 46%;
+  }
+  .nom {
+    font-size: calc(100cqw / 3.47);
+    line-height: 0.82;
+    text-align: left;
+    color: var(--farine);
+  }
+  .nom__mot {
+    display: block;
+  }
+  .nom__mot + .nom__mot {
+    margin-left: 0;
+  }
+  .heros .nom__mot:first-child {
+    font-variation-settings: "wdth" 85, "wght" 900;
+  }
+  .heros .nom__mot:last-child {
+    font-variation-settings: "wdth" 108, "wght" 900;
+  }
+  .js .heros .nom__mot {
+    font-variation-settings: inherit;
+  }
+  .heros__bas {
+    grid-row: 3;
+    display: block;
+    padding: 26px var(--marge) 0;
+  }
+  .chiffres {
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .chiffres strong {
+    font-size: clamp(30px, 10.4vw, 48px);
+  }
+  .chiffres span {
+    font-size: 0.8rem;
+    max-width: 8.4em;
+  }
+  .heros__actions {
+    display: block;
+    margin-top: 22px;
+  }
+  .heros__actions .bouton,
+  .heros__actions .lien {
+    display: none;
+  }
+  .heros__phrase {
+    text-align: left;
+    font-size: 1rem;
+  }
+
+  .pate__dit {
+    margin-left: 0;
+  }
+  .pate__corps {
+    display: block;
+    margin-top: 56px;
+  }
+  .compteur {
+    display: none;
+  }
+  .etapes {
+    gap: 64px;
+  }
+  .etape {
+    gap: 12px;
+  }
+  /* l'heure de chaque étape, en grand : plus la pâte a levé, plus le chiffre est large */
+  .etape__heure {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 23vw;
+    line-height: 0.82;
+    white-space: nowrap;
+    font-variation-settings: "wdth" var(--w), "wght" 900;
+  }
+  .etape__photo {
+    margin-top: 10px;
+  }
+  .etape__photo--haute {
+    width: 72%;
+    margin-left: auto;
+  }
+
+  .margherita__corps {
+    display: flex;
+    flex-direction: column-reverse;
+    margin-top: 0;
+  }
+  .pizza {
+    margin-inline: calc(-1 * var(--marge));
+  }
+  .pizza__scene {
+    aspect-ratio: 10 / 8;
+  }
+  .pizza__aide {
+    position: static;
+    padding-inline: var(--marge);
+    text-align: center;
+    font-size: 0.82rem;
+  }
+  .margherita__texte {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .margherita__dit {
+    margin-top: 30px;
+    font-size: 1.02rem;
+    font-weight: 420;
+    color: var(--cendre);
+  }
+  /* au téléphone : un seul repère à la fois sous la pizza, et des puces pour passer de l'un à l'autre */
+  .js .reperes {
+    margin-top: 12px;
+    display: grid;
+    gap: 0;
+  }
+  .js .repere {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  .js .repere.est-actif {
+    visibility: visible;
+    opacity: 1;
+  }
+  .js .repere__nom {
+    font-size: 11.2vw;
+  }
+  .js .repere__nom button:hover {
+    font-variation-settings: "wdth" 62, "wght" 900;
+  }
+  .js .repere.est-actif .repere__nom button,
+  .js .repere.est-actif .repere__nom button:hover {
+    color: var(--flamme);
+    font-variation-settings: "wdth" 104, "wght" 900;
+  }
+  .js .repere__texte {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .js .puces {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0;
+    margin: 8px 0 0 -14px;
+  }
+  .puces button {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .puces button::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--cendre);
+    translate: -50% -50%;
+    transition: width 0.45s var(--ressort), background-color 0.3s;
+  }
+  .puces button[aria-pressed="true"]::before {
+    width: 34px;
+    background: var(--flamme);
+  }
+
+  .plat {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    column-gap: 14px;
+    align-items: start;
+    padding-block: 13px;
+  }
+  .plat__photo {
+    display: block;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 64px;
+    height: 82px;
+    object-fit: cover;
+  }
+  .plat__nom {
+    grid-column: 2;
+    font-size: clamp(27px, 8.2vw, 34px);
+    white-space: normal;
+    line-height: 0.92;
+  }
+  .plat__quoi {
+    grid-column: 2 / span 2;
+    font-size: 0.95rem;
+    line-height: 1.38;
+  }
+  .plat__prix {
+    grid-column: 3;
+    font-size: 1.3rem;
+  }
+  .carte__suite {
+    display: block;
+  }
+  .suiveuse {
+    display: none;
+  }
+
+  .emporter__corps {
+    display: block;
+  }
+  .emporter__comment {
+    position: static;
+  }
+  .bon {
+    margin: 44px calc(-1 * var(--marge) + 6px) 0;
+    padding: 24px calc(var(--marge) - 2px);
+  }
+  .bon__champs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bon__champs .champ:first-child {
+    grid-column: 1 / -1;
+  }
+  .bon__pied .bouton {
+    flex: 1 1 100%;
+  }
+
+  .venir__corps {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 44px;
+  }
+
+  .pied {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .pied__haut {
+    grid-template-columns: 1fr;
+    row-gap: 18px;
+  }
+  .pied__nom {
+    font-size: calc(100cqw / 3.87);
+    line-height: 0.82;
+  }
+  .pied__nom .nom__mot {
+    --cible: var(--fin-tel, var(--fin, 125));
+  }
+
+  /* les trois actions, sous le pouce */
+  .pouce {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: var(--four);
+  }
+  .pouce a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.98rem;
+    font-variation-settings: "wdth" 100, "wght" 750;
+    background: var(--suie);
+  }
+  .pouce a:active {
+    font-variation-settings: "wdth" 118, "wght" 750;
+  }
+  .pouce .pouce__commander {
+    background: var(--flamme);
+    color: var(--four);
+  }
+}
+
+/* ---------- Animations réduites : tout est là, rien ne bouge tout seul ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .heros__film {
+    display: none;
+  }
+}

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Givre, glacier artisanal à Biarritz</title>
+    <meta name="description" content="Givre, glacier artisanal du Port-Vieux à Biarritz&nbsp;: douze parfums turbinés chaque matin, crèmes glacées au lait du Pays basque et sorbets pleins fruits. Site de démonstration imaginé par echo." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#CFF1E6" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23CFF1E6'/%3E%3Cpath d='M10 15h12l-6 14z' fill='%23E2A654'/%3E%3Ccircle cx='16' cy='11' r='7' fill='%23FF8FB1'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/givre/fonts/ClimateCrisis-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/givre/fonts/Outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="evitement" href="#parfums">Aller aux parfums</a>
+
+    <!-- Les dessins réutilisés : la boule, le cornet, la spirale du turbinage, les bords en coulure -->
+    <svg class="reserve" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <symbol id="d-boule" viewBox="0 0 120 100">
+          <path fill="currentColor" d="M14 62C14 30 34 8 60 8s46 22 46 54c8 2 10 14 2 18s-12-4-20 0-14 6-22 1-14 5-22 3-10-8-18-4-20 0-20-8c0-6 4-9 8-10Z" />
+          <path fill="#fff" opacity=".36" d="M33 32c8-11 20-15 29-13-10 4-18 10-24 20-3 5-9-1-5-7Z" />
+        </symbol>
+        <symbol id="d-cornet" viewBox="0 0 120 220">
+          <clipPath id="d-cornet-forme"><path d="M16 14h88L66 210q-6 10-12 0Z" /></clipPath>
+          <path fill="#E2A654" d="M16 14h88L66 210q-6 10-12 0Z" />
+          <g clip-path="url(#d-cornet-forme)" stroke="#C88B3D" stroke-width="4" fill="none">
+            <path d="M-20 14 60 220M8 14l80 206M36 14l80 206M64 14l80 206M92 14l80 206M140 14 60 220M112 14 32 220M84 14 4 220M56 14-24 220M28 14-52 220" />
+          </g>
+          <rect x="9" y="4" width="102" height="22" rx="11" fill="#EDB967" />
+        </symbol>
+        <symbol id="d-turbine" viewBox="0 0 100 100">
+          <path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M50 50a5 5 0 0 1 10 0a10 10 0 0 1-20 0a15 15 0 0 1 30 0a20 20 0 0 1-40 0a25 25 0 0 1 50 0a30 30 0 0 1-60 0a35 35 0 0 1 70 0" />
+        </symbol>
+        <path id="d-coulure-a" d="M0 -2H1440V26H1404a22 22 0 0 0 -22 22V80a30 30 0 0 1 -60 0V48a22 22 0 0 0 -22 -22H1286a22 22 0 0 0 -22 22V52a22 22 0 0 1 -44 0V48a22 22 0 0 0 -22 -22H1124a22 22 0 0 0 -22 22V96a34 34 0 0 1 -68 0V48a22 22 0 0 0 -22 -22H951a22 22 0 0 0 -22 22V64a24 24 0 0 1 -48 0V48a22 22 0 0 0 -22 -22H786a22 22 0 0 0 -22 22V114a44 44 0 0 1 -88 0V48a22 22 0 0 0 -22 -22H664a22 22 0 0 0 -22 22V92a30 30 0 0 1 -60 0V48a22 22 0 0 0 -22 -22H496a22 22 0 0 0 -22 22V58a22 22 0 0 1 -44 0V48a22 22 0 0 0 -22 -22H298a22 22 0 0 0 -22 22V106a38 38 0 0 1 -76 0V48a22 22 0 0 0 -22 -22H144a22 22 0 0 0 -22 22V70a26 26 0 0 1 -52 0V48a22 22 0 0 0 -22 -22H0Z" />
+        <path id="d-coulure-b" d="M0 -2H1440V26H1386a22 22 0 0 0 -22 22V92a34 34 0 0 1 -68 0V48a22 22 0 0 0 -22 -22H1228a22 22 0 0 0 -22 22V76a26 26 0 0 1 -52 0V48a22 22 0 0 0 -22 -22H1074a22 22 0 0 0 -22 22V114a42 42 0 0 1 -84 0V48a22 22 0 0 0 -22 -22H886a22 22 0 0 0 -22 22V62a22 22 0 0 1 -44 0V48a22 22 0 0 0 -22 -22H752a22 22 0 0 0 -22 22V104a30 30 0 0 1 -60 0V48a22 22 0 0 0 -22 -22H606a22 22 0 0 0 -22 22V68a24 24 0 0 1 -48 0V48a22 22 0 0 0 -22 -22H450a22 22 0 0 0 -22 22V112a40 40 0 0 1 -80 0V48a22 22 0 0 0 -22 -22H258a22 22 0 0 0 -22 22V54a22 22 0 0 1 -44 0V48a22 22 0 0 0 -22 -22H122a22 22 0 0 0 -22 22V88a30 30 0 0 1 -60 0V48a22 22 0 0 0 -22 -22H0Z" />
+        <path id="d-coulure-c" d="M0 -2H1440V26H1426a22 22 0 0 0 -22 22V70a24 24 0 0 1 -48 0V48a22 22 0 0 0 -22 -22H1278a22 22 0 0 0 -22 22V106a36 36 0 0 1 -72 0V48a22 22 0 0 0 -22 -22H1144a22 22 0 0 0 -22 22V60a22 22 0 0 1 -44 0V48a22 22 0 0 0 -22 -22H980a22 22 0 0 0 -22 22V78a28 28 0 0 1 -56 0V48a22 22 0 0 0 -22 -22H822a22 22 0 0 0 -22 22V114a40 40 0 0 1 -80 0V48a22 22 0 0 0 -22 -22H684a22 22 0 0 0 -22 22V50a22 22 0 0 1 -44 0V48a22 22 0 0 0 -22 -22H520a22 22 0 0 0 -22 22V86a28 28 0 0 1 -56 0V48a22 22 0 0 0 -22 -22H346a22 22 0 0 0 -22 22V62a24 24 0 0 1 -48 0V48a22 22 0 0 0 -22 -22H186a22 22 0 0 0 -22 22V102a34 34 0 0 1 -68 0V48a22 22 0 0 0 -22 -22H0Z" />
+      </defs>
+    </svg>
+
+    <header class="tete" data-fond="menthe">
+      <a class="tete__mot" href="#haut" aria-label="Givre, haut de page" data-fonte="page">Givre</a>
+      <nav class="tete__nav" aria-label="Sections">
+        <a href="#parfums">Parfums</a>
+        <a href="#labo" class="tete__large">Le labo</a>
+        <a href="#a-cotes" class="tete__large">À-côtés</a>
+        <a href="#venir">Venir</a>
+        <a href="#composer" class="bouton bouton--petit tete__action">Compose ton cornet</a>
+      </nav>
+    </header>
+
+    <main id="haut">
+      <!-- Héros : le mot, bien gelé, et le cornet -->
+      <section class="heros" data-fond="menthe" aria-labelledby="titre">
+        <span class="heros__soleil" aria-hidden="true"></span>
+        <h1 class="heros__titre" id="titre">
+          <span class="mot" data-fonte="heros">Givre</span>
+          <span class="heros__metier">Glacier artisanal à Biarritz, quartier du Port-Vieux</span>
+        </h1>
+
+        <div class="scene scene--heros" data-scene="heros">
+          <svg class="scene__dessin" viewBox="0 0 240 330" role="img" aria-label="Un cornet gaufré et sa boule de sorbet fraise">
+            <use href="#d-cornet" x="60" y="100" width="120" height="220" />
+            <use href="#d-boule" x="42" y="6" width="156" height="130" style="color: #ff7096" />
+          </svg>
+          <canvas class="scene__toile" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="heros__bas">
+          <p class="heros__phrase">Douze parfums turbinés ce matin, à manger en marchant vers la plage.</p>
+          <p class="heros__etat" data-etat><span class="heros__voyant" aria-hidden="true"></span><span data-etat-texte>En été, ouvert tous les jours jusqu’à 23&nbsp;h&nbsp;30</span></p>
+          <p class="heros__actions">
+            <a class="bouton" href="#composer">Compose ton cornet</a>
+            <a class="lien" href="#parfums">Voir les douze parfums</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Les douze parfums -->
+      <section class="bande parfums" id="parfums" data-fond="vanille" aria-labelledby="t-parfums">
+        <svg class="coulure coulure--menthe" viewBox="0 0 1440 164" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><use href="#d-coulure-a" /></svg>
+        <div class="parfums__tete">
+          <h2 class="titre" id="t-parfums" data-fonte="titre">Douze parfums</h2>
+          <p class="chapeau">Tous turbinés ce matin. Six crèmes glacées au lait entier de fermes du Pays basque, six sorbets où le fruit pèse plus lourd que le sucre.</p>
+        </div>
+
+        <div class="tarifs" aria-label="Prix du cornet ou du pot">
+          <p class="tarif">
+            <svg class="tarif__dessin" viewBox="0 0 120 100" aria-hidden="true"><use href="#d-boule" style="color: #ff8fb1" /></svg>
+            <span class="tarif__quoi">1 boule</span>
+            <strong class="tarif__prix">3,20&nbsp;€</strong>
+          </p>
+          <p class="tarif">
+            <svg class="tarif__dessin" viewBox="0 0 120 150" aria-hidden="true"><use href="#d-boule" y="50" width="120" height="100" style="color: #ff8fb1" /><use href="#d-boule" y="0" width="120" height="100" style="color: #b8d58a" /></svg>
+            <span class="tarif__quoi">2 boules</span>
+            <strong class="tarif__prix">5,40&nbsp;€</strong>
+          </p>
+          <p class="tarif">
+            <svg class="tarif__dessin" viewBox="0 0 120 200" aria-hidden="true"><use href="#d-boule" y="100" width="120" height="100" style="color: #ff8fb1" /><use href="#d-boule" y="50" width="120" height="100" style="color: #b8d58a" /><use href="#d-boule" y="0" width="120" height="100" style="color: #1b1f4b" /></svg>
+            <span class="tarif__quoi">3 boules</span>
+            <strong class="tarif__prix">7,20&nbsp;€</strong>
+          </p>
+          <p class="tarifs__note">En cornet gaufré maison ou en pot, c’est le même prix. Chantilly ou coulis de fraise&nbsp;: 0,80&nbsp;€ de plus.</p>
+        </div>
+
+        <div class="parfums__groupes">
+          <div class="groupe">
+            <h3 class="groupe__titre">Six crèmes glacées</h3>
+            <ul class="groupe__liste">
+              <li class="parfum" style="--c: #f8e7a8">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Vanille</h4>
+                <p class="parfum__dedans">Gousses fendues, infusées toute une nuit dans le lait. Les petits points noirs, c’est elle.</p>
+              </li>
+              <li class="parfum" style="--c: #b8d58a">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Pistache</h4>
+                <p class="parfum__dedans">Pistaches torréfiées et broyées au labo, une pincée de sel, aucun colorant.</p>
+              </li>
+              <li class="parfum parfum--sombre" style="--c: #6e4130">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Chocolat noir</h4>
+                <p class="parfum__dedans">Cacao à 70&nbsp;%, lait entier, très peu de sucre. Pour ceux qui le boivent sans sucre.</p>
+              </li>
+              <li class="parfum" style="--c: #cda070">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Noisette</h4>
+                <p class="parfum__dedans">Noisettes du Sud-Ouest grillées le matin même, en pâte et en éclats.</p>
+              </li>
+              <li class="parfum" style="--c: #eac6d6">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Brebis, cerise noire</h4>
+                <p class="parfum__dedans">Lait de brebis des montagnes basques, marbré de confiture de cerises noires.</p>
+              </li>
+              <li class="parfum" style="--c: #a3e2cc">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Menthe fraîche</h4>
+                <p class="parfum__dedans">Feuilles infusées à froid, copeaux de chocolat noir. Rien à voir avec le dentifrice.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="groupe">
+            <h3 class="groupe__titre">Six sorbets pleins fruits</h3>
+            <ul class="groupe__liste">
+              <li class="parfum" style="--c: #ff7096">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Fraise</h4>
+                <p class="parfum__dedans">Fraises du Sud-Ouest cueillies mûres, un filet de citron. D’avril à juillet.</p>
+                <p class="parfum__fruit"><strong>65&nbsp;%</strong> de fruit</p>
+              </li>
+              <li class="parfum" style="--c: #ffe45c">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Citron</h4>
+                <p class="parfum__dedans">Citrons pressés à 6&nbsp;h, zestes râpés dans le bac. Il réveille.</p>
+                <p class="parfum__fruit"><strong>34&nbsp;%</strong> de fruit</p>
+              </li>
+              <li class="parfum parfum--sombre" style="--c: #d9366e">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Framboise</h4>
+                <p class="parfum__dedans">Framboises entières passées au tamis&nbsp;: tout le goût, pas un pépin.</p>
+                <p class="parfum__fruit"><strong>60&nbsp;%</strong> de fruit</p>
+              </li>
+              <li class="parfum" style="--c: #ffae57">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Abricot</h4>
+                <p class="parfum__dedans">Abricots rôtis vingt minutes au four avant d’être mixés. De juin à août.</p>
+                <p class="parfum__fruit"><strong>62&nbsp;%</strong> de fruit</p>
+              </li>
+              <li class="parfum parfum--sombre" style="--c: #5c2c66">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Cassis</h4>
+                <p class="parfum__dedans">Baies entières, presque pas sucrées. Il tache la langue et on assume.</p>
+                <p class="parfum__fruit"><strong>48&nbsp;%</strong> de fruit</p>
+              </li>
+              <li class="parfum" style="--c: #ffc7a8">
+                <span class="parfum__rond" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#d-turbine" /></svg></span>
+                <h4 class="parfum__nom">Pêche blanche</h4>
+                <p class="parfum__dedans">Pêches blanches pelées à la main, une feuille de verveine. De juillet à septembre.</p>
+                <p class="parfum__fruit"><strong>58&nbsp;%</strong> de fruit</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <figure class="parfums__photo">
+          <img src="/demos/givre/img/rangee.webp" srcset="/demos/givre/img/rangee-900.webp 900w, /demos/givre/img/rangee.webp 1600w" sizes="(min-width: 900px) 86vw, 94vw" width="1600" height="1067" loading="lazy" decoding="async" alt="Cinq pots de glace alignés vus du dessus&nbsp;: vanille, chocolat, un parfum bleu pâle, noisette et sorbet fraise." />
+        </figure>
+      </section>
+
+      <!-- Le moment signature : compose ton cornet -->
+      <section class="bande composer" id="composer" data-fond="marine" aria-labelledby="t-composer">
+        <svg class="coulure coulure--vanille" viewBox="0 0 1440 164" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><use href="#d-coulure-b" /></svg>
+        <div class="composer__tete">
+          <h2 class="titre" id="t-composer" data-fonte="titre">Compose ton cornet</h2>
+          <p class="chapeau">Trois boules au plus, douze parfums, et personne derrière toi dans la file.</p>
+        </div>
+
+        <div class="composer__scene">
+          <span class="composer__rond" aria-hidden="true"></span>
+          <div class="scene scene--composer" data-scene="composer">
+            <svg class="scene__dessin" viewBox="0 0 240 440" role="img" aria-label="Ton cornet, dessiné" data-dessin>
+              <use href="#d-cornet" x="60" y="212" width="120" height="220" />
+              <use href="#d-boule" x="42" y="118" width="156" height="130" style="color: #b8d58a" data-dessin-boule="0" />
+              <use href="#d-boule" x="46" y="62" width="148" height="123" style="color: #ff7096" data-dessin-boule="1" />
+              <use href="#d-boule" x="50" y="10" width="140" height="117" style="color: #ffe45c" data-dessin-boule="2" />
+            </svg>
+            <canvas class="scene__toile" aria-label="Ton cornet en trois dimensions. Touche une boule pour la faire monter." role="img"></canvas>
+          </div>
+          <ol class="pile" data-pile aria-label="Les boules de ton cornet, de haut en bas"></ol>
+        </div>
+
+        <form class="composer__choix" data-composer novalidate>
+          <noscript><p class="composer__sans">Le cornet à composer a besoin de JavaScript. Les douze parfums et leurs prix sont juste au-dessus.</p></noscript>
+          <fieldset class="choix">
+            <legend>Crèmes glacées</legend>
+            <div class="pastilles">
+              <button type="button" class="pastille" data-parfum="vanille" data-couleur="#f8e7a8" style="--c: #f8e7a8"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Vanille</span></button>
+              <button type="button" class="pastille" data-parfum="pistache" data-couleur="#b8d58a" style="--c: #b8d58a"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Pistache</span></button>
+              <button type="button" class="pastille" data-parfum="chocolat" data-couleur="#6e4130" style="--c: #6e4130"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Chocolat</span></button>
+              <button type="button" class="pastille" data-parfum="noisette" data-couleur="#cda070" style="--c: #cda070"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Noisette</span></button>
+              <button type="button" class="pastille" data-parfum="brebis" data-couleur="#eac6d6" style="--c: #eac6d6"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Brebis-cerise</span></button>
+              <button type="button" class="pastille" data-parfum="menthe" data-couleur="#a3e2cc" style="--c: #a3e2cc"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Menthe</span></button>
+            </div>
+          </fieldset>
+          <fieldset class="choix">
+            <legend>Sorbets</legend>
+            <div class="pastilles">
+              <button type="button" class="pastille" data-parfum="fraise" data-couleur="#ff7096" style="--c: #ff7096"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Fraise</span></button>
+              <button type="button" class="pastille" data-parfum="citron" data-couleur="#ffe45c" style="--c: #ffe45c"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Citron</span></button>
+              <button type="button" class="pastille" data-parfum="framboise" data-couleur="#d9366e" style="--c: #d9366e"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Framboise</span></button>
+              <button type="button" class="pastille" data-parfum="abricot" data-couleur="#ffae57" style="--c: #ffae57"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Abricot</span></button>
+              <button type="button" class="pastille" data-parfum="cassis" data-couleur="#5c2c66" style="--c: #5c2c66"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Cassis</span></button>
+              <button type="button" class="pastille" data-parfum="peche" data-couleur="#ffc7a8" style="--c: #ffc7a8"><span class="pastille__rond" aria-hidden="true"></span><span class="pastille__nom">Pêche blanche</span></button>
+            </div>
+          </fieldset>
+
+          <fieldset class="choix choix--dessus">
+            <legend>Par-dessus, 0,80&nbsp;€ chacun</legend>
+            <label class="coche"><input type="checkbox" name="chantilly" data-dessus="chantilly" /><span>Chantilly</span></label>
+            <label class="coche"><input type="checkbox" name="coulis" data-dessus="coulis" /><span>Coulis de fraise</span></label>
+          </fieldset>
+
+          <div class="ticket">
+            <p class="ticket__nom" data-nom aria-live="polite">Pistache, fraise, citron&nbsp;: le Port-Vieux</p>
+            <p class="ticket__prix"><strong data-prix>7,20&nbsp;€</strong></p>
+          </div>
+
+          <div class="composer__actions">
+            <button type="submit" class="bouton bouton--fraise" data-commander>Je passe le prendre</button>
+            <button type="button" class="lien" data-retirer>Retirer la dernière boule</button>
+          </div>
+          <p class="composer__retour" role="status" data-retour></p>
+        </form>
+      </section>
+
+      <!-- Le laboratoire -->
+      <section class="bande labo" id="labo" data-fond="menthe" aria-labelledby="t-labo">
+        <svg class="coulure coulure--marine" viewBox="0 0 1440 164" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><use href="#d-coulure-c" /></svg>
+        <div class="labo__tete">
+          <h2 class="titre" id="t-labo" data-fonte="titre">Ça tourne dès 6&nbsp;h</h2>
+          <p class="chapeau">Le laboratoire donne sur la rue. Colle ton nez à la vitre&nbsp;: tout ce que tu manges à midi y est né le matin.</p>
+        </div>
+        <figure class="labo__photo">
+          <img src="/demos/givre/img/vitrine.webp" srcset="/demos/givre/img/vitrine-900.webp 900w, /demos/givre/img/vitrine.webp 1600w" sizes="(min-width: 900px) 44vw, 92vw" width="1600" height="1064" loading="lazy" decoding="async" alt="Une vitrine de glacier&nbsp;: des bacs de glace montés en vagues, jaune, rose et vert d’eau." />
+        </figure>
+        <ol class="temps">
+          <li class="temps__etape">
+            <p class="temps__heure">La veille, 17&nbsp;h</p>
+            <h3 class="temps__geste">On pasteurise</h3>
+            <p>Le lait entier et la crème montent à 85&nbsp;°C, puis redescendent à 4&nbsp;°C en moins d’une heure.</p>
+          </li>
+          <li class="temps__etape">
+            <p class="temps__heure">Toute la nuit</p>
+            <h3 class="temps__geste">Ça mature</h3>
+            <p>Douze heures au froid. Le mélange épaissit, les arômes s’installent. On a essayé d’aller plus vite, c’était moins bon.</p>
+          </li>
+          <li class="temps__etape">
+            <p class="temps__heure">6&nbsp;h</p>
+            <h3 class="temps__geste">On turbine</h3>
+            <p>Bac par bac, huit à dix minutes chacun. Les sorbets d’abord&nbsp;: les fruits sont épluchés depuis 5&nbsp;h&nbsp;30.</p>
+          </li>
+          <li class="temps__etape">
+            <p class="temps__heure">11&nbsp;h</p>
+            <h3 class="temps__geste">En vitrine</h3>
+            <p>Douze bacs à −13&nbsp;°C. Ce qui reste le soir part en pots à emporter, jamais dans la vitrine du lendemain.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Les à-côtés -->
+      <section class="bande cotes" id="a-cotes" data-fond="pistache" aria-labelledby="t-cotes">
+        <svg class="coulure coulure--menthe coulure--miroir" viewBox="0 0 1440 164" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><use href="#d-coulure-a" /></svg>
+        <div class="cotes__tete">
+          <h2 class="titre" id="t-cotes" data-fonte="titre">Les à-côtés</h2>
+          <p class="chapeau">Pour ceux qui s’assoient, ceux qui ont froid aux doigts et ceux qui pensent déjà à ce soir.</p>
+          <figure class="cotes__photo">
+            <img src="/demos/givre/img/pots.webp" srcset="/demos/givre/img/pots-900.webp 900w, /demos/givre/img/pots.webp 1600w" sizes="(min-width: 900px) 34vw, 70vw" width="1600" height="1256" loading="lazy" decoding="async" alt="Cinq pots de glace disposés en cercle, vus du dessus." />
+          </figure>
+        </div>
+        <div class="cotes__carte">
+          <h3 class="cotes__famille">Coupes</h3>
+          <ul class="prix">
+            <li><span class="prix__nom">La Port-Vieux</span><span class="prix__combien">9,50&nbsp;€</span><span class="prix__quoi">Trois boules au choix, chantilly, coulis de fraise, une tuile gaufrée plantée dedans.</span></li>
+            <li><span class="prix__nom">Le café noyé</span><span class="prix__combien">5,50&nbsp;€</span><span class="prix__quoi">Une boule de vanille, un café serré versé dessus devant toi.</span></li>
+          </ul>
+          <h3 class="cotes__famille">Gaufres</h3>
+          <ul class="prix">
+            <li><span class="prix__nom">Gaufre minute</span><span class="prix__combien">4,50&nbsp;€</span><span class="prix__quoi">Cuite à la commande dans le fer qui sert aux cornets, sucre ou chantilly.</span></li>
+            <li><span class="prix__nom">Gaufre et sa boule</span><span class="prix__combien">6,90&nbsp;€</span><span class="prix__quoi">La même, avec le parfum de ton choix qui fond dessus.</span></li>
+          </ul>
+          <h3 class="cotes__famille">À emporter</h3>
+          <ul class="prix">
+            <li><span class="prix__nom">Pot de 500&nbsp;ml</span><span class="prix__combien">11&nbsp;€</span><span class="prix__quoi">Deux parfums. Il tient quarante minutes dans son sac isotherme, le temps de rentrer.</span></li>
+            <li><span class="prix__nom">Pot d’un litre</span><span class="prix__combien">19&nbsp;€</span><span class="prix__quoi">Trois parfums, pour six personnes raisonnables ou trois qui ne le sont pas.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Infos pratiques -->
+      <section class="bande venir" id="venir" data-fond="vanille" aria-labelledby="t-venir">
+        <svg class="coulure coulure--pistache" viewBox="0 0 1440 164" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><use href="#d-coulure-b" /></svg>
+        <div class="venir__tete">
+          <h2 class="titre" id="t-venir" data-fonte="titre">La plage est en bas</h2>
+          <p class="chapeau">Quartier du Port-Vieux, à Biarritz. Un comptoir, pas de terrasse, une file qui avance vite. La plage est à deux minutes en descendant, glace en main.</p>
+        </div>
+        <div class="venir__infos">
+          <div class="venir__bloc">
+            <h3>Juillet et août</h3>
+            <p class="venir__grand">Tous les jours<br />11&nbsp;h – 23&nbsp;h&nbsp;30</p>
+          </div>
+          <div class="venir__bloc">
+            <h3>De mars à juin, septembre et octobre</h3>
+            <p class="venir__grand">Du mercredi au dimanche<br />12&nbsp;h – 19&nbsp;h&nbsp;30</p>
+          </div>
+          <div class="venir__bloc">
+            <h3>De novembre à février</h3>
+            <p class="venir__grand">On hiberne</p>
+          </div>
+          <div class="venir__bloc venir__bloc--contact">
+            <h3>Une question, un bac pour un anniversaire</h3>
+            <p class="venir__grand"><a href="tel:+33536491207">05&nbsp;36&nbsp;49&nbsp;12&nbsp;07</a></p>
+            <p><a href="mailto:bonjour@givre.example">bonjour@givre.example</a></p>
+            <p>Les bacs de 2,5&nbsp;litres se commandent deux jours avant.</p>
+          </div>
+        </div>
+        <figure class="venir__photo venir__photo--plage">
+          <img src="/demos/givre/img/plage.webp" srcset="/demos/givre/img/plage-900.webp 900w, /demos/givre/img/plage.webp 1200w" sizes="(min-width: 900px) 30vw, 60vw" width="1200" height="1600" loading="lazy" decoding="async" alt="Une main tient un cornet deux boules sur un chemin de bord de plage, en plein soleil." />
+        </figure>
+        <figure class="venir__photo venir__photo--ciel">
+          <img src="/demos/givre/img/ciel.webp" srcset="/demos/givre/img/ciel-900.webp 900w, /demos/givre/img/ciel.webp 1600w" sizes="(min-width: 900px) 24vw, 46vw" width="1600" height="1067" loading="lazy" decoding="async" alt="Un cornet levé à bout de bras devant un ciel bleu et ses nuages." />
+        </figure>
+      </section>
+    </main>
+
+    <footer class="pied" data-fond="fraise">
+      <svg class="coulure coulure--vanille coulure--miroir" viewBox="0 0 1440 164" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><use href="#d-coulure-c" /></svg>
+      <div class="pied__haut">
+        <p class="pied__phrase">Mange vite, il fait beau.</p>
+        <ul class="pied__liens">
+          <li><a href="#parfums">Les douze parfums</a></li>
+          <li><a href="#composer">Compose ton cornet</a></li>
+          <li><a href="#labo">Le labo</a></li>
+          <li><a href="#a-cotes">Les à-côtés</a></li>
+          <li><a href="#venir">Horaires et quartier</a></li>
+        </ul>
+        <p class="pied__adresse">Givre, glacier artisanal<br />Port-Vieux, Biarritz<br /><a href="tel:+33536491207">05&nbsp;36&nbsp;49&nbsp;12&nbsp;07</a></p>
+      </div>
+      <p class="pied__mot" aria-hidden="true"><span class="mot" data-fonte="pied">Givre</span></p>
+      <div class="pied__bas">
+        <p class="pied__demo">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas.</p>
+        <p class="pied__credits">Photos&nbsp;: Unsplash (@gglemere, @courtneymcook, @takeshi2, @anshved). Cornet et boule en 3D générés par echo.</p>
+      </div>
+    </footer>
+
+    <!-- Au téléphone : l'action principale reste sous le pouce -->
+    <nav class="pouce" aria-label="Raccourcis" data-pouce data-fond="menthe">
+      <a class="bouton" href="#composer">Compose ton cornet</a>
+      <a class="bouton bouton--clair" href="tel:+33536491207">Appeler</a>
+    </nav>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

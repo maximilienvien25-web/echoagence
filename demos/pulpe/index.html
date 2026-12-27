@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fr" data-teinte="fraise">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pulpe, smoothies pressés à la minute à Montpellier</title>
+    <meta name="description" content="Pulpe, bar à smoothies du quartier de l’Écusson à Montpellier&nbsp;: quatre recettes pressées à la minute devant toi, à emporter. Site de démonstration imaginé par echo." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#F2566A" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2566A'/%3E%3Cpath d='M9 12h14l-2 16h-10z' fill='%23FFF8EE'/%3E%3Cpath d='M17 3h3.4l-2 12H15z' fill='%231B1230'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/pulpe/fonts/BricolageGrotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/pulpe/img/verre-fraise.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      document.documentElement.classList.add('js', 'au-heros');
+    </script>
+  </head>
+  <body>
+    <a class="evitement" href="#carte">Aller à la carte</a>
+
+    <header class="tete">
+      <a class="tete__logo" href="#haut" aria-label="Pulpe, haut de page">pulpe</a>
+      <nav class="tete__nav" aria-label="Sections">
+        <a href="#carte">La carte</a>
+        <a href="#composer" class="tete__large">Compose ton verre</a>
+        <a href="#minute" class="tete__large">Pressé minute</a>
+        <a href="#fidelite" class="tete__large">Fidélité</a>
+        <a href="#infos">Nous trouver</a>
+      </nav>
+    </header>
+
+    <main id="haut">
+      <!-- Le héros : le parfum choisi en pleine page -->
+      <section class="heros" aria-labelledby="titre">
+        <div class="heros__corps">
+          <h1 class="heros__titre" id="titre">Pulpe, smoothies pressés à la minute. <span>Montpellier, quartier de l’Écusson.</span></h1>
+          <p class="heros__nom" aria-live="polite"><span class="geant" data-nom>fraise</span></p>
+          <div class="heros__fiche">
+            <p class="heros__recette" data-recette>12 fraises, ½ banane, 15&nbsp;cl de lait d’avoine, un trait de citron vert.</p>
+            <p class="heros__prix"><strong data-prix-moyen>5,90&nbsp;€</strong> le moyen, 45&nbsp;cl</p>
+            <a class="bouton" href="#composer">Composer ce verre</a>
+          </div>
+          <div class="heros__verre emplacement" data-verre="heros" data-fruits="1">
+            <img class="heros__image" data-image src="/demos/pulpe/img/verre-fraise.webp" width="720" height="900" alt="Un verre de smoothie à la fraise, paille rayée rouge, quelques fraises à son pied." fetchpriority="high" />
+          </div>
+        </div>
+      </section>
+
+      <!-- La carte -->
+      <section class="carte" id="carte" aria-labelledby="carte-titre">
+        <div class="carte__tete">
+          <h2 class="titre" id="carte-titre">La carte</h2>
+          <p class="chapo">Quatre smoothies, trois bols, c’est tout. On préfère en faire peu et savoir exactement ce qu’il y a dedans.</p>
+        </div>
+
+        <div class="bandes">
+          <article class="bande" data-teinte="fraise" data-parfum="fraise" data-prix="5.9" data-article="la">
+            <h3 class="bande__nom">fraise</h3>
+            <div class="bande__texte">
+              <p class="bande__recette">12 fraises, ½ banane, 15&nbsp;cl de lait d’avoine, un trait de citron vert.</p>
+              <p class="bande__mot">Rose pour de vrai&nbsp;: ni sirop, ni colorant.</p>
+            </div>
+            <dl class="bande__prix">
+              <div><dt>Petit</dt><dd>4,90&nbsp;€</dd></div>
+              <div><dt>Moyen</dt><dd>5,90&nbsp;€</dd></div>
+              <div><dt>Grand</dt><dd>6,90&nbsp;€</dd></div>
+            </dl>
+            <button class="bouton bande__choix" type="button" data-choisir="fraise"><span>Choisir</span></button>
+            <div class="bande__verre emplacement" data-verre="carte" data-fruits="1"><img src="/demos/pulpe/img/verre-fraise.webp" width="720" height="900" loading="lazy" alt="Un verre de smoothie à la fraise, paille rayée rouge, quelques fraises à son pied." /></div>
+          </article>
+
+          <article class="bande" data-teinte="banane" data-parfum="banane" data-prix="5.9" data-article="la">
+            <h3 class="bande__nom">banane</h3>
+            <div class="bande__texte">
+              <p class="bande__recette">2 bananes bien mûres, 1 cuillère de purée de cacahuète, 20&nbsp;cl de lait d’avoine, cannelle.</p>
+              <p class="bande__mot">Celui qui cale jusqu’au dîner.</p>
+            </div>
+            <dl class="bande__prix">
+              <div><dt>Petit</dt><dd>4,90&nbsp;€</dd></div>
+              <div><dt>Moyen</dt><dd>5,90&nbsp;€</dd></div>
+              <div><dt>Grand</dt><dd>6,90&nbsp;€</dd></div>
+            </dl>
+            <button class="bouton bande__choix" type="button" data-choisir="banane"><span>Choisir</span></button>
+            <div class="bande__verre emplacement" data-verre="carte" data-fruits="1"><img src="/demos/pulpe/img/verre-banane.webp" width="720" height="900" loading="lazy" alt="Un verre de smoothie à la banane, paille rayée jaune, trois bananes à son pied." /></div>
+          </article>
+
+          <article class="bande" data-teinte="myrtille" data-parfum="myrtille" data-prix="6.4" data-article="la">
+            <h3 class="bande__nom">myrtille</h3>
+            <div class="bande__texte">
+              <p class="bande__recette">120&nbsp;g de myrtilles, ½ banane, 1 yaourt brassé, 10&nbsp;cl de jus de pomme, 3 feuilles de menthe.</p>
+              <p class="bande__mot">Sans lait&nbsp;? On passe au yaourt de coco. Dents bleues garanties.</p>
+            </div>
+            <dl class="bande__prix">
+              <div><dt>Petit</dt><dd>5,40&nbsp;€</dd></div>
+              <div><dt>Moyen</dt><dd>6,40&nbsp;€</dd></div>
+              <div><dt>Grand</dt><dd>7,40&nbsp;€</dd></div>
+            </dl>
+            <button class="bouton bande__choix" type="button" data-choisir="myrtille"><span>Choisir</span></button>
+            <div class="bande__verre emplacement" data-verre="carte" data-fruits="1"><img src="/demos/pulpe/img/verre-myrtille.webp" width="720" height="900" loading="lazy" alt="Un verre de smoothie à la myrtille, paille rayée violette, des myrtilles à son pied." /></div>
+          </article>
+
+          <article class="bande" data-teinte="kiwi" data-parfum="kiwi" data-prix="5.9" data-article="le">
+            <h3 class="bande__nom">kiwi</h3>
+            <div class="bande__texte">
+              <p class="bande__recette">3 kiwis, ½ pomme verte, une poignée d’épinards, 1 citron vert, 10&nbsp;cl d’eau de coco.</p>
+              <p class="bande__mot">Acide juste ce qu’il faut. Les épinards, tu ne les sens pas.</p>
+            </div>
+            <dl class="bande__prix">
+              <div><dt>Petit</dt><dd>4,90&nbsp;€</dd></div>
+              <div><dt>Moyen</dt><dd>5,90&nbsp;€</dd></div>
+              <div><dt>Grand</dt><dd>6,90&nbsp;€</dd></div>
+            </dl>
+            <button class="bouton bande__choix" type="button" data-choisir="kiwi"><span>Choisir</span></button>
+            <div class="bande__verre emplacement" data-verre="carte" data-fruits="1"><img src="/demos/pulpe/img/verre-kiwi.webp" width="720" height="900" loading="lazy" alt="Un verre de smoothie au kiwi, paille rayée verte, des moitiés de kiwi à son pied." /></div>
+          </article>
+        </div>
+
+        <div class="bols">
+          <figure class="bols__photo">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/pulpe/img/bols-900.webp" />
+              <img src="/demos/pulpe/img/bols.webp" width="1200" height="1600" loading="lazy" alt="Deux bols de smoothie vus du dessus, garnis de rondelles de banane, de myrtilles, de fraises et de granola." />
+            </picture>
+          </figure>
+          <div class="bols__corps">
+            <h3 class="bols__titre">Les bols</h3>
+            <p class="bols__chapo">La même base qu’au verre, mixée plus épaisse, à manger à la cuillère. Le granola est grillé ici, le matin.</p>
+            <ul class="bols__liste">
+              <li>
+                <h4>Bol rose</h4>
+                <p class="prix">7,90&nbsp;€</p>
+                <p>Base fraise et banane, granola, fraises coupées, noix de coco râpée.</p>
+              </li>
+              <li>
+                <h4>Bol bleu</h4>
+                <p class="prix">8,40&nbsp;€</p>
+                <p>Base myrtille et banane, granola, myrtilles entières, rondelles de banane, graines de chia.</p>
+              </li>
+              <li>
+                <h4>Bol cacahuète</h4>
+                <p class="prix">8,90&nbsp;€</p>
+                <p>Base banane et purée de cacahuète, granola, banane, éclats de cacahuète, un filet de miel.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ajouts">
+          <div class="ajouts__tete">
+            <h3 class="sous-titre">Les ajouts</h3>
+            <p>Lait d’avoine par défaut. Lait de vache ou eau de coco à la place, même prix. Tu viens avec ta gourde&nbsp;? On la remplit.</p>
+          </div>
+          <ul class="ajouts__liste">
+            <li><span class="ajouts__nom">Gingembre frais râpé</span><span class="prix">+&nbsp;0,40&nbsp;€</span></li>
+            <li><span class="ajouts__nom">Graines de chia</span><span class="prix">+&nbsp;0,40&nbsp;€</span></li>
+            <li><span class="ajouts__nom">Protéine de pois, 15&nbsp;g</span><span class="prix">+&nbsp;0,70&nbsp;€</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Compose ton verre -->
+      <section class="composer" id="composer" aria-labelledby="composer-titre">
+        <h2 class="titre" id="composer-titre">Compose ton verre</h2>
+        <div class="composer__grille">
+          <div class="composer__verre emplacement" data-verre="composer" data-fruits="1"><img data-image src="/demos/pulpe/img/verre-fraise.webp" width="720" height="900" alt="" /><p class="composer__prix" aria-hidden="true" data-total>5,90&nbsp;€</p></div>
+          <form class="commande" id="commande" novalidate>
+            <fieldset class="champ">
+              <legend>Parfum</legend>
+              <div class="choix choix--parfums">
+                <label class="pastille" data-teinte="fraise"><input type="radio" name="parfum" value="fraise" checked /><span>fraise</span></label>
+                <label class="pastille" data-teinte="banane"><input type="radio" name="parfum" value="banane" /><span>banane</span></label>
+                <label class="pastille" data-teinte="myrtille"><input type="radio" name="parfum" value="myrtille" /><span>myrtille</span></label>
+                <label class="pastille" data-teinte="kiwi"><input type="radio" name="parfum" value="kiwi" /><span>kiwi</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="champ">
+              <legend>Taille</legend>
+              <div class="choix choix--tailles">
+                <label class="case"><input type="radio" name="taille" value="petit" data-ecart="-1" /><span><b>Petit</b> 30&nbsp;cl</span></label>
+                <label class="case"><input type="radio" name="taille" value="moyen" data-ecart="0" checked /><span><b>Moyen</b> 45&nbsp;cl</span></label>
+                <label class="case"><input type="radio" name="taille" value="grand" data-ecart="1" /><span><b>Grand</b> 60&nbsp;cl</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="champ">
+              <legend>Ajouts</legend>
+              <div class="choix choix--ajouts">
+                <label class="case"><input type="checkbox" name="ajout" value="gingembre" data-prix="0.4" data-nom="gingembre frais" /><span><b>Gingembre</b> +&nbsp;0,40&nbsp;€</span></label>
+                <label class="case"><input type="checkbox" name="ajout" value="chia" data-prix="0.4" data-nom="graines de chia" /><span><b>Chia</b> +&nbsp;0,40&nbsp;€</span></label>
+                <label class="case"><input type="checkbox" name="ajout" value="proteine" data-prix="0.7" data-nom="protéine végétale" /><span><b>Protéine</b> +&nbsp;0,70&nbsp;€</span></label>
+              </div>
+            </fieldset>
+            <div class="champ champ--double">
+              <label class="saisie"><span>Un prénom à appeler quand c’est prêt</span><input type="text" name="prenom" autocomplete="given-name" maxlength="24" placeholder="Facultatif" /></label>
+              <label class="saisie"><span>Retrait</span>
+                <select name="retrait">
+                  <option value="Dès que c’est prêt, dans 2&nbsp;minutes">Dès que c’est prêt (2&nbsp;min)</option>
+                  <option value="Dans 15&nbsp;minutes">Dans 15&nbsp;minutes</option>
+                  <option value="Dans 30&nbsp;minutes">Dans 30&nbsp;minutes</option>
+                </select>
+              </label>
+            </div>
+            <div class="commande__pied">
+              <p class="commande__total"><span>Ton verre</span> <output name="total" data-total>5,90&nbsp;€</output></p>
+              <button class="bouton bouton--grand" type="submit">Commander à emporter</button>
+              <p class="commande__note">Tu paies au comptoir en récupérant ton verre. Les prix&nbsp;: petit 4,90&nbsp;€, moyen 5,90&nbsp;€, grand 6,90&nbsp;€&nbsp;; 0,50&nbsp;€ de plus pour la myrtille.</p>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Pressé minute -->
+      <section class="minute" id="minute" aria-labelledby="minute-titre">
+        <h2 class="titre" id="minute-titre">Pressé minute</h2>
+        <div class="minute__grille">
+          <div class="minute__colonne">
+            <div class="minute__verre emplacement" data-verre="minute" data-fruits="1"><img data-image src="/demos/pulpe/img/verre-fraise.webp" width="720" height="900" alt="" /></div>
+          </div>
+          <div class="minute__texte">
+            <p class="chapo">Rien n’attend dans un bac. Ton verre n’existe pas tant que tu ne l’as pas demandé.</p>
+            <ol class="etapes">
+              <li><h3>Tu choisis.</h3><p>Un parfum, une taille. Dix secondes, montre en main.</p></li>
+              <li><h3>On pèse.</h3><p>Les fruits entiers passent sur la balance, devant toi. Tu vois tout ce qui entre dans le verre.</p></li>
+              <li><h3>On mixe.</h3><p>Quarante secondes avec de la glace pilée. Pas de sucre ajouté, pas de sirop, pas de purée en brique.</p></li>
+              <li><h3>Tu repars.</h3><p>Deux minutes en tout. Couvercle vissé, paille en carton, et tu files.</p></li>
+            </ol>
+          </div>
+        </div>
+        <div class="origine">
+          <figure class="origine__photo origine__photo--a">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/pulpe/img/emporter-900.webp" />
+              <img src="/demos/pulpe/img/emporter.webp" width="1067" height="1600" loading="lazy" alt="Une main tient un gobelet de smoothie rose devant un mur peint de grandes fleurs." />
+            </picture>
+          </figure>
+          <div class="origine__texte">
+            <h3 class="sous-titre">D’où viennent les fruits</h3>
+            <p>Les fraises arrivent du Gard et du Vaucluse d’avril à juillet. Les kiwis, du Sud-Ouest, tout l’hiver. Les myrtilles descendent des Cévennes en été.</p>
+            <p>Les bananes n’ont jamais poussé dans l’Hérault&nbsp;: elles viennent des Antilles, par bateau.</p>
+            <p>Hors saison, on passe aux fruits cueillis mûrs et surgelés le jour même. C’est écrit sur l’ardoise, pas en petit.</p>
+          </div>
+          <figure class="origine__photo origine__photo--b">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/demos/pulpe/img/pots-900.webp" />
+              <img src="/demos/pulpe/img/pots.webp" width="1600" height="1067" loading="lazy" alt="Deux smoothies, fraise et kiwi, entourés de fraises entières, de kiwis coupés et de quartiers de citron vert." />
+            </picture>
+          </figure>
+        </div>
+      </section>
+
+      <!-- La carte de fidélité -->
+      <section class="fidelite" id="fidelite" aria-labelledby="fidelite-titre">
+        <div class="fidelite__texte">
+          <h2 class="titre" id="fidelite-titre">Le dixième est pour nous</h2>
+          <p class="chapo">Une carte en carton, un coup de tampon par verre. Au dixième tu ne paies rien, quelle que soit la taille. Pas d’appli, pas de compte, pas de mail.</p>
+          <div class="fidelite__actions">
+            <button class="bouton" type="button" data-tamponner hidden>Tamponner</button>
+            <p class="fidelite__etat" data-tampons-etat aria-live="polite">Six verres sur cette carte. Encore quatre.</p>
+          </div>
+        </div>
+        <div class="carton" aria-label="Carte de fidélité Pulpe">
+          <p class="carton__nom">pulpe</p>
+          <p class="carton__ligne">Carte de fidélité. Un tampon par verre.</p>
+          <ol class="carton__cases" data-tampons="6">
+            <li data-teinte="fraise" class="pris"><span>1</span></li>
+            <li data-teinte="banane" class="pris"><span>2</span></li>
+            <li data-teinte="myrtille" class="pris"><span>3</span></li>
+            <li data-teinte="kiwi" class="pris"><span>4</span></li>
+            <li data-teinte="banane" class="pris"><span>5</span></li>
+            <li data-teinte="fraise" class="pris"><span>6</span></li>
+            <li data-teinte="kiwi"><span>7</span></li>
+            <li data-teinte="myrtille"><span>8</span></li>
+            <li data-teinte="fraise"><span>9</span></li>
+            <li class="carton__offert"><span>offert</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Infos pratiques -->
+      <section class="infos" id="infos" aria-labelledby="infos-titre">
+        <h2 class="titre" id="infos-titre">Passe nous voir</h2>
+        <div class="infos__grille">
+          <div class="infos__bloc">
+            <h3 class="sous-titre">Où</h3>
+            <p class="infos__grand">Montpellier, quartier de l’Écusson.</p>
+            <p>Dans les ruelles piétonnes du centre, à cinq minutes à pied de la place de la Comédie. Huit tabourets et un rebord de fenêtre&nbsp;: la plupart repartent avec leur verre.</p>
+          </div>
+          <div class="infos__bloc">
+            <h3 class="sous-titre">Quand</h3>
+            <table class="horaires">
+              <tbody>
+                <tr data-jours="1 2 3 4 5" data-de="8" data-a="19"><th scope="row">Lundi au vendredi</th><td>8&nbsp;h – 19&nbsp;h</td></tr>
+                <tr data-jours="6" data-de="9" data-a="19.5"><th scope="row">Samedi</th><td>9&nbsp;h – 19&nbsp;h&nbsp;30</td></tr>
+                <tr data-jours="0" data-de="10" data-a="14"><th scope="row">Dimanche</th><td>10&nbsp;h – 14&nbsp;h</td></tr>
+              </tbody>
+            </table>
+            <p class="infos__ouvert" data-ouvert hidden></p>
+          </div>
+          <div class="infos__bloc">
+            <h3 class="sous-titre">Nous joindre</h3>
+            <p class="infos__grand"><a href="tel:+33465710248">04&nbsp;65&nbsp;71&nbsp;02&nbsp;48</a></p>
+            <p><a href="mailto:salut@pulpe.example">salut@pulpe.example</a></p>
+            <p>Dix verres ou plus pour une équipe, un club, une soirée&nbsp;? Appelle la veille, on prépare tout pour l’heure dite.</p>
+          </div>
+        </div>
+        <a class="bouton bouton--grand" href="#composer">Commander à emporter</a>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <div class="pied__haut">
+        <nav class="pied__nav" aria-label="Pied de page">
+          <a href="#carte">La carte</a>
+          <a href="#composer">Compose ton verre</a>
+          <a href="#minute">Pressé minute</a>
+          <a href="#fidelite">Fidélité</a>
+          <a href="#infos">Nous trouver</a>
+        </nav>
+        <p class="pied__ligne">Quartier de l’Écusson, Montpellier. Lundi au vendredi 8&nbsp;h – 19&nbsp;h, samedi 9&nbsp;h – 19&nbsp;h&nbsp;30, dimanche 10&nbsp;h – 14&nbsp;h. <a href="tel:+33465710248">04&nbsp;65&nbsp;71&nbsp;02&nbsp;48</a></p>
+        <p class="pied__demo">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas.</p>
+        <p class="pied__credits">Photos&nbsp;: Unsplash. Verres et fruits en 3D&nbsp;: objets générés par echo.</p>
+      </div>
+      <p class="pied__mot" aria-hidden="true"><span class="geant" data-mot>pulpe<span class="pied__verre emplacement" data-verre="pied" data-fruits="0" data-pose="lettre"></span></span></p>
+    </footer>
+
+    <!-- La barre&nbsp;: le sélecteur de parfum, toujours sous le pouce -->
+    <div class="barre" id="barre">
+      <div class="barre__parfums" role="group" aria-label="Choisir le parfum">
+        <button class="onglet" type="button" data-teinte="fraise" data-choisir="fraise" aria-pressed="true" aria-label="fraise, 5,90&nbsp;€ le moyen"><span class="onglet__nom">f<span>raise</span></span><span class="onglet__prix">5,90&nbsp;€</span></button>
+        <button class="onglet" type="button" data-teinte="banane" data-choisir="banane" aria-pressed="false" aria-label="banane, 5,90&nbsp;€ le moyen"><span class="onglet__nom">b<span>anane</span></span><span class="onglet__prix">5,90&nbsp;€</span></button>
+        <button class="onglet" type="button" data-teinte="myrtille" data-choisir="myrtille" aria-pressed="false" aria-label="myrtille, 6,40&nbsp;€ le moyen"><span class="onglet__nom">m<span>yrtille</span></span><span class="onglet__prix">6,40&nbsp;€</span></button>
+        <button class="onglet" type="button" data-teinte="kiwi" data-choisir="kiwi" aria-pressed="false" aria-label="kiwi, 5,90&nbsp;€ le moyen"><span class="onglet__nom">k<span>iwi</span></span><span class="onglet__prix">5,90&nbsp;€</span></button>
+      </div>
+      <a class="barre__commander" href="#composer"><span>Commander</span> <span data-total>5,90&nbsp;€</span></a>
+    </div>
+
+    <!-- Le récapitulatif&nbsp;: rien ne part -->
+    <dialog class="recap" id="recap" aria-labelledby="recap-titre">
+      <h2 class="recap__titre" id="recap-titre">Ton verre</h2>
+      <ul class="recap__lignes" data-recap></ul>
+      <p class="recap__total"><span>À payer au comptoir</span> <strong data-recap-total>5,90&nbsp;€</strong></p>
+      <p class="recap__demo">Démonstration&nbsp;: rien n’a été envoyé.</p>
+      <p class="recap__note">Pulpe n’existe pas. Sur un vrai site, tu recevrais ici ton numéro de commande et l’heure de retrait.</p>
+      <form method="dialog"><button class="bouton bouton--grand" type="submit">Fermer</button></form>
+    </dialog>
+
+    <div class="maree" aria-hidden="true"></div>
+    <canvas class="toile" aria-hidden="true"></canvas>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
