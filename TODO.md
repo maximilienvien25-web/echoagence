@@ -85,6 +85,8 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
 - [x] Dix sites de démonstration (27 décembre, demandés par Maximilien) : `/demos/<site>/`, dix commerces de bouche
   inventés (liste dans `demos/LISEZMOI.md`). Objets 3D Meshy, quatre films Kling, photos Unsplash.
   Vus sur ordinateur dans Chrome et en captures de téléphone ; pas vus sur de vrais téléphones ni dans Safari.
+- [x] Onzième site de démonstration (28 décembre, demandé par Maximilien d'après une vidéo) : « Pâtatras ! »,
+  pizzeria inventée à Toulouse, `/demos/patatras/`. Photos Unsplash détourées, pas de 3D ni de film.
 
 # À compléter, à confirmer, à valider
 
@@ -93,6 +95,8 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 ## Sites de démonstration (`/demos/`, 27 décembre 2026)
 
 - [ ] Maximilien : regarder les dix et dire lesquels garder, lesquels reprendre.
+- [ ] Maximilien : dire si « Pâtatras ! » ressemble assez au site de la vidéo, et s'il voulait dire « défilements »
+  ou « filaments » (les deux sont faits : défilé de pizzas, fromage qui file).
 - [x] Où les montrer : une carte par site sur l'accueil, à la place des cartes de couleur (demande du 27 décembre).
 - [ ] Noms : simple recherche web faite, pas de recherche de marque. À refaire avant de montrer un site à un client.
 - [ ] Crédits photo : quelques auteurs Unsplash non relevés (`SOURCES.md` de chaque site), et la correspondance

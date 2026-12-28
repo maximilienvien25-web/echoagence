@@ -40,6 +40,16 @@ const realisations = [
 // Tout y est inventé (nom, adresse, plats, prix) et chaque page le dit dans son pied.
 const demonstrations = [
   {
+    id: 'patatras',
+    titre: 'Pâtatras !',
+    ligne: 'Site de démonstration : pizzeria fictive, Toulouse',
+    prestations: ['Six pizzas en défilé, une couleur chacune', 'Parts à tirer, le fromage file', 'Moitié-moitié à composer', 'Panier à emporter'],
+    url: '/demos/patatras/',
+    capture: '/sites/demos/patatras.webp',
+    photos: [1, 2, 3].map((k) => `/sites/demos/patatras-${k}.webp`),
+    couleur: '#FFD23F',
+  },
+  {
     id: 'maison-braise',
     titre: 'Maison Braise',
     ligne: 'Site de démonstration : restaurant de viande fictif, Lyon',
@@ -143,6 +153,6 @@ const demonstrations = [
 
 // Les réalisations sont réparties dans la rangée, pas rangées côte à côte.
 export const projets = [...demonstrations];
-projets.splice(2, 0, realisations[0]);
-projets.splice(7, 0, realisations[1]);
-projets.splice(11, 0, realisations[2]);
+projets.splice(3, 0, realisations[0]);
+projets.splice(8, 0, realisations[1]);
+projets.splice(12, 0, realisations[2]);

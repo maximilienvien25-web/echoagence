@@ -33,7 +33,7 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     la scène en deux moitiés qui s'écartent) : les deux se parlent par `ctx.partage.ecart`.
   - Les marques, plats et prix montrés là sont inventés et annoncés comme démonstration (légende en bas à gauche).
 - Sites de démonstration : `/demos/<site>/` (`demos/<site>/index.html`, images et objets dans
-  `public/demos/<site>/`). Dix commerces de bouche inventés, un site chacun, autonomes (rien de `src/`).
+  `public/demos/<site>/`). Onze commerces de bouche inventés, un site chacun, autonomes (rien de `src/`).
   Règles et liste : `demos/LISEZMOI.md`. Provenance : `demos/<site>/SOURCES.md`. `vite.config.js` les trouve seul.
   Chacun a sa carte sur l'accueil (`src/projets.js`) ; « Voir le site » y mène dans le même onglet.
 - Troisième page : `/restaurant/` (`restaurant/index.html`, code dans `src/restaurant/`), la page de vente pour les petits

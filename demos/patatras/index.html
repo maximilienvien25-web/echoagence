@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pâtatras, pizzas au feu de bois à Toulouse (site de démonstration)</title>
+    <meta name="description" content="Pâtatras, pizzeria du quartier des Carmes à Toulouse : pâte reposée 72 heures, four à bois à 430 °C, huit pizzas, moitié-moitié à la demande. Sur place et à emporter. Site de démonstration imaginé par echo : ce lieu n’existe pas." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#FFD23F" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFD23F'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23D92B1A'/%3E%3Cpath d='M16 16 26 12.5A10 10 0 0 1 26 19.5z' fill='%23FFD23F'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/demos/patatras/fonts/SofiaSansExtraCondensed-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/demos/patatras/fonts/SofiaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/demos/patatras/img/margherita.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>document.documentElement.classList.add('js');</script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <!-- L'entrée : le four monte en température, puis le rideau se lève. Sans JavaScript, elle n'existe pas. -->
+    <div class="entree" aria-hidden="true" data-entree>
+      <p class="entree__chiffre"><span data-entree-chiffre>0</span><span class="entree__unite">°C</span></p>
+      <p class="entree__mot">Le four monte.</p>
+    </div>
+
+    <header class="entete">
+      <a class="entete__nom marque" href="#haut" aria-label="Pâtatras, haut de la page">Pâtatras&nbsp;!</a>
+      <nav class="entete__nav" aria-label="Sections de la page">
+        <a href="#pizzas">Les pizzas</a>
+        <a href="#carte">La carte</a>
+        <a href="#moitie">Moitié-moitié</a>
+        <a href="#emporter">À emporter</a>
+        <a href="#venir">Venir</a>
+      </nav>
+      <button class="entete__panier" type="button" data-ouvrir-panier aria-haspopup="dialog">
+        Panier <span class="entete__compte" data-panier-compte>0</span>
+      </button>
+    </header>
+
+    <main id="contenu">
+      <!-- Héros : la pizza tombe, les ingrédients sautent. -->
+      <section class="heros" id="haut" data-heros>
+        <h1 class="heros__titre">
+          <span class="heros__cri" data-cri>Pâtatras&nbsp;!</span>
+          <span class="heros__sous">Pizzas au feu de bois, tombées du four aux Carmes, à Toulouse.</span>
+        </h1>
+        <div class="heros__scene" aria-hidden="true">
+          <img class="heros__ing heros__ing--feuille" src="/demos/patatras/img/feuille.webp" width="209" height="340" alt="" data-ing data-prof="0.9" />
+          <img class="heros__ing heros__ing--tomates" src="/demos/patatras/img/tomates.webp" width="440" height="342" alt="" data-ing data-prof="0.5" />
+          <img class="heros__ing heros__ing--ail" src="/demos/patatras/img/ail.webp" width="320" height="336" alt="" data-ing data-prof="0.7" />
+          <img class="heros__ing heros__ing--piment" src="/demos/patatras/img/piment.webp" width="480" height="137" alt="" data-ing data-prof="1.2" />
+          <img class="heros__ing heros__ing--grappe" src="/demos/patatras/img/grappe.webp" width="440" height="258" alt="" data-ing data-prof="0.35" />
+          <img class="heros__ing heros__ing--feuille2" src="/demos/patatras/img/feuille.webp" width="209" height="340" alt="" data-ing data-prof="1.4" />
+        </div>
+        <div class="heros__pizza" data-heros-pizza>
+          <img src="/demos/patatras/img/margherita.webp" width="880" height="880" alt="Une margherita vue du dessus : tomates cerises, mozzarella fondue, feuilles de basilic." fetchpriority="high" />
+        </div>
+        <div class="heros__bas">
+          <p class="heros__texte">Une pâte qui dort trois jours, un four qui ne dort jamais. Sur place, à emporter, ou moitié-moitié si vous n’êtes pas d’accord.</p>
+          <p class="heros__actions">
+            <a class="bouton" href="#pizzas">Voir les pizzas</a>
+            <a class="bouton bouton--creux" href="#emporter">Commander à emporter</a>
+          </p>
+        </div>
+        <p class="pastille heros__pastille" aria-hidden="true"><span>72&nbsp;h</span> de pâte</p>
+      </section>
+
+      <!-- Le défilé : six pizzas, une par écran. En descendant, elles roulent de droite à gauche et la couleur change.
+           Sans JavaScript ou avec « animations réduites », ce sont six blocs l'un sous l'autre. -->
+      <section class="defile" id="pizzas" data-defile aria-label="Les pizzas, une par une">
+        <div class="coulure" data-coulure style="--c: var(--jaune)" aria-hidden="true"></div>
+        <div class="defile__scene">
+          <article class="plat" style="--fond: var(--rouge); --trait: var(--farine)" data-plat>
+            <div class="plat__fond"><p class="plat__nom" aria-hidden="true" data-plat-nom>Margherita</p></div>
+            <img class="plat__pizza" src="/demos/patatras/img/margherita.webp" width="880" height="880" alt="" loading="lazy" data-plat-pizza />
+            <div class="plat__fiche" data-plat-fiche>
+              <h2 class="plat__titre">La Margherita</h2>
+              <p class="plat__accroche">Celle qu’on juge en premier.</p>
+              <p class="plat__ing">Sauce tomate, mozzarella fior di latte, tomates cerises, basilic.</p>
+              <p class="plat__bas"><span class="plat__prix">10,00&nbsp;€</span> <button class="bouton bouton--petit" type="button" data-ajouter="margherita">Ajouter</button></p>
+            </div>
+          </article>
+
+          <article class="plat" style="--fond: var(--bleu); --trait: var(--farine)" data-plat>
+            <div class="plat__fond"><p class="plat__nom" aria-hidden="true" data-plat-nom>Blanche</p></div>
+            <img class="plat__pizza" src="/demos/patatras/img/blanche.webp" width="880" height="880" alt="" loading="lazy" data-plat-pizza />
+            <div class="plat__fiche" data-plat-fiche>
+              <h2 class="plat__titre">La Blanche aux noix</h2>
+              <p class="plat__accroche">Sans tomate, sans regret.</p>
+              <p class="plat__ing">Crème, mozzarella, chèvre frais, noix, poivrons séchés, filet de pesto.</p>
+              <p class="plat__bas"><span class="plat__prix">13,00&nbsp;€</span> <button class="bouton bouton--petit" type="button" data-ajouter="blanche">Ajouter</button></p>
+            </div>
+          </article>
+
+          <article class="plat" style="--fond: var(--orange); --trait: var(--encre)" data-plat>
+            <div class="plat__fond"><p class="plat__nom" aria-hidden="true" data-plat-nom>Verte</p></div>
+            <img class="plat__pizza" src="/demos/patatras/img/verte.webp" width="880" height="880" alt="" loading="lazy" data-plat-pizza />
+            <div class="plat__fiche" data-plat-fiche>
+              <h2 class="plat__titre">La Verte</h2>
+              <p class="plat__accroche">Des épinards, et personne ne se plaint.</p>
+              <p class="plat__ing">Crème, mozzarella, pousses d’épinard, tomates confites, ricotta.</p>
+              <p class="plat__bas"><span class="plat__prix">13,50&nbsp;€</span> <button class="bouton bouton--petit" type="button" data-ajouter="verte">Ajouter</button></p>
+            </div>
+          </article>
+
+          <article class="plat" style="--fond: var(--rose); --trait: var(--encre)" data-plat>
+            <div class="plat__fond"><p class="plat__nom" aria-hidden="true" data-plat-nom>Piquante</p></div>
+            <img class="plat__pizza" src="/demos/patatras/img/piquante.webp" width="880" height="880" alt="" loading="lazy" data-plat-pizza />
+            <div class="plat__fiche" data-plat-fiche>
+              <h2 class="plat__titre">La Piquante</h2>
+              <p class="plat__accroche">Elle prévient, puis elle pique.</p>
+              <p class="plat__ing">Sauce tomate, mozzarella, chorizo piquant, beaucoup de chorizo piquant.</p>
+              <p class="plat__bas"><span class="plat__prix">12,50&nbsp;€</span> <button class="bouton bouton--petit" type="button" data-ajouter="piquante">Ajouter</button></p>
+            </div>
+          </article>
+
+          <article class="plat" style="--fond: var(--vert); --trait: var(--farine)" data-plat>
+            <div class="plat__fond"><p class="plat__nom" aria-hidden="true" data-plat-nom>Regina</p></div>
+            <img class="plat__pizza" src="/demos/patatras/img/regina.webp" width="880" height="880" alt="" loading="lazy" data-plat-pizza />
+            <div class="plat__fiche" data-plat-fiche>
+              <h2 class="plat__titre">La Regina</h2>
+              <p class="plat__accroche">Jambon, champignons, et c’est tout.</p>
+              <p class="plat__ing">Sauce tomate, mozzarella, jambon blanc, champignons.</p>
+              <p class="plat__bas"><span class="plat__prix">12,00&nbsp;€</span> <button class="bouton bouton--petit" type="button" data-ajouter="regina">Ajouter</button></p>
+            </div>
+          </article>
+
+          <article class="plat" style="--fond: var(--violet); --trait: var(--farine)" data-plat>
+            <div class="plat__fond"><p class="plat__nom" aria-hidden="true" data-plat-nom>Potagère</p></div>
+            <img class="plat__pizza" src="/demos/patatras/img/potagere.webp" width="880" height="880" alt="" loading="lazy" data-plat-pizza />
+            <div class="plat__fiche" data-plat-fiche>
+              <h2 class="plat__titre">La Potagère</h2>
+              <p class="plat__accroche">Le marché du matin, passé au four.</p>
+              <p class="plat__ing">Sauce tomate, champignons de Paris, maïs, petits pois, piment vert, basilic.</p>
+              <p class="plat__bas"><span class="plat__prix">12,00&nbsp;€</span> <button class="bouton bouton--petit" type="button" data-ajouter="potagere">Ajouter</button></p>
+            </div>
+          </article>
+
+          <div class="defile__outils" data-defile-outils hidden>
+            <button class="rond" type="button" data-defile-avant aria-label="Pizza précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7" /></svg></button>
+            <p class="defile__compte" aria-live="polite"><span data-defile-compte>1</span> sur 6</p>
+            <button class="rond" type="button" data-defile-apres aria-label="Pizza suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7" /></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tirez une part : le fromage file entre la part et la pizza. -->
+      <section class="file" id="part" data-file>
+        <div class="cadre file__grille">
+          <div class="file__texte">
+            <h2 class="titre">Tirez une part.<br />Ça file.</h2>
+            <p class="chapo">Passez sur une part, ou touchez-la : elle se détache, la mozzarella s’accroche. On coupe en six, en quatre si vous avez faim, en huit si vous êtes nombreux.</p>
+            <fieldset class="choix" data-parts>
+              <legend>Coupée en</legend>
+              <label><input type="radio" name="parts" value="4" /><span>4 parts</span></label>
+              <label><input type="radio" name="parts" value="6" checked /><span>6 parts</span></label>
+              <label><input type="radio" name="parts" value="8" /><span>8 parts</span></label>
+            </fieldset>
+          </div>
+          <div class="tourte" data-tourte>
+            <img class="tourte__image" src="/demos/patatras/img/fromages.webp" width="880" height="880" alt="Une pizza aux trois fromages, coupée en parts, parsemée de basilic." loading="lazy" />
+            <p class="pastille tourte__pastille" aria-hidden="true"><span>33</span> cm</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Le ruban : il glisse avec le défilement. -->
+      <div class="ruban" aria-hidden="true" data-ruban>
+        <p class="ruban__bande" data-ruban-bande>
+          <span>Pâte 72 heures&nbsp;!</span><span>Feu de bois&nbsp;!</span><span>Sur place&nbsp;!</span><span>À emporter&nbsp;!</span><span>Moitié-moitié&nbsp;!</span><span>Pâte 72 heures&nbsp;!</span><span>Feu de bois&nbsp;!</span><span>Sur place&nbsp;!</span><span>À emporter&nbsp;!</span><span>Moitié-moitié&nbsp;!</span><span>Pâte 72 heures&nbsp;!</span><span>Feu de bois&nbsp;!</span><span>Sur place&nbsp;!</span><span>À emporter&nbsp;!</span><span>Moitié-moitié&nbsp;!</span>
+        </p>
+      </div>
+
+      <!-- Les trois temps : 72 heures, 430 degrés, 75 secondes. Les chiffres montent avec le défilement. -->
+      <section class="temps" id="pate" data-temps aria-label="Comment on fait">
+        <div class="temps__scene">
+          <article class="etape" data-etape>
+            <picture class="etape__fond">
+              <source media="(max-width: 800px)" srcset="/demos/patatras/img/pate-900.webp" />
+              <img src="/demos/patatras/img/pate.webp" width="1600" height="1067" alt="Des pâtons ronds alignés dans un bac, une main en saisit un." loading="lazy" />
+            </picture>
+            <div class="cadre etape__texte">
+              <p class="etape__chiffre"><span data-compteur="72">72</span><small>h</small></p>
+              <h2 class="titre">La pâte dort.</h2>
+              <p class="chapo">Trois jours au froid, sans qu’on la presse. C’est ce repos qui la rend légère, et la croûte qui gonfle vient de là.</p>
+            </div>
+          </article>
+          <article class="etape" data-etape>
+            <picture class="etape__fond">
+              <source media="(max-width: 800px)" srcset="/demos/patatras/img/four-900.webp" />
+              <img src="/demos/patatras/img/four.webp" width="1600" height="1203" alt="Des flammes hautes sous la voûte en briques d’un four à bois." loading="lazy" />
+            </picture>
+            <div class="cadre etape__texte">
+              <p class="etape__chiffre"><span data-compteur="430">430</span><small>°C</small></p>
+              <h2 class="titre">Le four ronfle.</h2>
+              <p class="chapo">Du chêne et du hêtre, allumés deux heures avant le service. On ne règle rien : on écoute.</p>
+            </div>
+          </article>
+          <article class="etape" data-etape>
+            <picture class="etape__fond">
+              <source media="(max-width: 800px)" srcset="/demos/patatras/img/cuisson-900.webp" />
+              <img src="/demos/patatras/img/cuisson.webp" width="1600" height="1067" alt="Une pizza sur la pierre du four, tout près des braises." loading="lazy" />
+            </picture>
+            <div class="cadre etape__texte">
+              <p class="etape__chiffre"><span data-compteur="75">75</span><small>s</small></p>
+              <h2 class="titre">La pizza tombe.</h2>
+              <p class="chapo">Une minute et quart sur la pierre. Pas le temps de regarder ailleurs, encore moins de répondre au téléphone.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- La carte : huit pizzas, des filtres, deux tailles. -->
+      <section class="carte" id="carte" data-carte>
+        <div class="cadre">
+          <div class="carte__tete">
+            <h2 class="titre">Huit pizzas.<br />On s’arrête là.</h2>
+            <div class="carte__reglages">
+              <div class="filtres" role="group" aria-label="Filtrer la carte" data-filtres>
+                <button type="button" class="filtre" aria-pressed="true" data-filtre="toutes">Toutes</button>
+                <button type="button" class="filtre" aria-pressed="false" data-filtre="tomate">Base tomate</button>
+                <button type="button" class="filtre" aria-pressed="false" data-filtre="creme">Base crème</button>
+                <button type="button" class="filtre" aria-pressed="false" data-filtre="sans-viande">Sans viande</button>
+              </div>
+              <fieldset class="choix choix--clair" data-taille>
+                <legend>Taille</legend>
+                <label><input type="radio" name="taille" value="29" checked /><span>29 cm</span></label>
+                <label><input type="radio" name="taille" value="33" /><span>33 cm, +3&nbsp;€</span></label>
+              </fieldset>
+            </div>
+          </div>
+
+          <ul class="carte__grille" data-grille>
+            <li class="fiche" style="--fond: var(--rouge); --trait: var(--farine)" data-pizza="margherita" data-nom="Margherita" data-prix="10" data-base="tomate" data-viande="non">
+              <img class="fiche__pizza" src="/demos/patatras/img/margherita-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La classique</p>
+              <h3 class="fiche__nom">Margherita</h3>
+              <p class="fiche__ing">Sauce tomate, mozzarella fior di latte, tomates cerises, basilic.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>10,00&nbsp;€</span><button class="plus" type="button" data-ajouter="margherita" aria-label="Ajouter la Margherita au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+            <li class="fiche" style="--fond: var(--bleu); --trait: var(--farine)" data-pizza="blanche" data-nom="Blanche aux noix" data-prix="13" data-base="creme" data-viande="non">
+              <img class="fiche__pizza" src="/demos/patatras/img/blanche-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La douce</p>
+              <h3 class="fiche__nom">Blanche aux noix</h3>
+              <p class="fiche__ing">Crème, mozzarella, chèvre frais, noix, poivrons séchés, filet de pesto.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>13,00&nbsp;€</span><button class="plus" type="button" data-ajouter="blanche" aria-label="Ajouter la Blanche aux noix au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+            <li class="fiche" style="--fond: var(--orange); --trait: var(--encre)" data-pizza="verte" data-nom="Verte" data-prix="13.5" data-base="creme" data-viande="non">
+              <img class="fiche__pizza" src="/demos/patatras/img/verte-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La feuillue</p>
+              <h3 class="fiche__nom">Verte</h3>
+              <p class="fiche__ing">Crème, mozzarella, pousses d’épinard, tomates confites, ricotta.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>13,50&nbsp;€</span><button class="plus" type="button" data-ajouter="verte" aria-label="Ajouter la Verte au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+            <li class="fiche" style="--fond: var(--rose); --trait: var(--encre)" data-pizza="piquante" data-nom="Piquante" data-prix="12.5" data-base="tomate" data-viande="oui">
+              <img class="fiche__pizza" src="/demos/patatras/img/piquante-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La bavarde</p>
+              <h3 class="fiche__nom">Piquante</h3>
+              <p class="fiche__ing">Sauce tomate, mozzarella, chorizo piquant, beaucoup de chorizo piquant.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>12,50&nbsp;€</span><button class="plus" type="button" data-ajouter="piquante" aria-label="Ajouter la Piquante au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+            <li class="fiche" style="--fond: var(--vert); --trait: var(--farine)" data-pizza="regina" data-nom="Regina" data-prix="12" data-base="tomate" data-viande="oui">
+              <img class="fiche__pizza" src="/demos/patatras/img/regina-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La fidèle</p>
+              <h3 class="fiche__nom">Regina</h3>
+              <p class="fiche__ing">Sauce tomate, mozzarella, jambon blanc, champignons.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>12,00&nbsp;€</span><button class="plus" type="button" data-ajouter="regina" aria-label="Ajouter la Regina au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+            <li class="fiche" style="--fond: var(--violet); --trait: var(--farine)" data-pizza="potagere" data-nom="Potagère" data-prix="12" data-base="tomate" data-viande="non">
+              <img class="fiche__pizza" src="/demos/patatras/img/potagere-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La maraîchère</p>
+              <h3 class="fiche__nom">Potagère</h3>
+              <p class="fiche__ing">Sauce tomate, champignons de Paris, maïs, petits pois, piment vert, basilic.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>12,00&nbsp;€</span><button class="plus" type="button" data-ajouter="potagere" aria-label="Ajouter la Potagère au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+            <li class="fiche" style="--fond: var(--turquoise); --trait: var(--encre)" data-pizza="olivette" data-nom="Olivette" data-prix="12.5" data-base="tomate" data-viande="non">
+              <img class="fiche__pizza" src="/demos/patatras/img/olivette-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La sudiste</p>
+              <h3 class="fiche__nom">Olivette</h3>
+              <p class="fiche__ing">Sauce tomate, mozzarella, olives noires, poivrons, courgette, maïs, oignon rouge.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>12,50&nbsp;€</span><button class="plus" type="button" data-ajouter="olivette" aria-label="Ajouter l’Olivette au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+            <li class="fiche" style="--fond: var(--jaune); --trait: var(--encre)" data-pizza="fromages" data-nom="Trois fromages" data-prix="12.5" data-base="tomate" data-viande="non">
+              <img class="fiche__pizza" src="/demos/patatras/img/fromages-440.webp" width="440" height="440" alt="" loading="lazy" />
+              <p class="fiche__mot">La filante</p>
+              <h3 class="fiche__nom">Trois fromages</h3>
+              <p class="fiche__ing">Sauce tomate, mozzarella, emmental, parmesan, basilic.</p>
+              <p class="fiche__bas"><span class="fiche__prix" data-prix-affiche>12,50&nbsp;€</span><button class="plus" type="button" data-ajouter="fromages" aria-label="Ajouter la Trois fromages au panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button></p>
+            </li>
+          </ul>
+          <p class="carte__vide" data-carte-vide hidden>Aucune pizza ne correspond. Essayez un autre filtre.</p>
+
+          <div class="acotes">
+            <div>
+              <h3 class="acotes__titre">Avant</h3>
+              <ul>
+                <li><span>Burrata, tomates, huile d’olive</span><span>8,00&nbsp;€</span></li>
+                <li><span>Pain à l’ail, sorti du four</span><span>4,50&nbsp;€</span></li>
+                <li><span>Salade de roquette, parmesan</span><span>6,00&nbsp;€</span></li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="acotes__titre">Après</h3>
+              <ul>
+                <li><span>Tiramisu de la maison</span><span>6,00&nbsp;€</span></li>
+                <li><span>Panna cotta, coulis de fruits rouges</span><span>5,50&nbsp;€</span></li>
+                <li><span>Pizzetta au chocolat, à partager</span><span>7,00&nbsp;€</span></li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="acotes__titre">À boire</h3>
+              <ul>
+                <li><span>Limonade artisanale</span><span>3,50&nbsp;€</span></li>
+                <li><span>Bière blonde, 33 cl</span><span>5,00&nbsp;€</span></li>
+                <li><span>Verre de rouge ou de blanc</span><span>4,50&nbsp;€</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Moitié-moitié : deux recettes sur la même pâte. -->
+      <section class="moitie" id="moitie" data-moitie>
+        <div class="coulure" data-coulure style="--c: var(--farine)" aria-hidden="true"></div>
+        <div class="cadre moitie__grille">
+          <div class="moitie__texte">
+            <h2 class="titre">Pas d’accord&nbsp;?<br />Coupez en deux.</h2>
+            <p class="chapo">Deux recettes sur la même pâte, au prix de la plus chère des deux. Personne ne cède, tout le monde mange.</p>
+            <div class="moitie__choix">
+              <div class="pas" data-pas="gauche">
+                <button class="rond rond--petit" type="button" data-pas-avant aria-label="Moitié gauche : recette précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7" /></svg></button>
+                <p class="pas__nom"><small>À gauche</small><span data-pas-nom aria-live="polite">Piquante</span></p>
+                <button class="rond rond--petit" type="button" data-pas-apres aria-label="Moitié gauche : recette suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7" /></svg></button>
+              </div>
+              <div class="pas" data-pas="droite">
+                <button class="rond rond--petit" type="button" data-pas-avant aria-label="Moitié droite : recette précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7" /></svg></button>
+                <p class="pas__nom"><small>À droite</small><span data-pas-nom aria-live="polite">Verte</span></p>
+                <button class="rond rond--petit" type="button" data-pas-apres aria-label="Moitié droite : recette suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7" /></svg></button>
+              </div>
+            </div>
+            <p class="moitie__bas">
+              <span class="moitie__prix" data-moitie-prix aria-live="polite">13,50&nbsp;€</span>
+              <button class="bouton" type="button" data-moitie-ajouter>Ajouter au panier</button>
+              <button class="bouton bouton--creux" type="button" data-moitie-hasard>Au hasard</button>
+            </p>
+          </div>
+          <div class="duo" data-duo>
+            <img class="duo__moitie duo__moitie--gauche" src="/demos/patatras/img/piquante.webp" width="880" height="880" alt="Moitié gauche : la Piquante." loading="lazy" data-duo-gauche />
+            <img class="duo__moitie duo__moitie--droite" src="/demos/patatras/img/verte.webp" width="880" height="880" alt="Moitié droite : la Verte." loading="lazy" data-duo-droite />
+          </div>
+        </div>
+      </section>
+
+      <!-- À emporter : la pizza glisse dans sa boîte, le couvercle se rabat. -->
+      <section class="boite" id="emporter" data-boite>
+        <div class="cadre boite__grille">
+          <div class="carton" data-carton aria-hidden="true">
+            <div class="carton__fond"></div>
+            <img class="carton__pizza" src="/demos/patatras/img/regina.webp" width="880" height="880" alt="" loading="lazy" data-carton-pizza />
+            <div class="carton__couvercle" data-carton-couvercle>
+              <div class="carton__dedans"></div>
+              <div class="carton__dessus"><span class="marque">Pâtatras&nbsp;!</span><small>Tenir à plat. Manger chaud.</small></div>
+            </div>
+          </div>
+          <div class="boite__texte">
+            <h2 class="titre">Emportée,<br />pas refroidie.</h2>
+            <p class="chapo">Appelez, on lance la cuisson quand vous êtes à cinq minutes. Elle sort du four au moment où vous poussez la porte, et elle fume encore à la maison.</p>
+            <p class="boite__actions">
+              <a class="bouton" href="tel:+33536492075">Appeler le 05&nbsp;36&nbsp;49&nbsp;20&nbsp;75</a>
+              <button class="bouton bouton--creux" type="button" data-ouvrir-panier aria-haspopup="dialog">Voir mon panier</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- La maison. -->
+      <section class="maison" id="maison">
+        <div class="cadre maison__grille">
+          <div class="maison__photo">
+            <picture>
+              <source media="(max-width: 800px)" srcset="/demos/patatras/img/mains-900.webp" />
+              <img src="/demos/patatras/img/mains.webp" width="1400" height="933" alt="Deux mains étalent un pâton sur un plan de travail fariné." loading="lazy" />
+            </picture>
+            <img class="maison__feuille" src="/demos/patatras/img/feuille.webp" width="209" height="340" alt="" loading="lazy" data-flotte="0.5" />
+            <img class="maison__tomates" src="/demos/patatras/img/grappe.webp" width="440" height="258" alt="" loading="lazy" data-flotte="-0.35" />
+          </div>
+          <div class="maison__texte">
+            <h2 class="titre">Tombés<br />dedans.</h2>
+            <p class="chapo">Pâtatras, c’est le bruit de la toute première pizza de Lou&nbsp;: elle a glissé de la pelle, à plat sur le carrelage.</p>
+            <p>Elle a ramassé, recommencé, et ouvert aux Carmes avec Sami, qui tient le four. Depuis, la pâte est faite chaque matin pour dans trois jours, la mozzarella arrive le mardi et le vendredi, et le four ne s’éteint que le lundi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Venir. -->
+      <section class="venir" id="venir" data-venir>
+        <div class="coulure" data-coulure style="--c: var(--farine)" aria-hidden="true"></div>
+        <div class="cadre venir__grille">
+          <div class="venir__texte">
+            <h2 class="titre">On vous garde<br />une table.</h2>
+            <p class="venir__etat" data-etat hidden></p>
+            <p class="chapo">Quartier des Carmes, Toulouse. À deux pas du marché, la porte jaune.</p>
+            <table class="horaires">
+              <caption class="cache">Horaires d’ouverture</caption>
+              <tbody>
+                <tr data-jour="2 3 4 5 6"><th scope="row">Du mardi au samedi</th><td>12&nbsp;h à 14&nbsp;h, puis 19&nbsp;h à 22&nbsp;h&nbsp;30</td></tr>
+                <tr data-jour="0"><th scope="row">Dimanche</th><td>19&nbsp;h à 22&nbsp;h</td></tr>
+                <tr data-jour="1"><th scope="row">Lundi</th><td>Fermé, le four se repose</td></tr>
+              </tbody>
+            </table>
+            <p class="venir__actions">
+              <a class="bouton bouton--clair" href="tel:+33536492075">05&nbsp;36&nbsp;49&nbsp;20&nbsp;75</a>
+              <a class="lien" href="mailto:bonjour@patatras.example">bonjour@patatras.example</a>
+            </p>
+          </div>
+          <div class="plan" data-plan>
+            <svg viewBox="0 0 400 400" role="img" aria-label="Plan dessiné du quartier : du marché des Carmes à la pizzeria, trois minutes à pied.">
+              <rect width="400" height="400" rx="22" class="plan__sol" />
+              <g class="plan__rues">
+                <path d="M-10 92h420M-10 196h420M-10 304h420M84-10v420M196-10v420M306-10v420" />
+                <path d="M-10 250 150 196M306 92l110-60M196 304l90 110" />
+              </g>
+              <rect x="98" y="106" width="84" height="76" rx="10" class="plan__halle" />
+              <text x="140" y="149" class="plan__mot" text-anchor="middle">Marché</text>
+              <path class="plan__trajet" data-plan-trajet d="M140 182v14h56v108h66" pathLength="1" />
+              <g class="plan__point" data-plan-point transform="translate(274 304)">
+                <circle r="26" class="plan__halo" />
+                <circle r="13" class="plan__pizza" />
+                <path d="M0 0 12 -4.6A13 13 0 0 1 12 4.6z" class="plan__part" />
+              </g>
+              <text x="274" y="350" class="plan__mot plan__mot--fort" text-anchor="middle">Pâtatras&nbsp;!</text>
+            </svg>
+            <p class="plan__legende">Trois minutes à pied depuis le marché.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <div class="cadre">
+        <div class="pied__haut">
+          <p>Pizzas au feu de bois.<br />Quartier des Carmes, Toulouse.</p>
+          <p>Du mardi au samedi, midi et soir.<br />Le dimanche soir. Jamais le lundi.</p>
+          <p><a href="tel:+33536492075">05&nbsp;36&nbsp;49&nbsp;20&nbsp;75</a><br /><a href="#carte">Voir la carte</a></p>
+        </div>
+        <p class="pied__nom marque" aria-hidden="true" data-pied-nom>Pâtatras&nbsp;!</p>
+        <p class="pied__mention">Site de démonstration imaginé par <a href="/">echo</a>. Ce lieu n’existe pas. Photos&nbsp;: Unsplash, détourées par echo.</p>
+      </div>
+    </footer>
+
+    <!-- Le panier : une fenêtre, rien n'est envoyé. -->
+    <dialog class="panier" data-panier aria-labelledby="panier-titre">
+      <form method="dialog" class="panier__tete">
+        <h2 class="panier__titre" id="panier-titre">Votre panier</h2>
+        <button class="rond rond--petit" aria-label="Fermer le panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      </form>
+      <ul class="panier__liste" data-panier-liste></ul>
+      <p class="panier__vide" data-panier-vide>Rien pour l’instant. La carte est juste derrière.</p>
+      <p class="panier__total" data-panier-total hidden></p>
+      <p class="panier__actions">
+        <button class="bouton" type="button" data-panier-envoyer disabled>Envoyer la commande</button>
+      </p>
+      <p class="panier__mot" data-panier-mot role="status"></p>
+    </dialog>
+
+    <p class="annonce" role="status" data-annonce></p>
+  </body>
+</html>
