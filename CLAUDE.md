@@ -48,7 +48,7 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     `maquettes.css`) joue au survol sur ordinateur, à l'écran au doigt, jamais avec « animations réduites » (`etat.js`).
   - Un seul appel à l'action, le même lien `mailto:` partout (« Demander ma maquette gratuite »). Le contenu inventé
     (« Snack Démo », plats, prix) est entre `<!-- demo -->` et `<!-- /demo -->` et annoncé par la légende ; ailleurs,
-    aucun chiffre (`scripts/restaurant.test.mjs` le vérifie).
+    aucun chiffre sauf le délai de réponse de 48 h (`scripts/restaurant.test.mjs` le vérifie).
 - `TODO.md` : ce qui reste à compléter, à confirmer ou à valider.
 
 ## Commandes

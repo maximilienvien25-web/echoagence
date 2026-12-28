@@ -109,7 +109,7 @@ Rien n'est inventé dans les textes visibles : ce qui manque est marqué ici et,
 Page de vente pour les petits restaurants indépendants, lien à mettre dans les mails de démarchage. Services présentés
 (donnés par Emile le 21 décembre) : création de site, référencement Google, cartes NFC pour les avis Google, menu 3D ;
 contact par mail ; maquette gratuite. Affiché sur la page, à compléter :
-- [ ] [À COMPLÉTER : délai de réponse] (accroche, sous le bouton)
+- [x] Délai de réponse (accroche, sous le bouton) : 48 h, donné par Emile le 29 décembre.
 
 Retiré de la page le 21 décembre (Emile : plus de petites lignes grisées sous les cartes), mais à savoir pour répondre
 aux restaurants : comment le gérant fait modifier sa carte et en combien de temps ; la carte NFC, incluse ou en option,

@@ -9,7 +9,10 @@ const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const page = lire('restaurant/index.html');
 const CTA = 'mailto:contact@echoagence.com?subject=Ma%20maquette%20gratuite';
 
-// texte lisible hors démonstration et hors [À COMPLÉTER]
+// seul chiffre permis dans le texte : le délai de réponse, donné par Emile le 29 décembre 2026
+const DELAI = /Réponse sous\s48\sh\./; // \s : espaces insécables
+
+// texte lisible hors démonstration, hors délai de réponse et hors [À COMPLÉTER]
 const texteReel = (html) =>
   html
     .replace(/<!-- demo -->[\s\S]*?<!-- \/demo -->/g, ' ')
@@ -17,6 +20,7 @@ const texteReel = (html) =>
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\[À COMPLÉTER : [^\]]+\]/g, ' ')
+    .replace(DELAI, ' ')
     .replace(/\b3D\b/g, ' '); // « menu 3D » est le nom du service, pas un chiffre
 
 test('un seul appel à l’action, en haut, au milieu et en bas', () => {
@@ -35,7 +39,12 @@ test('l’adresse reste lisible en clair (appli de mail sans mailto)', () => {
   assert.match(texteReel(page), /contact@echoagence\.com/);
 });
 
-test('aucun chiffre, prix ou pourcentage hors démonstration et [À COMPLÉTER]', () => {
+test('le premier écran annonce le délai de réponse', () => {
+  const accroche = page.match(/<section class="accroche"[\s\S]*?<\/section>/)[0];
+  assert.match(accroche, DELAI);
+});
+
+test('aucun chiffre, prix ou pourcentage hors démonstration, délai de réponse et [À COMPLÉTER]', () => {
   assert.doesNotMatch(texteReel(page), /[0-9€%]/);
 });
 
