@@ -26,7 +26,7 @@ Chacun est une page autonome : `demos/<site>/index.html`, servie à l'adresse `/
 - **Les formulaires n'envoient rien.** Une réservation ou une commande se termine par un message qui le dit
   (« Démonstration : rien n'a été envoyé. »).
 
-## Les dix sites
+## Les onze sites
 
 | Dossier | Lieu inventé | Idée de la page |
 | --- | --- | --- |
@@ -40,11 +40,17 @@ Chacun est une page autonome : `demos/<site>/index.html`, servie à l'adresse `/
 | `la-mie-du-lavoir` | La Mie du Lavoir, boulangerie à Annecy | les fournées suivent l'heure qu'il est |
 | `grain-noir` | Grain Noir, torréfacteur à Nantes | la courbe de torréfaction teinte un grain en 3D |
 | `givre` | Givre, glacier à Biarritz | un titre qui fond, un cornet en 3D à composer |
+| `patatras` | Pâtatras !, pizzeria à Toulouse | six pizzas en défilé de couleurs, des parts à tirer dont le fromage file |
 
 Les noms ont été cherchés sur le web le 27 décembre 2026 : aucun commerce du même nom trouvé dans la même ville.
 Ce n'est pas une recherche de marque : à refaire sérieusement avant de montrer un de ces sites à un client.
 « Shiosai » s'appelait d'abord autrement ; le premier nom était celui d'un vrai restaurant de sushis à Paris.
 Une pizzeria « Forno Nero » existe en Pologne.
+
+« Pâtatras ! » a été ajouté le 28 décembre 2026, à la demande de Maximilien, d'après une vidéo d'un site de pizzeria
+vu sur TikTok : les mécaniques sont reprises (défilé de pizzas en aplats de couleur, pizza qui se coupe, boîte qui se
+referme, compteurs, moitié-moitié), pas le nom, les textes ni le dessin. Nom cherché sur le web le même jour : aucune
+pizzeria de ce nom trouvée. Ses pizzas sont des photos détourées, pas des objets 3D.
 
 Chaque site a sa carte sur l'accueil d'echo (`src/projets.js`, images dans `public/sites/demos/`) : « Voir le site »
 y mène, dans le même onglet. Pas d'adresse à part : les démonstrations vivent dans le site d'echo.
