@@ -2,21 +2,31 @@
 import { AddEquation, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, SRGBColorSpace, TextureLoader } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { preparerObjet, texturePrete } from '../images.js';
 
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const textures = new TextureLoader();
 
-/** Un objet .glb (compressé meshopt). */
-export const modele = (url) => gltf.loadAsync(url).then((g) => g.scene);
-/** Un objet animé : rend l'objet (scene) et ses animations (animations). */
-export const modeleAnime = (url) => gltf.loadAsync(url);
+// Les images (celles des objets comme les photos) sont décodées hors du fil principal : voir ../images.js.
 
-/** Une image à plaquer sur un objet ; couleur : vrai pour une photo, faux pour un relief ou une rugosité. */
-export const texture = (url, couleur = true) =>
-  textures.loadAsync(url).then((t) => {
-    if (couleur) t.colorSpace = SRGBColorSpace;
-    return t;
-  });
+/** Un objet animé : rend l'objet (scene) et ses animations (animations). */
+export const modeleAnime = async (url) => {
+  const g = await gltf.loadAsync(url);
+  await preparerObjet(g.scene);
+  return g;
+};
+/** Un objet .glb (compressé meshopt). */
+export const modele = (url) => modeleAnime(url).then((g) => g.scene);
+
+/**
+ * Une image sans transparence à plaquer sur un objet ; couleur : vrai pour une photo, faux pour un relief ou une
+ * rugosité.
+ */
+export const texture = async (url, couleur = true) => {
+  const t = (await texturePrete(url).catch(() => null)) ?? (await textures.loadAsync(url));
+  if (couleur) t.colorSpace = SRGBColorSpace;
+  return t;
+};
 
 /**
  * Mélange « lumière ajoutée » : la matière ajoute sa lumière à ce qu'il y a derrière elle, y compris la page

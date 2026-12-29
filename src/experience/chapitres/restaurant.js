@@ -9,7 +9,7 @@
 // Autour, la salle : une image floue de restaurant, le soir, posée derrière la toile (faite pour la page). Sur la
 // table, entre les plats : des bougies au milieu, et à chaque place un verre de vin, une serviette et ses couverts,
 // fabriqués ici en formes simples.
-import { BoxGeometry, Box3, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PointLight, RepeatWrapping, Scene, SphereGeometry, SpotLight, TorusGeometry, Vector2, Vector3 } from 'three';
+import { BoxGeometry, Box3, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PointLight, RepeatWrapping, Scene, SphereGeometry, SpotLight, TorusGeometry, Vector2, Vector3 } from 'three';
 import { borner, entreeSortie, lisse, melange, suivre } from '../outils.js';
 import { recit } from '../recit.js';
 import { lumiere, modele, texture } from '../outils3d.js';
@@ -64,8 +64,6 @@ export function restaurant(ctx) {
   let courant = -1;
 
   async function charger() {
-    ctx.renderer.shadowMap.enabled = true;
-    ctx.renderer.shadowMap.type = PCFSoftShadowMap;
     scene.environment = ctx.environnement();
     const [bois, rugosite, relief, ...objets] = await Promise.all([
       texture('/experience/bois/bois.webp'),
@@ -329,5 +327,6 @@ export function restaurant(ctx) {
     maj,
     sortir: () => (angle = null),
     rendre: (renderer) => plats.length && renderer.render(scene, camera),
+    scenes: () => [[scene, camera]],
   };
 }

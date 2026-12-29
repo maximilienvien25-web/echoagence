@@ -91,5 +91,5 @@ export function tunnel(ctx) {
     scene.fog.far = melange(14, 22, k);
   }
 
-  return { id: 'tunnel', nom: 'Tunnel d’images', duree: 4.2, avance: 1, theme: 'sombre', allure: () => ({ auto: 0.55 }), charger, redim, maj, rendre: (renderer) => renderer.render(scene, camera) };
+  return { id: 'tunnel', nom: 'Tunnel d’images', duree: 4.2, avance: 1, theme: 'sombre', allure: () => ({ auto: 0.55 }), charger, redim, maj, rendre: (renderer) => renderer.render(scene, camera), scenes: () => [[scene, camera]] };
 }

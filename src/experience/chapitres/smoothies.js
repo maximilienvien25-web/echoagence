@@ -495,5 +495,6 @@ export function smoothies(ctx) {
     entrer: () => (actif = true),
     sortir: () => ((actif = false), lacher()),
     rendre: (renderer) => renderer.render(scene, camera),
+    scenes: () => [[scene, camera]],
   };
 }

@@ -853,14 +853,21 @@ p {
   }
 }
 
-/* 6. Arcs : comme les bords, mais en haut et en bas. Une calotte noire sur toute la largeur, un chevron dedans. */
+/* 6. Arcs : en haut et en bas, un arc noir sur toute la largeur. Mince au milieu, où est le chevron, il reprend sur
+   les côtés de l'écran. --cote : jusqu'où il va le long des bords ; --milieu : son épaisseur au milieu (le dessin de
+   boutons.js fixe le rapport des deux). */
+.pas--6 {
+  --cote: clamp(104px, 16vh, 150px);
+  --milieu: calc(var(--cote) * 0.36);
+}
+
+/* on ne clique qu'au milieu : les coins restent au logo et à « Quitter » */
 .pas--6 .pas__bouton {
-  left: 0;
-  width: 100%;
-  height: clamp(58px, 11vh, 104px);
+  left: 20%;
+  width: 60%;
+  height: calc(var(--milieu) + 16px);
   color: #fff;
-  /* on ne clique que dans la calotte : les coins restent au logo et à « Quitter » */
-  clip-path: polygon(0 0, 100% 0, 88% 42%, 76% 73%, 64% 92%, 50% 100%, 36% 92%, 24% 73%, 12% 42%);
+  align-items: start;
 }
 
 .pas--6 [data-pas='-1'] {
@@ -869,15 +876,23 @@ p {
 
 .pas--6 [data-pas='1'] {
   bottom: 0;
-  rotate: 180deg; /* la même calotte, retournée */
+  rotate: 180deg; /* le même arc, retourné */
 }
 
+/* sur un écran clair le dégradé n'est qu'un gris au milieu : un chevron blanc s'y perdrait */
+[data-theme='clair'] .pas--6 .pas__bouton {
+  color: var(--encre);
+}
+
+/* le dessin dépasse du bouton : il va d'un bord de l'écran à l'autre */
 .pas--6 .pas__arc {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.55;
+  top: 0;
+  left: calc(-100% / 3);
+  width: calc(100% * 5 / 3);
+  height: var(--cote);
+  opacity: 0.6;
+  pointer-events: none;
   transform-origin: 50% 0;
   transition: opacity 0.3s ease, scale 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -891,8 +906,8 @@ p {
   position: relative;
   width: 26px;
   height: 26px;
-  margin-bottom: clamp(14px, 3.4vh, 34px);
-  opacity: 0.85;
+  margin-top: calc((var(--milieu) - 26px) / 2);
+  opacity: 0.9;
   transition: opacity 0.25s ease, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -904,40 +919,40 @@ p {
 @media (hover: hover) {
   .pas--6 .pas__bouton:not(:disabled):hover .pas__arc {
     opacity: 1;
-    scale: 1 1.18;
+    scale: 1 1.14;
   }
 
   .pas--6 .pas__bouton:not(:disabled):hover > svg:not(.pas__arc) {
     opacity: 1;
-    translate: 0 -5px;
+    translate: 0 4px;
   }
 }
 
 .pas--6 .pas__bouton:not(:disabled):active .pas__arc {
   opacity: 1;
-  scale: 1 1.08;
+  scale: 1 1.07;
 }
 
 /* l'arc du bas prend la place du petit signe (souris, doigt) : on le remonte */
 body:has(.pas--6) .geste {
-  bottom: calc(clamp(58px, 11vh, 104px) + 10px);
+  bottom: calc(clamp(104px, 16vh, 150px) * 0.36 + 14px);
 }
 
 .pas-essai.pas-essai--bas {
-  top: calc(clamp(58px, 11vh, 104px) + 8px);
+  top: calc(clamp(104px, 16vh, 150px) * 0.36 + 12px);
 }
 
 @media (max-width: 760px) {
-  .pas--6 .pas__bouton {
-    height: 54px;
-  }
-
-  .pas--6 .pas__bouton > svg:not(.pas__arc) {
-    margin-bottom: 12px;
+  .pas--6 {
+    --cote: 112px;
   }
 
   body:has(.pas--6) .geste {
-    bottom: 64px;
+    bottom: 54px;
+  }
+
+  .pas-essai.pas-essai--bas {
+    top: 52px;
   }
 }
 

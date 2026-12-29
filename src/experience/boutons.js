@@ -1,13 +1,15 @@
 // Les deux boutons « écran précédent » et « écran suivant ».
 //
-// Six dessins sont à l'essai, choisis par l'adresse : /experience/?boutons=1 … 6 (une petite réglette en haut de
-// l'écran permet alors de passer de l'un à l'autre). Sans ce paramètre, aucun bouton : Maximilien choisit d'abord.
+// Le dessin retenu est le 6, « arcs » (Maximilien, 29 décembre) : c'est lui qu'on voit sans rien demander. Les cinq
+// autres restent à l'essai par l'adresse, /experience/?boutons=1 … 6 (une petite réglette en haut de l'écran permet
+// alors de passer de l'un à l'autre), le temps qu'il confirme qu'on peut les retirer.
 //   1 « ronds »   deux petits ronds en bas à droite ; l'anneau du second se remplit avec l'avancée dans la page
 //   2 « bords »   les deux bords de l'écran sont les boutons, sur toute la hauteur
 //   3 « mots »    « Précédent » et « Suivant » en très grandes lettres au trait, à moitié sorties du bas de l'écran
 //   4 « rail »    un rail vertical dans la marge droite : un cran par écran, deux chevrons, un compteur
 //   5 « touches » deux touches de clavier, qui s'enfoncent (aussi quand on appuie sur les vraies flèches)
-//   6 « arcs »    comme les bords, mais en haut et en bas : un arc sur toute la largeur de l'écran, en dégradé noir
+//   6 « arcs »    en haut et en bas, un arc en dégradé noir sur toute la largeur de l'écran : mince au milieu, il
+//                 reprend sur les côtés (le 27 décembre c'était l'inverse, une calotte bombée au milieu)
 
 const trait = (d, l = 24, h = 24) =>
   `<svg viewBox="0 0 ${l} ${h}" width="${l}" height="${h}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -15,9 +17,10 @@ const HAUT = trait('M12 19V5M5.5 11.5 12 5l6.5 6.5');
 const BAS = trait('M12 5v14M5.5 12.5 12 19l6.5-6.5');
 const CHEVRON_HAUT = trait('M5 14.5 12 8l7 6.5');
 const CHEVRON_BAS = trait('M5 9.5 12 16l7-6.5');
-// l'arc : une calotte qui part du bord de l'écran, noire au bord, transparente à son sommet, ourlée d'un trait fin
+// l'arc (dessiné pour le haut de l'écran, retourné pour le bas) : mince au milieu, il redescend le long des deux bords
+// de l'écran, comme le coin arrondi d'un téléphone. Noir au bord, transparent vers l'image, ourlé d'un trait fin.
 const arc = (cle) =>
-  `<svg class="pas__arc" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pas-arc-${cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.92"/><stop offset="0.55" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0.08"/></linearGradient></defs><path class="pas__calotte" d="M0 0Q50 20 100 0Z" fill="url(#pas-arc-${cle})"/><path class="pas__ourlet" d="M0 0Q50 20 100 0" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+  `<svg class="pas__arc" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="pas-arc-${cle}" gradientUnits="userSpaceOnUse" gradientTransform="translate(50 10) scale(50 6.4)" cx="0" cy="0" r="1.72"><stop offset="0.58" stop-color="#000" stop-opacity="0"/><stop offset="0.76" stop-color="#000" stop-opacity="0.42"/><stop offset="1" stop-color="#000" stop-opacity="0.94"/></radialGradient></defs><path d="M0 10A50 6.4 0 0 1 100 10V0H0Z" fill="url(#pas-arc-${cle})"/><path class="pas__ourlet" d="M0 10A50 6.4 0 0 1 100 10" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
 const b = (sens, nom, dedans, classe = '') => `<button type="button" class="pas__bouton ${classe}" data-pas="${sens}" aria-label="${nom}">${dedans}</button>`;
 
 const GABARITS = {
@@ -32,6 +35,7 @@ const GABARITS = {
   6: () => b(-1, 'Écran précédent', arc('h') + CHEVRON_HAUT) + b(1, 'Écran suivant', arc('b') + CHEVRON_BAS),
   5: () => b(-1, 'Écran précédent', HAUT, 'pas__touche') + b(1, 'Écran suivant', BAS, 'pas__touche') + '<span class="pas__aide">ou les flèches du clavier</span>',
 };
+const RETENU = 6;
 const NOMS = { 1: 'Ronds', 2: 'Bords', 3: 'Mots', 4: 'Rail', 5: 'Touches', 6: 'Arcs' };
 
 /**
@@ -41,8 +45,8 @@ const NOMS = { 1: 'Ronds', 2: 'Bords', 3: 'Mots', 4: 'Rail', 5: 'Touches', 6: 'A
  */
 export function boutons(hote, n, actions) {
   const params = new URLSearchParams(location.search);
-  let style = Number(params.get('boutons')) || 0;
-  if (!GABARITS[style]) style = 0;
+  let style = Number(params.get('boutons')) || RETENU;
+  if (!GABARITS[style]) style = RETENU;
   const essai = params.has('boutons');
   let el = null;
   let dernier = '';
