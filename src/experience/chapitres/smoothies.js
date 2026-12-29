@@ -254,7 +254,8 @@ export function smoothies(ctx) {
     return g;
   }
 
-  const fichier = (nom) => modele(`/experience/modeles/${nom}.glb`).catch((e) => (console.warn(nom, e), null));
+  // (les fruits sont petits à l'écran : sur téléphone, leurs images sont réduites d'autant, voir outils3d.js)
+  const fichier = (nom) => modele(`/experience/modeles/${nom}.glb`, { petit: !nom.startsWith('verre-') }).catch((e) => (console.warn(nom, e), null));
   /** Un fruit frais brille un peu : un vernis léger par-dessus la matière du modèle. */
   const peau = (objet, rugosite, vernis = 0) =>
     objet?.traverse((o) => {

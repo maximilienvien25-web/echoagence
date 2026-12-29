@@ -2,14 +2,14 @@
 
 Tout ce qui est montré sur `/experience/` est libre de droits ou sous licence ouverte. Les noms des parfums et des
 plats sont là pour la démonstration. Les objets sous licence CC BY sont crédités sur la page
-`/experience/credits.html` (lien « Crédits » du dernier écran) : toute modification de la liste ci-dessous doit y
+`/experience/credits.html` (lien « Crédits » du pied de page de l'accueil) : toute modification de la liste ci-dessous doit y
 être reportée.
 
 ## Photos (licence Unsplash)
 
 - Statue en particules : `photo-1574359587026-daf1bfd26baa` (recadrée, en niveaux de gris) → `public/experience/statue.jpg`.
-- Maison du curseur liquide : `photo-1748063578185-3d68121b11ff` → `maison.webp`. Ce qu'on voit dessous (le gros
-  œuvre) est une image générée à partir de cette photo : voir « Images et objets générés ».
+- Maison du curseur liquide : `photo-1748063578185-3d68121b11ff` → `maison.webp`. Ce qu’on voit dessous (le plan
+  d’architecte) est une image générée à partir de cette photo : voir « Images et objets générés ».
 - Les 110 photos de la page d'images et du tunnel (`public/experience/images/001.webp` à `110.webp`, 480 px au plus),
   dans l'ordre des fichiers. Adresse d'origine : `https://images.unsplash.com/photo-<identifiant>`.
 
@@ -159,8 +159,9 @@ Rien ici ne vient d'un tiers à citer ; on le note pour savoir d'où viennent le
   (fond uni, lumière de studio), puis passée dans Meshy (image vers 3D, modèle « Meshy 7.5 », texture 4K). Allégés
   ensuite comme les autres (maillage réduit, meshopt, textures WebP). Le kiwi, trop dense pour être réduit
   proprement, a été refait dans Blender : nouvelle surface lisse, couleur du modèle d'origine recuite dessus.
-- `maison-structure.webp` (et `-1200`) : la photo de la maison redessinée par ChatGPT en gros œuvre seul (dalles,
-  poteaux, poutres, fondations), au même cadrage, pour que la goutte découvre ce qui porte la maison.
+- `maison-plan.webp` (et `-1200`) : la photo de la maison redessinée par ChatGPT en plan d'architecte (fond bleu,
+  traits blancs : dalles, poteaux, poutres, et les fondations sous le sol), au même cadrage, pour que la goutte
+  découvre ce qui porte la maison. (Du 27 au 29 décembre, c'était un gros œuvre en béton, `maison-structure.webp`.)
 - `restaurant-fond.webp` (et `-900`) : une salle de restaurant le soir, floue, faite avec ChatGPT, posée derrière la
   table des plats.
 

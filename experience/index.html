@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>L’expérience — echo</title>
-    <meta name="description" content="Ce qu’un site peut faire : particules, 3D, images et mouvement, à faire défiler. Une démonstration de l’agence echo." />
+    <meta name="description" content="Ce qu’un site peut faire : particules, 3D, images et mouvement, écran après écran. Une démonstration de l’agence echo." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -22,15 +22,14 @@
         <div class="smoothies__mot"><div data-etat="dessous"></div><div data-etat="dessous"></div></div>
       </div>
 
-      <!-- 4. Le texte qui s'écrit puis s'allume ; son point final devient l'image suivante -->
-      <section class="ch lecture" data-ch="lecture">
-        <p class="recit recit--page lecture__texte">Il prend le temps de vous raconter. Mot après mot, sans élever la voix, jusqu’à ce qu’on vous connaisse. Et quand tout est dit, il laisse une adresse où revenir.</p>
-      </section>
+      <!-- 3 et 4. La page blanche des images, puis celle où naît le point noir de la maison : derrière la toile 3D -->
+      <div class="ch page-blanche" data-ch="images" aria-hidden="true"></div>
+      <div class="ch page-blanche" data-ch="liquide" aria-hidden="true"></div>
 
-      <!-- 7. Le tunnel : son fond noir -->
+      <!-- 5. Le tunnel : son fond noir -->
       <div class="ch tunnel-fond" data-ch="tunnel" aria-hidden="true"></div>
 
-      <!-- 9. La table et 10. le bras : leurs fonds -->
+      <!-- 6. La table et 7. le bras : leurs fonds -->
       <div class="ch restaurant-fond" data-ch="restaurant" aria-hidden="true"></div>
       <div class="ch bras-fond" data-ch="bras" aria-hidden="true"></div>
     </div>
@@ -44,7 +43,7 @@
       <section class="ch entree" data-ch="particules">
         <p class="entree__question">Êtes-vous prêt ?</p>
         <button class="entree__bouton" type="button"><span>Commencer l’expérience</span></button>
-        <p class="entree__note">Une page à faire défiler, plus belle avec une souris.</p>
+        <p class="entree__note">Une page à parcourir, plus belle avec une souris.</p>
       </section>
       <section class="ch particules" data-ch="particules">
         <p class="recit particules__recit">Pour commencer, votre site se doit d’être celui que vos clients retiendront. Celui qui marquera l’esprit de chacun. Celui qui vous décrit.</p>
@@ -61,12 +60,12 @@
         <p class="recit recit--page images__recit">Il garde vos plus belles images, et les sème là où passe la main.</p>
       </section>
 
-      <!-- 5. Le curseur liquide (la photo et son ossature sont dessinées par la toile 3D) -->
+      <!-- 4. Le curseur liquide (la photo et son plan sont dessinés par la toile 3D) -->
       <section class="ch liquide" data-ch="liquide">
         <p class="recit liquide__recit">Une maison, et sous la maison, ce qui la porte. Passez la main : ce qui vous tient debout se voit aussi.</p>
       </section>
 
-      <!-- 6. Les bandeaux de mots. On entre dans le tunnel par le « o » marqué. -->
+      <!-- 5. Les bandeaux de mots. On entre dans le tunnel par le « o » marqué. -->
       <section class="ch bandeau" data-ch="bandeau">
         <h2 class="sr-only">Qu’on vous voie, qu’on vous lise, qu’on vous écoute, qu’on vous choisisse. De loin, de près, tout de suite, longtemps. Qu’on revienne, qu’on en parle, qu’on s’en souvienne, qu’on vous reconnaisse.</h2>
         <div class="bandeau__fond"></div>
@@ -77,27 +76,21 @@
         </div>
       </section>
 
-      <!-- 7. Le tunnel d'images -->
+      <!-- 5 bis. Le tunnel d'images : au bout, le noir, d'où sort la table -->
       <section class="ch tunnel" data-ch="tunnel">
         <p class="recit tunnel__recit">Alors on entre. Et tout ce que vous avez fait défile autour de soi.</p>
       </section>
 
-      <!-- 8. La page derrière un trait : elle s'ouvre sur la table -->
-      <section class="ch trait" data-ch="trait">
-        <div class="trait__page"></div>
-        <div class="trait__ligne"></div>
-        <p class="recit trait__recit">Parfois, il suffit d’un trait.</p>
-      </section>
-
-      <!-- 9. La table (plats de démonstration) -->
+      <!-- 6. La table (plats de démonstration). Le voile : le noir du bout du tunnel, qui se lève sur la salle. -->
       <section class="ch restaurant" data-ch="restaurant">
+        <div class="restaurant__voile" aria-hidden="true"></div>
         <div class="restaurant__colonne">
           <h2 class="restaurant__nom"></h2>
           <p class="recit restaurant__recit">Derrière, la table est mise. Ce que vous faites de mieux y arrive, un plat après l’autre.</p>
         </div>
       </section>
 
-      <!-- 10. Le bras robotisé -->
+      <!-- 7. Le bras robotisé -->
       <section class="ch bras" data-ch="bras">
         <p class="recit bras__recit">Et si votre métier est affaire de précision, il la montre.</p>
         <p class="recit bras__recit">De près, jusqu’au geste.</p>
@@ -105,14 +98,13 @@
         <p class="recit bras__recit">Puis il vous le laisse entre les mains.</p>
       </section>
 
-      <!-- 11. Contact (dessous : le bord clair du papier, quand l’écran se déchire) -->
+      <!-- 8. Contact (dessous : le bord clair du papier, quand l’écran se déchire) -->
       <div class="dechirure" aria-hidden="true"></div>
       <section class="ch contact" data-ch="contact">
         <h2 class="contact__titre"><span><b>Faites vivre</b></span><span><b>votre site.</b></span></h2>
         <div class="contact__actions">
           <a class="contact__bouton" href="/contact/">Écrire à echo</a>
           <a class="contact__retour" href="/">Revenir à l’accueil</a>
-          <a class="contact__credits" href="/experience/credits.html">Crédits</a>
         </div>
       </section>
     </main>

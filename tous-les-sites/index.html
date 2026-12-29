@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tous les sites — echo</title>
+    <meta name="description" content="Tous les sites présentés par echo, agence de création de sites web, côte à côte." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" src="/src/tous/main.js"></script>
+  </head>
+  <body>
+    <header class="entete">
+      <a class="logo" href="/" aria-label="echo, accueil">echo</a>
+      <!-- retour à l'accueil, à la hauteur des cartes -->
+      <a class="pilule" href="/#realisations">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M13 8H3M7 3.5L2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Accueil</span>
+      </a>
+    </header>
+
+    <main class="page">
+      <h1 class="titre">Tous les sites</h1>
+      <!-- la planche : toutes les cartes de l'accueil (src/projets.js), posées côte à côte ; main.js la remplit -->
+      <ul class="planche" role="list"></ul>
+      <noscript><p class="sans-script">Cette page a besoin de JavaScript pour afficher les sites.</p></noscript>
+    </main>
+  </body>
+</html>

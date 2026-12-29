@@ -1,6 +1,8 @@
 /* ---------------------------------------------------------------------------
-   echo — page contact : l'adresse en grand à gauche, le message à préparer à droite. Même allure que l'accueil
-   (noir, Sora pour les titres, Mona Sans pour le texte, boutons pilule).
+   echo — page contact : le titre en grand à gauche, l'adresse dessous, le message à écrire à droite dans son
+   cadre. Derrière, un seul motif : des ondes qui partent du point final du titre (ondes.js). Même allure que
+   l'accueil (noir, Sora pour les titres, Mona Sans pour le texte, boutons pilule).
+   Plans : ondes (0) → page (1) → en-tête (5).
 --------------------------------------------------------------------------- */
 
 @font-face {
@@ -65,9 +67,35 @@ p {
   display: none !important;
 }
 
-/* --- En-tête --------------------------------------------------------------------------------------- */
-.entete {
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Le motif : une toile fixée à la fenêtre, derrière tout le reste ---------------------------------------- */
+.ondes {
   position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* ne change pas quand la barre du navigateur se replie (téléphone) */
+  pointer-events: none;
+  animation: apparait 1.8s ease 0.1s both;
+}
+
+/* --- En-tête --------------------------------------------------------------------------------------- */
+/* posé en haut de la page, il défile avec elle : sur téléphone il ne passe pas sur le formulaire */
+.entete {
+  position: absolute;
   top: clamp(18px, 2.6vw, 32px);
   left: var(--marge);
   right: var(--marge);
@@ -165,40 +193,71 @@ p {
   transform: none;
 }
 
-/* --- La page : deux colonnes ------------------------------------------------------------------------ */
+/* --- La page : deux colonnes de même hauteur ---------------------------------------------------------- */
 .page {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(40px, 7vw, 120px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  /* la rangée garde sa hauteur quand le cadre rétrécit (message envoyé) : le titre et l'adresse ne bougent pas */
+  grid-template-rows: minmax(clamp(440px, 62vh, 600px), auto);
+  align-content: start;
+  gap: clamp(36px, 5vw, 88px);
   min-height: 100vh;
   min-height: 100svh;
-  padding: clamp(110px, 16vh, 170px) var(--marge) clamp(48px, 9vh, 96px);
+  /* centrée à l'arrivée, mais tenue par le haut : si le cadre grandit (erreur, repli), il grandit vers le bas */
+  padding: max(clamp(104px, 15vh, 150px), (100vh - 640px) / 2) var(--marge) clamp(40px, 7vh, 76px);
+  padding-top: max(clamp(104px, 15vh, 150px), (100svh - 640px) / 2);
 }
 
+/* le titre en haut de la colonne, l'adresse en bas : ils s'alignent sur le haut et le bas du cadre */
 .adresse {
-  display: grid;
-  justify-items: start;
-  gap: clamp(22px, 3.6vh, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(36px, 6vh, 64px);
+  min-width: 0;
+  padding-block: clamp(6px, 1.4vh, 16px);
   animation: monte 1.1s var(--sortie) 0.1s both;
 }
 
 .adresse__titre {
   font-family: var(--titre);
   font-weight: 500;
-  font-size: clamp(40px, 6.4vw, 104px);
+  font-size: clamp(44px, 6.7vw, 116px);
   letter-spacing: -0.055em;
   line-height: 0.98;
-  text-wrap: balance;
+}
+
+.ligne {
+  display: block;
+  white-space: nowrap;
+}
+
+/* le point final, dessiné : c'est de lui que partent les ondes */
+.point {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background: var(--blanc);
+}
+
+.adresse__bas {
+  display: grid;
+  gap: 10px;
+  max-width: 100%;
 }
 
 .adresse__mail {
   max-width: 100%;
-  font-size: clamp(22px, 2.9vw, 44px);
+  font-size: clamp(20px, 1.9vw, 30px);
   font-weight: 600;
   font-stretch: 92%;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   overflow-wrap: anywhere;
   -webkit-user-select: all;
   user-select: all;
@@ -207,9 +266,9 @@ p {
 .adresse__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-  min-height: 46px;
+  align-items: baseline;
+  gap: 6px 18px;
+  min-height: 30px;
 }
 
 .adresse__etat,
@@ -219,38 +278,65 @@ p {
   line-height: 1.4;
 }
 
-/* --- Le message ------------------------------------------------------------------------------------- */
+/* --- Le message, dans son cadre -------------------------------------------------------------------- */
 .message {
-  display: grid;
-  gap: clamp(20px, 3vh, 30px);
   width: 100%;
-  max-width: 560px;
+  max-width: 700px;
   justify-self: end;
+  align-self: center;
+  padding: clamp(22px, 2.9vw, 42px);
+  border: 1px solid var(--filet);
+  border-radius: clamp(22px, 2.3vw, 32px);
+  background: rgb(0 0 0 / 0.72); /* les ondes passent derrière, atténuées */
   animation: monte 1.1s var(--sortie) 0.28s both;
 }
 
+.message__saisie {
+  display: grid;
+  gap: clamp(18px, 2.7vh, 26px);
+}
+
 .message__titre {
-  font-size: 15px;
+  font-family: var(--titre);
   font-weight: 500;
-  line-height: 1.4;
-  color: var(--doux);
+  font-size: clamp(24px, 2.1vw, 30px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.rangee {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(18px, 2.7vh, 26px) clamp(18px, 2vw, 28px);
 }
 
 .champ {
   display: grid;
-  gap: 8px;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
 }
 
 .champ__nom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.3;
 }
 
+.champ__aide {
+  color: var(--doux);
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .champ input,
 .champ textarea {
   width: 100%;
-  padding: 8px 0 12px;
+  padding: 7px 0 11px;
   border: 0;
   border-bottom: 1px solid var(--filet);
   border-radius: 0;
@@ -263,10 +349,12 @@ p {
 }
 
 .champ textarea {
-  min-height: 7.5em;
+  display: block;
+  min-height: 5.6em;
   resize: vertical;
 }
 
+/* le champ où l'on écrit : son trait devient blanc et s'épaissit */
 .champ input:focus-visible,
 .champ textarea:focus-visible {
   outline: none;
@@ -278,33 +366,85 @@ p {
   border-bottom-color: var(--alerte);
 }
 
+.champ [aria-invalid='true']:focus-visible {
+  box-shadow: 0 1px 0 var(--alerte);
+}
+
 .champ__erreur {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   color: var(--alerte);
   font-size: 14px;
   line-height: 1.4;
 }
 
-.envoi {
+/* l'erreur ne se signale pas que par sa couleur : un trait la précède */
+.champ__erreur::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 2px;
+  background: currentColor;
+  transform: translateY(-4px);
+}
+
+/* champ-piège : hors de l'écran, jamais atteint par un visiteur */
+.piege {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.envoyer {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.envoyer[disabled] {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+.envoyer svg {
+  transition: transform 0.35s var(--sortie);
+}
+
+@media (hover: hover) {
+  .envoyer:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+.message--envoi .envoyer svg {
+  animation: part 0.9s ease-in-out infinite;
+}
+
+.message__etat:empty,
+.adresse__etat:empty {
+  display: none;
+}
+
+/* l'envoi direct n'a pas abouti : le message s'ouvre dans la messagerie du visiteur */
+.repli {
   display: grid;
+  justify-items: start;
   gap: 14px;
-  min-width: 0;
-  margin: 6px 0 0;
-  padding: 0;
-  border: 0;
+  outline: none; /* reçoit le focus pour être annoncé, sans être un bouton */
 }
 
-.envoi__titre {
-  padding: 0;
+.repli__texte {
+  max-width: 46ch;
   font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.5;
 }
 
-.envoi__choix {
+.repli__choix {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 14px;
 }
 
 .lien {
@@ -327,18 +467,34 @@ p {
   }
 }
 
-.message__etat:empty {
-  display: none;
+/* le message est parti */
+.envoye {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-block: clamp(20px, 6vh, 64px);
+  outline: none;
+  animation: monte 0.9s var(--sortie) both;
 }
 
-.message__note {
-  max-width: 46ch;
-  color: rgb(245 245 247 / 0.56);
-  font-size: 14px;
-  line-height: 1.5;
+.envoye__titre {
+  font-family: var(--titre);
+  font-weight: 500;
+  font-size: clamp(30px, 3.2vw, 46px);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.envoye__texte {
+  margin-bottom: 14px;
+  color: var(--doux);
+  font-size: 18px;
+  line-height: 1.4;
 }
 
 .sans-js {
+  position: relative;
+  z-index: 1;
   padding: 0 var(--marge) 48px;
   color: var(--doux);
 }
@@ -350,22 +506,51 @@ p {
   }
 }
 
-/* --- Écran étroit : l'adresse, puis le message dessous ----------------------------------------------- */
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes part {
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+/* --- Écran étroit : le titre, l'adresse, puis le message dessous ------------------------------------- */
 @media (max-width: 860px), (max-aspect-ratio: 85 / 100) {
   .page {
-    grid-template-columns: 1fr;
-    align-items: start;
-    gap: clamp(44px, 8vh, 72px);
-    padding-top: clamp(96px, 15vh, 140px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: clamp(36px, 6vh, 56px);
+    padding-top: clamp(104px, 16vh, 150px);
+  }
+
+  .adresse {
+    gap: clamp(26px, 4.4vh, 40px);
+    padding-block: 0;
+  }
+
+  .adresse__titre {
+    font-size: clamp(44px, 13.4vw, 104px);
   }
 
   .message {
     justify-self: start;
     max-width: none;
+    background: rgb(0 0 0 / 0.66);
   }
 
   .pilule {
     padding: 12px 18px;
+  }
+}
+
+/* très étroit : un champ par ligne */
+@media (max-width: 520px) {
+  .rangee {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

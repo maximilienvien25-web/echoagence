@@ -18,10 +18,33 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   phrase sous les verres, la goutte découvre le gros œuvre de la maison (image ChatGPT) au lieu d'un plan bleu,
   bandeaux de mots à vitesse constante, table dressée dans une salle de restaurant, robot qui fait un tour complet
   puis ouvre sa pince, dernier écran qui arrive par une déchirure.
-- [ ] Expérience, boutons « précédent » et « suivant » : le dessin 6, « arcs », est affiché d'office depuis le
-  29 décembre, dans le sens demandé par Maximilien (mince au milieu, il reprend sur les côtés). À lui faire
-  confirmer ; ensuite retirer les cinq autres dessins et la barre d'essai (`/experience/?boutons=1` à `5`,
-  `src/experience/boutons.js`, bloc `.pas` de `style.css`).
+- [x] Expérience, boutons « précédent » et « suivant » : les arcs sont gardés (Maximilien, 29 décembre au soir :
+  « ensuite tu peux laisser comme ça ») ; les cinq autres dessins et la barre d'essai sont retirés (ils restent
+  dans l'historique, commit `d90ad8d`).
+- [x] Retours du 29 décembre au soir (Maximilien), tous faits :
+  - accueil : plus de zoom de l'image à l'arrivée ; photo en haute définition sur téléphone, film sur grand écran
+    seulement ; cartes remontées sous le film (plus de vide noir) et un peu plus rapides ; une ligne sous les
+    cartes dit où en est la rangée, son curseur la fait défiler ; « Voir tous les sites » mène à la planche
+    `/tous-les-sites/` ; moins d'espace autour de « Êtes-vous prêt ? » et avant le pied de page ; fondu noir
+    derrière le logo et Contact ;
+  - expérience : on ne passe plus d'un écran à l'autre qu'avec les boutons (ni molette ni doigt), le premier
+    « Suivant » est bien visible ; l'écran du texte à lire et « Parfois, il suffit d'un trait » sont retirés (on
+    passe du tunnel au restaurant) ; plus de carré blanc au fond du tunnel ; sous la maison, un plan d'architecte
+    bleu avec ses fondations (image ChatGPT) ; robot plus lent à la fin, la pince se referme et la page se
+    déchire au bout de ses doigts ; lien « Crédits » retiré du dernier écran (il est dans le pied de page de
+    l'accueil : des objets sont sous licence CC BY, leurs auteurs doivent rester cités quelque part) ;
+  - téléphone, écran noir puis page rechargée en boucle après « Commencer l'expérience » : la page demandait
+    plus de 400 Mo à la carte graphique d'un coup. Elle charge maintenant les écrans au fur et à mesure avec des
+    images réduites (44 Mo au départ, 208 Mo au bout, mesuré sur un téléphone simulé) ;
+  - page contact : motif d'ondes animé, et le message part de la page (`/api/contact`).
+- [ ] Téléphone : l'écran noir après « Commencer l'expérience » n'a été vérifié que sur un téléphone simulé, pas
+  sur un vrai iPhone. À faire confirmer par Maximilien sur le sien.
+- [ ] Page contact, envoi direct : à activer par Maximilien (compte Resend, domaine d'envoi vérifié, puis les
+  variables `RESEND_API_KEY`, `CONTACT_VERS` et `CONTACT_DE` dans Vercel). D'ici là, la page propose au visiteur
+  d'ouvrir son message dans sa messagerie, comme avant.
+- [ ] Textes du 29 décembre au soir à valider par Maximilien : « Suivant », « Une page à parcourir, plus belle
+  avec une souris. », « Voir tous les sites », « Tous les sites », et ceux de la page contact (« Écrivez-nous »,
+  « Un moyen de vous répondre », « Envoyer », « Message envoyé. », « Merci. », les messages d'erreur et de repli).
 - [ ] Accueil, carte « qui devient noire » quand on la lâche (retour de Maximilien du 29 décembre) : pas reproduit
   tel quel ; la cause retenue est le dos sombre des cartes, qu'on voyait à droite de l'écran et quand on lançait
   la rangée. Corrigé sur cette hypothèse le 29 décembre : à lui faire confirmer sur son téléphone.

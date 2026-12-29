@@ -9,14 +9,24 @@ const textures = new TextureLoader();
 
 // Les images (celles des objets comme les photos) sont décodées hors du fil principal : voir ../images.js.
 
-/** Un objet animé : rend l'objet (scene) et ses animations (animations). */
-export const modeleAnime = async (url) => {
+/**
+ * Téléphone ou tablette : la mémoire est comptée (Safari ferme une page qui en prend trop), et l'écran est petit.
+ * Les images des objets y sont réduites : 1024 points au plus pour la couleur, 512 pour le relief et la rugosité.
+ */
+export const LEGER = typeof matchMedia === 'function' && matchMedia('(hover: none), (pointer: coarse)').matches;
+const TAILLES = LEGER ? { max: 1024, maxAutres: 512 } : {};
+
+/**
+ * Un objet animé : rend l'objet (scene) et ses animations (animations).
+ * petit : un objet qui prend peu de place à l'écran ; sur téléphone, ses images sont encore réduites de moitié.
+ */
+export const modeleAnime = async (url, { petit = false } = {}) => {
   const g = await gltf.loadAsync(url);
-  await preparerObjet(g.scene);
+  await preparerObjet(g.scene, LEGER && petit ? { max: 512, maxAutres: 256 } : TAILLES);
   return g;
 };
 /** Un objet .glb (compressé meshopt). */
-export const modele = (url) => modeleAnime(url).then((g) => g.scene);
+export const modele = (url, options) => modeleAnime(url, options).then((g) => g.scene);
 
 /**
  * Une image sans transparence à plaquer sur un objet ; couleur : vrai pour une photo, faux pour un relief ou une

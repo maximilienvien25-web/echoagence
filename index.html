@@ -14,12 +14,17 @@
   <body>
     <!-- lueurs de la couleur du site ouvert, dans le noir du fond -->
     <div class="fond-detail" aria-hidden="true"></div>
-    <!-- premier écran : le film en boucle (la mer de nuages) et le mot « echo » ; il défile avec la page -->
+    <!-- premier écran : la mer de nuages et le mot « echo » ; il défile avec la page. Sur un écran étroit (téléphone),
+         une photo, en haute définition ; sur un grand écran, le film en boucle (main.js le lance, par-dessus son image
+         de départ). Pas de film sur téléphone : il coûtait en fluidité. -->
     <div class="heros">
-      <video class="heros__film" autoplay muted loop playsinline preload="auto" poster="/heros/montagne.jpg" aria-hidden="true" tabindex="-1">
-        <source src="/heros/montagne-720.mp4" type="video/mp4" media="(max-width: 760px)" />
-        <source src="/heros/montagne.mp4" type="video/mp4" />
-      </video>
+      <picture>
+        <source media="(max-width: 760px), (orientation: portrait)" type="image/webp" srcset="/heros/montagne-portrait-1080.webp 1080w, /heros/montagne-portrait.webp 1800w" sizes="(max-aspect-ratio: 3/4) 75vh, 100vw" />
+        <!-- téléphone couché : la même photo, en large -->
+        <source media="(max-height: 499px)" type="image/webp" srcset="/heros/montagne-paysage.webp" />
+        <img class="heros__image" src="/heros/montagne.jpg" width="1920" height="1080" alt="" fetchpriority="high" decoding="async" />
+      </picture>
+      <video class="heros__film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="/heros/montagne.mp4"></video>
       <h1 class="heros__titre">echo<span class="sr-only">, agence de création de sites web : nos réalisations</span></h1>
     </div>
     <canvas class="scene" aria-hidden="true"></canvas>
@@ -30,11 +35,14 @@
     </button>
     <nav id="menu" class="menu" aria-label="Menu principal" hidden>
       <ul class="menu__liste">
-        <li style="--i: 0"><a class="menu__lien" href="#realisations" data-ecran="1"><span>Nos réalisations</span></a></li>
-        <li style="--i: 1"><a class="menu__lien" href="/restaurant/" data-ecran="2"><span>Pour votre restaurant</span></a></li>
-        <li style="--i: 2"><a class="menu__lien" href="#experience" data-ecran="3"><span>Vivez l’expérience</span></a></li>
+        <li style="--i: 0"><a class="menu__lien" href="#realisations" data-vers="cartes"><span>Nos réalisations</span></a></li>
+        <li style="--i: 1"><a class="menu__lien" href="/restaurant/" data-vers="resto"><span>Pour votre restaurant</span></a></li>
+        <li style="--i: 2"><a class="menu__lien" href="#experience" data-vers="suite"><span>Vivez l’expérience</span></a></li>
       </ul>
     </nav>
+
+    <!-- un fondu noir derrière le logo et Contact, une fois qu'on a défilé : ce qui passe dessous ne s'y mêle plus -->
+    <div class="voile-haut" aria-hidden="true"></div>
 
     <header class="entete">
       <a class="logo" href="/" aria-label="echo, accueil">echo</a>
@@ -68,7 +76,29 @@
         <a class="detail__lien" target="_blank" rel="noopener"></a>
       </section>
 
-      <!-- troisième écran : un grand cadre (photo de restaurant, fondue au noir vers la droite) qui mène à la page
+      <!-- sous les cartes : la ligne qui dit où en est la rangée (un cran par site, un curseur à faire glisser), puis le
+           lien vers la page où tous les sites sont posés côte à côte -->
+      <section class="rangee" id="realisations" aria-label="Nos réalisations">
+        <div class="ligne" hidden>
+          <div class="ligne__piste">
+            <div class="ligne__crans" aria-hidden="true"></div>
+            <button class="ligne__curseur" type="button" role="slider" aria-label="Faire défiler les sites" aria-valuemin="1" aria-valuenow="1">
+              <svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true">
+                <path d="M7 2 3 6l4 4M17 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+          <p class="ligne__ou" aria-hidden="true"><span class="ligne__nom"></span><span class="ligne__compte"></span></p>
+        </div>
+        <a class="rangee__tous" href="/tous-les-sites/">
+          <span>Voir tous les sites</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </section>
+
+      <!-- puis un grand cadre (photo de restaurant, fondue au noir vers la droite) qui mène à la page
            « restaurant ». Photo : voir « Images de l'accueil » dans TODO.md -->
       <section class="resto" id="restaurant" aria-labelledby="resto-titre">
         <a class="resto__cadre" href="/restaurant/">
@@ -82,16 +112,16 @@
         </a>
       </section>
 
-      <!-- quatrième écran : la page « Êtes-vous prêt ? », la même que l'entrée de /experience/ (mêmes tailles, mêmes
-           places : src/experience/style.css, .entree). Le bouton ouvre l'expérience, qui démarre aussitôt. -->
+      <!-- enfin « Êtes-vous prêt ? », les mêmes mots et les mêmes tailles que l'entrée de /experience/
+           (src/experience/style.css, .entree). Le bouton ouvre l'expérience, qui démarre aussitôt. -->
       <section class="suite" id="experience" aria-labelledby="suite-question">
         <h2 class="suite__question" id="suite-question">Êtes-vous prêt&nbsp;?</h2>
         <a class="suite__bouton" href="/experience/?depart"><span>Commencer l’expérience</span></a>
-        <p class="suite__note">Une page à faire défiler, plus belle avec une souris.</p>
+        <p class="suite__note">Une page à parcourir, plus belle avec une souris.</p>
       </section>
     </main>
 
-    <!-- pied de page : sous les quatre écrans, sur fond noir plein (il passe devant la toile 3D) -->
+    <!-- pied de page : sur fond noir plein (il passe devant la toile 3D) -->
     <footer class="pied">
       <div class="pied__haut">
         <div class="pied__appel">
@@ -106,8 +136,8 @@
         <nav class="pied__liens" aria-label="Pied de page">
           <p class="pied__titre" id="pied-site">Le site</p>
           <ul aria-labelledby="pied-site">
-            <li><a href="#realisations" data-ecran="1">Nos réalisations</a></li>
-            <li><a href="/restaurant/" data-ecran="2">Pour votre restaurant</a></li>
+            <li><a href="#realisations" data-vers="cartes">Nos réalisations</a></li>
+            <li><a href="/restaurant/" data-vers="resto">Pour votre restaurant</a></li>
             <li><a href="/experience/">Vivez l’expérience</a></li>
           </ul>
         </nav>
@@ -115,7 +145,9 @@
       <div class="pied__bas">
         <p>© <span class="pied__annee">2026</span> echo, agence de création de sites web</p>
         <p>[À COMPLÉTER : lien mentions légales]</p>
-        <a class="pied__remonter" href="#" data-ecran="0">
+        <!-- les images et les objets de l'expérience ont des auteurs : leur page de crédits (licences CC BY) -->
+        <a class="pied__credits" href="/experience/credits.html">Crédits</a>
+        <a class="pied__remonter" href="#" data-vers="haut">
           <span>Haut de page</span>
           <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
             <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />

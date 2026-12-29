@@ -10,8 +10,13 @@
     <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/src/contact/main.js"></script>
+    <!-- sans JavaScript, le formulaire ne peut rien envoyer : il s'efface, l'adresse reste -->
+    <noscript><style>.message { display: none; }</style></noscript>
   </head>
   <body>
+    <!-- le motif : des ondes qui partent du point final du titre (src/contact/ondes.js) -->
+    <canvas class="ondes" aria-hidden="true"></canvas>
+
     <header class="entete">
       <a class="logo" href="/" aria-label="echo, accueil">echo</a>
       <a class="pilule" href="/">
@@ -23,46 +28,95 @@
     </header>
 
     <main class="page">
-      <!-- à gauche : l'adresse, qui marche même sans rien remplir -->
+      <!-- à gauche : le titre (son point final est la source des ondes) et l'adresse, qui marche sans rien remplir -->
       <section class="adresse" aria-labelledby="titre">
-        <h1 class="adresse__titre" id="titre">Un projet&nbsp;? Parlons-en.</h1>
-        <p class="adresse__mail" data-adresse>contact@echoagence.com</p>
-        <div class="adresse__actions">
-          <button class="pilule" type="button" data-copier="adresse">
-            <span>Copier l’adresse</span>
-          </button>
-          <p class="adresse__etat" role="status" aria-live="polite"></p>
+        <h1 class="adresse__titre" id="titre">
+          <span class="ligne">Un projet&nbsp;?</span>
+          <span class="ligne">Parlons-en<span class="point" data-source aria-hidden="true"></span><span class="sr-only">.</span></span>
+        </h1>
+        <div class="adresse__bas">
+          <p class="adresse__mail" data-adresse>contact@echoagence.com</p>
+          <div class="adresse__actions">
+            <button class="lien" type="button" data-copier="adresse">Copier l’adresse</button>
+            <p class="adresse__etat" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 
-      <!-- à droite : le message, préparé ici puis ouvert dans la messagerie du visiteur (rien ne part d'ici) -->
-      <form class="message" novalidate>
-        <h2 class="message__titre">Ou préparez votre message ici</h2>
-        <label class="champ">
-          <span class="champ__nom">Votre nom</span>
-          <input type="text" name="nom" autocomplete="name" />
-        </label>
-        <label class="champ">
-          <span class="champ__nom">Votre activité</span>
-          <input type="text" name="activite" autocomplete="organization-title" />
-        </label>
-        <label class="champ">
-          <span class="champ__nom">Votre message</span>
-          <textarea name="message" rows="5" required aria-describedby="message-erreur"></textarea>
-          <span class="champ__erreur" id="message-erreur" hidden>Écrivez votre message avant de l’ouvrir.</span>
-        </label>
+      <!-- à droite : le message, envoyé d'ici (POST /api/contact). Si l'envoi direct n'aboutit pas, le bloc « repli »
+           propose de l'ouvrir dans la messagerie du visiteur. -->
+      <form class="message" novalidate aria-labelledby="message-titre">
+        <div class="message__saisie" data-saisie>
+          <h2 class="message__titre" id="message-titre">Écrivez-nous</h2>
 
-        <fieldset class="envoi">
-          <legend class="envoi__titre">Ouvrir mon message dans</legend>
-          <div class="envoi__choix">
-            <button class="pilule pilule--pleine" type="submit" name="via" value="gmail"><span>Gmail</span></button>
-            <button class="pilule" type="submit" name="via" value="outlook"><span>Outlook</span></button>
-            <button class="pilule" type="submit" name="via" value="appli"><span>Mon application mail</span></button>
+          <div class="rangee">
+            <div class="champ">
+              <label class="champ__nom" for="c-nom">Votre nom <span class="champ__aide">facultatif</span></label>
+              <input id="c-nom" type="text" name="nom" autocomplete="name" maxlength="120" enterkeyhint="next" data-erreur="nom-erreur" />
+              <p class="champ__erreur" id="nom-erreur" hidden></p>
+            </div>
+            <div class="champ">
+              <label class="champ__nom" for="c-activite">Votre activité <span class="champ__aide">facultatif</span></label>
+              <input id="c-activite" type="text" name="activite" autocomplete="organization" maxlength="160" enterkeyhint="next" data-erreur="activite-erreur" />
+              <p class="champ__erreur" id="activite-erreur" hidden></p>
+            </div>
           </div>
-          <button class="lien" type="button" data-copier="message">Copier le message</button>
-        </fieldset>
-        <p class="message__etat" role="status" aria-live="polite"></p>
-        <p class="message__note">Rien n’est envoyé depuis cette page. Votre message s’ouvre dans votre messagerie, déjà rempli&nbsp;: il vous reste à l’envoyer.</p>
+
+          <div class="champ">
+            <label class="champ__nom" for="c-reponse">Un moyen de vous répondre <span class="champ__aide">mail ou téléphone</span></label>
+            <input
+              id="c-reponse"
+              type="text"
+              name="reponse"
+              inputmode="email"
+              autocomplete="email"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              maxlength="200"
+              enterkeyhint="next"
+              required
+              data-erreur="reponse-erreur"
+            />
+            <p class="champ__erreur" id="reponse-erreur" hidden></p>
+          </div>
+
+          <div class="champ">
+            <label class="champ__nom" for="c-message">Votre message</label>
+            <textarea id="c-message" name="message" rows="4" maxlength="5000" required data-erreur="message-erreur"></textarea>
+            <p class="champ__erreur" id="message-erreur" hidden></p>
+          </div>
+
+          <!-- champ-piège : invisible et hors du parcours au clavier ; seul un robot le remplit -->
+          <div class="piege" aria-hidden="true">
+            <label for="c-site">Ne remplissez pas ce champ</label>
+            <input id="c-site" type="text" name="site" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="repli" data-repli tabindex="-1" role="group" aria-labelledby="repli-texte" hidden>
+            <p class="repli__texte" id="repli-texte" data-repli-texte></p>
+            <div class="repli__choix">
+              <button class="pilule pilule--pleine" type="button" data-via="gmail"><span>Gmail</span></button>
+              <button class="pilule" type="button" data-via="outlook"><span>Outlook</span></button>
+              <button class="pilule" type="button" data-via="appli"><span>Mon application mail</span></button>
+            </div>
+            <button class="lien" type="button" data-copier="message">Copier le message</button>
+          </div>
+
+          <button class="pilule pilule--pleine envoyer" type="submit" data-envoyer data-libelle="Envoyer">
+            <span data-texte>Envoyer</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M3 8h10M9 3.5L13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <p class="message__etat" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="envoye" data-envoye tabindex="-1" role="group" aria-labelledby="envoye-titre" hidden>
+          <p class="envoye__titre" id="envoye-titre">Message envoyé.</p>
+          <p class="envoye__texte">Merci.</p>
+          <button class="pilule" type="button" data-nouveau><span>Écrire un autre message</span></button>
+        </div>
       </form>
     </main>
 
