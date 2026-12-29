@@ -1,7 +1,8 @@
 // Un couloir à huit côtés, tapissé de photos. Le défilement fait avancer dedans ; le couloir tourne sur
 // lui-même à mesure qu'on s'enfonce, et chaque anneau est un peu décalé du précédent, en hélice.
 // On y entre par un « o » du chapitre précédent : le couloir est donc là, et avance déjà, avant d'être vu en entier.
-import { Color, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3 } from 'three';
+// Au bout, rien : on sort du couloir dans le noir, et la table du chapitre suivant s'y allume.
+import { Fog, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3 } from 'three';
 import { melange, plage, suivre } from '../outils.js';
 import { recit } from '../recit.js';
 import { texture } from '../outils3d.js';
@@ -13,7 +14,7 @@ const LARGEUR = 2 * RAYON * Math.tan(Math.PI / COTES) * 0.9;
 const PROFONDEUR = LARGEUR * 1.3;
 const PAS = PROFONDEUR + 0.22;
 const LONGUEUR = ANNEAUX * PAS;
-const SORTIE = '#e9edef'; // la couleur de l'écran suivant, au bout du couloir
+const SORTI = 0.86; // la part du chapitre où l'on est sorti du couloir (le suivant commence juste après, dans le noir)
 
 export function tunnel(ctx) {
   const phrase = recit(ctx.el('.tunnel__recit'));
@@ -41,11 +42,6 @@ export function tunnel(ctx) {
       panneaux.push(p);
     }
   }
-  // la sortie : un disque clair au bout, que le brouillard n'atteint pas
-  const bout = new Mesh(new PlaneGeometry(RAYON * 2.4, RAYON * 2.4), new MeshBasicMaterial({ color: new Color(SORTIE), fog: false, toneMapped: false }));
-  bout.position.z = -LONGUEUR + PAS * 0.4;
-  scene.add(bout);
-
   /** Plaque une photo sur un panneau, recadrée pour le remplir sans se déformer. */
   function habiller(p, t) {
     const fi = t.image.width / t.image.height;
@@ -80,10 +76,11 @@ export function tunnel(ctx) {
   }
   function maj(t) {
     const s = ctx.souris;
-    phrase.maj(ctx.dt, t > 0.27 && t < 0.62);
+    phrase.maj(ctx.dt, t > 0.22 && t < 0.55);
     // on avance : lentement d'abord, puis de plus en plus franchement
-    const k = plage(t, 0, 0.97);
-    camera.position.z = melange(2.2, -LONGUEUR + PAS * 0.95, k * k * 0.55 + k * 0.45);
+    const k = plage(t, 0, SORTI);
+    // (jusqu'après le dernier anneau : il ne reste alors que le noir)
+    camera.position.z = melange(2.2, -LONGUEUR - PAS * 0.6, k * k * 0.55 + k * 0.45);
     tube.rotation.z = k * Math.PI * 1.35 + ctx.temps * 0.025;
     regardX = suivre(regardX, s.la ? s.nx * 0.16 : 0, 3, ctx.dt);
     regardY = suivre(regardY, s.la ? s.ny * 0.12 : 0, 3, ctx.dt);

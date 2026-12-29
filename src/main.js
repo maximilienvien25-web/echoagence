@@ -108,25 +108,33 @@ projets.forEach((p, i) => {
   liste.append(li);
 });
 
-// --- Accueil : le film en boucle ---------------------------------------------------------------------------
-// Le film ne tourne que quand on le voit ; avec « animations réduites », on garde son image fixe.
+// --- Accueil : la photo, et le film en boucle sur grand écran ------------------------------------------------
+// Sur téléphone, une photo en haute définition et rien d'autre : le film coûtait en fluidité (Maximilien,
+// 29 décembre). Sur un grand écran, le film est chargé après coup et paraît par-dessus son image de départ, une fois
+// qu'il tourne. Il ne tourne que quand on le voit ; avec « animations réduites », on garde l'image.
+const heros = document.querySelector('.heros');
 const film = document.querySelector('.heros__film');
+const grandEcran = window.matchMedia('(min-width: 761px) and (min-height: 500px) and (orientation: landscape)');
 let filmVu = false;
-if (reduit) {
-  film.removeAttribute('autoplay');
-  film.pause();
-} else {
-  // marge de 2 px : sans elle, un film qui touche juste le bord de l'écran compte encore comme visible
-  new IntersectionObserver(
-    ([e]) => {
-      filmVu = e.isIntersecting;
-      filmVu ? film.play().catch(() => {}) : film.pause();
-    },
-    { rootMargin: '-2px 0px' },
-  ).observe(film);
-}
+const jouer = () => {
+  if (reduit || !grandEcran.matches) return film.pause();
+  if (!film.src) {
+    film.src = film.dataset.src;
+    film.addEventListener('playing', () => film.classList.add('tourne'), { once: true });
+  }
+  filmVu ? film.play().catch(() => {}) : film.pause();
+};
+// marge de 2 px : sans elle, un film qui touche juste le bord de l'écran compte encore comme visible
+new IntersectionObserver(
+  ([e]) => {
+    filmVu = e.isIntersecting;
+    jouer();
+  },
+  { rootMargin: '-2px 0px' },
+).observe(heros);
+grandEcran.addEventListener('change', jouer);
 
-// Le film suit un peu la souris : il glisse à l'opposé du pointeur (au plus 1,875 % de sa taille, cf. --dx/--dy dans
+// L'image suit un peu la souris : elle glisse à l'opposé du pointeur (au plus 1,875 % de sa taille, cf. --dx/--dy dans
 // style.css), comme un fond vu de loin. Seulement avec une vraie souris, et jamais avec « animations réduites ».
 if (!reduit && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   // ressorts souples et amortis juste ce qu'il faut : le film glisse longuement, sans à-coup ni rebond
@@ -137,8 +145,8 @@ if (!reduit && window.matchMedia('(hover: hover) and (pointer: fine)').matches) 
   const pas = (t) => {
     const dt = Math.min((t - avant) / 1000, 1 / 30);
     avant = t;
-    film.style.setProperty('--dx', dx.pas(dt).toFixed(4));
-    film.style.setProperty('--dy', dy.pas(dt).toFixed(4));
+    heros.style.setProperty('--dx', dx.pas(dt).toFixed(4));
+    heros.style.setProperty('--dy', dy.pas(dt).toFixed(4));
     const pose = [dx, dy].every((r) => Math.abs(r.x - r.cible) < 2e-4 && Math.abs(r.v) < 2e-4);
     boucle = pose ? 0 : requestAnimationFrame(pas);
   };
@@ -156,15 +164,15 @@ if (!reduit && window.matchMedia('(hover: hover) and (pointer: fine)').matches) 
   // la souris quitte la fenêtre : le film revient doucement au centre
   document.documentElement.addEventListener('mouseleave', () => viser(0, 0));
 }
-// Le logo de l'en-tête n'apparaît qu'une fois le grand « echo » parti vers le haut
+// Le logo de l'en-tête, et le fondu noir derrière lui, n'apparaissent qu'une fois le grand « echo » parti vers le haut
 const situer = () => racine.classList.toggle('en-haut', window.scrollY < window.innerHeight * 0.45);
 window.addEventListener('scroll', situer, { passive: true });
 window.addEventListener('resize', situer);
 situer();
 
 // --- Menu (3 traits) -----------------------------------------------------------------------------------------
-// Comme sur le site Kleos : les 3 traits ouvrent un menu plein écran. Chaque ligne fait glisser la page jusqu'à son
-// écran : les cartes, le cadre « restaurant », puis « Êtes-vous prêt ? ». Rien ne se lance : la page restaurant et
+// Comme sur le site Kleos : les 3 traits ouvrent un menu plein écran. Chaque ligne fait glisser la page jusqu'à sa
+// partie : les cartes, le cadre « restaurant », puis « Êtes-vous prêt ? ». Rien ne se lance : la page restaurant et
 // l'expérience ne s'ouvrent qu'en cliquant, sur place, le cadre ou le bouton.
 const burger = document.querySelector('.burger');
 const menu = document.querySelector('.menu');
@@ -174,13 +182,33 @@ const autour = ['.heros', '.scene', '.entete', 'main'].map((q) => document.query
 let menuOuvert = false;
 let minuterie = 0;
 
-/** Marque la ligne de l'écran où l'on est (accueil : aucune). */
+// Les parties de l'accueil où mènent le menu et le pied de page (data-vers), et où la page s'arrête pour chacune :
+// les cartes au milieu de la fenêtre, le cadre « restaurant » en haut, « Êtes-vous prêt ? » au milieu.
+const PARTIES = {
+  haut: () => 0,
+  cartes: () => {
+    const r = canvas.getBoundingClientRect();
+    return window.scrollY + r.top + r.height * 0.56 - window.innerHeight / 2;
+  },
+  // (le cadre s'arrête sous le logo et Contact)
+  resto: () => window.scrollY + document.querySelector('.resto__cadre').getBoundingClientRect().top - Math.max(84, Math.min(124, window.innerHeight * 0.12)),
+  suite: () => {
+    const r = document.querySelector('.suite').getBoundingClientRect();
+    return window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+  },
+};
+const hautDe = (nom) => Math.max(0, Math.min(PARTIES[nom](), document.documentElement.scrollHeight - window.innerHeight));
+
+/** Marque la ligne de la partie où l'on est (en haut de page : aucune). */
 function marquerEcran() {
-  const ecran = window.scrollY / window.innerHeight;
+  const y = window.scrollY;
+  let proche = null;
   for (const a of liens) {
-    if (Math.abs(ecran - Number(a.dataset.ecran)) < 0.5) a.setAttribute('aria-current', 'true');
-    else a.removeAttribute('aria-current');
+    a.removeAttribute('aria-current');
+    const ecart = Math.abs(hautDe(a.dataset.vers) - y);
+    if (ecart < window.innerHeight * 0.5 && (!proche || ecart < proche.ecart)) proche = { a, ecart };
   }
+  proche?.a.setAttribute('aria-current', 'true');
 }
 
 function basculerMenu(v) {
@@ -207,13 +235,13 @@ function basculerMenu(v) {
 
 burger.addEventListener('click', () => basculerMenu(!menuOuvert));
 
-/** Fait glisser l'accueil jusqu'à un écran (0 : le film, 1 : les cartes, 2 : le restaurant, 3 : l'expérience). */
-const allerEcran = (n) => window.scrollTo({ top: window.innerHeight * Number(n), behavior: reduit ? 'auto' : 'smooth' });
+/** Fait glisser l'accueil jusqu'à une de ses parties (haut, cartes, resto, suite). */
+const allerEcran = (nom) => window.scrollTo({ top: hautDe(nom), behavior: reduit ? 'auto' : 'smooth' });
 // Sans 3D, l'accueil tient en un écran (la grille des projets) : un lien qui a une vraie adresse l'ouvre, au lieu de
-// faire défiler vers un écran qui n'existe pas.
-const ouvreSaPage = (a) => a.dataset.ecran === undefined || (racine.classList.contains('sans-3d') && !a.getAttribute('href').startsWith('#'));
+// faire défiler vers une partie qui n'existe pas.
+const ouvreSaPage = (a) => a.dataset.vers === undefined || (racine.classList.contains('sans-3d') && !a.getAttribute('href').startsWith('#'));
 
-// Les lignes du menu font défiler l'accueil jusqu'à leur écran.
+// Les lignes du menu font défiler l'accueil jusqu'à leur partie.
 for (const a of liens) {
   a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -223,18 +251,18 @@ for (const a of liens) {
     }
     e.preventDefault();
     basculerMenu(false);
-    allerEcran(a.dataset.ecran);
+    allerEcran(a.dataset.vers);
   });
 }
 
 // --- Pied de page ----------------------------------------------------------------------------------------------
-// « Nos réalisations », « Pour votre restaurant » et « Haut de page » font glisser l'accueil jusqu'à leur écran,
+// « Nos réalisations », « Pour votre restaurant » et « Haut de page » font glisser l'accueil jusqu'à leur partie,
 // comme les lignes du menu.
-for (const a of document.querySelectorAll('.pied [data-ecran]')) {
+for (const a of document.querySelectorAll('.pied [data-vers]')) {
   a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || ouvreSaPage(a)) return;
     e.preventDefault();
-    allerEcran(a.dataset.ecran);
+    allerEcran(a.dataset.vers);
   });
 }
 const annee = document.querySelector('.pied__annee');
@@ -254,6 +282,87 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// --- La ligne sous les cartes ---------------------------------------------------------------------------------
+// Un cran par site, un curseur qui avance avec la rangée, le nom du site au milieu et son rang : on voit où l'on en
+// est parmi tous les sites. Tirer le curseur (ou cliquer sur la ligne, ou les flèches du clavier) fait défiler la
+// rangée.
+const ligne = (() => {
+  const boite = document.querySelector('.ligne');
+  const piste = boite.querySelector('.ligne__piste');
+  const crans = boite.querySelector('.ligne__crans');
+  const curseur = boite.querySelector('.ligne__curseur');
+  const nom = boite.querySelector('.ligne__nom');
+  const compte = boite.querySelector('.ligne__compte');
+  let rangee = null;
+  let rangs = []; // rangs[i] : la place du site i sur la ligne, de gauche à droite
+  let ordre = []; // l'inverse : le site de chaque place
+  let places = []; // où est le cran de chaque site, de 0 à 1
+  let ici = -1;
+  let tenue = false;
+
+  function brancher(s) {
+    rangee = s;
+    const n = s.nombre;
+    places = Array.from({ length: n }, (_, i) => s.cran(i));
+    ordre = places.map((_, i) => i).sort((a, b) => places[a] - places[b]);
+    rangs = [];
+    ordre.forEach((i, k) => (rangs[i] = k));
+    crans.replaceChildren(
+      ...places.map((u) => {
+        const c = document.createElement('i');
+        c.style.setProperty('--u', u.toFixed(4));
+        return c;
+      }),
+    );
+    curseur.setAttribute('aria-valuemax', String(n));
+    boite.hidden = false;
+    requestAnimationFrame(() => boite.classList.add('la'));
+  }
+
+  function montrer(u, i) {
+    curseur.style.setProperty('--u', u.toFixed(4));
+    if (i === ici || !rangs.length) return;
+    ici = i;
+    nom.textContent = projets[i].titre;
+    compte.textContent = `${rangs[i] + 1} / ${rangs.length}`;
+    curseur.setAttribute('aria-valuenow', String(rangs[i] + 1));
+    curseur.setAttribute('aria-valuetext', `${projets[i].titre}, ${rangs[i] + 1} sur ${rangs.length}`);
+  }
+
+  const partDe = (e) => {
+    const r = piste.getBoundingClientRect();
+    return (e.clientX - r.left) / r.width;
+  };
+  piste.addEventListener('pointerdown', (e) => {
+    if (!rangee || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    tenue = true;
+    boite.classList.add('tenue');
+    piste.setPointerCapture(e.pointerId);
+    // sur le curseur : il suit le doigt ; ailleurs sur la ligne : la rangée y glisse
+    rangee.glisser(partDe(e), !curseur.contains(e.target));
+    curseur.focus({ preventScroll: true });
+  });
+  piste.addEventListener('pointermove', (e) => tenue && rangee.glisser(partDe(e)));
+  const lacher = () => {
+    tenue = false;
+    boite.classList.remove('tenue');
+  };
+  piste.addEventListener('pointerup', lacher);
+  piste.addEventListener('pointercancel', lacher);
+  // au clavier : d'un site au suivant
+  curseur.addEventListener('keydown', (e) => {
+    const sens = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!rangee || (!sens && e.key !== 'Home' && e.key !== 'End')) return;
+    e.preventDefault();
+    const n = ordre.length;
+    const k = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : Math.max(0, Math.min(n - 1, rangs[ici] + sens));
+    rangee.glisser(places[ordre[k]], true);
+  });
+
+  return { brancher, montrer };
+})();
+
 // --- Scène 3D ------------------------------------------------------------------------------------------------
 function webgl() {
   try {
@@ -266,7 +375,8 @@ function webgl() {
 if (webgl()) {
   import('./scene.js')
     .then(({ creerScene }) => {
-      scene = creerScene({ canvas, projets, reduit, surOuverture: ouvert, surFermeture: ferme });
+      scene = creerScene({ canvas, projets, reduit, surOuverture: ouvert, surFermeture: ferme, surProgression: (u, i) => ligne.montrer(u, i) });
+      ligne.brancher(scene);
       racine.classList.add('pret');
       if (new URLSearchParams(location.search).has('capture')) window.__echo = { scene, projets };
     })

@@ -1,5 +1,5 @@
-// Une table ronde en noyer occupe la moitié de l'écran, et tourne comme un plateau. On la découvre par la fente
-// du chapitre précédent : elle est déjà dressée. À chaque cran du défilement un plat arrive devant, se soulève et
+// Une table ronde en noyer occupe la moitié de l'écran, et tourne comme un plateau. Elle sort du noir où finit le
+// couloir du chapitre précédent : elle est déjà dressée. À chaque cran du défilement un plat arrive devant, se soulève et
 // tourne sur lui-même ; son nom s'écrit à gauche.
 //
 // Pour finir, la lumière baisse et la caméra monte à la verticale : il ne reste de la table qu'un cercle de
@@ -24,8 +24,11 @@ const PLATS = [
 const RAYON_TABLE = 3.3;
 const RAYON_PLATS = 2.05;
 const QUART = Math.PI / 2;
-const ARRETS = [0.3, 0.43, 0.56, 0.69];
-const FIN = [0.74, 0.96]; // la lumière baisse, la caméra monte
+const DUREE = 4.4;
+const AVANCE = 0.5;
+const LEVER = [0, 0.12]; // le noir se lève sur la salle
+const ARRETS = [0.14, 0.3, 0.46, 0.62];
+const FIN = [0.68, 0.95]; // la lumière baisse, la caméra monte
 export const CERCLE = '#ffc98f'; // la couleur du cercle qui reste (le chapitre suivant la reprend)
 /** La part de la demi-hauteur de l'écran que prend le cercle, vu d'en haut : la même dans les deux chapitres. */
 export const partCercle = (aspect) => Math.min(0.62, 0.8 * aspect);
@@ -33,6 +36,7 @@ export const partCercle = (aspect) => Math.min(0.62, 0.8 * aspect);
 export function restaurant(ctx) {
   const fond = ctx.el('.restaurant-fond');
   const page = ctx.el('.restaurant');
+  const voile = ctx.el('.restaurant__voile');
   const elNom = ctx.el('.restaurant__nom');
   const phrase = recit(ctx.el('.restaurant__recit'));
 
@@ -253,10 +257,12 @@ export function restaurant(ctx) {
   let angle = null;
   function maj(t) {
     const fin = lisse(t, FIN[0], FIN[1]);
+    // l'arrivée : le noir du bout du couloir se lève sur la salle
+    voile.style.opacity = (1 - lisse(t, LEVER[0], LEVER[1])).toFixed(3);
     fond.style.opacity = (1 - lisse(fin, 0.3, 0.9)).toFixed(3);
-    const dedans = t > 0.25 && t < FIN[0] + 0.02;
+    const dedans = t > ARRETS[0] - 0.05 && t < FIN[0] + 0.02;
     page.classList.toggle('visible', dedans);
-    phrase.maj(ctx.dt, t > 0.27 && t < FIN[0] + 0.01);
+    phrase.maj(ctx.dt, t > ARRETS[0] - 0.03 && t < FIN[0] + 0.01);
     // le défilement fait tourner la table d'un quart de tour par plat
     let pos = 0;
     for (let i = 1; i < ARRETS.length; i++) pos += lisse(t, ARRETS[i - 1] + 0.015, ARRETS[i] - 0.01);
@@ -303,7 +309,7 @@ export function restaurant(ctx) {
     lampe.position.set(fx - 2.2, 6.2, fz + 2.6);
     lampe.target.position.set(fx, 0, fz);
     plats.forEach((p, k) => {
-      const proche = borner(1 - Math.abs(pos - k) * 1.6) * (t > 0.16 ? 1 : 0) * (1 - lisse(fin, 0, 0.3));
+      const proche = borner(1 - Math.abs(pos - k) * 1.6) * (t > ARRETS[0] - 0.1 ? 1 : 0) * (1 - lisse(fin, 0, 0.3));
       p.hauteur = suivre(p.hauteur, proche, 5, ctx.dt);
       const e = p.hauteur;
       p.leve.position.y = e * 0.34 + e * 0.03 * Math.sin(ctx.temps * 1.3);
@@ -316,8 +322,8 @@ export function restaurant(ctx) {
   return {
     id: 'restaurant',
     nom: 'La table',
-    duree: 5.4,
-    avance: 1.5, // la table est là dès que le trait s'ouvre
+    duree: DUREE,
+    avance: AVANCE, // juste la fin du couloir, déjà noire
     theme: 'sombre',
     // un arrêt par plat ; sans geste du visiteur, la table passe au suivant au bout d'un moment
     arrets: ARRETS.map((t, i) => ({ t, attente: i ? 1.1 : 2, pause: i < ARRETS.length - 1 ? 3 : Infinity })),

@@ -2,9 +2,10 @@
 // l'anneau posé au sol autour de son pied. La caméra redescend, le bras se déplie ; puis on s'approche de sa pince,
 // il s'ouvre pièce par pièce, se referme, et se laisse tourner à la main.
 //
-// Le final : il fait un tour entier sur lui-même en remuant le bras, tend sa pince vers nous jusqu'au milieu de
-// l'écran, l'ouvre ; le chapitre suivant déchire alors l'écran à cet endroit (voir contact.js), et les deux
-// moitiés de cette scène sont tirées chacune de son côté.
+// Le final, sans hâte : il fait un tour entier sur lui-même, tend sa pince vers nous jusqu'au milieu de l'écran et
+// la referme sur ce point, comme on pince une feuille. Le chapitre suivant déchire alors l'écran à cet endroit
+// (voir contact.js) : les deux moitiés de cette scène sont tirées chacune de son côté, un doigt de la pince avec
+// chacune, comme si c'était elle qui ouvrait la page.
 //
 // Le modèle (« Black Honey », de re1monsen, licence CC BY : voir experience/SOURCES.md) est fait de 64 pièces
 // détachées, avec un mouvement enregistré : le défilement fait avancer ce mouvement, et l'ouverture écarte chaque
@@ -20,7 +21,9 @@ const AVANT = 0.72; // la part du chapitre d'avant le final
 const ARRETS = [0.27, 0.46, 0.66, 0.86].map((a) => a * AVANT);
 const TOUR = [ARRETS[3] + 0.02, 0.885]; // le tour entier
 const APPROCHE = [0.85, 0.95]; // la pince vient au milieu de l'écran
-const PINCE = [0.925, 0.985]; // elle s'ouvre
+const PINCE = [0.905, 0.946]; // elle se referme sur le milieu de l'écran (la déchirure part juste après)
+const VISE = 0.03; // où regarde la caméra à la fin, le long de la pince (0 : son milieu)
+const SERRE = 0.46; // de combien les doigts se rapprochent (1 : ils se toucheraient)
 const TAU = Math.PI * 2;
 const CYAN = '#5fe9ff';
 
@@ -213,7 +216,7 @@ export function bras(ctx) {
     const k4 = lisse(te, 0.72, 0.84); // il se referme
     const kt = lisse(t, TOUR[0], TOUR[1]); // le final : un tour entier
     const ka = entreeSortie(lisse(t, APPROCHE[0], APPROCHE[1])); // la pince vient à nous
-    const ko = lisse(t, PINCE[0], PINCE[1]); // elle s'ouvre
+    const ko = lisse(t, PINCE[0], PINCE[1]); // elle se referme
     final = kt > 0;
     if (final && prise) lacher();
     const ouvert = k3 * (1 - k4);
@@ -242,7 +245,8 @@ export function bras(ctx) {
     let instant = duree * (0.45 * k1 + 0.07 * k2 + 0.012 * Math.sin(temps * 0.8) * (1 - ouvert) * (1 - kt)) + libre;
     instant = Math.abs(instant) % (duree * 2);
     if (instant > duree) instant = duree * 2 - instant;
-    if (final) instant = melange(instant, tendu, kt) + duree * 0.42 * Math.sin(kt * Math.PI) * Math.sin(kt * TAU * 1.5);
+    // (un seul aller-retour, de peu d'ampleur : à remuer davantage il « bougeait partout », Maximilien, 29 décembre)
+    if (final) instant = melange(instant, tendu, kt) + duree * 0.14 * Math.sin(kt * Math.PI) * Math.sin(kt * TAU);
     instant = Math.abs(instant) % (duree * 2);
     mouvement.setTime(instant > duree ? duree * 2 - instant : instant);
 
@@ -267,12 +271,12 @@ export function bras(ctx) {
       }
     }
 
-    // la pince s'ouvre : ses deux doigts s'écartent de son axe (on étire leurs pièces en travers, dans la scène)
+    // la pince se referme : ses deux doigts se rapprochent de son axe (on resserre leurs pièces en travers, dans la scène)
     for (const p of doigts) p.m.matrixAutoUpdate = true;
     if (ko > 0) {
       pointer(dehors);
       travers.set(dehors.z, 0, -dehors.x).normalize();
-      const k = 0.95 * entreeSortie(ko);
+      const k = -SERRE * entreeSortie(ko);
       const { x: ax, y: ay, z: az } = travers;
       const d = -k * travers.dot(main);
       etire.set(1 + k * ax * ax, k * ax * ay, k * ax * az, d * ax, k * ay * ax, 1 + k * ay * ay, k * ay * az, d * ay, k * az * ax, k * az * ay, 1 + k * az * az, d * az, 0, 0, 0, 1);
@@ -315,7 +319,7 @@ export function bras(ctx) {
       dehors.normalize();
       o2.copy(main).addScaledVector(dehors, etroit ? 2.4 : 1.7);
       o2.y += etroit ? 4.6 : 3.1;
-      v2.copy(main).addScaledVector(dehors, -0.3);
+      v2.copy(main).addScaledVector(dehors, VISE); // le bout de ses doigts au milieu de l'écran : la déchirure part de là
       oeil.lerp(o2, ka);
       vise.lerp(v2, ka);
     }
@@ -362,7 +366,8 @@ export function bras(ctx) {
     theme: 'sombre',
     // au dernier arrêt on peut le faire tourner ; sans geste, la page enchaîne seule sur le final
     arrets: ARRETS.map((t, i) => ({ t, attente: i ? 1.1 : 2, pause: i < ARRETS.length - 1 ? 3.2 : 6, souris: i === ARRETS.length - 1 })),
-    allure: (t) => (t < ARRETS[0] ? { main: 0.45, auto: 0.45 } : t > TOUR[0] ? { main: 0.5, auto: 0.5 } : { main: 0.7, auto: 0.5 }),
+    // le final va lentement : le tour en huit secondes environ, puis la pince qui vient, se referme et ouvre la page
+    allure: (t) => (t < ARRETS[0] ? { main: 0.45, auto: 0.45 } : t > PINCE[0] - 0.01 ? { main: 0.19, auto: 0.19 } : t > TOUR[0] ? { main: 0.24, auto: 0.24 } : { main: 0.7, auto: 0.5 }),
     geste: (t) => (t > ARRETS[3] - 0.02 && t < TOUR[0] ? { type: 'prise', mot: 'Faites-le tourner', motDoigt: 'Faites-le tourner' } : null),
     charger,
     redim,

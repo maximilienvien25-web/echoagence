@@ -15,13 +15,15 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 700, // three.js (chargé après le premier affichage)
     rollupOptions: {
-      // l'accueil, l'expérience (/experience/, avec sa page de crédits) et la page restaurant (/restaurant/)
+      // l'accueil, l'expérience (/experience/, avec sa page de crédits), la page restaurant (/restaurant/), la page
+      // contact (/contact/) et la planche de tous les sites (/tous-les-sites/)
       input: {
         accueil: resolve(import.meta.dirname, 'index.html'),
         experience: resolve(import.meta.dirname, 'experience/index.html'),
         credits: resolve(import.meta.dirname, 'experience/credits.html'),
         restaurant: resolve(import.meta.dirname, 'restaurant/index.html'),
         contact: resolve(import.meta.dirname, 'contact/index.html'),
+        tous: resolve(import.meta.dirname, 'tous-les-sites/index.html'),
         ...demos,
       },
     },

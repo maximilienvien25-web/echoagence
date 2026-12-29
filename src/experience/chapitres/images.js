@@ -2,24 +2,23 @@
 // s'effacent à mesure qu'on en pose de nouvelles. Rien n'apparaît tout seul : sans geste, la page reste blanche
 // (sauf au doigt, où un tracé automatique montre l'effet, puisque glisser le doigt fait défiler la page).
 //
-// Au départ, les photos s'effacent, puis un curseur efface la phrase lettre par lettre, comme au clavier : le
-// chapitre suivant tape la sienne au même endroit.
-import { hasard, lisse, plage } from '../outils.js';
-import { clavier, recit } from '../recit.js';
+// Au départ, les photos puis la phrase s'effacent : la page reste blanche, et le chapitre suivant y fait naître un
+// point noir, qui enfle jusqu'à la remplir (voir liquide.js).
+import { hasard, lisse } from '../outils.js';
+import { recit } from '../recit.js';
 
 const NOMBRE = 110;
 const TRAINE = 18; // photos de la traîne à l'écran en même temps
 const adresse = (i) => `/experience/images/${String(i).padStart(3, '0')}.webp`;
 const ARRET = 0.4;
-const EFFACE = [0.62, 0.86]; // le curseur efface la phrase
+const EFFACE = 0.6; // la phrase s'efface
+const PASSE = 0.74; // la page blanche passe derrière la toile 3D
 
 export function images(ctx) {
   const page = ctx.el('.images');
+  const dessous = ctx.el('.page-blanche[data-ch="images"]');
   const pile = ctx.el('.images__pile');
   const phrase = recit(ctx.el('.images__recit'), { vitesse: 60 });
-  const curseur = document.createElement('i');
-  curseur.className = 'curseur';
-  const taper = clavier(phrase.lettres, curseur);
   const alea = hasard(23);
   // les photos sortent dans un ordre mélangé
   const melanger = () => {
@@ -74,14 +73,12 @@ export function images(ctx) {
     // arrivée : le blanc monte du bas de l'écran
     const leve = lisse(t, 0, 0.34);
     page.style.clipPath = leve >= 1 ? '' : `inset(${((1 - leve) * 100).toFixed(2)}% 0 0 0)`;
-    phrase.maj(ctx.dt, t > 0.24);
+    phrase.maj(ctx.dt, t > 0.24 && t < EFFACE);
+    // une fois la phrase effacée, la page passe derrière la toile 3D (blanche aussi : on ne voit pas la couture),
+    // pour que le point noir du chapitre suivant puisse y naître
+    dessous.style.visibility = t > 0.5 ? '' : 'hidden';
+    page.style.visibility = t > PASSE ? 'hidden' : '';
     pile.style.opacity = (1 - lisse(t, 0.47, 0.6)).toFixed(3);
-    // départ : le curseur paraît au bout de la phrase, puis l'efface
-    const efface = plage(t, EFFACE[0], EFFACE[1]);
-    curseur.classList.toggle('visible', t > EFFACE[0] - 0.06);
-    taper(phrase.n * (1 - efface));
-    // la page blanche laisse la place à celle du texte, blanche aussi : on ne voit pas la couture
-    page.style.visibility = t > EFFACE[1] + 0.005 ? 'hidden' : '';
     if (t < 0.3 || t > 0.47) return;
 
     // la traîne : une photo chaque fois que la souris a fait un bout de chemin
@@ -112,7 +109,7 @@ export function images(ctx) {
     fantome: (t) => (ctx.taille.aspect < 0.9 ? [0.62 * Math.sin(t * 1.3), -0.36 + 0.3 * Math.sin(t * 2.6)] : [0.62 * Math.sin(t * 1.3), 0.5 * Math.sin(t * 2.6)]),
     arrets: [{ t: ARRET, souris: true }],
     // après l'arrêt, les photos s'effacent puis la phrase : à allure fixe, pour qu'on ait le temps de le voir
-    allure: (t) => (t > ARRET + 0.01 ? { main: 0.5, auto: 0.5 } : null),
+    allure: (t) => (t > ARRET + 0.01 ? { main: 0.6, auto: 0.6 } : null),
     geste: (t) => (Math.abs(t - ARRET) < 0.05 ? { type: 'souris', mot: 'Promenez la souris', motDoigt: 'Glissez le doigt' } : null),
     charger,
     maj,

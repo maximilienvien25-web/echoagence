@@ -1,6 +1,6 @@
-// La rangée de cartes en lévitation (three.js), sur le deuxième écran de la page.
+// La rangée de cartes en lévitation (three.js), juste sous le film d'accueil.
 //
-// La toile est posée dans la page, sur le deuxième écran, et défile avec elle : c'est le navigateur qui la déplace,
+// La toile est posée dans la page (là où le dit --y-cartes, dans style.css), et défile avec elle : c'est le navigateur qui la déplace,
 // en même temps que le film et le reste, sans attendre le script (une toile fixe dont l'image suivait le défilement
 // arrivait toujours une image en retard, et tremblait par rapport à la page). Elle ne devient fixe que le temps
 // d'une fiche ouverte : la carte sort alors de sa rangée pour se placer dans la fenêtre.
@@ -51,6 +51,7 @@ import { apresImage, chauffer } from './chauffe.js';
 import { texturePrete } from './images.js';
 
 const DEG = Math.PI / 180;
+const LEGER = window.matchMedia('(hover: none), (pointer: coarse)').matches; // téléphone, tablette : la mémoire est comptée
 const borner = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // Carte : format d'un site (16:10), hauteur 1
@@ -67,7 +68,7 @@ const COMPENSE = 0.8;
 const PAS = 0.68; // écart entre deux cartes
 const PENCHE = [-0.45, 0.2]; // ce dont les cartes s'inclinent quand on lance la rangée (rad) : jamais jusqu'à la tranche
 // Glissement de la rangée, unités par seconde. Positif : vers la droite, face en avant ; une allure calme et régulière.
-const VITESSE = 0.095;
+const VITESSE = 0.14; // (0,095 jusqu'au 29 décembre : « un peu plus vite », Maximilien)
 // Le rail : une vague fixe dans l'espace, que les cartes suivent. Hauteur y = HAUT · sin(2π x / ONDE + PHASE) ;
 // la crête vient un peu vers le visiteur (z = AVANCE · sin, même phase). L'onde est donnée en part de la largeur
 // visible, pour qu'on voie toujours un peu plus d'une vague à l'écran.
@@ -84,8 +85,8 @@ const SURVOL_ATTENUEE = 0.68; // éclat des autres cartes pendant ce temps : ass
 const SOL = -0.8; // hauteur du sol poli (le reflet des cartes s'y renverse) : juste sous le creux du rail
 const REFLET = 0.2; // force du reflet au ras du sol ; il s'éteint en descendant
 const FOV = 30;
-const ECRANS = 4; // hauteur de <main>, en écrans (style.css) : le film, les cartes, le restaurant, l'expérience
-const SEUIL_ARRIVEE = 0.42; // part du défilement à partir de laquelle les cartes font leur entrée (leur zone entre à l'écran)
+const SEUIL_ARRIVEE = 0.42; // les cartes font leur entrée quand le haut de leur toile a passé cette part de la fenêtre, depuis le bas
+const BANDE = 0.16; // les cartes n'occupent pas le haut de leur toile : au-dessus de cette part, rien à dessiner
 const HAUT_FICHE = 84; // écran étroit : la carte ouverte se place à cette distance du haut de la fenêtre (px), sous les boutons
 const ETROIT = '(max-width: 760px), (max-aspect-ratio: 85 / 100)'; // la même condition que dans style.css
 
@@ -239,7 +240,7 @@ const REFLET_FRAGMENTS = `
   }
 `;
 
-export function creerScene({ canvas, projets, reduit = false, surOuverture = () => {}, surFermeture = () => {} }) {
+export function creerScene({ canvas, projets, reduit = false, surOuverture = () => {}, surFermeture = () => {}, surProgression = null }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = NoToneMapping;
@@ -357,7 +358,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         matFace.emissiveIntensity = matFace.userData.eclat = 0.7;
         face.dispose();
       };
-      texturePrete(p.capture)
+      // seul le haut d'une capture pleine page sert (le format de la carte) ; sur téléphone, 1024 points de large suffisent
+      texturePrete(p.capture, { format: LARGEUR / HAUTEUR, max: LEGER ? 1024 : 0 })
         .catch(() => null)
         .then((t) => (t ? poser(t) : chargeur.load(p.capture, poser)))
         .catch(() => {});
@@ -475,8 +477,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   const etroit = window.matchMedia(ETROIT);
   const racine = document.documentElement;
-  const principal = document.querySelector('main');
-  let ecran = 1; // hauteur d'un écran de la page (px) : la toile commence un écran sous le haut de la page
+  let sommet = 0; // où commence la toile dans la page (px)
   let haut = 0; // où est le haut de la zone des cartes dans la fenêtre (px) : 0 quand on est pile sur elles
   let fixe = false; // la toile est fixée à la fenêtre (une fiche est ouverte, ou sa carte revient)
   let visible = false;
@@ -494,9 +495,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       renderer.setSize(W, Hh, false);
       cibleReflet.setSize(Math.max(2, Math.round(W * dpr * 0.5)), Math.max(2, Math.round(Hh * dpr * 0.5)));
     }
-    // un écran = <main> divisé par son nombre d'écrans (la fenêtre, elle, change de hauteur sur téléphone quand la
-    // barre du navigateur se replie)
-    ecran = (principal?.offsetHeight ?? 0) / ECRANS || window.innerHeight;
+    mesurerSommet();
     const tan = Math.tan((FOV * DEG) / 2);
     // Paysage : une carte fait ~36 % de la hauteur ; portrait : on recule pour garder plusieurs cartes à l'écran
     const hauteurVisible = Math.max(2.75, 2.3 / aspect);
@@ -524,13 +523,19 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
    * Où en est la page. La toile défile avec elle : rien à faire, sauf savoir si on la voit. Fixée à la fenêtre (fiche
    * ouverte), c'est l'image qui est décalée d'autant, pour que la rangée reste à sa place dans la page.
    */
-  // defile — 0 : haut de page (le film), 1 : les cartes, 2 : l'écran suivant.
+  // defile — 0 : le haut de la toile est au bas de la fenêtre, 1 : la toile remplit la fenêtre.
   let defile = 0;
   let decalage0 = null;
+  /** Où la toile commence dans la page. (Fixée à la fenêtre, elle ne le sait plus : on garde la dernière mesure.) */
+  function mesurerSommet() {
+    if (!fixe) sommet = canvas.getBoundingClientRect().top + window.scrollY;
+  }
   function situer(force = false) {
-    haut = ecran - window.scrollY;
-    defile = 1 - haut / ecran;
-    visible = fixe || (haut < window.innerHeight + 40 && haut + Hh > -40);
+    haut = sommet - window.scrollY;
+    defile = 1 - haut / (Hh || 1);
+    // (les cartes n'occupent pas le haut de la toile, qui passe sur le bas du film : tant qu'on ne voit que lui,
+    // rien n'est dessiné)
+    visible = fixe || (haut + BANDE * Hh < window.innerHeight + 40 && haut + Hh > -40);
     baisse = fixe ? haut / Hh : 0;
     const voulu = fixe ? haut : null;
     if (!force && voulu === decalage0) return;
@@ -542,6 +547,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     if (oui === fixe) return;
     fixe = oui;
     racine.classList.toggle('scene-fixe', oui);
+    mesurerSommet();
     situer(true);
   }
 
@@ -711,6 +717,37 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     { passive: true },
   );
 
+  // --- Où en est la rangée -----------------------------------------------------------------------------------
+  // La ligne sous les cartes (main.js) : u, de 0 à 1, dit où en est la boucle ; i, quelle carte est au milieu.
+  const milieuDe = (d) => (((Math.round((longueur / 2 - d) / pas) % N) + N) % N);
+  const partDe = (d) => (((d / longueur) % 1) + 1) % 1;
+  let annonce = '';
+  function annoncer() {
+    if (!surProgression) return;
+    const u = partDe(decalage);
+    const cle = `${u.toFixed(4)}|${milieuDe(decalage)}`;
+    if (cle === annonce) return;
+    annonce = cle;
+    surProgression(u, milieuDe(decalage));
+  }
+  /**
+   * Amène la rangée là où le visiteur met le curseur de la ligne (u de 0 à 1), sans faire le tour par l'autre bout.
+   * doux : la rangée y glisse (un clic sur la ligne, les flèches du clavier) ; sinon elle suit le doigt.
+   */
+  let voulu = null; // où la rangée doit glisser, en avancée
+  function glisser(u, doux = false) {
+    const tour = Math.floor(decalage / longueur);
+    const but = (tour + borner(u, 0, 0.9999)) * longueur;
+    if (doux) voulu = but;
+    else {
+      voulu = null;
+      decalage = but;
+    }
+    vitesse = 0;
+    attire = 0;
+    reprise = temps + 1.6; // la rangée attend un peu avant de repartir
+  }
+
   // --- Une image -----------------------------------------------------------------------------------------------
   function avancer(dt) {
     // La page : où en est le défilement. Hors de l'écran, tout s'arrête : rien n'est calculé ni dessiné.
@@ -766,10 +803,18 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       const voulue = survol ? borner(-placeDe(survol.i) * CENTRAGE, -3, 3) : 0;
       attire += (voulue - attire) * (1 - Math.exp(-dt * 6.5)); // au moins 4 × CENTRAGE : pas de dépassement
       decalage += (vitesse + attire) * dt;
+      if (voulu !== null) {
+        // la ligne sous les cartes a demandé un endroit : la rangée y glisse
+        decalage += (voulu - decalage) * (1 - Math.exp(-dt * 7));
+        if (Math.abs(voulu - decalage) < 0.002) voulu = null;
+        else reprise = Math.max(reprise, temps + 1.2);
+      }
     } else {
       attire = 0;
+      voulu = null;
     }
     penche.cible = borner((vitesse - croisiere) * 0.11, PENCHE[0], PENCHE[1]);
+    annoncer();
 
     const cible = ouverte ? poseDetail() : null;
     const xPointeur = pointeur.x * demiL;
@@ -982,6 +1027,10 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     /** Pour les captures de contrôle : avance le temps à la main. */
     avancer,
     arreter: () => (enMarche = false),
+    glisser,
+    /** u (de 0 à 1) où la carte i est au milieu : la place de son cran sur la ligne. */
+    cran: (i) => (((0.5 - (i * pas) / longueur) % 1) + 1) % 1,
+    nombre: N,
     etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile, fixe, visible, ratio, programmes: renderer.info.programs.length }),
   };
 }

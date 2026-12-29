@@ -1,13 +1,13 @@
 // Une photo plein écran, et la souris devenue une grosse goutte d'eau : là où elle passe, on voit sous la photo
-// la même maison au stade du gros œuvre : dalles, poteaux, poutres, semelles. C'est une seconde image, faite à
-// partir de la photo (même point de vue, même cadrage), posée exactement dessous. La goutte laisse une traîne
-// qui se referme.
+// le plan de la même maison, en bleu d'architecte, traits blancs : ses murs, ses planchers, et ses fondations.
+// C'est une seconde image, faite à partir de la photo (même point de vue, même cadrage), posée exactement dessous.
+// La goutte laisse une traîne qui se referme.
 //
-// La photo naît du point final du texte précédent : un disque noir de sa taille, posé dessus, qui enfle jusqu'à
+// La photo naît d'un point noir au milieu de la page blanche du chapitre précédent : un disque qui enfle jusqu'à
 // remplir l'écran pendant que la photo y monte.
 //
 // Deux passes : une petite image en mémoire garde la trace de la goutte (elle s'étale et s'efface peu à peu),
-// puis l'écran mélange la photo et son ossature selon cette trace, avec un reflet sur le bord de l'eau.
+// puis l'écran mélange la photo et son plan selon cette trace, avec un reflet sur le bord de l'eau.
 import { HalfFloatType, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget } from 'three';
 import { lisse, plage, suivre } from '../outils.js';
 import { recit } from '../recit.js';
@@ -51,7 +51,7 @@ const TRACE = /* glsl */ `
 const ECRAN = /* glsl */ `
   precision highp float;
   uniform sampler2D uPhoto;
-  uniform sampler2D uDessous; // la même maison, à nu
+  uniform sampler2D uDessous; // la même maison, en plan
   uniform sampler2D uTrace;
   uniform vec2 uEcran;      // pixels
   uniform float uFormat;    // largeur / hauteur de la photo
@@ -99,6 +99,7 @@ const ECRAN = /* glsl */ `
 
 export function liquide(ctx) {
   const phrase = recit(ctx.el('.liquide__recit'));
+  const blanc = ctx.el('.page-blanche[data-ch="liquide"]');
   const scene = new Scene();
   const sceneTrace = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -113,7 +114,7 @@ export function liquide(ctx) {
 
   async function charger() {
     const petit = ctx.taille.l < 760 ? '-1200' : '';
-    const [t, dessous] = await Promise.all([texture(`/experience/maison${petit}.webp`), texture(`/experience/maison-structure${petit}.webp`)]);
+    const [t, dessous] = await Promise.all([texture(`/experience/maison${petit}.webp`), texture(`/experience/maison-plan${petit}.webp`)]);
     for (const x of [t, dessous]) {
       x.minFilter = LinearFilter;
       x.generateMipmaps = false;
@@ -138,15 +139,15 @@ export function liquide(ctx) {
   function maj(t) {
     const s = ctx.souris;
     uEcran.uTemps.value = ctx.temps;
-    // le point : là où le texte précédent l'a laissé (au milieu de l'écran si on arrive sans lui)
+    // le point : au milieu de l'écran
     const { l, h, dpr } = ctx.taille;
-    const pt = ctx.partage.point ?? { x: l / 2, y: h / 2, rx: 4 };
+    const pt = { x: l / 2, y: h / 2, rx: 3 };
     uEcran.uPoint.value.set(pt.x * dpr, (h - pt.y) * dpr, pt.rx * dpr);
     const k = plage(t, 0, OUVRE);
     uEcran.uOuverture.value = k * k * k; // il enfle d'abord à peine, puis de plus en plus vite
     uEcran.uJour.value = lisse(k, 0.3, 0.8);
     uEcran.uSortie.value = lisse(t, 0.85, 1);
-    ctx.partage.disque = k < 1 && !!uEcran.uPhoto.value;
+    blanc.style.visibility = k < 1 ? '' : 'hidden'; // la page blanche d'où il part
     phrase.maj(ctx.dt, t > OUVRE + 0.04 && t < 0.8);
     const actif = t > OUVRE && t < 0.92 && (s.la || s.auto);
     goutte.ax = goutte.x;
@@ -191,9 +192,6 @@ export function liquide(ctx) {
     // la trace est dessinée dans une image à part : sa matière se prépare pour cette image-là
     scenes: () => [[sceneTrace, camera, cibles?.[0] ?? null], [scene, camera]],
     entrer: () => ctx.racine.classList.add('sans-curseur'),
-    sortir: () => {
-      ctx.racine.classList.remove('sans-curseur');
-      ctx.partage.disque = false;
-    },
+    sortir: () => ctx.racine.classList.remove('sans-curseur'),
   };
 }

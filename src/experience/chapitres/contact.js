@@ -1,13 +1,13 @@
 // Dernier écran : la phrase de fin et le moyen d'écrire à l'agence.
 //
-// Il est dessous depuis le début : la pince du robot, arrivée au milieu de l'écran, s'ouvre, et l'écran se déchire
-// à cet endroit. Une fente irrégulière court d'abord du milieu vers le haut et le bas ; puis les deux moitiés sont
+// Il est dessous depuis le début : la pince du robot, arrivée au milieu de l'écran, s'y referme, et l'écran se
+// déchire à cet endroit. Une fente irrégulière court d'abord du milieu vers le haut et le bas ; puis les deux moitiés sont
 // tirées chacune de son côté (le chapitre du robot dessine sa scène décalée d'autant), et la page paraît entre
 // elles. Le bord du papier arraché reste clair, comme l'âme d'une feuille imprimée.
 import { borner, hasard, lisse, plage } from '../outils.js';
 
-const FENTE = [0.09, 0.19]; // la fente court du milieu vers les bords
-const ECART = [0.185, 0.305]; // les deux moitiés s'écartent (tout est fini avant que le robot ne quitte l'écran)
+const FENTE = [0.075, 0.2]; // la fente court du milieu vers les bords (la pince vient de se refermer)
+const ECART = [0.19, 0.31]; // les deux moitiés s'écartent (tout est fini avant que le robot ne quitte l'écran)
 const N = 84; // points du tracé, de haut en bas
 
 /** Une courbe douce passant par quelques valeurs tirées au hasard. */
@@ -58,8 +58,8 @@ export function contact(ctx) {
     }
     etat = nouvel;
 
-    // de combien chaque moitié est tirée : lentement d'abord (le papier résiste), puis d'un coup
-    const tire = e * e * (0.35 + 0.65 * e);
+    // de combien chaque moitié est tirée : lentement d'abord (le papier résiste), puis franchement, et la fin en douceur
+    const tire = e * e * (3 - 2 * e) * (0.3 + 0.7 * e);
     const s = tire * (l / 2 + 90);
     ctx.partage.ecart = s;
     const demi = lisse(f, 0, 1) * (h / 2 + 40); // la fente a atteint cette distance du milieu
@@ -93,5 +93,12 @@ export function contact(ctx) {
   }
 
   // la page finit ici : c'est son dernier arrêt
-  return { id: 'contact', nom: 'Contact', duree: 1.6, avance: 0.5, theme: 'sombre', arrets: [{ t: 0.5, attente: 0 }], maj };
+  // (quitté en remontant : plus de papier ni de scène coupée en deux)
+  function sortir() {
+    ctx.partage.ecart = 0;
+    papier.style.display = 'none';
+    etat = '';
+  }
+
+  return { id: 'contact', nom: 'Contact', duree: 1.6, avance: 0.5, theme: 'sombre', arrets: [{ t: 0.5, attente: 0 }], maj, sortir };
 }

@@ -1,7 +1,7 @@
-// L'expérience : une suite d'écrans (« chapitres ») qui se jouent sur place. Rien ne défile vraiment : la molette,
-// le doigt et le clavier poussent une avancée (en écrans), et un chef d'orchestre décide de ce qu'elle devient :
-// il s'arrête sur chaque écran la première fois qu'on y arrive, joue les passages d'un écran à l'autre à leur
-// allure, et avance tout seul là où le visiteur n'a rien à faire.
+// L'expérience : une suite d'écrans (« chapitres ») qui se jouent sur place. Rien ne défile : on passe d'un écran à
+// l'autre avec les deux boutons (ou les flèches du clavier), jamais avec la molette ni en glissant le doigt
+// (Maximilien, 29 décembre). Un chef d'orchestre joue les passages d'un écran à l'autre à leur allure, s'arrête sur
+// chaque écran, et avance tout seul là où le visiteur n'a rien à faire.
 //
 // Plans, du fond vers le visiteur : couleur de fond → éléments derrière la 3D → toile 3D (une seule pour toute
 // la page) → éléments devant la 3D → cadre (logo, sortie, avancée, petit signe « à vous »).
@@ -15,16 +15,14 @@ import { chauffer } from '../chauffe.js';
 import { particules } from './chapitres/particules.js';
 import { smoothies } from './chapitres/smoothies.js';
 import { images } from './chapitres/images.js';
-import { lecture } from './chapitres/lecture.js';
 import { liquide } from './chapitres/liquide.js';
 import { bandeau } from './chapitres/bandeau.js';
 import { tunnel } from './chapitres/tunnel.js';
-import { trait } from './chapitres/trait.js';
 import { restaurant } from './chapitres/restaurant.js';
 import { bras } from './chapitres/bras.js';
 import { contact } from './chapitres/contact.js';
 
-const FABRIQUES = [particules, smoothies, images, lecture, liquide, bandeau, tunnel, trait, restaurant, bras, contact];
+const FABRIQUES = [particules, smoothies, images, liquide, bandeau, tunnel, restaurant, bras, contact];
 
 // Allures, en écrans par seconde. Un chapitre peut donner les siennes (main : quand le visiteur pousse ;
 // auto : quand la page avance seule).
@@ -144,9 +142,16 @@ function demarrerPage() {
       .catch((e) => console.error(`chapitre ${c.id}`, e));
   }
 
-  // --- Le petit signe « à vous » (souris, doigt, molette) ---------------------------------------------------
+  // Sur téléphone, on ne prépare que l'écran où l'on est et les deux suivants : tout charger d'un coup dès le départ
+  // demandait plus de mémoire que Safari n'en laisse à une page (elle était fermée puis rechargée, en boucle).
+  const AVANCE = tactile ? 2 : Infinity;
+  function prevoir(i) {
+    for (let k = Math.max(0, i); k < chapitres.length && k <= i + AVANCE; k++) charger(chapitres[k]);
+  }
+
+  // --- Le petit signe « à vous » (souris, doigt) ------------------------------------------------------------
   const signe = geste(ctx.el('.geste'), tactile);
-  const pas = boutons(ctx.el('.cadre'), arrets.length, { precedent: () => sauter(-1, true), suivant: () => sauter(1, true) });
+  const pas = boutons(ctx.el('.cadre'), { precedent: () => sauter(-1, true), suivant: () => sauter(1, true) });
 
   // --- Souris ---------------------------------------------------------------------------------------------------
   const s = ctx.souris;
@@ -173,86 +178,64 @@ function demarrerPage() {
   let P = 0; // avancée affichée, en écrans
   let but = 0; // là où elle va
   let vit = 0;
-  let elan = 0; // ce que le visiteur a poussé depuis la dernière image
-  let inertie = 0; // la lancée du doigt, une fois levé
   let sens = 1;
   let pilote = false; // la page avance seule
   let dernierePoussee = -10;
   let tenu = 0; // jusqu'à quand on ne peut pas descendre
-  let garde = false; // après un arrêt forcé : la fin d'une lancée de pavé tactile ne doit pas faire repartir
+  let enAttente = false; // « suivant » demandé alors que l'écran d'après n'a pas fini de charger : on part dès qu'il est prêt
   let ici = null; // l'arrêt où l'on est posé
   let depuisIci = 0;
 
-  function pousser(d) {
-    if (!parti || !d) return;
-    if (d > 0 && conduite && !reduit && (ctx.temps < tenu || garde)) return;
-    elan += d;
-    sens = Math.sign(d);
-    pilote = false;
-    dernierePoussee = ctx.temps;
-  }
-  /** Clavier : d'un arrêt au suivant. */
+  /** D'un arrêt au suivant (d = 1) ou au précédent (d = -1). expres : par un bouton, et non par le clavier. */
   function sauter(d, expres = false) {
     if (!parti) return;
     // (un bouton « suivant » est un geste voulu : il passe même pendant la retenue de la première visite)
     if (d > 0 && conduite && !reduit && ctx.temps < tenu && !expres) return;
-    if (expres) for (const a of arrets) if (Math.abs(a.p - P) < PRES) a.vu = true;
     const a = d > 0 ? arrets.find((x) => x.p > Math.max(P, but) + PRES) : [...arrets].reverse().find((x) => x.p < Math.min(P, but) - PRES);
+    // l'écran d'après charge encore (téléphone, réseau lent) : on attend qu'il soit prêt plutôt que d'y arriver vide
+    enAttente = d > 0 && !!a && !a.ch.pret;
+    if (enAttente) return;
+    if (expres) for (const x of arrets) if (Math.abs(x.p - P) < PRES) x.vu = true;
     but = a ? a.p : d > 0 ? longueur : 0;
     sens = d;
     pilote = false;
-    garde = false;
     dernierePoussee = ctx.temps;
   }
 
-  let tMolette = 0;
-  let pxMolette = 0;
+  // La molette et le doigt ne font plus avancer la page. On les écoute quand même : la molette pour que rien ne
+  // bouge sous l'expérience, le doigt parce que deux écrans le suivent (les photos, la goutte). Un visiteur qui
+  // essaie de défiler voit le bouton « suivant » s'allumer : c'est par là.
+  let tRappel = -10;
+  const rappeler = () => {
+    if (!parti || ctx.temps - tRappel < 1.2) return;
+    tRappel = ctx.temps;
+    pas.rappel();
+  };
   window.addEventListener(
     'wheel',
     (e) => {
       if (e.ctrlKey) return; // zoom du navigateur
       e.preventDefault();
-      const h = ctx.taille.h || 1;
-      const px = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1);
-      const t = performance.now();
-      // un nouveau geste : un silence avant lui, ou une poussée qui repart à la hausse
-      if (garde && (t - tMolette > 140 || Math.abs(px) > Math.abs(pxMolette) + 6)) garde = false;
-      tMolette = t;
-      pxMolette = px;
-      pousser(px / h);
+      if (Math.abs(e.deltaY) > 4) rappeler();
     },
     { passive: false },
   );
   let doigt = null;
-  window.addEventListener(
-    'touchstart',
-    (e) => {
-      doigt = { y: e.touches[0].clientY, t: performance.now(), v: 0 };
-      inertie = 0;
-      garde = false;
-    },
-    { passive: true },
-  );
+  window.addEventListener('touchstart', (e) => (doigt = { y: e.touches[0].clientY }), { passive: true });
   window.addEventListener(
     'touchmove',
     (e) => {
       const t = e.touches[0];
       poser(t.clientX, t.clientY);
-      if (!doigt) return;
-      const h = ctx.taille.h || 1;
-      const d = ((doigt.y - t.clientY) / h) * 1.5;
-      const maintenant = performance.now();
-      doigt.v = d / Math.max(0.008, (maintenant - doigt.t) / 1000);
-      doigt.y = t.clientY;
-      doigt.t = maintenant;
-      pousser(d);
+      // un grand geste vers le haut, là où l'écran n'attend pas le doigt : il cherche à défiler
+      if (doigt && doigt.y - t.clientY > 90 && !courant?.souris) {
+        doigt = null;
+        rappeler();
+      }
     },
     { passive: true },
   );
-  const lever = () => {
-    if (doigt && performance.now() - doigt.t < 80) inertie = borner(doigt.v, -3, 3);
-    doigt = null;
-  };
+  const lever = () => (doigt = null);
   window.addEventListener('touchend', lever, { passive: true });
   window.addEventListener('touchcancel', lever, { passive: true });
   window.addEventListener('keydown', (e) => {
@@ -288,15 +271,9 @@ function demarrerPage() {
 
   function conduire(dt) {
     const t = ctx.temps;
-    if (inertie) {
-      pousser(inertie * dt);
-      inertie *= Math.exp(-3.2 * dt);
-      if (Math.abs(inertie) < 0.02) inertie = 0;
-    }
-    but += elan;
-    elan = 0;
+    if (enAttente && arrets.find((x) => x.p > Math.max(P, but) + PRES)?.ch.pret !== false) sauter(1, true);
     if (!conduite || reduit) {
-      // pas de chef d'orchestre : l'avancée suit la poussée
+      // pas de chef d'orchestre : l'avancée va droit là où on l'envoie
       but = borner(but, 0, longueur);
       P = Math.abs(but - P) < 1e-4 ? but : suivre(P, but, reduit ? 40 : 8, dt);
       for (const a of arrets) if (a.p <= P + PRES) a.vu = true;
@@ -313,8 +290,6 @@ function demarrerPage() {
       if (porte.arrivee == null && Math.abs(P - porte.p) < PRES) {
         porte.arrivee = t;
         tenu = t + porte.attente;
-        garde = true;
-        inertie = 0;
       } else if (porte.arrivee != null && P < porte.p - 0.05) porte.arrivee = null; // reparti en arrière avant la fin
       if (porte.arrivee != null && t >= porte.arrivee + porte.attente) porte.vu = true;
     }
@@ -328,7 +303,7 @@ function demarrerPage() {
     const suivant = arrets.find((a) => a.p > P + PRES);
     const precedent = [...arrets].reverse().find((a) => a.p < P - PRES);
     if (ici) {
-      if (ici.vu && Number.isFinite(ici.pause) && suivant && Math.abs(but - ici.p) < PRES) {
+      if (ici.vu && Number.isFinite(ici.pause) && suivant?.ch.pret && Math.abs(but - ici.p) < PRES) {
         const calme = t - Math.max(dernierePoussee, depuisIci, (ici.arrivee ?? 0) + ici.attente, ici.souris ? dernierePose : 0);
         if (calme > ici.pause) {
           but = suivant.p;
@@ -336,7 +311,7 @@ function demarrerPage() {
           sens = 1;
         }
       }
-    } else if (t - dernierePoussee > 0.45 && Math.abs(but - P) < 0.03 && !doigt) {
+    } else if (t - dernierePoussee > 0.45 && Math.abs(but - P) < 0.03) {
       const dest = sens < 0 && precedent ? precedent : suivant;
       if (dest) {
         but = dest.p;
@@ -361,7 +336,7 @@ function demarrerPage() {
     parti = true;
     racine.classList.remove('verrou');
     racine.classList.add('parti');
-    chapitres.forEach(charger);
+    prevoir(0);
     dernierePoussee = -10; // le pilote emmène tout de suite vers le premier écran
   }
   document.querySelector('.entree__bouton').addEventListener('click', () => partir());
@@ -412,7 +387,8 @@ function demarrerPage() {
         c.actif = actif;
         for (const e of c.elements) e.toggleAttribute('data-actif', actif);
         if (actif) {
-          charger(c);
+          if (parti) prevoir(chapitres.indexOf(c));
+          else charger(c);
           c.entrer?.();
         } else c.sortir?.();
       }
@@ -436,19 +412,19 @@ function demarrerPage() {
     }
     jauge.style.transform = `scaleX(${borner(P / longueur).toFixed(4)})`;
 
-    // le signe : ce que le chapitre demande au visiteur ; sinon, posé sur un écran qui l'attend, « défilez »
+    // le signe : ce que le chapitre demande au visiteur (bouger la souris, attraper le robot)
     let demande = parti && courant?.pret ? (courant.geste?.(tc) ?? null) : null;
     if (demande) demande = { ...demande, cle: `${courant.id}:${demande.type}` };
-    if (parti && conduite && !reduit && ici && ici.vu && !Number.isFinite(ici.pause) && ici.p < longueur - PRES && Math.abs(but - ici.p) < PRES) {
-      const calme = t - Math.max(dernierePoussee, depuisIci, (ici.arrivee ?? 0) + ici.attente);
-      if (calme > (demande && !signe.fait(demande.cle) ? 9 : 2.5)) demande = { type: 'molette', cle: `molette:${ici.p.toFixed(2)}`, garder: true };
-    }
     signe.maj(demande);
 
-    // les boutons « précédent » et « suivant »
+    // les boutons « précédent » et « suivant ». « invite » : la page est posée et attend le visiteur, le bouton
+    // « suivant » le lui dit (bien plus fort tant qu'il ne s'en est jamais servi).
     if (parti) {
       const i = arrets.filter((a) => a.p <= P + PRES).length;
-      pas.maj({ i, part: borner(P / longueur), debut: !arrets.length || P <= arrets[0].p + PRES, fin: P >= longueur - PRES });
+      const fin = P >= longueur - PRES;
+      const pose = !!ici && ici.vu && !fin && Math.abs(but - ici.p) < PRES && !Number.isFinite(ici.pause);
+      const calme = pose ? t - Math.max(dernierePoussee, depuisIci, (ici.arrivee ?? 0) + ici.attente) : 0;
+      pas.maj({ i, debut: !arrets.length || P <= arrets[0].p + PRES, fin, invite: pose && calme > 0.6, attend: enAttente });
     }
 
     // dessin : chaque chapitre à l'écran dessine sa scène par-dessus la précédente

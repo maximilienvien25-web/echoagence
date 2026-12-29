@@ -6,6 +6,11 @@
 // l'image et la trace dans une toile ; ce qu'il rend part ensuite vers la carte graphique sans bloquer la page.
 //
 // Seulement pour des images sans transparence : une toile mélange la couleur à l'opacité.
+//
+// C'est aussi ici que les images sont réduites pour les téléphones (« max », le plus grand côté permis). Une image de
+// 2048 points de côté occupe 21 Mo dans la carte graphique, et autant dans la mémoire de la page : les quatre verres
+// de l'expérience en demandaient 256 à eux seuls, et Safari sur iPhone fermait la page (écran noir, puis la page
+// rechargée, le 29 décembre).
 import { Texture } from 'three';
 
 let travailleur = null;
@@ -45,30 +50,59 @@ function demander(message, transfert = []) {
  * Une image à plaquer sur un objet, prête pour la carte graphique. Rend null si le navigateur ne sait pas faire :
  * à l'appelant de la charger alors à l'ancienne.
  */
-export async function texturePrete(url) {
+/** max : le plus grand côté permis ; format : largeur / hauteur, pour ne garder que le haut d'une image plus haute. */
+export async function texturePrete(url, { max = 0, format = 0 } = {}) {
   // tête en bas : c'est ainsi que three.js envoie une photo (et il ne peut pas retourner lui-même ce genre d'image)
-  const image = await demander({ url: new URL(url, location.href).href, retournee: true });
+  const image = await demander({ url: new URL(url, location.href).href, retournee: true, max, format });
   if (!image) return null;
   const t = new Texture(image);
   t.needsUpdate = true;
   return t;
 }
 
-/** Les images d'un objet .glb : déjà chargées, mais pas encore décodées. Elles sont remplacées sur place. */
-export async function preparerObjet(objet) {
-  if (hors || typeof ImageBitmap === 'undefined') return;
-  const sources = new Set();
+const estBitmap = (x) => typeof ImageBitmap !== 'undefined' && x instanceof ImageBitmap;
+const COULEURS = ['map', 'emissiveMap']; // ce qu'on voit tel quel ; le reste (relief, rugosité…) supporte d'être plus petit
+
+/** Réduit une image sur place, dans le fil de la page (navigateur sans travailleur, ou image d'un autre genre). */
+function reduire(source, limite) {
+  const avant = source.data;
+  const k = limite / Math.max(avant.width, avant.height);
+  if (!(k < 1) || typeof document === 'undefined') return;
+  const toile = document.createElement('canvas');
+  toile.width = Math.max(1, Math.round(avant.width * k));
+  toile.height = Math.max(1, Math.round(avant.height * k));
+  const x = toile.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(avant, 0, 0, toile.width, toile.height);
+  source.data = toile;
+  source.needsUpdate = true;
+  avant.close?.();
+}
+
+/**
+ * Les images d'un objet .glb : déjà chargées, mais pas encore décodées. Elles sont remplacées sur place.
+ * max : le plus grand côté permis pour une image de couleur ; maxAutres : pour les autres (relief, rugosité, métal).
+ */
+export async function preparerObjet(objet, { max = Infinity, maxAutres = max } = {}) {
+  const sources = new Map(); // une image → le plus grand côté qu'on lui laisse
   objet.traverse((o) => {
-    for (const m of [].concat(o.material ?? [])) for (const v of Object.values(m)) if (v?.isTexture && v.image instanceof ImageBitmap) sources.add(v.source);
+    for (const m of [].concat(o.material ?? [])) {
+      for (const [nom, v] of Object.entries(m)) {
+        if (!v?.isTexture || !v.image?.width) continue;
+        const limite = COULEURS.includes(nom) ? max : maxAutres;
+        sources.set(v.source, Math.max(sources.get(v.source) ?? 0, limite));
+      }
+    }
   });
   await Promise.all(
-    [...sources].map(async (source) => {
+    [...sources].map(async ([source, limite]) => {
       try {
         const avant = source.data;
+        if (!estBitmap(avant) || hors) return reduire(source, limite);
         // une copie part chez le travailleur : si quelque chose échoue, l'image d'origine est intacte
         const copie = await createImageBitmap(avant);
-        const image = await demander({ bitmap: copie, retournee: false }, [copie]);
-        if (!image) return;
+        const image = await demander({ bitmap: copie, retournee: false, max: Number.isFinite(limite) ? limite : 0 }, [copie]);
+        if (!image) return reduire(source, limite);
         source.data = image;
         source.needsUpdate = true;
         avant.close?.();
