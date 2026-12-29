@@ -11,6 +11,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { borner, suivre } from './outils.js';
 import { geste } from './geste.js';
 import { boutons } from './boutons.js';
+import { chauffer } from '../chauffe.js';
 import { particules } from './chapitres/particules.js';
 import { smoothies } from './chapitres/smoothies.js';
 import { images } from './chapitres/images.js';
@@ -60,6 +61,10 @@ function demarrerPage() {
   renderer.toneMapping = NeutralToneMapping; // les couleurs des objets restent franches
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // en ligne, pas de contrôle des matières à leur premier dessin (il bloque la page)
+  // Les ombres (la table du restaurant, le bras) : réglées ici, une fois pour toutes. Changé en cours de route, ce
+  // réglage oblige le navigateur à réassembler toutes les matières déjà préparées, et la page se fige.
+  renderer.shadowMap.enabled = true;
 
   let environnement = null;
   const ctx = {
@@ -129,6 +134,12 @@ function demarrerPage() {
       .then(() => {
         c.pret = true;
         c.redim?.();
+      })
+      // puis ses images et ses matières partent vers la carte graphique, à petits pas : quand on arrivera à cet
+      // écran, tout sera prêt, et la page ne se figera pas (voir ../chauffe.js)
+      .then(async () => {
+        for (const [scene, camera, cible = null] of c.scenes?.() ?? []) await chauffer(renderer, scene, camera, { cibles: [cible] });
+        c.chaud = true;
       })
       .catch((e) => console.error(`chapitre ${c.id}`, e));
   }
@@ -464,7 +475,7 @@ function demarrerPage() {
     // contrôle sans interface (scripts/experience-captures.mjs)
     partir();
     window.__xp = {
-      chapitres: () => chapitres.map((c) => ({ id: c.id, debut: c.debut, duree: c.duree, pret: c.pret })),
+      chapitres: () => chapitres.map((c) => ({ id: c.id, debut: c.debut, duree: c.duree, pret: c.pret, chaud: !!c.chaud })),
       arrets: () => arrets.map((a) => ({ ch: a.ch.id, p: a.p, t: a.t, attente: a.attente, pause: a.pause, vu: a.vu })),
       /** Va d'un coup à un endroit d'un chapitre (t de 0 à 1). */
       aller(id, t = 0.5) {

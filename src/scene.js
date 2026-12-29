@@ -1,11 +1,14 @@
 // La rangée de cartes en lévitation (three.js), sur le deuxième écran de la page.
 //
-// La toile reste fixe et plein écran : c'est le défilement de la page (0 en haut, 1 en bas) qui fait monter
-// l'image. Le premier écran est la section d'accueil de la page (le film et le mot « echo », hors de la toile) ;
-// les cartes sont un écran plus bas.
+// La toile est posée dans la page, sur le deuxième écran, et défile avec elle : c'est le navigateur qui la déplace,
+// en même temps que le film et le reste, sans attendre le script (une toile fixe dont l'image suivait le défilement
+// arrivait toujours une image en retard, et tremblait par rapport à la page). Elle ne devient fixe que le temps
+// d'une fiche ouverte : la carte sort alors de sa rangée pour se placer dans la fenêtre.
+// Tant qu'elle n'est pas à l'écran, rien n'est calculé ni dessiné.
 //
-// Les cartes sont de vrais volumes (deux faces, une tranche biseautée), toutes tournées du même angle : vues en
-// perspective, celles de gauche montrent leur face, celles de droite passent sur la tranche puis montrent leur dos.
+// Les cartes sont de vrais volumes (deux faces, une tranche biseautée), tournées de trois quarts vers le visiteur.
+// La perspective couche les cartes de droite et redresse celles de gauche : l'angle est corrigé d'un bout à l'autre
+// de la rangée (voir lacetRail), si bien qu'aucune ne se présente par la tranche ni ne montre son dos.
 //
 // Elles glissent vers la droite sur un rail : un seul tracé, fixe dans l'espace, qui dessine une vague (voir RAIL).
 // La hauteur, la profondeur et l'inclinaison d'une carte ne dépendent que de l'endroit du rail où elle se trouve :
@@ -23,6 +26,7 @@ import {
   ExtrudeGeometry,
   Group,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   NoToneMapping,
@@ -43,6 +47,8 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Ressort } from './ressort.js';
+import { apresImage, chauffer } from './chauffe.js';
+import { texturePrete } from './images.js';
 
 const DEG = Math.PI / 180;
 const borner = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -54,8 +60,12 @@ const RAYON = 0.075;
 const EPAISSEUR = 0.034; // tranche comprise
 const BISEAU = 0.005; // arête adoucie : c'est elle qui accroche la lumière
 
-const ANGLE = 72 * DEG; // lacet des cartes dans la rangée
-const PAS = 0.44; // écart entre deux cartes
+const ANGLE = 62 * DEG; // lacet d'une carte au milieu de l'écran (0 : de face, 90 : par la tranche)
+// Part de la perspective qui est corrigée : 0, toutes les cartes ont le même lacet (celles de droite sont vues par la
+// tranche) ; 1, toutes se présentent sous le même angle. Entre les deux, la rangée garde un peu de fuite.
+const COMPENSE = 0.8;
+const PAS = 0.68; // écart entre deux cartes
+const PENCHE = [-0.45, 0.2]; // ce dont les cartes s'inclinent quand on lance la rangée (rad) : jamais jusqu'à la tranche
 // Glissement de la rangée, unités par seconde. Positif : vers la droite, face en avant ; une allure calme et régulière.
 const VITESSE = 0.095;
 // Le rail : une vague fixe dans l'espace, que les cartes suivent. Hauteur y = HAUT · sin(2π x / ONDE + PHASE) ;
@@ -75,7 +85,9 @@ const SOL = -0.8; // hauteur du sol poli (le reflet des cartes s'y renverse) : j
 const REFLET = 0.2; // force du reflet au ras du sol ; il s'éteint en descendant
 const FOV = 30;
 const ECRANS = 4; // hauteur de <main>, en écrans (style.css) : le film, les cartes, le restaurant, l'expérience
-const SEUIL_ARRIVEE = 0.3; // part du défilement à partir de laquelle les cartes font leur entrée
+const SEUIL_ARRIVEE = 0.42; // part du défilement à partir de laquelle les cartes font leur entrée (leur zone entre à l'écran)
+const HAUT_FICHE = 84; // écran étroit : la carte ouverte se place à cette distance du haut de la fenêtre (px), sous les boutons
+const ETROIT = '(max-width: 760px), (max-aspect-ratio: 85 / 100)'; // la même condition que dans style.css
 
 const DOUX = 26; // raideur des ressorts pendant le survol (plus bas : plus lent) ; sans rebond
 const MOUVEMENTS = ['x', 'y', 'z', 'lacet', 'tangage', 'echelle', 'rail'];
@@ -127,7 +139,7 @@ function ecarter(rangee) {
   let poids = 0;
   let somme = 0;
   for (const c of rangee) {
-    const sortie = borner(1 - c.lacet.x / ANGLE, 0, 1);
+    const sortie = borner(1 - c.lacet.x / c.angle, 0, 1);
     poids += sortie;
     somme += sortie * c.ecart;
   }
@@ -233,6 +245,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   renderer.toneMapping = NoToneMapping;
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.autoClear = false; // l'image se dessine en plusieurs plans (voir la fin de avancer)
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // en ligne, pas de contrôle des matières à leur premier dessin (il bloque la page)
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
@@ -280,9 +293,16 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   geoCorps.translate(0, 0, -(EPAISSEUR - 2 * BISEAU) / 2);
   const dos = textureDos();
   dos.anisotropy = anisotropie;
-  // tout ce qui se reflète dans le sol : les cartes
   const rangee = new Group();
   scene.add(rangee);
+  // Le reflet dans le sol : un double de chaque carte, renversé sous le sol, avec des matières toutes simples (il
+  // n'est vu qu'à 20 %, flou et fondu). Redessiner les vraies cartes à l'envers coûtait deux fois leur prix, et
+  // obligeait three.js à changer de matière à chaque image entre le reflet et l'écran.
+  const miroir = new Group();
+  miroir.scale.y = -1;
+  miroir.position.y = 2 * SOL;
+  scene.add(miroir);
+  const PLAN_REFLET = 2;
 
   // --- Les cartes -------------------------------------------------------------------------------------------
   const N = projets.length;
@@ -317,19 +337,30 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     // la tranche : un métal sombre qui garde un peu de la couleur du site
     const matCorps = new MeshStandardMaterial({ color: couleur.clone().multiplyScalar(0.34).addScalar(0.1), metalness: 0.9, roughness: 0.3 });
 
-    // Vraie réalisation : le haut de la capture pleine page (format 16:10) sur la face
+    // le double pour le reflet : la même image, sans éclairage
+    const refFace = new MeshBasicMaterial({ map: face, color: 0xd0d0d0 });
+    const refDos = new MeshBasicMaterial({ map: dos, color: 0x808080 });
+    const refCorps = new MeshBasicMaterial({ color: couleur.clone().multiplyScalar(0.3).addScalar(0.12) });
+
+    // Vraie réalisation : le haut de la capture pleine page (format 16:10) sur la face. L'image est décodée hors du
+    // fil principal, puis envoyée à la carte graphique avant d'être posée sur la carte (voir images.js).
     if (p.capture) {
-      chargeur.load(p.capture, (t) => {
+      const poser = async (t) => {
         t.colorSpace = SRGBColorSpace;
         t.anisotropy = anisotropie;
         const part = Math.min(1, t.image.width / LARGEUR / t.image.height);
         t.repeat.set(1, part);
         t.offset.set(0, 1 - part);
-        matFace.map = matFace.emissiveMap = t;
+        await apresImage();
+        renderer.initTexture(t);
+        matFace.map = matFace.emissiveMap = refFace.map = t;
         matFace.emissiveIntensity = matFace.userData.eclat = 0.7;
-        matFace.needsUpdate = true;
         face.dispose();
-      });
+      };
+      texturePrete(p.capture)
+        .catch(() => null)
+        .then((t) => (t ? poser(t) : chargeur.load(p.capture, poser)))
+        .catch(() => {});
     }
 
     const g = new Group();
@@ -347,15 +378,31 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     g.add(corps, avant, arriere);
     rangee.add(g);
 
+    const reflet = new Group();
+    reflet.rotation.order = 'ZYX';
+    const rCorps = new Mesh(geoCorps, refCorps);
+    const rAvant = new Mesh(geoFace, refFace);
+    rAvant.position.copy(avant.position);
+    rAvant.scale.copy(avant.scale);
+    const rArriere = new Mesh(geoFace, refDos);
+    rArriere.position.copy(arriere.position);
+    rArriere.rotation.copy(arriere.rotation);
+    rArriere.scale.copy(arriere.scale);
+    for (const m of [rCorps, rAvant, rArriere]) m.layers.set(PLAN_REFLET);
+    reflet.add(rCorps, rAvant, rArriere);
+    miroir.add(reflet);
+
     // couleur et éclat d'origine, pour pouvoir assombrir la carte puis la rendre telle qu'elle était
-    for (const m of [matFace, matDos, matCorps]) m.userData = { couleur: m.color.clone(), eclat: m.emissiveIntensity };
+    for (const m of [matFace, matDos, matCorps, refFace, refDos, refCorps]) m.userData = { couleur: m.color.clone(), eclat: m.emissiveIntensity ?? 0 };
 
     const carte = {
       i,
       p,
       g,
-      mats: [matFace, matDos, matCorps],
+      mats: [matFace, matDos, matCorps, refFace, refDos, refCorps],
       volumes: [corps, avant, arriere],
+      reflet,
+      angle: ANGLE, // son lacet dans la rangée, là où elle se trouve (voir lacetRail)
       plan: 0, // 1 : ouverte (ou revenant de la fiche), dessinée par-dessus la rangée
       ecart: 0, // décalage en x qui l'empêche de traverser ses voisines
       clarte: new Ressort(1, 20, 9), // sans dépassement
@@ -385,7 +432,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let Hh = 1;
   let aspect = 1;
   let demiL = 3; // demi-largeur visible au niveau des cartes
-  let baisse = 1; // de combien l'image des cartes est descendue (part de la hauteur) : 1 en haut de page, 0 sur les cartes, −1 en bas
+  let recul = 5; // distance de la caméra à la rangée
+  let ratio = 1; // pixels dessinés par pixel de page (baisse tout seul sur un appareil qui peine, voir « Boucle »)
+  let baisse = 0; // toile fixe (fiche ouverte) : de combien l'image est descendue pour rester à sa place dans la page (part de la hauteur)
   let longueur = N * PAS; // longueur de la boucle
   let pas = PAS;
 
@@ -398,11 +447,13 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   const railY = (x) => creux * Math.sin(tour(x));
   const railZ = (x) => (RAIL.avance / RAIL.haut) * creux * Math.sin(tour(x));
   const railPente = (x) => Math.atan(((creux * 2 * Math.PI) / onde) * Math.cos(tour(x)));
+  /** Le lacet d'une carte à cet endroit de la rangée : plus tournée vers le visiteur à droite, où la perspective la couche. */
+  const lacetRail = (x) => ANGLE - COMPENSE * Math.atan2(x, recul);
 
   // --- Le reflet dans le sol -------------------------------------------------------------------------------------
-  // Les cartes sont dessinées une seconde fois, renversées sous le sol, dans une image à part ; cette image est
-  // posée sur la toile avant les cartes, très atténuée, et s'éteint en s'éloignant du sol.
-  const cibleReflet = new WebGLRenderTarget(2, 2, { samples: 4 });
+  // Les doubles renversés des cartes sont dessinés dans une image à part, deux fois plus petite que l'écran ; cette
+  // image est posée sur la toile avant les cartes, très atténuée, et s'éteint en s'éloignant du sol.
+  const cibleReflet = new WebGLRenderTarget(2, 2);
   const matReflet = new ShaderMaterial({
     uniforms: { uImage: { value: cibleReflet.texture }, uSol: { value: 0 }, uPortee: { value: 0.2 }, uForce: { value: REFLET } },
     vertexShader: REFLET_SOMMETS,
@@ -415,29 +466,47 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   const sceneReflet = new Scene();
   const plein = new Mesh(new PlaneGeometry(2, 2), matReflet);
   plein.frustumCulled = false;
+  plein.layers.enableAll(); // dessiné quel que soit le plan que la caméra regarde à ce moment-là
   sceneReflet.add(plein);
   const auSol = new Vector3();
   const versAvant = new Vector3();
   const droite = new Vector3();
-  const haut = new Vector3();
+  const haut3 = new Vector3();
+
+  const etroit = window.matchMedia(ETROIT);
+  const racine = document.documentElement;
+  const principal = document.querySelector('main');
+  let ecran = 1; // hauteur d'un écran de la page (px) : la toile commence un écran sous le haut de la page
+  let haut = 0; // où est le haut de la zone des cartes dans la fenêtre (px) : 0 quand on est pile sur elles
+  let fixe = false; // la toile est fixée à la fenêtre (une fiche est ouverte, ou sa carte revient)
+  let visible = false;
 
   function cadrer() {
-    W = canvas.clientWidth || window.innerWidth;
-    Hh = canvas.clientHeight || window.innerHeight;
-    aspect = W / Hh;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(W, Hh, false);
+    const l = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * ratio;
+    // (sur téléphone, « resize » arrive chaque fois que la barre du navigateur se replie : rien à refaire alors)
+    if (l !== W || h !== Hh || dpr !== renderer.getPixelRatio()) {
+      W = l;
+      Hh = h;
+      aspect = W / Hh;
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(W, Hh, false);
+      cibleReflet.setSize(Math.max(2, Math.round(W * dpr * 0.5)), Math.max(2, Math.round(Hh * dpr * 0.5)));
+    }
+    // un écran = <main> divisé par son nombre d'écrans (la fenêtre, elle, change de hauteur sur téléphone quand la
+    // barre du navigateur se replie)
+    ecran = (principal?.offsetHeight ?? 0) / ECRANS || window.innerHeight;
     const tan = Math.tan((FOV * DEG) / 2);
-    const dpr = renderer.getPixelRatio();
-    cibleReflet.setSize(Math.max(2, Math.round(W * dpr * 0.75)), Math.max(2, Math.round(Hh * dpr * 0.75)));
     // Paysage : une carte fait ~36 % de la hauteur ; portrait : on recule pour garder plusieurs cartes à l'écran
     const hauteurVisible = Math.max(2.75, 2.3 / aspect);
     const d = hauteurVisible / (2 * tan);
+    recul = d;
     camera.aspect = aspect;
     camera.position.set(0, d * 0.07, d);
     camera.lookAt(0, -0.04, 0);
     camera.updateMatrixWorld();
-    defiler(true);
+    situer(true);
     demiL = (hauteurVisible * aspect) / 2;
     // La boucle doit dépasser l'écran des deux côtés : le retour à gauche se fait hors champ
     pas = Math.max(PAS, (2 * demiL + 2.6) / N);
@@ -447,40 +516,64 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     creux = Math.min(RAIL.haut, (RAIL.haut / 4.2) * onde);
     camera.getWorldDirection(versAvant);
     droite.crossVectors(versAvant, camera.up).normalize();
-    haut.crossVectors(droite, versAvant).normalize();
+    haut3.crossVectors(droite, versAvant).normalize();
+    mesurerFiche();
   }
 
-  /** Le défilement de la page fait glisser toute l'image, sans changer la perspective des cartes. */
-  // 0 : haut de page (accueil), 1 : les cartes, 2 : l'écran suivant (les cartes sont sorties par le haut).
-  // Suivi tel quel, sans ressort : le film et le bouton défilent avec la page, les cartes doivent bouger avec eux.
+  /**
+   * Où en est la page. La toile défile avec elle : rien à faire, sauf savoir si on la voit. Fixée à la fenêtre (fiche
+   * ouverte), c'est l'image qui est décalée d'autant, pour que la rangée reste à sa place dans la page.
+   */
+  // defile — 0 : haut de page (le film), 1 : les cartes, 2 : l'écran suivant.
   let defile = 0;
-  let pose0 = -1;
-  const principal = document.querySelector('main');
-  function lireDefilement() {
-    // un écran = <main> divisé par son nombre d'écrans (la fenêtre, elle, change de hauteur sur téléphone quand la
-    // barre du navigateur se replie). Au-delà du troisième écran les cartes sont sorties : on s'arrête à 2.
-    const ecran = (principal?.offsetHeight ?? 0) / ECRANS;
-    return ecran > 1 ? borner(window.scrollY / ecran, 0, 2) : 1;
+  let decalage0 = null;
+  function situer(force = false) {
+    haut = ecran - window.scrollY;
+    defile = 1 - haut / ecran;
+    visible = fixe || (haut < window.innerHeight + 40 && haut + Hh > -40);
+    baisse = fixe ? haut / Hh : 0;
+    const voulu = fixe ? haut : null;
+    if (!force && voulu === decalage0) return;
+    decalage0 = voulu;
+    if (fixe) camera.setViewOffset(W, Hh, 0, -haut, W, Hh);
+    else camera.clearViewOffset(); // (les deux mettent la projection à jour)
   }
-  function defiler(force = false) {
-    if (!force && Math.abs(defile - pose0) < 1e-5) return;
-    pose0 = defile;
-    baisse = 1 - defile;
-    camera.setViewOffset(W, Hh, 0, -baisse * Hh, W, Hh); // met aussi la projection à jour
+  function fixer(oui) {
+    if (oui === fixe) return;
+    fixe = oui;
+    racine.classList.toggle('scene-fixe', oui);
+    situer(true);
+  }
+
+  /**
+   * Écran étroit : la carte ouverte se place en haut de la fenêtre, à des distances comptées en pixels, et la
+   * description commence juste dessous (--fiche-haut, lu par style.css). Compter en parts d'écran faisait se
+   * chevaucher la carte et le bouton Retour sur un téléphone dont la barre du navigateur est dépliée.
+   */
+  const fiche = { largeur: 0, hauteur: 0 };
+  function mesurerFiche() {
+    if (!etroit.matches) {
+      racine.style.removeProperty('--fiche-haut');
+      return;
+    }
+    const fenetre = window.innerHeight;
+    fiche.hauteur = Math.min((0.86 * W) / LARGEUR, 0.34 * fenetre);
+    fiche.largeur = fiche.hauteur * LARGEUR;
+    racine.style.setProperty('--fiche-haut', `${Math.round(HAUT_FICHE + fiche.hauteur + 18)}px`);
   }
 
   /** Place d'une carte ouverte : face au visiteur, en grand, à gauche (ou en haut sur un écran étroit). */
   const pose = new Vector3();
   function poseDetail() {
-    const portrait = aspect < 0.85;
-    const partLargeur = portrait ? 0.84 : 0.43; // largeur de la carte / largeur de l'écran
-    const part = Math.min(portrait ? 0.34 : 0.62, (partLargeur * aspect) / LARGEUR); // hauteur / hauteur d'écran
+    const portrait = etroit.matches;
     const tan = Math.tan((FOV * DEG) / 2);
+    // part : hauteur de la carte / hauteur de la toile ; nx, ny : son centre, de −1 à 1 dans la toile
+    const part = portrait ? fiche.hauteur / Hh : Math.min(0.62, (0.43 * aspect) / LARGEUR);
     const d = HAUTEUR / (2 * tan * part);
     const demiH = d * tan;
     const nx = portrait ? 0 : -0.47;
-    const ny = (portrait ? 0.5 : 0) + 2 * baisse; // la place voulue à l'écran, malgré l'image descendue
-    pose.copy(camera.position).addScaledVector(versAvant, d).addScaledVector(droite, nx * demiH * aspect).addScaledVector(haut, ny * demiH);
+    const ny = (portrait ? 1 - (2 * (HAUT_FICHE + fiche.hauteur / 2)) / Hh : 0) + 2 * baisse; // la place voulue dans la fenêtre, malgré l'image décalée
+    pose.copy(camera.position).addScaledVector(versAvant, d).addScaledVector(droite, nx * demiH * aspect).addScaledVector(haut3, ny * demiH);
     return pose;
   }
 
@@ -496,19 +589,22 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   const ancre = { x: 0, y: 0 }; // où était la souris sur la carte survolée
   let ouverte = null;
   let temps = 0;
-  const pointeur = { x: 0, y: 0, dedans: false, fin: window.matchMedia('(hover: hover)').matches };
+  // cx, cy : sa place dans la fenêtre (px) ; x, y : dans la toile, de −1 à 1, recalculés à chaque image (la toile défile)
+  const pointeur = { cx: 0, cy: 0, x: 0, y: 0, dedans: false, fin: window.matchMedia('(hover: hover)').matches };
   const ndc = new Vector2();
   const glisse = { appui: false, actif: false, x0: 0, y0: 0, x: 0, t: 0, id: 0 };
 
   const placeDe = (i) => ((((i * pas + decalage) % longueur) + longueur) % longueur) - longueur / 2;
 
-  // Arrivée : quand la page arrive jusqu'à elles, les cartes tombent une à une, de gauche à droite, et se posent
-  // en rebondissant. D'ici là elles attendent, invisibles, au-dessus de leur place.
+  // Arrivée : quand la page arrive jusqu'à elles, les cartes se posent une à une sur le rail, de gauche à droite, en
+  // venant d'un peu plus haut et d'un peu plus loin, et finissent de se tourner. D'ici là elles attendent, invisibles.
+  // (Tout se passe dans la zone des cartes : la toile ne dépasse pas sur le film du premier écran.)
   let arrivees = false;
-  let premiere = 0; // instant où la première carte tombe
+  let premiere = 0; // instant où la première carte arrive
   function preparerArrivee() {
     for (const c of cartes) {
       c.fente = placeDe(c.i);
+      c.angle = lacetRail(c.fente);
       c.depart = Infinity;
       c.alpha.poser(0);
       c.rail.poser(1);
@@ -520,11 +616,11 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     premiere = temps;
     const ordre = [...cartes].sort((a, b) => a.fente - b.fente);
     ordre.forEach((c, rang) => {
-      c.depart = reduit || tout ? 0 : temps + 0.05 + rang * 0.055;
+      c.depart = reduit || tout ? 0 : temps + 0.05 + rang * 0.06;
       c.x.poser(c.fente);
-      c.y.poser(reduit ? 0 : 2.4);
-      c.z.poser(reduit ? 0 : -0.8);
-      c.lacet.poser(reduit ? ANGLE : ANGLE + 1.5);
+      c.y.poser(reduit || tout ? 0 : 0.42);
+      c.z.poser(reduit || tout ? 0 : -0.7);
+      c.lacet.poser(reduit || tout ? c.angle : c.angle - 0.5);
     });
   }
 
@@ -551,12 +647,17 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   }
 
   // --- Pointeur ----------------------------------------------------------------------------------------------
-  let rectangle = { left: 0, top: 0 };
+  function placer() {
+    const sommet = fixe ? 0 : haut; // le haut de la toile dans la fenêtre
+    pointeur.x = (pointeur.cx / W) * 2 - 1;
+    pointeur.y = -(((pointeur.cy - sommet) / Hh) * 2 - 1);
+  }
   function lire(e) {
-    const r = (rectangle = canvas.getBoundingClientRect());
-    pointeur.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-    pointeur.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    pointeur.cx = e.clientX;
+    pointeur.cy = e.clientY;
     pointeur.dedans = true;
+    situer();
+    placer();
   }
   canvas.addEventListener('pointerdown', (e) => {
     lire(e);
@@ -612,10 +713,14 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   // --- Une image -----------------------------------------------------------------------------------------------
   function avancer(dt) {
+    // La page : où en est le défilement. Hors de l'écran, tout s'arrête : rien n'est calculé ni dessiné.
+    // (fixée tant qu'une carte est ouverte ou n'a pas regagné le rail ; pas tant qu'elle est survolée : une carte
+    // qui revient sous la souris reste au premier plan, et la toile ne se serait jamais remise à défiler)
+    fixer(!!ouverte || cartes.some((c) => c.plan && (c.rail.x < 0.97 || Math.abs(c.x.x - c.fente) > 0.2)));
+    situer();
+    if (!visible) return;
     temps += dt;
-
-    // La page : où en est le défilement
-    defile = lireDefilement();
+    placer();
     if (!arrivees && defile > SEUIL_ARRIVEE) lancerArrivee();
 
     // Carte survolée (souris seulement). Elle vient au centre : elle s'écarte donc de la souris, et reste la carte
@@ -664,7 +769,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     } else {
       attire = 0;
     }
-    penche.cible = borner((vitesse - croisiere) * 0.11, -0.5, 0.5);
+    penche.cible = borner((vitesse - croisiere) * 0.11, PENCHE[0], PENCHE[1]);
 
     const cible = ouverte ? poseDetail() : null;
     const xPointeur = pointeur.x * demiL;
@@ -677,15 +782,17 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       // retour à gauche : la carte change de bout sans traverser l'écran
       if (Math.abs(place - c.fente) > longueur / 2) c.x.x += place - c.fente;
       c.fente = place;
+      c.angle = lacetRail(place);
       if (temps < c.depart) continue;
 
       if (c === ouverte) {
         c.x.cible = cible.x;
         c.y.cible = cible.y;
         c.z.cible = cible.z;
-        // face au visiteur, elle suit un peu la souris
-        c.lacet.cible = (pointeur.dedans ? pointeur.x * 0.17 : 0) - 0.05;
-        c.tangage.cible = camera.rotation.x - (pointeur.dedans ? pointeur.y * 0.1 : 0);
+        // face au visiteur, elle suit un peu la souris (pas un doigt : elle resterait penchée vers le dernier endroit touché)
+        const suivie = pointeur.fin && pointeur.dedans;
+        c.lacet.cible = (suivie ? pointeur.x * 0.17 : 0) - 0.05;
+        c.tangage.cible = camera.rotation.x - (suivie ? pointeur.y * 0.1 : 0);
         c.echelle.cible = 1;
         c.alpha.cible = 1;
         c.rail.cible = 0; // elle quitte le rail
@@ -694,7 +801,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.x.cible = place;
         c.y.cible = -0.3;
         c.z.cible = -1.4;
-        c.lacet.cible = ANGLE;
+        c.lacet.cible = c.angle;
         c.tangage.cible = 0;
         c.echelle.cible = 0.94;
         c.alpha.cible = 0;
@@ -709,7 +816,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.z.cible = survolee ? SURVOL_AVANCE : 0.14 * proche;
         c.rail.cible = 1;
         // survolée : face à la caméra, où qu'elle soit en chemin vers le centre
-        c.lacet.cible = survolee ? Math.atan2(camera.position.x - c.g.position.x, camera.position.z - c.g.position.z) : ANGLE - 13 * DEG * proche + penche.x;
+        c.lacet.cible = survolee ? Math.atan2(camera.position.x - c.g.position.x, camera.position.z - c.g.position.z) : c.angle - 13 * DEG * proche + penche.x;
         c.tangage.cible = survolee ? camera.rotation.x - pointeur.y * 0.05 : 0;
         c.echelle.cible = survolee ? SURVOL_ECHELLE : 1;
         c.alpha.cible = 1;
@@ -737,8 +844,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       }
     }
 
-    defiler();
-
     // Carte ouverte (ou revenant de la fiche) : elle traverse la rangée, on la dessine par-dessus
     for (const c of cartes) {
       c.plan = c === ouverte || (c.plan && (c.z.x > 0.2 || Math.abs(c.x.x - c.fente) > 0.2)) ? 1 : 0;
@@ -754,11 +859,18 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       const r = borner(c.rail.x, 0, 1);
       const x = c.x.x + c.ecart;
       // d'aplomb sur le rail tant qu'elle est dans la rangée ; droite dès qu'elle se tourne vers le visiteur
-      const aplomb = r * borner(c.lacet.x / ANGLE, 0, 1);
+      const aplomb = r * borner(c.lacet.x / c.angle, 0, 1);
       c.g.position.set(x, c.y.x + r * railY(x), c.z.x + r * railZ(x));
       c.g.rotation.set(c.tangage.x, c.lacet.x, aplomb * railPente(x));
       c.g.scale.setScalar(c.echelle.x);
       c.g.visible = a > 0.004;
+      // son double dans le sol la suit (pas celui de la carte sortie de la rangée : elle n'est plus au-dessus du sol)
+      c.reflet.visible = c.g.visible && !c.plan;
+      if (c.reflet.visible) {
+        c.reflet.position.copy(c.g.position);
+        c.reflet.rotation.copy(c.g.rotation);
+        c.reflet.scale.copy(c.g.scale);
+      }
       const transparent = a < 0.995;
       for (const m of c.mats) {
         m.opacity = a;
@@ -766,25 +878,19 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         m.emissiveIntensity = m.userData.eclat * c.clarte.x;
         if (m.transparent !== transparent) {
           m.transparent = transparent;
-          m.needsUpdate = true;
+          m.needsUpdate = true; // (les deux variantes de chaque matière sont préparées à l'avance : voir preparer)
         }
       }
     }
-    // 1. Le reflet : la rangée renversée sous le sol, dessinée à part
-    const reflet = !ouverte || cartes.some((c) => !c.plan && c.g.visible);
+    // 1. Le reflet : les doubles renversés sous le sol, dessinés à part
+    const reflet = cartes.some((c) => c.reflet.visible);
     if (reflet) {
-      rangee.scale.y = -1;
-      rangee.position.y = 2 * SOL;
-      rangee.updateMatrixWorld(true);
-      camera.layers.set(0);
+      camera.layers.set(PLAN_REFLET);
       renderer.setRenderTarget(cibleReflet);
       renderer.setClearColor(0x000000, 0);
       renderer.clear();
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
-      rangee.scale.y = 1;
-      rangee.position.y = 0;
-      rangee.updateMatrixWorld(true);
       // la ligne du sol à l'écran, sous le milieu de la rangée
       auSol.set(0, SOL, 0).project(camera);
       matReflet.uniforms.uSol.value = auSol.y * 0.5 + 0.5;
@@ -800,14 +906,57 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     }
   }
 
+  // --- Préparation ------------------------------------------------------------------------------------------------
+  // Tant que le visiteur regarde le film du premier écran, les matières des cartes sont assemblées par la carte
+  // graphique : opaques et transparentes (une carte qui apparaît ou s'efface), pour l'écran et pour l'image du
+  // reflet. Sans cela, la page se figeait au moment où les cartes arrivaient (mesuré le 29 décembre : 50 à 65 ms).
+  async function preparer() {
+    const essais = [new Group(), new Group()]; // pour l'écran, pour le reflet
+    cartes[0].mats.forEach((m, k) => {
+      for (const transparent of [false, true]) {
+        const copie = m.clone(); // gardée : c'est elle qui retient la matière assemblée jusqu'à ce qu'une carte s'en serve
+        copie.transparent = transparent;
+        essais[k < 3 ? 0 : 1].add(new Mesh(k % 3 === 2 ? geoCorps : geoFace, copie));
+      }
+    });
+    await chauffer(renderer, essais[0], camera, { dans: scene });
+    await chauffer(renderer, essais[1], camera, { dans: scene, cibles: [cibleReflet] });
+  }
+
   // --- Boucle ---------------------------------------------------------------------------------------------------
   let dernier = 0;
   let enMarche = true;
+  // Un appareil qui peine (moins de 45 images par seconde sur soixante images de suite) : la scène est dessinée avec
+  // moins de pixels, par paliers, jusqu'à 1,2 pixel par point d'écran. Si un palier n'apporte rien (un téléphone en
+  // économie d'énergie plafonne à 30 images par seconde quoi qu'on fasse), on revient en arrière et on n'y touche plus.
+  const mesure = { active: true, n: 0, somme: 0, avant: 0, ratioAvant: 1 };
+  function ajuster(duree) {
+    if (!mesure.active || !visible || duree > 0.1) return;
+    mesure.somme += duree;
+    if (++mesure.n < 60) return;
+    const moyenne = mesure.somme / mesure.n;
+    mesure.n = mesure.somme = 0;
+    const plancher = Math.min(1, 1.2 / Math.min(window.devicePixelRatio || 1, 2));
+    if (mesure.avant) {
+      if (moyenne > mesure.avant * 0.9) {
+        ratio = mesure.ratioAvant;
+        mesure.active = false;
+        cadrer();
+      }
+      mesure.avant = 0;
+    } else if (moyenne > 1 / 45 && ratio > plancher + 0.01) {
+      mesure.avant = moyenne;
+      mesure.ratioAvant = ratio;
+      ratio = Math.max(plancher, ratio * 0.8);
+      cadrer();
+    }
+  }
   function image(t) {
     if (!enMarche) return;
-    const dt = Math.min(0.05, (t - dernier) / 1000 || 0.016);
+    const duree = (t - dernier) / 1000 || 0.016;
     dernier = t;
-    avancer(dt);
+    avancer(Math.min(0.05, duree));
+    ajuster(duree);
     requestAnimationFrame(image);
   }
   document.addEventListener('visibilitychange', () => {
@@ -821,6 +970,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   cadrer();
   preparerArrivee();
+  preparer().catch(() => {});
   requestAnimationFrame((t) => {
     dernier = t;
     requestAnimationFrame(image);
@@ -832,6 +982,6 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     /** Pour les captures de contrôle : avance le temps à la main. */
     avancer,
     arreter: () => (enMarche = false),
-    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile }),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile, fixe, visible, ratio, programmes: renderer.info.programs.length }),
   };
 }

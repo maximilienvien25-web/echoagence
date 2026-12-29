@@ -6,7 +6,8 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
 
 - Vite + JavaScript natif + three.js. Entrée : `index.html`. Code : `src/`.
   - `src/main.js` : démarrage, fiche projet (panneau de droite), accessibilité.
-  - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer. Les cartes glissent vers la droite sur un rail : un tracé fixe en forme de vague (`RAIL`), dont elles tirent leur hauteur et leur inclinaison ; le rail ne se voit pas, un sol poli renvoie leur reflet (pas de halo ni de lueur).
+  - `src/scene.js` : la rangée de cartes 3D (three.js), survol, clic, lancer. Les cartes glissent vers la droite sur un rail : un tracé fixe en forme de vague (`RAIL`), dont elles tirent leur hauteur et leur inclinaison ; le rail ne se voit pas, un sol poli renvoie leur reflet (pas de halo ni de lueur). La toile est posée sur le deuxième écran et défile avec la page ; elle n'est fixée à la fenêtre (classe `scene-fixe`) que le temps d'une fiche ouverte. Les cartes ne doivent jamais montrer leur dos, sombre : leur angle (`ANGLE`, `COMPENSE`, `PENCHE`) garde toujours la face vers le visiteur.
+  - Fluidité : `src/chauffe.js` fait assembler à l'avance les matières d'une scène 3D par la carte graphique, `src/images.js` prépare les images hors du fil de la page ; un écran de l'expérience qui ajoute une scène la déclare par `scenes()`. Ne pas changer le réglage des ombres en cours de route (toutes les matières seraient réassemblées, la page se fige).
   - Premier écran (`.heros` dans `index.html` et `src/style.css`) : un film en boucle plein écran, la mer de nuages au lever du jour (`public/heros/montagne.mp4`, `montagne-720.mp4` pour les écrans étroits, `montagne.jpg` en image fixe), et le mot « echo » en grand, en Sora (`public/fonts/Sora-latin.woff2`). Le film vient d'une photo Unsplash (`photo-1506905925346-21bda4d32df4`) animée avec Kling (24 images par seconde), passée à 60 images par seconde par calcul des images intermédiaires, fin fondue dans le début pour boucler sans saut (8 s). Il se met en pause hors de l'écran ; avec « animations réduites », seule l'image fixe reste.
   - La page fait quatre écrans de haut : le film, les cartes, un grand cadre vers `/restaurant/` (`.resto` : une photo fondue au noir vers la droite, `public/accueil/restaurant.webp`), puis « Êtes-vous prêt ? » (`.suite`), la même page que l'entrée de `/experience/` : son bouton ouvre `/experience/?depart`. Le nombre d'écrans est écrit à trois endroits qui doivent rester d'accord (`main` dans `src/style.css`, `ECRANS` dans `src/scene.js`, les `data-ecran` du menu) et les styles de `.suite` recopient ceux de `.entree` dans `src/experience/style.css` : `scripts/accueil.test.mjs` vérifie les deux. La toile 3D reste fixe et transparente, c'est le défilement de la page qui fait monter l'image (`defile` dans `src/scene.js`). Le petit logo de l'en-tête n'apparaît qu'après avoir défilé.
   - `src/ressort.js` : les ressorts amortis qui pilotent tous les mouvements.
@@ -27,8 +28,9 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     Sur la toile transparente, une matière « lumière » doit utiliser `LUMIERE` (le mélange additif de three.js
     noircirait la page derrière).
   - Images et objets : `public/experience/`. Provenance et licences : `experience/SOURCES.md`.
-  - `src/experience/boutons.js` : les boutons « précédent » et « suivant », six dessins à l'essai. Ils ne
-    s'affichent qu'avec `?boutons=1` à `6` dans l'adresse, tant que Maximilien n'a pas choisi.
+  - `src/experience/boutons.js` : les boutons « précédent » et « suivant ». Le dessin affiché est le 6, « arcs »
+    (un arc noir en haut et en bas, mince au milieu, qui reprend sur les côtés de l'écran) ; les cinq autres
+    restent visibles avec `?boutons=1` à `5` dans l'adresse, tant que Maximilien n'a pas dit de les retirer.
   - Le dernier écran arrive par une déchirure (`chapitres/contact.js` découpe la page, `chapitres/bras.js` dessine
     la scène en deux moitiés qui s'écartent) : les deux se parlent par `ctx.partage.ecart`.
   - Les marques, plats et prix montrés là sont inventés et annoncés comme démonstration (légende en bas à gauche).

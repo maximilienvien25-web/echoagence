@@ -71,6 +71,7 @@ function ouvert(p) {
   racine.classList.add('ouvert');
   detail.inert = false;
   detail.scrollTop = 0;
+  detail.querySelector('.detail__corps').scrollTop = 0;
   // ouvert au clavier (depuis la liste) : le focus va sur Retour ; à la souris, on ne montre pas d'anneau
   if (declencheur) detail.querySelector('.retour').focus({ preventScroll: true });
 }

@@ -304,5 +304,6 @@ export function particules(ctx) {
     redim,
     maj,
     rendre: (renderer) => points && renderer.render(scene, camera),
+    scenes: () => [[scene, camera]],
   };
 }

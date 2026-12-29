@@ -18,9 +18,16 @@ description arrive (prestations, trois « photos », lien, bouton Retour). Mouve
   phrase sous les verres, la goutte découvre le gros œuvre de la maison (image ChatGPT) au lieu d'un plan bleu,
   bandeaux de mots à vitesse constante, table dressée dans une salle de restaurant, robot qui fait un tour complet
   puis ouvre sa pince, dernier écran qui arrive par une déchirure.
-- [ ] Expérience, boutons « précédent » et « suivant » : six dessins à l'essai (`/experience/?boutons=1` à `6` ; le 6, « arcs » en haut et en bas, est celui demandé par Maximilien le 27 décembre après avoir vu les cinq premiers),
-  aucun sur le site tant que Maximilien n'a pas choisi. Une fois choisi : afficher ce dessin sans le paramètre,
-  retirer les autres et la barre d'essai (`src/experience/boutons.js`, bloc `.pas` de `style.css`).
+- [ ] Expérience, boutons « précédent » et « suivant » : le dessin 6, « arcs », est affiché d'office depuis le
+  29 décembre, dans le sens demandé par Maximilien (mince au milieu, il reprend sur les côtés). À lui faire
+  confirmer ; ensuite retirer les cinq autres dessins et la barre d'essai (`/experience/?boutons=1` à `5`,
+  `src/experience/boutons.js`, bloc `.pas` de `style.css`).
+- [ ] Accueil, carte « qui devient noire » quand on la lâche (retour de Maximilien du 29 décembre) : pas reproduit
+  tel quel ; la cause retenue est le dos sombre des cartes, qu'on voyait à droite de l'écran et quand on lançait
+  la rangée. Corrigé sur cette hypothèse le 29 décembre : à lui faire confirmer sur son téléphone.
+- [ ] Fluidité : mesurée le 29 décembre sur ordinateur et sur un téléphone simulé (processeur ralenti quatre fois),
+  pas sur un vrai iPhone ni dans Safari. Reste, au chargement seulement, quelques blocages de 50 à 130 ms
+  (accueil, expérience, sites de démonstration).
 - [ ] Expérience, textes du 27 décembre à valider : « Mettez l'eau à la bouche de vos clients, rien qu'en leur
   montrant vos produits. », « Une maison, et sous la maison, ce qui la porte. Passez la main : ce qui vous tient
   debout se voit aussi. »

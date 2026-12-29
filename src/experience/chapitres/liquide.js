@@ -188,6 +188,8 @@ export function liquide(ctx) {
     redim,
     maj,
     rendre,
+    // la trace est dessinée dans une image à part : sa matière se prépare pour cette image-là
+    scenes: () => [[sceneTrace, camera, cibles?.[0] ?? null], [scene, camera]],
     entrer: () => ctx.racine.classList.add('sans-curseur'),
     sortir: () => {
       ctx.racine.classList.remove('sans-curseur');

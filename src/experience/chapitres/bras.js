@@ -370,5 +370,6 @@ export function bras(ctx) {
     entrer: () => (actif = true),
     sortir: () => ((actif = false), lacher()),
     rendre,
+    scenes: () => [[scene, camera]],
   };
 }
