@@ -1,10 +1,11 @@
 {
   "qui": "Emile",
-  "sujet": "carrousel : manette, cartes qui disparaissent ou se croisent",
+  "sujet": "Page restaurant : la vitrine et l'avant / après",
   "fichiers": [
-    "src/scene.js",
-    "src/main.js",
-    "src/style.css"
+    "restaurant/index.html",
+    "src/restaurant/",
+    "public/restaurant/",
+    "scripts/poids-page.mjs"
   ],
-  "depuis": "2026-12-30T11:35:59.395Z"
+  "depuis": "2026-12-30T11:51:53.808Z"
 }
