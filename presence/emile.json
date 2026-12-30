@@ -1,0 +1,10 @@
+{
+  "qui": "Emile",
+  "sujet": "essai de byecho.fr sur un iPhone simulé (GitHub Actions)",
+  "fichiers": [
+    ".github/workflows/iphone.yml",
+    "scripts/iphone-captures.mjs",
+    "CLAUDE.md"
+  ],
+  "depuis": "2026-12-30T11:35:17.334Z"
+}
