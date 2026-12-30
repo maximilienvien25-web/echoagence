@@ -1,0 +1,10 @@
+{
+  "qui": "Emile",
+  "sujet": "Page restaurant : reprise de la version téléphone",
+  "fichiers": [
+    "restaurant/index.html",
+    "src/restaurant/style.css",
+    "src/restaurant/main.js"
+  ],
+  "depuis": "2026-12-30T13:41:01.419Z"
+}
