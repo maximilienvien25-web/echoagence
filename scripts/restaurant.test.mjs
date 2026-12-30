@@ -179,3 +179,17 @@ test('les images et les films tirés des démonstrations sont là, à leur poids
     assert.ok(sources.includes(f), `${f} absent de restaurant/SOURCES.md`);
   }
 });
+
+test('le bouton principal est blanc, celui de l’en-tête reste en contour', () => {
+  const css = lire('src/restaurant/style.css');
+  assert.match(css.match(/\n\.bouton \{[^}]*\}/)[0], /background:\s*var\(--blanc\);\s*color:\s*var\(--noir\)/);
+  assert.match(css.match(/\n\.bouton--petit \{[^}]*\}/)[0], /color:\s*var\(--blanc\)/);
+});
+
+test('toutes les parties partagent le même bord gauche', () => {
+  const css = lire('src/restaurant/style.css');
+  assert.match(css, /--bord:\s*max\(var\(--marge\), calc\(\(100% - 1400px\) \/ 2\)\)/);
+  for (const partie of ['entete', 'accroche', 'problemes', 'benefices', 'fin']) {
+    assert.match(css.match(new RegExp(`\\n\\.${partie} \\{[^}]*\\}`))[0], /var\(--bord\)/, partie);
+  }
+});

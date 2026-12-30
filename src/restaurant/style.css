@@ -21,8 +21,10 @@
   --doux: rgb(245 245 247 / 0.62);
   --filet: rgb(245 245 247 / 0.16);
   --fond-carte: #0b0b0d;
-  --chaud: #ffb27a; /* le lever du jour de l'accueil */
+  --chaud: #f39a7b; /* l'aube de la charte (docs/da/README.md) */
   --marge: clamp(20px, 3.4vw, 48px);
+  --bord: max(var(--marge), calc((100% - 1400px) / 2)); /* le même bord pour toutes les parties : 1400 px au plus */
+  --pas: clamp(72px, 9vw, 136px); /* entre deux parties */
   --police: 'Sora', system-ui, sans-serif;
   --ressort: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -57,6 +59,12 @@ ol {
   margin: 0;
 }
 
+/* pas de mot seul en fin de paragraphe */
+p,
+li {
+  text-wrap: pretty;
+}
+
 :focus-visible {
   outline: 2px solid var(--blanc);
   outline-offset: 4px;
@@ -71,7 +79,7 @@ ol {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: max(14px, env(safe-area-inset-top)) var(--marge) 14px;
+  padding: max(14px, env(safe-area-inset-top)) var(--bord) 14px;
   background: linear-gradient(180deg, rgb(0 0 0 / 0.94) 0%, rgb(0 0 0 / 0.82) 70%, transparent);
 }
 
@@ -84,7 +92,7 @@ ol {
   text-decoration: none;
 }
 
-/* --- Le bouton (le même que « Contact » sur l'accueil) : pilule noire qui se remplit de blanc et brille ---- */
+/* --- Le bouton principal : blanc, comme la charte le veut la nuit (docs/da/README.md) ---------------------- */
 .bouton {
   position: relative;
   isolation: isolate;
@@ -92,15 +100,15 @@ ol {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: 56px;
   overflow: hidden;
-  padding: 14px 26px 14px 28px;
-  border: 1px solid rgb(245 245 247 / 0.5);
+  padding: 16px 28px 16px 30px;
+  border: 1px solid var(--blanc);
   border-radius: 999px;
-  background: var(--noir);
-  color: var(--blanc);
+  background: var(--blanc);
+  color: var(--noir);
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -112,7 +120,22 @@ ol {
     box-shadow 0.45s ease;
 }
 
-.bouton::before {
+.bouton svg {
+  flex: none;
+  transition: transform 0.35s var(--ressort);
+}
+
+/* dans l'en-tête : en contour, il se remplit de blanc au survol */
+.bouton--petit {
+  min-height: 44px;
+  padding: 10px 18px 10px 20px;
+  border-color: rgb(245 245 247 / 0.5);
+  background: var(--noir);
+  color: var(--blanc);
+  font-size: 14px;
+}
+
+.bouton--petit::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -121,17 +144,6 @@ ol {
   background: var(--blanc);
   transform: translateY(102%);
   transition: transform 0.45s var(--ressort);
-}
-
-.bouton svg {
-  flex: none;
-  transition: transform 0.35s var(--ressort);
-}
-
-.bouton--petit {
-  min-height: 44px;
-  padding: 10px 18px 10px 20px;
-  font-size: 14px;
 }
 
 @media (hover: hover) {
@@ -154,11 +166,11 @@ ol {
   }
 }
 
-.bouton:active {
+.bouton--petit:active {
   color: var(--noir);
 }
 
-.bouton:active::before {
+.bouton--petit:active::before {
   transform: none;
 }
 
@@ -181,7 +193,7 @@ ol {
   position: relative;
   isolation: isolate; /* le film et son voile passent derrière le texte, pas derrière la page */
   overflow: hidden;
-  padding: 112px var(--marge) 112px; /* en bas, la place du bouton pour descendre */
+  padding: 112px var(--bord) 112px; /* en bas, la place du bouton pour descendre */
   background:
     radial-gradient(110% 55% at 50% 112%, rgb(255 178 122 / 0.34), transparent 62%),
     radial-gradient(80% 50% at 85% 100%, rgb(255 120 90 / 0.16), transparent 70%),
@@ -250,11 +262,6 @@ ol {
   }
 }
 
-/* la section visée par la flèche ne passe pas sous l'en-tête fixe */
-.problemes {
-  scroll-margin-top: 72px;
-}
-
 /* lu par les lecteurs d'écran, invisible à l'œil */
 .invisible {
   position: absolute;
@@ -318,9 +325,8 @@ ol {
 
 /* --- Ce qui vous coûte des clients --------------------------------------------------------------------- */
 .problemes {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: clamp(80px, 12vw, 140px) var(--marge) 0;
+  scroll-margin-top: 72px; /* visée par la flèche : ne passe pas sous l'en-tête fixe */
+  padding: var(--pas) var(--bord) 0;
 }
 
 .problemes__liste {
@@ -344,19 +350,17 @@ ol {
 
 /* --- Ce que votre site change : la grille de cartes (reprise de la section Klaviyo) ---------------------- */
 .benefices {
-  padding: clamp(80px, 12vw, 120px) 0 0;
+  padding: var(--pas) var(--bord) 0;
 }
 
-.benefices__tete {
+/* un titre de partie et sa phrase */
+.tete {
   display: grid;
   gap: 16px;
-  padding: 0 var(--marge);
-  text-align: center;
 }
 
-.benefices__tete p {
-  max-width: 800px;
-  margin: 0 auto;
+.tete p {
+  max-width: 34em;
   color: var(--doux);
   font-size: clamp(17px, 1.6vw, 20px);
 }
@@ -365,9 +369,7 @@ ol {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: clamp(32px, 5vw, 56px) var(--marge);
+  padding: clamp(32px, 5vw, 56px) 0 0;
 }
 
 .carte {
@@ -418,7 +420,7 @@ ol {
   display: grid;
   justify-items: center;
   gap: 32px;
-  padding: clamp(110px, 16vw, 200px) var(--marge) max(110px, calc(80px + env(safe-area-inset-bottom)));
+  padding: calc(var(--pas) * 1.4) var(--bord);
   text-align: center;
   background: radial-gradient(90% 60% at 50% 100%, rgb(255 178 122 / 0.18), transparent 70%);
 }
