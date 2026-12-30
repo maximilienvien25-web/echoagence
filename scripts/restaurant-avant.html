@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Le « Gros Bun mal fait » de l'avant / après de la page restaurant : même nom, mêmes plats, mêmes prix que
+     demos/gros-bun/, avec les défauts qu'on voit vraiment. Jamais publié : scripts/restaurant-images.mjs le photographie.
+     Pas de balise viewport, exprès : sur un téléphone, tout devient minuscule. -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bienvenue chez Gros Bun</title>
+    <style>
+      html { background: #fff3b8; }
+      body { margin: 0; background: #fff3b8; color: #222; font: 16px/1.3 'Times New Roman', Times, serif; }
+      .page { width: 960px; min-height: 700px; margin: 0 auto; border: solid #b5651d; border-width: 0 3px; background: #fffdf0; overflow: hidden; }
+      .tete { display: flex; align-items: center; gap: 24px; height: 118px; padding: 0 18px; background: linear-gradient(90deg, #c00, #f90 60%, #ff0); }
+      .tete img { width: 150px; height: 92px; border: 3px outset #eee; filter: blur(1.2px); }
+      h1 { margin: 0; color: #ff0; font: italic bold 58px 'Comic Sans MS', 'Comic Sans', cursive; text-shadow: 3px 3px 0 #000, 5px 5px 3px #0008; }
+      .menu { display: flex; background: #ccc; border-bottom: 2px solid #666; }
+      .menu a { padding: 5px 17px; border: 2px outset #eee; font: bold 14px Arial, sans-serif; }
+      a { color: #00c; text-decoration: underline; }
+      .defile { margin: 8px 0; color: #c00; font: bold 18px 'Comic Sans MS', cursive; text-align: center; white-space: nowrap; }
+      .colonnes { display: grid; grid-template-columns: 270px 1fr 200px; gap: 16px; padding: 0 14px; }
+      h2 { margin: 0 0 6px; color: #080; font: bold 21px 'Comic Sans MS', cursive; text-decoration: underline; }
+      .carte { font-size: 17px; }
+      .carte p { margin: 0 0 9px; }
+      .photo { display: block; width: 100%; height: 286px; border: 1px solid #000; filter: blur(2.4px) saturate(0.6) brightness(0.85); }
+      .cadre { overflow: hidden; border: 4px ridge #b5651d; }
+      .legende { margin: 3px 0 10px; font: italic 12px Arial, sans-serif; text-align: center; }
+      .casse { display: inline-flex; align-items: flex-start; gap: 4px; width: 196px; height: 112px; padding: 4px; border: 1px solid #999; background: #fff; font: 12px Arial, sans-serif; }
+      .casse::before { content: ''; flex: none; width: 14px; height: 16px; border: 1px solid #888; background: linear-gradient(135deg, #9cf 45%, #fff 45% 55%, #6b6 55%); }
+      .travaux { margin-bottom: 12px; padding: 7px; border: 9px solid; border-image: repeating-linear-gradient(45deg, #000 0 10px, #fc0 10px 20px) 9; background: #fff; font: bold 14px Arial, sans-serif; text-align: center; }
+      .suite { padding: 0 14px 30px; text-align: center; }
+      .suite img { width: 296px; height: 150px; margin: 4px; border: 4px ridge #b5651d; filter: blur(1.6px) saturate(0.7); }
+      .suite p { margin: 14px 0; font-size: 18px; }
+      .pied { margin: 12px 0; padding-top: 6px; border-top: 1px solid #b5651d; font: 11px Arial, sans-serif; text-align: center; }
+      .pied b { padding: 1px 4px; background: #000; color: #0f0; font-family: 'Courier New', monospace; letter-spacing: 3px; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="tete"><img src="/demos/gros-bun/img/frites-900.webp" alt="" /><h1>GROS BUN</h1></div>
+      <div class="menu"><a href="#">Accueil</a><a href="#">La carte (PDF)</a><a href="#">Photos</a><a href="#">Livre d'or</a><a href="#">Plan d'accès</a><a href="#">Contact</a></div>
+      <p class="defile">*** Bienvenue sur le site du restaurant Gros Bun à Lille !!! ***</p>
+      <div class="colonnes">
+        <div class="carte">
+          <h2>Nos burgers :</h2>
+          <p>- Le Simple d'esprit..............9.50€</p>
+          <p>- Le Double qui tache .......12€</p>
+          <p>- LE CH'TI MAROILLES : 13 euros</p>
+          <p>- Le Bacon de compétition....13,5€</p>
+          <p>- Le Piquant pas méchant 12.50</p>
+          <p>- Frites maison (petite)........3€50</p>
+          <p><a href="#">Cliquez ici</a> pour télécharger la carte complète (carte_V3_finale.pdf, 14 Mo)</p>
+          <p><font color="red"><b>ATTENTION les prix ont changé, nous demander !</b></font></p>
+        </div>
+        <div>
+          <div class="cadre"><img class="photo" src="/demos/gros-bun/img/mains-900.webp" alt="" /></div>
+          <p class="legende">Un de nos burgers (photo non contractuelle)</p>
+          <span class="casse">photo_salle_2.JPG</span> <span class="casse">IMG_0412.jpg</span>
+        </div>
+        <div>
+          <div class="travaux">PAGE EN<br />CONSTRUCTION</div>
+          <h2>Horaires :</h2>
+          <p style="margin: 0 0 12px">Ouvert midi et soir sauf exceptions, voir notre page <a href="#">Facebook</a></p>
+          <h2>Réserver :</h2>
+          <p style="margin: 0">Laissez-nous un message dans le <a href="#">livre d'or</a>.</p>
+        </div>
+      </div>
+      <p class="pied">Site optimisé pour Internet Explorer en 1024 x 768 - Vous êtes le visiteur n° <b>000412</b></p>
+      <!-- sous le premier écran d'un ordinateur : ne se voit que sur la version téléphone -->
+      <div class="suite">
+        <h2>Nos photos :</h2>
+        <img src="/demos/gros-bun/img/frites-900.webp" alt="" /><img src="/demos/gros-bun/img/milkshake-900.webp" alt="" /><img src="/demos/gros-bun/img/plaque-900.webp" alt="" />
+        <p><b>Pour venir :</b> c'est facile, demandez le chemin aux voisins ou <a href="#">imprimez le plan (PDF)</a>.</p>
+        <div class="travaux" style="margin: 0 auto 16px; width: 420px">PAGE EN CONSTRUCTION - REVENEZ BIENTÔT</div>
+        <p style="color: #c00; font: bold 20px 'Comic Sans MS', cursive">Commande par téléphone aux heures d'ouverture !!!</p>
+        <p><a href="#">Retour en haut</a> | <a href="#">Livre d'or</a> | <a href="#">Ajouter aux favoris</a></p>
+      </div>
+    </div>
+  </body>
+</html>

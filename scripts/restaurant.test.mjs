@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { doitJouer, filmDoitJouer } from '../src/restaurant/etat.js';
 
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -157,4 +157,25 @@ test('la phrase « echo fait le site… » est en fin de page, juste avant « Et
 
 test('le titre du premier écran est celui choisi par Emile', () => {
   assert.match(page, /<h1 class="accroche__titre leve">Le bon restaurant, c’est celui qu’on trouve\.<\/h1>/);
+});
+
+test('les images et les films tirés des démonstrations sont là, à leur poids', () => {
+  const plafonds = {
+    'vitrine/gros-bun.webp': 80_000,
+    'vitrine/osteria-lucia.webp': 80_000,
+    'vitrine/beit-mezze.webp': 80_000,
+    'avant.webp': 120_000,
+    'avant-mobile.webp': 80_000,
+    'apres.webp': 120_000,
+    'burger-tour.webp': 60_000,
+    'burger-tour.mp4': 900_000,
+    'service-portrait.mp4': 3_000_000,
+    'partage.jpg': 200_000,
+  };
+  const sources = lire('restaurant/SOURCES.md');
+  for (const [f, plafond] of Object.entries(plafonds)) {
+    const { size } = statSync(new URL(`../public/restaurant/${f}`, import.meta.url));
+    assert.ok(size > 0 && size <= plafond, `${f} : ${size} octets pour ${plafond}`);
+    assert.ok(sources.includes(f), `${f} absent de restaurant/SOURCES.md`);
+  }
 });
