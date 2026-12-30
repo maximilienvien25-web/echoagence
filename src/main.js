@@ -340,27 +340,30 @@ const ligne = (() => {
     curseur.setAttribute('aria-valuetext', `${projets[i].titre}, ${rangs[i] + 1} sur ${rangs.length}`);
   }
 
-  const partDe = (e) => {
-    const r = piste.getBoundingClientRect();
-    return (e.clientX - r.left) / r.width;
-  };
+  // (la place de la ligne est lue une fois, quand on la prend : la relire à chaque geste forçait une mise en page)
+  let cadre = null;
+  const partDe = (e) => (e.clientX - cadre.left) / cadre.width;
   piste.addEventListener('pointerdown', (e) => {
     if (!rangee || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
+    cadre = piste.getBoundingClientRect();
     tenue = true;
     boite.classList.add('tenue');
     piste.setPointerCapture(e.pointerId);
     // sur le curseur : il suit le doigt ; ailleurs sur la ligne : la rangée y glisse
+    rangee.tenir(true);
     rangee.glisser(partDe(e), !curseur.contains(e.target));
     curseur.focus({ preventScroll: true });
   });
   piste.addEventListener('pointermove', (e) => tenue && rangee.glisser(partDe(e)));
   const lacher = () => {
+    if (tenue) rangee.tenir(false);
     tenue = false;
     boite.classList.remove('tenue');
   };
   piste.addEventListener('pointerup', lacher);
   piste.addEventListener('pointercancel', lacher);
+  piste.addEventListener('lostpointercapture', lacher);
   // au clavier : d'un site au suivant
   curseur.addEventListener('keydown', (e) => {
     const sens = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];

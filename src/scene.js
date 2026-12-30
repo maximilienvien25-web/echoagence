@@ -17,8 +17,9 @@
 // des cartes.
 //
 // Tout le reste passe par des ressorts amortis (ressort.js), sauf le défilement, que l'image suit sans retard :
-// une carte a de l'élan quand on lance la rangée à la main, se tourne vers le visiteur au survol en écartant ses
-// voisines, et quitte le rail pour venir se placer en grand quand on l'ouvre.
+// une carte se tourne vers le visiteur au survol en écartant ses voisines, et quitte le rail pour venir se placer en
+// grand quand on l'ouvre. La rangée, elle, emporte toutes ses cartes d'un bloc, aussi vite qu'on la lance. Deux cartes ne
+// se traversent jamais : voir ecarter et TIROIR, et le contrôle scripts/carrousel-controle.mjs.
 import {
   CanvasTexture,
   Color,
@@ -69,7 +70,7 @@ const ANGLE = 62 * DEG; // lacet d'une carte au milieu de l'écran (0 : de face,
 // tranche) ; 1, toutes se présentent sous le même angle. Entre les deux, la rangée garde un peu de fuite.
 const COMPENSE = 0.8;
 const PAS = 0.68; // écart entre deux cartes
-const PENCHE = [-0.45, 0.2]; // ce dont les cartes s'inclinent quand on lance la rangée (rad) : jamais jusqu'à la tranche
+const PENCHE = [-0.2, 0.2]; // ce dont les cartes s'inclinent quand on lance la rangée (rad) : jamais jusqu'à la tranche
 // Glissement de la rangée, unités par seconde. Négatif : vers la gauche (Emile, 30 décembre ; vers la droite avant) ;
 // une allure calme et régulière.
 const VITESSE = -0.14; // (0,095 jusqu'au 29 décembre : « un peu plus vite », Maximilien)
@@ -80,11 +81,24 @@ const RAIL = { haut: 0.19, avance: 0.3, onde: 0.86, phase: 0.55 };
 // Carte survolée : la rangée s'arrête, la carte vient au centre et se tourne face à la caméra
 const SURVOL_DELAI = 0.22; // la souris doit rester ainsi sur la carte, pour qu'un simple passage ne déclenche rien (s)
 const SURVOL_TOLERANCE = 70; // la carte s'écarte de la souris en venant au centre : elle reste choisie tant que la souris bouge moins que ça (px)
+const SURVOL_ALLURE = 1.5; // au-delà de cette vitesse de la rangée, pas de survol (unités par seconde)
 const REPRISE_DELAI = 0.4; // la souris est partie : la rangée attend avant de repartir (s)
+const CALME = 1.4; // après un survol, les cartes gardent ce temps des ressorts doux (s)
 const CENTRAGE = 1.6; // vivacité avec laquelle la carte survolée rejoint le centre (1/s)
 const SURVOL_ECHELLE = 1.12; // taille de la carte survolée
 const SURVOL_AVANCE = 0.7; // elle avance vers la caméra
 const SURVOL_MARGE = 0.14; // jour minimal entre deux cartes voisines (les voisines s'écartent juste ce qu'il faut)
+// Une carte sort de la rangée, et y revient, en coulissant dans son propre plan, comme une fiche qu'on tire d'un
+// classeur : elle reste parallèle à ses voisines et n'en touche aucune. Au bout de cette distance (un peu plus que sa
+// largeur) elle est libre de se tourner.
+const TIROIR = 1.75;
+const DEVANT = 1.2; // avancée à partir de laquelle une carte de face passe devant toutes les autres
+// La manette (la ligne sous les cartes) : la rangée rejoint l'endroit demandé sans dépasser, et jamais plus vite que
+// MANETTE_MAX : au-delà, les cartes avanceraient de plus d'un tiers d'écart par image et l'œil ne les suivrait plus.
+const MANETTE_VIF = 16; // vivacité quand on tient la manette (1/s) ; un clic sur la ligne, une flèche du clavier : MANETTE_DOUX
+const MANETTE_DOUX = 7;
+const MANETTE_MAX = 15; // (unités par seconde ; la boucle entière en fait une dizaine)
+const MANETTE_REPRISE = 0.35; // la manette est lâchée : la rangée repart après ce temps (s)
 const SURVOL_ATTENUEE = 0.68; // éclat des autres cartes pendant ce temps : assombries, et non transparentes (sinon on voit à travers)
 const SOL = -0.8; // hauteur du sol poli (le reflet des cartes s'y renverse) : juste sous le creux du rail
 const REFLET = 0.2; // force du reflet au ras du sol ; il s'éteint en descendant
@@ -109,45 +123,63 @@ function adoucir(carte, doux) {
   }
 }
 
+/** Passe de 0 à 1 en douceur quand v va de a à b. */
+const lisse = (v, a, b) => {
+  const t = borner((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const entre = (a, b, t) => a + (b - a) * t;
+
 /**
- * De combien il faut écarter deux cartes voisines pour qu'elles ne se croisent pas. Vue de dessus, une carte est un
- * segment : centre (x, z), lacet a, demi-largeur w. 0 si elles ont déjà la place.
+ * De combien il faut écarter deux cartes voisines pour qu'elles ne se croisent pas, à la hauteur y. À cette hauteur, une
+ * carte est un segment vu de dessus : centre (x, z), lacet a, demi-largeur w. Sa pente sur le rail (p) décale ce segment
+ * d'autant plus qu'on regarde loin de son milieu, vers le haut ou vers le bas.
  */
-function manque(gauche, droite) {
+function manqueA(y, gauche, droite) {
   // Les deux bouts de la carte la plus de face doivent rester du bon côté du plan de l'autre. Le plan est prolongé
   // sans limite : le résultat varie ainsi sans à-coup pendant qu'une carte pivote.
   const plate = Math.abs(Math.sin(gauche.a)) < Math.abs(Math.sin(droite.a)) ? gauche : droite;
   const autre = plate === gauche ? droite : gauche;
+  const milieu = (c) => c.x - Math.tan(c.p) * (y - c.y);
   const sinus = Math.sin(autre.a);
-  const pente = Math.cos(autre.a) / (Math.sign(sinus || 1) * Math.max(0.35, Math.abs(sinus)));
+  const pente = Math.cos(autre.a) / Math.cos(autre.p) / (Math.sign(sinus || 1) * Math.max(0.35, Math.abs(sinus)));
   const sens = plate === gauche ? 1 : -1;
-  return Math.max(
-    0,
-    ...[-1, 1].map((bout) => {
-      const x = plate.x + bout * plate.w * Math.cos(plate.a);
-      const z = plate.z - bout * plate.w * Math.sin(plate.a);
-      return sens * (x - (autre.x - (z - autre.z) * pente)) + SURVOL_MARGE;
-    }),
-  );
+  let pire = 0;
+  for (const bout of [-1, 1]) {
+    const x = milieu(plate) + (bout * plate.w * Math.cos(plate.a)) / Math.cos(plate.p);
+    const z = plate.z - bout * plate.w * Math.sin(plate.a);
+    pire = Math.max(pire, sens * (x - (milieu(autre) - (z - autre.z) * pente)) + SURVOL_MARGE);
+  }
+  return pire;
+}
+/** La même chose sur toute la hauteur que les deux cartes ont en commun : le pire est en haut ou en bas. */
+function manque(gauche, droite) {
+  const bas = Math.max(gauche.y - gauche.h, droite.y - droite.h);
+  const sommet = Math.min(gauche.y + gauche.h, droite.y + droite.h);
+  return Math.max(manqueA(bas, gauche, droite), manqueA(sommet, gauche, droite));
 }
 
-/** Écarte les cartes (dans l'ordre de la rangée) selon leur forme du moment : aucune n'en traverse une autre. */
-function ecarter(rangee) {
-  const poses = rangee.map((c) => ({ x: c.x.x, z: c.z.x, a: c.lacet.x, w: (LARGEUR / 2) * c.echelle.x }));
-  const manques = poses.slice(1).map((v, i) => manque(poses[i], v));
+/**
+ * Écarte les cartes (dans l'ordre de la rangée) selon leur forme du moment : aucune n'en traverse une autre. À chaque
+ * image, et pas seulement pendant un survol : l'écart suit alors les cartes sans jamais sauter.
+ * poseDe(carte) : sa forme dans la rangée, et sa présence (0 : elle en est sortie, on ne lui garde pas de place).
+ */
+function ecarter(rangee, poseDe) {
+  const poses = rangee.map(poseDe);
+  const manques = poses.slice(1).map((v, i) => manque(poses[i], v) * poses[i].presence * v.presence);
   let cumul = -manques.reduce((a, b) => a + b, 0) / 2;
   rangee.forEach((c, i) => {
     cumul += manques[i - 1] ?? 0;
     c.ecart = cumul;
   });
-  // la carte sortie de la rangée ne bouge pas : ce sont les autres qui lui font place
+  // la carte qui se tourne vers le visiteur ne bouge pas : ce sont les autres qui lui font place
   let poids = 0;
   let somme = 0;
-  for (const c of rangee) {
-    const sortie = borner(1 - c.lacet.x / c.angle, 0, 1);
+  rangee.forEach((c, i) => {
+    const sortie = borner(1 - poses[i].a / c.angle, 0, 1) * poses[i].presence;
     poids += sortie;
     somme += sortie * c.ecart;
-  }
+  });
   if (poids > 0) for (const c of rangee) c.ecart -= (somme / poids) * Math.min(1, poids);
 }
 
@@ -424,16 +456,24 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       p,
       g,
       mats: [matFace, matDos, matCorps, refFace, refDos, refCorps],
-      volumes: [corps, avant, arriere],
       reflet,
       angle: ANGLE, // son lacet dans la rangée, là où elle se trouve (voir lacetRail)
-      plan: 0, // 1 : ouverte (ou revenant de la fiche), dessinée par-dessus la rangée
+      // Sortie de la rangée : ouverte en fiche, ou en train d'y revenir.
+      sortie: false,
+      alignee: true, // (au retour) au bout de son tiroir et tournée comme ses voisines : elle peut rentrer
+      tiroir: new Ressort(0, 80, 2 * Math.sqrt(80)), // (au retour) 1 : tirée de toute sa longueur, 0 : à sa place
+      presence: new Ressort(1, 60, 2 * Math.sqrt(60)), // 1 : les autres lui font place ; 0 : elles se resserrent
+      tour: 0, // quand elle a été ouverte (voir tours)
+      parti: null, // d'où elle est partie quand on l'a ouverte, et par où
+      suit: 1, // (sortie) sa part dans l'écart de ses voisines
+      forme: { lacet: ANGLE, x: 0, z: 0 }, // (sortie) la forme pour laquelle on lui garde sa place
+      ecartVu: 0, // le même, avant que « suit » ne le réduise
       ecart: 0, // décalage en x qui l'empêche de traverser ses voisines
       clarte: new Ressort(1, 20, 9), // sans dépassement
       doux: false,
       fente: 0, // sa place dans la rangée (x), à cette image
       depart: 0,
-      // x : sa place le long du rail. y et z : son écart au rail (0 : posée dessus), ou sa place dans l'espace
+      // x : sa place le long du rail. La rangée l'emporte avec elle ; le ressort ne sert qu'à en sortir et à y revenir. y et z : son écart au rail (0 : posée dessus), ou sa place dans l'espace
       // quand elle l'a quitté (rail : 1 sur le rail, 0 ouverte en grand).
       x: new Ressort(0, 70, 11.5),
       y: new Ressort(0, 60, 9.5),
@@ -613,15 +653,19 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let candidat = null; // carte sous la souris, en attendant SURVOL_DELAI
   let depuis = 0;
   let reprise = 0; // instant où la rangée peut repartir
+  let calme = 0; // jusqu'à quand les cartes gardent les ressorts doux du survol
   let attire = 0; // vitesse ajoutée pour amener la carte survolée au centre
   const ancre = { x: 0, y: 0 }; // où était la souris sur la carte survolée
   let ouverte = null;
+  let tours = 0; // combien de cartes ont été ouvertes (deux cartes qui rentrent le font dans cet ordre)
   let temps = 0;
   // cx, cy : sa place dans la fenêtre (px) ; x, y : dans la toile, de −1 à 1, recalculés à chaque image (la toile défile)
   const pointeur = { cx: 0, cy: 0, x: 0, y: 0, dedans: false, fin: window.matchMedia('(hover: hover)').matches };
   const ndc = new Vector2();
   const glisse = { appui: false, actif: false, x0: 0, y0: 0, x: 0, t: 0, id: 0 };
 
+  /** Un écart le long de la boucle, par le plus court. */
+  const court = (x) => x - longueur * Math.round(x / longueur);
   const placeDe = (i) => ((((i * pas + decalage) % longueur) + longueur) % longueur) - longueur / 2;
 
   // Arrivée : quand la page arrive jusqu'à elles, les cartes se posent une à une sur le rail, de gauche à droite, en
@@ -659,18 +703,56 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const touche = raycaster.intersectObjects(cibles, false).find((t) => t.object.userData.carte.alpha.x > 0.5);
     return touche ? touche.object.userData.carte : null;
   }
+  /** La carte à survoler : pas une carte qui regagne sa place, elle finit d'abord. */
+  const viserSurvol = () => {
+    const c = viser();
+    return c?.sortie ? null : c;
+  };
 
   function ouvrir(carte) {
     if (!carte || ouverte) return;
     lancerArrivee(true);
     ouverte = carte;
     survol = null;
+    // la rangée s'arrête, même si elle filait vers l'endroit demandé par la manette
+    vitesse = borner(voulu === null ? vitesse : elan, -2, 2);
+    attire = 0;
+    voulu = null;
+    if (!carte.sortie) carte.forme = { lacet: carte.lacet.x, x: 0, z: carte.z.x };
+    carte.sortie = true;
+    carte.alignee = false;
+    carte.tour = ++tours;
+    // Dans l'alignement de ses voisines (un doigt, un clic de loin), elle coulisse dans son plan (voir TIROIR). Déjà
+    // tournée vers le visiteur (la souris était dessus), elle finit de se tourner en venant tout droit, et ses voisines
+    // s'écartent à mesure.
+    const coulisse = carte.lacet.x > 0.85 * carte.angle;
+    const sens = carte.lacet.x - 4 * DEG; // (un rien vers la gauche : elle s'éloigne de celle de droite au lieu de la longer)
+    carte.parti = {
+      x: carte.x.x,
+      y: carte.y.x,
+      z: carte.z.x,
+      lacet: carte.lacet.x,
+      coulisse,
+      dx: coulisse ? -Math.cos(sens) : 0,
+      dz: coulisse ? Math.sin(sens) : 1,
+      libre: coulisse ? 1.5 : Math.max(0.4, DEVANT - carte.z.x), // la distance au bout de laquelle elle ne touche plus personne
+      tourne: 0,
+      va: 0,
+    };
     canvas.style.cursor = '';
     surOuverture(carte.p, carte.i);
   }
 
   function fermer() {
     if (!ouverte) return;
+    // refermée alors qu'elle sortait à peine : elle rentre par où elle est venue
+    const c = ouverte;
+    const a = c.angle;
+    const recule = court(c.x.x - c.fente);
+    const tire = -recule * Math.cos(a) + c.z.x * Math.sin(a);
+    const decale = recule * Math.sin(a) + c.z.x * Math.cos(a);
+    c.alignee = Math.abs(c.lacet.x - a) < 0.3 && Math.abs(decale) < 0.15 && tire > -0.05;
+    c.tiroir.poser(c.alignee ? borner(tire / TIROIR, 0, 1) : 1);
     ouverte = null;
     surFermeture();
   }
@@ -748,7 +830,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let annonce = '';
   function annoncer() {
     if (!surProgression) return;
-    const u = partDe(decalage);
+    const u = partDe(tenue && voulu !== null ? voulu : decalage); // (la manette tenue reste sous le doigt)
     const cle = `${u.toFixed(4)}|${milieuDe(decalage)}`;
     if (cle === annonce) return;
     annonce = cle;
@@ -756,28 +838,32 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   }
   /**
    * Amène la rangée là où le visiteur met le curseur de la ligne (u de 0 à 1), sans faire le tour par l'autre bout.
-   * doux : la rangée y glisse (un clic sur la ligne, les flèches du clavier) ; sinon elle suit le doigt.
+   * doux : un clic sur la ligne, les flèches du clavier ; sinon la rangée suit la manette de près.
    */
   let voulu = null; // où la rangée doit glisser, en avancée
+  let elan = 0; // sa vitesse pendant ce temps
+  let vivacite = MANETTE_DOUX;
+  let tenue = false; // le visiteur tient la manette
   function glisser(u, doux = false) {
-    const tour = Math.floor(-decalage / longueur);
-    const but = -(tour + borner(u, 0, 0.9999)) * longueur;
-    if (doux) voulu = but;
-    else {
-      voulu = null;
-      decalage = but;
-    }
+    const tour = Math.floor(-(voulu ?? decalage) / longueur);
+    if (voulu === null) elan = vitesse + attire;
+    voulu = -(tour + borner(u, 0.002, 0.998)) * longueur; // (jamais tout au bout : on changerait de tour)
+    vivacite = doux ? MANETTE_DOUX : MANETTE_VIF;
     vitesse = 0;
     attire = 0;
-    reprise = temps + 1.6; // la rangée attend un peu avant de repartir
+  }
+  /** La manette est prise, ou lâchée. Tant qu'on la tient sans bouger, la rangée attend. */
+  function tenir(oui) {
+    tenue = oui;
+    if (oui) reprise = Infinity;
+    else reprise = temps + MANETTE_REPRISE;
   }
 
   // --- Une image -----------------------------------------------------------------------------------------------
   function avancer(dt) {
     // La page : où en est le défilement. Hors de l'écran, tout s'arrête : rien n'est calculé ni dessiné.
-    // (fixée tant qu'une carte est ouverte ou n'a pas regagné le rail ; pas tant qu'elle est survolée : une carte
-    // qui revient sous la souris reste au premier plan, et la toile ne se serait jamais remise à défiler)
-    fixer(!!ouverte || cartes.some((c) => c.plan && (c.rail.x < 0.97 || Math.abs(c.x.x - c.fente) > 0.2)));
+    // (fixée tant qu'une carte est ouverte ou n'est pas revenue devant sa place)
+    fixer(!!ouverte || cartes.some((c) => c.sortie && !c.alignee));
     situer();
     if (!visible) return;
     temps += dt;
@@ -790,8 +876,10 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       survol = null;
       reprise = temps + REPRISE_DELAI;
     };
-    if (pointeur.fin && pointeur.dedans && !ouverte && !glisse.actif) {
-      const c = viser();
+    // (pas quand la rangée file : elle s'arrêterait net sur une carte prise au hasard)
+    const file = tenue || voulu !== null || Math.abs(vitesse) > SURVOL_ALLURE;
+    if (pointeur.fin && pointeur.dedans && !ouverte && !glisse.actif && !file) {
+      const c = viserSurvol();
       canvas.style.cursor = c ? 'pointer' : '';
       if (survol && c === survol) {
         ancre.x = pointeur.x;
@@ -826,12 +914,18 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       vitesse += (croisiere - vitesse) * (1 - Math.exp(-dt * (ouverte ? 6 : survol ? 2.8 : 1.2)));
       const voulue = survol ? borner(-placeDe(survol.i) * CENTRAGE, -3, 3) : 0;
       attire += (voulue - attire) * (1 - Math.exp(-dt * 6.5)); // au moins 4 × CENTRAGE : pas de dépassement
-      decalage += (vitesse + attire) * dt;
-      if (voulu !== null) {
-        // la ligne sous les cartes a demandé un endroit : la rangée y glisse
-        decalage += (voulu - decalage) * (1 - Math.exp(-dt * 7));
-        if (Math.abs(voulu - decalage) < 0.002) voulu = null;
-        else reprise = Math.max(reprise, temps + 1.2);
+      if (voulu === null) decalage += (vitesse + attire) * dt;
+      else {
+        // la ligne sous les cartes a demandé un endroit : la rangée y glisse, sans dépasser et sans à-coup
+        const n = Math.max(1, Math.ceil(dt * 240));
+        for (let k = 0; k < n; k++) {
+          elan += (vivacite * vivacite * (voulu - decalage) - 2 * vivacite * elan) * (dt / n);
+          elan = borner(elan, -MANETTE_MAX, MANETTE_MAX);
+          decalage += elan * (dt / n);
+        }
+        vitesse = 0;
+        if (!tenue) reprise = Math.max(reprise, temps + MANETTE_REPRISE);
+        if (!tenue && Math.abs(voulu - decalage) < 0.004 && Math.abs(elan) < 0.05) voulu = null;
       }
     } else {
       attire = 0;
@@ -844,51 +938,104 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const xPointeur = pointeur.x * demiL;
 
     // Cibles de chaque carte
-    const calmer = !ouverte && !glisse.actif && (survol !== null || temps < reprise + 1);
+    // (la carte survolée se retourne en douceur quoi que fasse le visiteur ensuite : lancer la rangée, prendre la manette,
+    // ouvrir une autre carte ; sinon ses voisines, qui lui faisaient place, se resserraient d'un coup)
+    if (survol) calme = temps + CALME;
+    const calmer = temps < calme;
+    const recul = cartes.find((c) => !c.sortie && temps >= c.depart)?.z.x ?? 0; // où en est le reste de la rangée (z)
     for (const c of cartes) {
-      adoucir(c, calmer);
+      adoucir(c, calmer && !c.sortie);
       const place = placeDe(c.i);
-      // la carte sortie d'un côté rentre de l'autre : elle change de bout sans traverser l'écran
-      if (Math.abs(place - c.fente) > longueur / 2) c.x.x += place - c.fente;
+      // La rangée emporte ses cartes : toutes avancent ensemble, à la vitesse exacte de la rangée. (Chacune rattrapait
+      // sa place avec son ressort : à grande vitesse elles prenaient plusieurs cartes de retard, et l'écran se vidait.)
+      // Une carte sortie d'un côté rentre de l'autre du même coup, hors champ.
+      // Celle qu'on ouvre suit encore la rangée, qui s'arrête, le temps d'en sortir.
+      // (loin de sa place, une carte sortie ne change pas de bout : elle traverserait l'écran d'un coup)
+      const pris = c.sortie && !c.alignee ? court(place - c.fente) : place - c.fente;
+      if (c === ouverte) {
+        c.x.x += pris * (1 - c.parti.va);
+        c.parti.x += pris * (1 - c.parti.va);
+      } else c.x.x += pris;
       c.fente = place;
-      c.angle = lacetRail(place);
+      // (de même pour l'angle, qui change d'un bout à l'autre de la rangée)
+      const angle = lacetRail(place);
+      if (c !== ouverte) c.lacet.x += (angle - c.angle) * borner(c.lacet.x / c.angle, 0, 1);
+      c.angle = angle;
       if (temps < c.depart) continue;
 
       if (c === ouverte) {
-        c.x.cible = cible.x;
-        c.y.cible = cible.y;
-        c.z.cible = cible.z;
+        // Elle sort d'abord de la rangée (voir TIROIR) ; une fois libre, elle se tourne et gagne sa place. Partir tout de
+        // suite vers sa place la faisait passer à travers ses voisines.
+        const { parti } = c;
+        const fait = ((c.x.x - parti.x) * parti.dx + (c.z.x - parti.z) * parti.dz) / parti.libre;
+        parti.tourne = Math.max(parti.tourne, parti.coulisse ? lisse(fait, 0.45, 1) : lisse(fait, 0, 0.6));
+        parti.va = Math.max(parti.va, parti.coulisse ? lisse(fait, 0.6, 1.05) : lisse(fait, 0.8, 1.2));
+        const t = parti.va;
+        c.presence.cible = 1 - t; // (on lui garde sa place tant qu'elle n'en est pas sortie)
+        c.x.cible = entre(parti.x + parti.dx * TIROIR, cible.x, t);
+        c.y.cible = entre(parti.y, cible.y, t);
+        c.z.cible = entre(parti.z + parti.dz * TIROIR, cible.z, t);
         // face au visiteur, elle suit un peu la souris (pas un doigt : elle resterait penchée vers le dernier endroit touché)
         const suivie = pointeur.fin && pointeur.dedans;
-        c.lacet.cible = (suivie ? pointeur.x * 0.17 : 0) - 0.05;
-        c.tangage.cible = camera.rotation.x - (suivie ? pointeur.y * 0.1 : 0);
+        c.lacet.cible = entre(parti.lacet, (suivie ? pointeur.x * 0.17 : 0) - 0.05, parti.tourne);
+        c.tangage.cible = parti.tourne * (camera.rotation.x - (suivie ? pointeur.y * 0.1 : 0));
         c.echelle.cible = 1;
         c.alpha.cible = 1;
-        c.rail.cible = 0; // elle quitte le rail
+        c.rail.cible = 1 - t; // elle quitte le rail
       } else if (ouverte) {
-        // les autres s'effacent en reculant
+        // les autres s'effacent, et reculent une fois qu'elle est sortie
         c.x.cible = place;
-        c.y.cible = -0.3;
-        c.z.cible = -1.4;
+        c.y.cible = -0.3 * ouverte.parti.va;
+        c.z.cible = -1.4 * ouverte.parti.va;
         c.lacet.cible = c.angle;
         c.tangage.cible = 0;
         c.echelle.cible = 0.94;
         c.alpha.cible = 0;
+        if (c.sortie) c.alpha.x *= Math.exp(-dt * 12); // (elle revenait tout juste : elle laisse la place à la nouvelle)
         c.rail.cible = 1;
       } else {
         const survolee = c === survol;
         // près de la souris, les cartes se tournent un peu vers le visiteur et avancent, sans quitter leur hauteur
         // (éteint pendant un survol : des angles différents feraient se croiser les cartes)
-        const proche = !survol && pointeur.fin && pointeur.dedans ? Math.exp(-(((place - xPointeur) / 0.8) ** 2)) : 0;
+        const proche = !survol && !c.sortie && pointeur.fin && pointeur.dedans ? Math.exp(-(((place - xPointeur) / 0.8) ** 2)) : 0;
         c.x.cible = place;
         c.y.cible = survolee ? 0.07 : 0;
         c.z.cible = survolee ? SURVOL_AVANCE : 0.14 * proche;
         c.rail.cible = 1;
         // survolée : face à la caméra, où qu'elle soit en chemin vers le centre
-        c.lacet.cible = survolee ? Math.atan2(camera.position.x - c.g.position.x, camera.position.z - c.g.position.z) : c.angle - 13 * DEG * proche + penche.x;
+        const face = Math.atan2(camera.position.x - c.g.position.x, camera.position.z - c.g.position.z);
+        c.lacet.cible = survolee ? face : c.angle - 13 * DEG * proche + penche.x;
         c.tangage.cible = survolee ? camera.rotation.x - pointeur.y * 0.05 : 0;
         c.echelle.cible = survolee ? SURVOL_ECHELLE : 1;
         c.alpha.cible = 1;
+      }
+      if (c.sortie && c !== ouverte) {
+        // Elle revient de sa fiche par le même chemin : devant les autres jusqu'au bout de son tiroir, où elle se
+        // tourne comme elles, puis elle rentre.
+        const attend = !c.alignee && cartes.some((o) => o.sortie && o !== ouverte && o.tour < c.tour); // une autre rentre : chacune son tour
+        // Sa place a pu passer d'un bout à l'autre de la rangée pendant ce temps : elle sort alors de l'écran par le plus
+        // court, et change de bout une fois dehors.
+        const but = c.alignee ? place : c.x.x + court(place - c.x.x);
+        const angleLa = lacetRail(but);
+        const t = c.tiroir.x * TIROIR;
+        c.x.cible = but - t * Math.cos(angleLa);
+        const cote = Math.abs(c.x.x - c.x.cible);
+        c.z.cible += t * Math.sin(angleLa) + 0.4 * lisse(cote, 0.3, 1) + (attend ? 1 : 0); // (en chemin, bien devant les autres)
+        const loin = Math.hypot(cote, c.z.x - c.z.cible);
+        if (!c.alignee) {
+          c.lacet.cible = attend ? 0 : entre(angleLa, 0, lisse(loin, 0.15, 0.6));
+          if (!attend && loin < 0.12 && Math.abs(c.lacet.x - angleLa) < 0.15) {
+            c.alignee = true;
+            c.x.x += place - but;
+            c.x.cible += place - but;
+            c.lacet.x += c.angle - angleLa;
+            c.lacet.cible = c.angle;
+          }
+        }
+        // (elle attend que la rangée, qui avait reculé, soit revenue elle aussi)
+        c.tiroir.cible = !c.alignee ? 1 : recul > -0.12 ? 0 : c.tiroir.x;
+        c.presence.cible = c.alignee ? 1 : 0;
+        if (c.alignee && c.tiroir.x < 0.004 && c.presence.x > 0.99 && loin < 0.02) c.sortie = false;
       }
     }
 
@@ -910,17 +1057,48 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.alpha.pas(h);
         c.clarte.pas(h);
         c.rail.pas(h);
+        c.presence.pas(h);
+        c.tiroir.pas(h);
       }
     }
 
-    // Carte ouverte (ou revenant de la fiche) : elle traverse la rangée, on la dessine par-dessus
+    // Chaque carte garde sa place : ses voisines s'écartent quand elle pivote, à l'aller comme au retour
+    ecarter(cartes.filter((c) => temps >= c.depart).sort((a, b) => a.fente - b.fente), (c) => {
+      if (c.sortie) {
+        // Une carte qui sort ou qui rentre compte pour la forme qu'elle a vraiment ; une fois devant les autres, pour
+        // celle qu'elle aura à sa place (et sa présence est nulle).
+        const f = c.forme;
+        const dedans = c === ouverte || c.alignee;
+        const vers = c === ouverte ? 1 : 1 - Math.exp(-dt * 20);
+        f.x += ((dedans ? court(c.x.x - c.fente) : 0) - f.x) * vers;
+        f.z += ((dedans ? Math.min(c.z.x, c === ouverte && !c.parti.coulisse ? 0.9 : Infinity) : 0) - f.z) * vers;
+        f.lacet += ((dedans ? Math.max(0, c.lacet.x) : c.angle) - f.lacet) * vers;
+      }
+      const { lacet, z } = c.sortie ? c.forme : { lacet: c.lacet.x, z: c.z.x };
+      const x = c.sortie ? c.fente + c.forme.x : c.x.x;
+      const surRail = x + c.ecart;
+      const r = c.sortie ? 1 : borner(c.rail.x, 0, 1);
+      return {
+        x,
+        y: (c.sortie ? 0 : c.y.x) + r * railY(surRail),
+        z: z + r * railZ(surRail),
+        a: lacet,
+        p: borner(lacet / c.angle, 0, 1) * railPente(surRail),
+        w: (LARGEUR / 2) * c.echelle.x,
+        h: (HAUTEUR / 2) * c.echelle.x,
+        presence: borner(c.presence.x, 0, 1),
+      };
+    });
+    // une carte qu'on ouvre suit l'écart de ses voisines le temps de sortir, puis s'en détache ; elle le reprend en revenant
     for (const c of cartes) {
-      c.plan = c === ouverte || (c.plan && (c.z.x > 0.2 || Math.abs(c.x.x - c.fente) > 0.2)) ? 1 : 0;
-      for (const m of c.volumes) m.layers.set(c.plan);
-      c.ecart = 0;
+      // (quoi qu'il arrive, l'écart change vite mais ne saute pas)
+      c.ecart = c.ecartVu = c.ecartVu + borner(c.ecart - c.ecartVu, -8 * dt, 8 * dt);
+      if (!c.sortie) continue;
+      const suit = c === ouverte ? Math.min(c.suit, 1 - c.parti.va) : c.suit + (1 - c.suit) * (1 - Math.exp(-dt * 12));
+      c.x.x += c.ecart * (c.suit - suit); // (sans que cela la déplace)
+      c.suit = suit;
+      c.ecart *= suit;
     }
-    // Pendant un survol, les voisines font place à la carte qui pivote, à l'aller comme au retour
-    if (calmer) ecarter(cartes.filter((c) => !c.plan && temps >= c.depart).sort((a, b) => a.fente - b.fente));
 
     // Poses : sur le rail, la hauteur, l'avancée et l'inclinaison d'une carte viennent de sa place le long du tracé
     for (const c of cartes) {
@@ -933,19 +1111,20 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       c.g.rotation.set(c.tangage.x, c.lacet.x, aplomb * railPente(x));
       c.g.scale.setScalar(c.echelle.x);
       c.g.visible = a > 0.004;
-      // son double dans le sol la suit (pas celui de la carte sortie de la rangée : elle n'est plus au-dessus du sol)
-      c.reflet.visible = c.g.visible && !c.plan;
+      // son double dans le sol la suit, et s'efface quand elle sort de la rangée : elle n'est plus au-dessus du sol
+      const ar = a * borner(c.presence.x, 0, 1);
+      c.reflet.visible = ar > 0.004;
       if (c.reflet.visible) {
         c.reflet.position.copy(c.g.position);
         c.reflet.rotation.copy(c.g.rotation);
         c.reflet.scale.copy(c.g.scale);
       }
-      const transparent = a < 0.995;
-      for (const m of c.mats) {
-        m.opacity = a;
+      for (const [k, m] of c.mats.entries()) {
+        const opacite = k < 3 ? a : ar; // (les trois dernières sont celles du reflet)
+        m.opacity = opacite;
         m.color.copy(m.userData.couleur).multiplyScalar(c.clarte.x);
         m.emissiveIntensity = m.userData.eclat * c.clarte.x;
-        m.transparent = transparent; // (la matière reste la même : voir MELANGE)
+        m.transparent = opacite < 0.995; // (la matière reste la même : voir MELANGE)
       }
     }
     // 1. Le reflet : les doubles renversés sous le sol, dessinés à part
@@ -961,15 +1140,11 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       auSol.set(0, SOL, 0).project(camera);
       matReflet.uniforms.uSol.value = auSol.y * 0.5 + 0.5;
     }
-    // 2. L'image : le reflet d'abord, puis la rangée, puis la carte ouverte par-dessus
+    // 2. L'image : le reflet d'abord, puis les cartes
     renderer.clear();
     if (reflet) renderer.render(sceneReflet, camera);
-    for (let plan = 0; plan < 2; plan++) {
-      if (plan && !cartes.some((c) => c.plan === plan && c.g.visible)) continue;
-      if (plan) renderer.clearDepth();
-      camera.layers.set(plan);
-      renderer.render(scene, camera);
-    }
+    camera.layers.set(0);
+    renderer.render(scene, camera);
   }
 
   // --- Préparation ------------------------------------------------------------------------------------------------
@@ -1068,9 +1243,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     avancer,
     arreter: () => (enMarche = false),
     glisser,
+    tenir,
     /** u (de 0 à 1) où la carte i est au milieu : la place de son cran sur la ligne. */
     cran: (i) => partDe(longueur / 2 - i * pas),
     nombre: N,
+    /** Pour les contrôles (scripts/carrousel-controle.mjs) : où est chaque carte, et la demi-largeur visible. */
+    poses: () => ({ demiL, pas, cartes: cartes.map((c) => ({ i: c.i, sortie: c.sortie, ecart: c.ecart, lacet: c.lacet.x / DEG, angle: c.angle / DEG, alpha: c.g.visible ? c.alpha.x : 0, m: c.g.updateMatrixWorld() ?? [...c.g.matrixWorld.elements], ecran: c.g.position.clone().project(camera).toArray() })) }),
     etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile, fixe, visible, ratio, prete, programmes: renderer.info.programs.length }),
   };
 }

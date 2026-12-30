@@ -148,6 +148,7 @@ body {
 
 /* peints une fois à l'avance, sans qu'on les voie (voir prechauffer dans main.js) */
 .prechauffe:not(.ouvert) .fond-detail,
+.prechauffe .ligne__curseur::before,
 .prechauffe.en-haut .voile-haut {
   opacity: 0.003;
   transition: none;
@@ -701,6 +702,7 @@ html.menu-ouvert {
   height: 44px; /* la hauteur du doigt ; le trait est au milieu */
   cursor: pointer;
   touch-action: none;
+  container-type: inline-size; /* le curseur s'y déplace en parts de sa largeur (cqw) */
 }
 
 .ligne__piste::before {
@@ -725,7 +727,9 @@ html.menu-ouvert {
 .ligne__curseur {
   position: absolute;
   top: 50%;
-  left: calc(var(--u, 0) * 100%);
+  left: 0;
+  translate: calc(var(--u, 0) * 100cqw) 0; /* un simple déplacement : ni mise en page ni peinture à chaque image */
+  will-change: translate;
   display: grid;
   place-items: center;
   width: 52px;
@@ -738,9 +742,26 @@ html.menu-ouvert {
   color: #000;
   cursor: grab;
   touch-action: none;
-  transition:
-    scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.3s ease;
+  transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@supports not (width: 1cqw) {
+  .ligne__curseur {
+    left: calc(var(--u, 0) * 100%);
+    translate: none;
+  }
+}
+
+/* la lueur : peinte une fois, elle ne fait que paraître */
+.ligne__curseur::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 24px 4px rgb(255 255 255 / 0.4);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .ligne__curseur::after {
@@ -752,12 +773,15 @@ html.menu-ouvert {
 .ligne.tenue .ligne__curseur {
   scale: 1.1;
   cursor: grabbing;
-  box-shadow: 0 0 24px 4px rgb(255 255 255 / 0.4);
+}
+
+.ligne.tenue .ligne__curseur::before {
+  opacity: 1;
 }
 
 @media (hover: hover) {
-  .ligne__curseur:hover {
-    box-shadow: 0 0 24px 4px rgb(255 255 255 / 0.4);
+  .ligne__curseur:hover::before {
+    opacity: 1;
   }
 }
 

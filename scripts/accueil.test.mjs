@@ -89,6 +89,16 @@ test('les cartes : tout est préparé avant qu’on les voie, rien ne fige la pa
   assert.match(scene, /if \(!arrivees && prete && /);
 });
 
+test('la manette : tirée, elle ne demande ni mise en page ni peinture, et la rangée emporte ses cartes d’un bloc', () => {
+  const curseur = regle(style, '.ligne__curseur');
+  assert.equal(curseur.left, '0');
+  assert.match(curseur.translate, /var\(--u, 0\) \* 100cqw/);
+  assert.equal(regle(style, '.ligne__piste')['container-type'], 'inline-size');
+  assert.doesNotMatch(style, /\.ligne\.tenue \.ligne__curseur \{[^}]*box-shadow/);
+  assert.match(script, /rangee\.tenir\(true\)/);
+  assert.match(scene, /\n    tenir,/);
+});
+
 test('la planche de tous les sites : une vignette par carte, et sa page est construite', () => {
   const page = lire('tous-les-sites/index.html');
   assert.match(page, /<script type="module" src="\/src\/tous\/main\.js"><\/script>/);
