@@ -3,11 +3,12 @@
 // Un plan s'écrit chapitre:t (t de 0 à 1 dans le chapitre), suivi au besoin de :x,y (souris, de -1 à 1) et de
 // :attente en millisecondes. Exemple : particules:0.7:-0.5,0.1:1500. Sans plan : un tour de tous les chapitres.
 import puppeteer from 'puppeteer-core';
+import { optionsGpu, trouverChrome } from './chrome.mjs';
 
 const [url, dossier, l = '1440', h = '810', ...plans] = process.argv.slice(2);
 const L = +l;
 const H = +h;
-const nav = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--enable-gpu', '--use-angle=metal'] });
+const nav = await puppeteer.launch({ executablePath: trouverChrome(), headless: true, args: optionsGpu() });
 const p = await nav.newPage();
 p.on('pageerror', (e) => console.log('ERREUR', e.message));
 p.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && console.log('console', m.text().slice(0, 700)));

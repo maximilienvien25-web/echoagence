@@ -3,9 +3,10 @@
 // Une image par pas de défilement (0,6 fenêtre), du film au pied de page, plus l'état de la scène.
 // « tactile » : un téléphone (écran tactile, pas de souris) ; la page y reçoit la photo, pas le film.
 import puppeteer from 'puppeteer-core';
+import { optionsGpu, trouverChrome } from './chrome.mjs';
 
 const [url, dossier, l = '1440', h = '810', dpr = '1', tactile = ''] = process.argv.slice(2);
-const nav = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--enable-gpu', '--use-angle=metal'] });
+const nav = await puppeteer.launch({ executablePath: trouverChrome(), headless: true, args: optionsGpu() });
 const p = await nav.newPage();
 p.on('pageerror', (e) => console.log('ERREUR', e.message));
 await p.setViewport({ width: +l, height: +h, deviceScaleFactor: +dpr, isMobile: !!tactile, hasTouch: !!tactile });
