@@ -149,6 +149,31 @@ const PARTIES = {
       await derouler('accueil');
     });
   },
+  // ESSAI : un toucher devient-il un clic ? Un bouton témoin, puis les vrais boutons du site.
+  async bouton() {
+    const ecouter = () => js("window.__t = []; for (const t of ['touchstart', 'touchend', 'touchcancel', 'pointercancel', 'mouseover', 'mousedown', 'contextmenu', 'click']) addEventListener(t, (e) => __t.push(t + '@' + Math.round(performance.now()) + (e.defaultPrevented ? '!' : '')), true);");
+    const essai = async (nom, chemin, selecteur, avant = '') => {
+      await etape(nom, async () => {
+        await aller(chemin);
+        if (avant) await js(avant);
+        await ecouter();
+        for (let k = 1; k <= 3; k++) {
+          await toucher(selecteur).catch((e) => console.log(nom, k, e.message.slice(0, 160)));
+          await attendre(2500);
+          const vu = await js("return window.__t ? __t.splice(0) : ['page changée : ' + location.pathname + location.search]");
+          console.log(`${nom}, toucher ${k} →`, JSON.stringify(vu));
+          releve.pages.push({ nom: `${nom}, toucher ${k}`, vu });
+          if (vu[0]?.startsWith('page') || vu.some((x) => x.startsWith('click'))) break;
+        }
+      });
+    };
+    const temoin = "const b = document.createElement('button'); b.id = 'temoin'; b.textContent = 'témoin'; b.style.cssText = 'position:fixed;z-index:9999;left:80px;top:300px;width:240px;height:60px;font-size:20px;background:#fff;color:#000'; document.body.append(b);";
+    await essai('témoin sur une image seule', '/tous-les-sites/', '#temoin', temoin);
+    await essai('témoin dans l’expérience', '/experience/', '#temoin', temoin);
+    await essai('Commencer l’expérience', '/experience/', '.entree__bouton');
+    await essai('Suivant', '/experience/?depart', '.pas__bouton[data-pas="1"]');
+    await essai('Commencer, sur l’accueil', '/', '.suite__bouton');
+  },
   // l'expérience comme un visiteur : on touche « Commencer l'expérience », puis « Suivant » jusqu'au bout
   async visite() {
     const parti = () => js("return document.documentElement.classList.contains('parti') || !!document.querySelector('.parti')");
