@@ -1,6 +1,6 @@
 // Captures de contrôle de la page restaurant :
 //   node scripts/restaurant-captures.mjs <url> <dossier> [largeur hauteur] [--reduit] [--sans-js]
-// Une image par section (accroche, problemes, benefices, demo, fin) et une de la page entière.
+// Une image par section (accroche, vitrine, problemes, benefices, fin) et une de la page entière.
 // Sort en erreur si la page déborde sur le côté ou si une erreur de page apparaît.
 import puppeteer from 'puppeteer-core';
 import { trouverChrome } from './chrome.mjs';
@@ -25,7 +25,7 @@ if (options.has('--sans-js')) await p.setJavaScriptEnabled(false);
 await p.goto(`${url}/restaurant/`, { waitUntil: 'networkidle0' });
 await attendre(1800);
 
-for (const section of ['accroche', 'problemes', 'benefices', 'demo', 'fin']) {
+for (const section of ['accroche', 'vitrine', 'problemes', 'benefices', 'fin']) {
   await p.evaluate((s) => document.querySelector(`.${s}`).scrollIntoView({ block: 'start' }), section);
   await attendre(1600);
   await p.screenshot({ path: `${dossier}/${section}-${suffixe}.png` });
@@ -45,11 +45,11 @@ await attendre(600);
 await p.screenshot({ path: `${dossier}/page-${suffixe}.png`, fullPage: true });
 
 // html { overflow-x: hidden } cache un débordement sans l'empêcher : on cherche les éléments qui dépassent l'écran
-// (hors maquettes, dessins qui coupent volontairement ce qui sort de leur cadre)
+// (hors maquettes, dessins qui coupent volontairement ce qui sort de leur cadre, et rangée à faire glisser)
 const coupes = await p.evaluate(() => {
   const bord = document.documentElement.clientWidth;
   return [...document.querySelectorAll('body *')]
-    .filter((e) => !e.closest('.maquette, svg') && e.getClientRects().length && e.getBoundingClientRect().right > bord + 0.5)
+    .filter((e) => !e.closest('.maquette, svg, .vitrine__rangee') && e.getClientRects().length && e.getBoundingClientRect().right > bord + 0.5)
     .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} (${Math.round(e.getBoundingClientRect().right)} px pour ${bord})`);
 });
 await nav.close();

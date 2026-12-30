@@ -55,7 +55,7 @@ test('chaque [À COMPLÉTER] de la page est noté dans TODO.md', () => {
 
 test('la démonstration est annoncée comme inventée', () => {
   assert.ok(page.includes('<!-- demo -->'));
-  assert.match(texteReel(page), /Démonstration\s:\srestaurant, plats et prix inventés/); // \s : espace insécable avant « : »
+  assert.match(texteReel(page), /Démonstration\s:\srestaurants, plats et prix inventés/); // \s : espace insécable avant « : »
 });
 
 test('la page a sa route', () => {
@@ -94,10 +94,10 @@ test('le film tourne seulement à l’écran, jamais avec « animations réduite
 
 test('en bas du premier écran, un bouton mène à la suite', () => {
   const accroche = page.match(/<section class="accroche"[\s\S]*?<\/section>/)[0];
-  const lien = accroche.match(/<a class="descendre" href="#problemes"[^>]*>([\s\S]*?)<\/a>/);
-  assert.ok(lien, '<a class="descendre" href="#problemes">');
+  const lien = accroche.match(/<a class="descendre" href="#vitrine"[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(lien, '<a class="descendre" href="#vitrine">');
   assert.match(lien[1].replace(/<[^>]+>/g, ' '), /\S/, 'un nom lisible pour les lecteurs d’écran');
-  assert.match(page, /<section class="problemes" id="problemes"/);
+  assert.match(page, /<section class="vitrine" id="vitrine"/);
   const css = lire('src/restaurant/style.css');
   const regle = css.match(/\n\.descendre \{[^}]*\}/)[0];
   assert.match(regle, /left:\s*50%/);
@@ -138,11 +138,6 @@ test('sans JavaScript, la légende « Démonstration » reste visible', () => {
 test('l’adresse est écrite en clair dès le premier écran, pas seulement en bas', () => {
   const texte = texteReel(page);
   assert.ok(texte.indexOf('contact@echoagence.com') < texte.indexOf('Ce qui vous coûte des clients'));
-});
-
-test('sur ordinateur, le téléphone de la démonstration ne retient pas la molette', () => {
-  const regle = lire('src/restaurant/maquettes.css').match(/\n\.telephone \{[^}]*\}/)[0];
-  assert.doesNotMatch(regle, /overflow-y:\s*auto|overscroll-behavior/);
 });
 
 test('les cartes n’ont plus de petite ligne grisée sous leur message', () => {
@@ -209,4 +204,28 @@ test('l’en-tête n’a pas de fond sur le film, et en a un ensuite, même sans
   assert.match(css, /\n\.entete::before \{[^}]*linear-gradient/);
   assert.match(css, /\.js \.entete:not\(\.plein\)::before \{\s*opacity:\s*0/);
   assert.match(lire('src/restaurant/main.js'), /classList\.toggle\('plein'/);
+});
+
+test('la vitrine montre trois sites de démonstration, juste après le film, puis le bouton', () => {
+  const vitrine = page.match(/<section class="vitrine"[\s\S]*?<\/section>/)[0];
+  assert.ok(page.indexOf('class="vitrine"') < page.indexOf('class="problemes"'));
+  const images = [...vitrine.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  assert.equal(images.length, 3);
+  for (const site of ['gros-bun', 'osteria-lucia', 'beit-mezze']) {
+    const image = images.find((i) => i.includes(`src="/restaurant/vitrine/${site}.webp"`));
+    assert.ok(image, site);
+    assert.match(image, /width="560" height="1212" loading="lazy"/); // place réservée : rien ne saute au chargement
+    assert.match(image, /alt="[^"]{20,}"/);
+  }
+  assert.match(vitrine, /Démonstration\s:\srestaurants, plats et prix inventés\.[\s\S]*data-cta|data-cta[\s\S]*Démonstration\s:\srestaurants, plats et prix inventés\./);
+});
+
+test('le téléphone de « Snack Démo » a disparu de la page et des styles', () => {
+  assert.doesNotMatch(page, /class="telephone|class="site"/);
+  assert.doesNotMatch(lire('src/restaurant/maquettes.css'), /\n\.(telephone|site)\b/);
+});
+
+test('un lien partagé montre une image', () => {
+  assert.match(page, /<meta property="og:image" content="https:\/\/byecho\.fr\/restaurant\/partage\.jpg" \/>/);
+  assert.match(page, /<meta name="twitter:card" content="summary_large_image" \/>/);
 });

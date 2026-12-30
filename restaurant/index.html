@@ -9,6 +9,10 @@
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:title" content="Un site pour votre restaurant — echo" />
     <meta property="og:description" content="Votre carte, même en 3D, vos horaires, votre place sur Google et des avis en un geste. La maquette est gratuite." />
+    <meta property="og:image" content="https://byecho.fr/restaurant/partage.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -40,10 +44,47 @@
           </a>
           <p class="accroche__note">Réponse sous 48 h. Ou écrivez à <span class="adresse">contact@echoagence.com</span></p>
         </div>
-        <a class="descendre" href="#problemes">
+        <a class="descendre" href="#vitrine">
           <span class="invisible">Voir la suite</span>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </a>
+      </section>
+
+      <!-- La vitrine : trois sites de démonstration (demos/), chacun dans un téléphone, sur sa couleur -->
+      <section class="vitrine" id="vitrine" aria-labelledby="vitrine-titre">
+        <header class="tete">
+          <h2 class="titre apparait" id="vitrine-titre">À quoi ressemblerait le vôtre ?</h2>
+          <p class="apparait">Trois restaurants inventés, trois sites imaginés par echo.</p>
+        </header>
+        <!-- demo -->
+        <div class="vitrine__rangee" role="region" aria-label="Sites de démonstration" tabindex="0">
+          <figure class="site-demo apparait" style="--aplat: #f2b705">
+            <div class="site-demo__fond">
+              <img src="/restaurant/vitrine/gros-bun.webp" width="560" height="1212" loading="lazy" decoding="async" alt="Le site de Gros Bun sur un téléphone : grand titre rouge sur fond jaune, et un burger qui prend toute la place." />
+            </div>
+            <figcaption><b>Gros Bun</b> Smash burgers</figcaption>
+          </figure>
+          <figure class="site-demo apparait" style="--aplat: #d2331f">
+            <div class="site-demo__fond">
+              <img src="/restaurant/vitrine/osteria-lucia.webp" width="560" height="1212" loading="lazy" decoding="async" alt="Le site d’Osteria Lucia sur un téléphone : fond rouge, un long spaghetti dessiné et une main qui soulève des pâtes fraîches." />
+            </div>
+            <figcaption><b>Osteria Lucia</b> Pâtes fraîches</figcaption>
+          </figure>
+          <figure class="site-demo apparait" style="--aplat: #24523b">
+            <div class="site-demo__fond">
+              <img src="/restaurant/vitrine/beit-mezze.webp" width="560" height="1212" loading="lazy" decoding="async" alt="Le site de Beit Mezzé sur un téléphone : une cuisine libanaise au charbon en pleine page et un bouton pour réserver." />
+            </div>
+            <figcaption><b>Beit Mezzé</b> Cuisine libanaise</figcaption>
+          </figure>
+        </div>
+        <!-- /demo -->
+        <div class="vitrine__suite">
+          <a class="bouton apparait" data-cta href="mailto:contact@echoagence.com?subject=Ma%20maquette%20gratuite">
+            <span>Demander ma maquette gratuite</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+          <p class="mention">Démonstration : restaurants, plats et prix inventés.</p>
+        </div>
       </section>
 
       <!-- Ce qui coûte des clients -->
@@ -178,49 +219,6 @@
             <p class="carte__message">Vous faites à manger, on s’occupe du reste : le site, sa mise en ligne, sa place sur Google.</p>
           </article>
         </div>
-      </section>
-
-      <!-- Démonstration : le site d'un snack inventé -->
-      <section class="demo" aria-labelledby="demo-titre" data-demo>
-        <h2 class="titre apparait" id="demo-titre">À quoi ressemblerait le vôtre</h2>
-        <!-- demo -->
-        <div class="telephone apparait" aria-hidden="true">
-          <div class="site">
-            <div class="site__barre"><b>Snack Démo</b><span class="badge"><i></i>Ouvert</span></div>
-            <div class="site__heros">
-              <i class="mini-burger mini-burger--grand"><b></b><b></b><b></b><b></b></i>
-              <p class="site__accroche">Burgers, tacos et frites maison, au coin de la rue.</p>
-              <span class="site__bouton">Voir la carte</span>
-            </div>
-            <div class="site__bloc">
-              <p class="site__titre">La carte</p>
-              <p class="site__rubrique">Burgers</p>
-              <p class="site__plat"><span>Burger maison <em>voir en 3D</em></span><b>9,50 €</b></p>
-              <p class="site__plat"><span>Double cheese</span><b>11,50 €</b></p>
-              <p class="site__rubrique">Tacos</p>
-              <p class="site__plat"><span>Tacos poulet</span><b>8,50 €</b></p>
-              <p class="site__plat"><span>Tacos mixte</span><b>9,50 €</b></p>
-              <p class="site__rubrique">À côté</p>
-              <p class="site__plat"><span>Frites maison</span><b>3,50 €</b></p>
-              <p class="site__plat"><span>Boisson fraîche</span><b>2,00 €</b></p>
-            </div>
-            <div class="site__bloc">
-              <p class="site__titre">Horaires</p>
-              <p class="site__plat"><span>Du lundi au dimanche</span><b>11 h 30 – 23 h</b></p>
-            </div>
-            <div class="site__bloc">
-              <p class="site__titre">Vos avis</p>
-              <p class="site__avis"><span class="etoiles">★★★★★</span><span class="site__bouton site__bouton--clair">Laisser un avis</span></p>
-            </div>
-            <div class="site__bloc">
-              <p class="site__titre">Nous trouver</p>
-              <div class="site__plan"><span class="epingle"></span></div>
-              <p class="site__adresse">rue de l’Exemple</p>
-            </div>
-          </div>
-        </div>
-        <!-- /demo -->
-        <p class="demo__legende">Démonstration : restaurant, plats et prix inventés.</p>
       </section>
 
       <!-- Fin -->

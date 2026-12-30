@@ -1,8 +1,7 @@
 /* ---------------------------------------------------------------------------
    echo — page restaurant (/restaurant/) : la page de vente pour les petits restaurants indépendants.
-   Feuille autonome (comme celle de /experience/) : Sora seule, fond noir d'echo ; une seule image : le film du premier écran.
-   Accroche → ce qui coûte des clients → six cartes (grille de la section « AI agents » de klaviyo.com)
-   → démonstration (un snack inventé) → fin. Un seul bouton, le même partout.
+   Feuille autonome (comme celle de /experience/) : Sora seule, fond noir d'echo ; le film du premier écran, puis les sites de démonstration, qui apportent la
+   couleur. Accroche → vitrine → ce qui coûte des clients → six cartes → fin. Un seul bouton, le même partout.
 --------------------------------------------------------------------------- */
 
 /* Sora, woff2 « latin » (OFL) : /fonts/OFL-Sora.txt */
@@ -331,7 +330,7 @@ li {
     font-size: clamp(34px, 10.6vw, 60px);
   }
 
-  .accroche__action .bouton {
+  .bouton:not(.bouton--petit) {
     padding: 16px 18px;
     font-size: 16px;
   }
@@ -379,9 +378,109 @@ li {
   text-wrap: balance;
 }
 
+/* --- La vitrine : trois sites de démonstration, chacun sur sa couleur ------------------------------------ */
+.vitrine {
+  scroll-margin-top: 24px; /* visée par la flèche : ne passe pas sous l'en-tête fixe */
+  padding: var(--pas) 0 0; /* la rangée va d'un bord à l'autre de l'écran ; le reste s'aligne sur --bord */
+}
+
+.vitrine .tete,
+.vitrine__suite {
+  padding: 0 var(--bord);
+}
+
+.vitrine__rangee {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 32px);
+  padding: clamp(28px, 4vw, 48px) var(--bord) 0;
+}
+
+.site-demo {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  margin: 0;
+}
+
+.site-demo__fond {
+  display: grid;
+  justify-items: center;
+  padding: clamp(28px, 3.6vw, 52px) 0;
+  border-radius: 28px;
+  background: var(--aplat);
+}
+
+/* la capture porte elle-même le cadre du téléphone */
+.site-demo img {
+  display: block;
+  width: min(66%, 280px);
+  height: auto;
+  border: 8px solid #17171a;
+  border-radius: 40px;
+  background: #17171a;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+.site-demo figcaption {
+  color: var(--doux);
+  font-size: 16px;
+}
+
+.site-demo b {
+  margin-right: 0.5em;
+  color: var(--blanc);
+  font-weight: 600;
+}
+
+.vitrine__suite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+/* « Démonstration : … » : fixe, sous ce qu'elle annonce */
+.mention {
+  color: var(--doux);
+  font-size: 14px;
+}
+
+/* téléphone et petite tablette : une rangée à faire glisser, la suivante dépasse */
+@media (max-width: 860px) {
+  .vitrine__rangee {
+    grid-auto-columns: min(78%, 340px);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--bord);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .vitrine__rangee::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-demo {
+    scroll-snap-align: start;
+  }
+
+  .site-demo img {
+    width: 74%;
+  }
+}
+
+@media (max-width: 700px) {
+  .vitrine__suite .bouton {
+    width: 100%;
+  }
+}
+
 /* --- Ce qui vous coûte des clients --------------------------------------------------------------------- */
 .problemes {
-  scroll-margin-top: 72px; /* visée par la flèche : ne passe pas sous l'en-tête fixe */
   padding: var(--pas) var(--bord) 0;
 }
 
@@ -455,20 +554,6 @@ li {
 
 .carte__message {
   font-size: 17px;
-}
-
-/* --- Démonstration : le site d'un snack inventé ----------------------------------------------------------- */
-.demo {
-  display: grid;
-  justify-items: center;
-  gap: clamp(28px, 4vw, 48px);
-  padding: clamp(80px, 12vw, 140px) var(--marge) 0;
-  text-align: center;
-}
-
-.demo__legende {
-  color: var(--doux);
-  font-size: 14px;
 }
 
 /* --- Fin ------------------------------------------------------------------------------------------------ */
@@ -588,7 +673,6 @@ li {
 
 /* --- Très petit écran, ou texte agrandi par le téléphone (le zoom réduit la largeur utile) ----------------- */
 .accroche,
-.demo,
 .fin {
   grid-template-columns: minmax(0, 1fr);
 }
