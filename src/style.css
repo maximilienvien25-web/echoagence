@@ -146,6 +146,13 @@ body {
   opacity: 1;
 }
 
+/* peints une fois à l'avance, sans qu'on les voie (voir prechauffer dans main.js) */
+.prechauffe:not(.ouvert) .fond-detail,
+.prechauffe.en-haut .voile-haut {
+  opacity: 0.003;
+  transition: none;
+}
+
 /* --- Accueil : le film et le mot « echo » ------------------------------------------------------------ */
 .heros {
   position: absolute;

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { projets } from '../src/projets.js';
 
-const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n'); // (fins de ligne de Windows)
 const accueil = lire('index.html');
 const style = lire('src/style.css');
 const scene = lire('src/scene.js');
@@ -77,6 +77,16 @@ test('sous les cartes : la ligne, son curseur, et le lien vers tous les sites', 
   // le fondu noir derrière le logo et Contact
   assert.match(accueil, /<div class="voile-haut" aria-hidden="true"><\/div>/);
   assert.match(regle(style, '.voile-haut').background, /^linear-gradient\(to bottom, #000 /);
+});
+
+test('les cartes : tout est préparé avant qu’on les voie, rien ne fige la page en route', () => {
+  // le décor reflété est un fichier, pas un calcul chez le visiteur (plus d'une demi-seconde de blocage)
+  assert.doesNotMatch(scene, /PMREMGenerator|RoomEnvironment/);
+  assert.ok(existsSync(new URL('../public/accueil/decor-cartes.bin', import.meta.url)));
+  // une carte qui devient opaque ne change pas de matière
+  assert.doesNotMatch(scene, /needsUpdate = true;.*variantes/);
+  assert.equal(scene.match(/new Mesh(?:Physical|Standard|Basic)Material\(\{\s*\.\.\.MELANGE/g)?.length, scene.match(/new Mesh(?:Physical|Standard|Basic)Material\(/g).length);
+  assert.match(scene, /if \(!arrivees && prete && /);
 });
 
 test('la planche de tous les sites : une vignette par carte, et sa page est construite', () => {

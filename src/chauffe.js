@@ -67,3 +67,49 @@ export async function chauffer(renderer, scene, camera, { dans = scene, cibles =
     }
   }
 }
+
+/**
+ * Dessine une première fois chaque objet d'un groupe déjà passé par « chauffer », un par image de la page, sur un seul
+ * point aussitôt effacé : même assemblée, une matière coûte encore de 20 à 60 ms à son premier dessin (mesuré le
+ * 30 décembre).
+ *   dans     la scène dont viennent les lumières
+ *   cible    l'image où la matière servira (null : l'écran)
+ *   tantQue  s'arrête dès que cette fonction répond non : à l'écran, il ne faut rien dessiner par-dessus une vraie image
+ */
+export async function premierDessin(renderer, groupe, camera, { dans, cible = null, tantQue = () => true }) {
+  const PLAN = 31; // un plan à part : le reste de la scène n'est pas dessiné
+  const objets = [];
+  groupe.traverse((o) => o.isMesh && objets.push(o));
+  const decouper = (oui) => {
+    if (!cible) {
+      if (oui) renderer.setScissor(0, 0, 1, 1);
+      return renderer.setScissorTest(oui);
+    }
+    cible.scissorTest = oui; // (une image intermédiaire a son propre cadre)
+    if (oui) cible.scissor.set(0, 0, 1, 1);
+    else cible.scissor.set(0, 0, cible.width, cible.height);
+  };
+  for (const o of objets) {
+    await apresImage();
+    if (!tantQue()) return;
+    const { parent, frustumCulled } = o;
+    const plans = o.layers.mask;
+    const vue = camera.layers.mask;
+    const avant = renderer.getRenderTarget();
+    dans.add(o);
+    o.layers.set(PLAN);
+    o.frustumCulled = false;
+    camera.layers.set(PLAN);
+    decouper(true);
+    renderer.setRenderTarget(cible);
+    renderer.render(dans, camera);
+    renderer.clear();
+    decouper(false);
+    renderer.setRenderTarget(avant);
+    camera.layers.mask = vue;
+    o.layers.mask = plans;
+    o.frustumCulled = frustumCulled;
+    if (parent) parent.add(o);
+    else dans.remove(o);
+  }
+}
