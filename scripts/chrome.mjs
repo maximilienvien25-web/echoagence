@@ -20,3 +20,9 @@ export function trouverChrome({ env = process.env, platform = process.platform, 
   }
   return trouve;
 }
+
+// Options de lancement pour que les pages en 3D passent par la vraie carte graphique. Sur Mac, il faut demander Metal ;
+// ailleurs, surtout pas : Chrome, qui ne l'y trouve pas, se rabat sur un rendu logiciel. Sans option, il prend la bonne.
+export function optionsGpu({ platform = process.platform } = {}) {
+  return platform === 'darwin' ? ['--enable-gpu', '--use-angle=metal'] : [];
+}
