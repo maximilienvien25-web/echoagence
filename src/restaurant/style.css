@@ -338,7 +338,7 @@ li {
 
 .fin__texte {
   max-width: 38em;
-  color: var(--doux);
+  color: rgb(245 245 247 / 0.8); /* sur la photo : un peu plus clair que --doux */
   font-size: clamp(17px, 1.5vw, 20px);
 }
 
@@ -479,28 +479,47 @@ li {
   }
 }
 
-/* --- Ce qui vous coûte des clients --------------------------------------------------------------------- */
+/* --- Ce qui vous coûte des clients : le titre à gauche, les phrases en grand à droite ------------------------ */
 .problemes {
-  padding: var(--pas) var(--bord) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 64px);
+  padding: calc(var(--pas) * 1.2) var(--bord) calc(var(--pas) * 0.2);
+}
+
+.problemes .titre {
+  position: sticky;
+  top: 112px;
+  align-self: start;
 }
 
 .problemes__liste {
-  margin-top: clamp(28px, 4vw, 48px);
   padding: 0;
   list-style: none;
 }
 
 .problemes__liste li {
-  padding: clamp(18px, 2.4vw, 28px) 0;
+  padding: clamp(20px, 2.6vw, 36px) 0;
   border-top: 1px solid var(--filet);
-  font-size: clamp(19px, 2.2vw, 28px);
+  font-size: clamp(22px, 2.6vw, 38px);
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
 }
 
-.problemes__liste li:last-child {
-  border-bottom: 1px solid var(--filet);
+.problemes__liste li:first-child {
+  padding-top: 0.3em;
+  border-top: 0;
+}
+
+@media (max-width: 860px) {
+  .problemes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .problemes .titre {
+    position: static;
+  }
 }
 
 /* --- Ce que votre site change : un grand bloc, deux moitiés, deux grands blocs ------------------------------- */
@@ -563,14 +582,91 @@ li {
   margin-top: clamp(24px, 3vw, 40px);
 }
 
-/* --- Fin ------------------------------------------------------------------------------------------------ */
+/* --- Fin : une salle de restaurant, le soir, sous un voile noir --------------------------------------------- */
 .fin {
+  position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: 32px;
-  padding: calc(var(--pas) * 1.4) var(--bord);
+  margin-top: var(--pas);
+  padding: calc(var(--pas) * 1.5) var(--bord) calc(var(--pas) * 1.1);
+  overflow: hidden;
   text-align: center;
-  background: radial-gradient(90% 60% at 50% 100%, rgb(255 178 122 / 0.18), transparent 70%);
+}
+
+.fin__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #000 0%, transparent 30%, transparent 70%, #000 100%),
+    rgb(0 0 0 / 0.66);
+}
+
+.etapes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 500;
+}
+
+.etapes li:not(:last-child)::after {
+  content: '→' / '';
+  margin-left: 14px;
+  color: var(--chaud);
+}
+
+@media (max-width: 700px) {
+  .etapes {
+    display: grid;
+    gap: 4px;
+  }
+
+  .etapes li:not(:last-child)::after {
+    content: '↓' / '';
+    display: block;
+    margin: 4px 0 0;
+    line-height: 1;
+  }
+}
+
+/* --- Pied de page --------------------------------------------------------------------------------------- */
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 32px;
+  padding: 24px var(--bord) max(28px, env(safe-area-inset-bottom));
+  color: var(--doux);
+  font-size: 15px;
+}
+
+.pied b {
+  margin-right: 0.5em;
+  color: var(--blanc);
+  font-size: 1.25em;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+
+.pied a {
+  color: var(--blanc);
+  text-underline-offset: 4px;
 }
 
 .fin__titre {
@@ -583,7 +679,7 @@ li {
 }
 
 .fin__adresse {
-  color: var(--doux);
+  color: rgb(245 245 247 / 0.8);
   font-size: 15px;
   overflow-wrap: anywhere;
 }

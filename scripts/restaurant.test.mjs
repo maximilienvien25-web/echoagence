@@ -261,3 +261,14 @@ test('cinq bénéfices, et une vraie image de burger', () => {
   assert.match(lire('src/restaurant/maquettes.css'), /\nvideo\.tour \{\s*display:\s*none/); // sans JavaScript, l'image seule
   assert.doesNotMatch(page, /burger3d|mini-burger|Snack Démo/);
 });
+
+test('la fin de page : la phrase, les trois étapes, le bouton, puis un pied de page', () => {
+  const fin = page.match(/<section class="fin"[\s\S]*?<\/section>/)[0];
+  assert.match(fin, /<img class="fin__photo" src="\/accueil\/restaurant-900\.webp"[^>]*loading="lazy"[^>]*alt=""/);
+  const etapes = [...fin.match(/<ol class="etapes[\s\S]*?<\/ol>/)[0].matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(etapes, ['Votre maquette gratuite', 'On prépare votre site', 'Il est en ligne']);
+  assert.ok(fin.indexOf('class="etapes') < fin.indexOf('data-cta'));
+  const pied = page.match(/<footer class="pied">[\s\S]*?<\/footer>/)[0];
+  assert.match(pied, /Agence de création de sites web/);
+  assert.match(pied, /<a href="\/">/);
+});
