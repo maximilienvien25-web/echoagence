@@ -1,6 +1,6 @@
 // Le site dans le Safari d'un iPhone simulé (Mac avec Xcode, ou machine Mac de GitHub : .github/workflows/iphone.yml) :
 //   node scripts/iphone-captures.mjs <url> <dossier> <partie> [modèle]
-// Parties : accueil, experience, restaurant, demos. Modèle : « iPhone 17 » par défaut.
+// Parties : accueil, visite, experience, restaurant, demos. Modèle : « iPhone 17 » par défaut.
 // Les captures montrent l'écran entier, barres de Safari comprises ; releve.json garde ce qui se mesure (largeur qui
 // dépasse, films en lecture, page rechargée toute seule). Un simulateur n'a ni la mémoire ni la carte graphique d'un
 // téléphone : il montre la mise en page et le comportement de Safari, pas la fluidité.
@@ -148,21 +148,43 @@ const PARTIES = {
       await derouler('accueil');
     });
   },
-  async experience() {
-    // comme un visiteur : on touche « Commencer l'expérience », puis « Suivant »
+  // l'expérience comme un visiteur : on touche « Commencer l'expérience », puis « Suivant » jusqu'au bout
+  async visite() {
+    const parti = () => js("return document.documentElement.classList.contains('parti') || !!document.querySelector('.parti')");
     await etape('visite', async () => {
       await aller('/experience/');
-      photo('entree');
-      await etat('entree');
-      await toucher('.entree__bouton');
-      for (let k = 1; k <= 3; k++) {
-        await attendre(12000);
+      await js("window.__touches = []; for (const t of ['touchstart', 'pointerdown', 'click']) addEventListener(t, (e) => { const p = e.touches?.[0] ?? e; __touches.push([t, Math.round(p.clientX), Math.round(p.clientY), e.target.className || e.target.tagName]); }, true);");
+      const ou = await js("const r = document.querySelector('.entree__bouton').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), decalage: [visualViewport.offsetTop, visualViewport.pageTop], barre: screen.height - innerHeight, dessus: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.className }");
+      console.log('bouton', JSON.stringify(ou));
+      const essais = {
+        'toucher WebDriver': () => toucher('.entree__bouton'),
+        'toucher par le doigt simulé': () => appel('POST', `${session}/actions`, { actions: [{ type: 'pointer', id: 'doigt', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x: ou.x, y: ou.y }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 80 }, { type: 'pointerUp', button: 0 }] }] }),
+        'clic de la page': () => js("document.querySelector('.entree__bouton').click()"),
+      };
+      for (const [nom, geste] of Object.entries(essais)) {
+        await geste().catch((e) => console.log(nom, ':', e.message.slice(0, 200)));
+        await attendre(3000);
+        const ok = await parti();
+        console.log(nom, '→', ok ? 'parti' : 'rien', JSON.stringify(await js('return __touches.splice(0)')));
+        releve.pages.push({ nom, parti: ok });
+        if (ok) break;
+      }
+      for (let k = 1; k <= 9; k++) {
+        await attendre(9000);
         photo(`visite-${k}`);
         await etat(`visite-${k}`);
-        if (k < 3) await toucher('.pas__bouton[data-pas="1"]');
+        await js("document.querySelector('.pas__bouton[data-pas=\"1\"]').click()");
       }
     });
-    // puis chaque écran, directement au milieu
+    // en venant de l'accueil, l'expérience part toute seule
+    await etape('depart', async () => {
+      await aller('/experience/?depart', 8000);
+      console.log('depart →', await parti());
+      photo('depart');
+    });
+  },
+  async experience() {
+    // chaque écran, directement au milieu
     for (const ecran of ['particules', 'smoothies', 'images', 'liquide', 'bandeau', 'tunnel', 'restaurant', 'bras', 'contact']) {
       await etape(ecran, async () => {
         await aller('/experience/?capture', 3000);
@@ -182,11 +204,14 @@ const PARTIES = {
       await etat('restaurant');
       await derouler('restaurant', 16);
     });
-    // le film choisi est-il le même la deuxième fois ?
-    await etape('restaurant-2', async () => {
-      await aller('/restaurant/');
-      await etat('restaurant-2');
-    });
+    // le film choisi est-il toujours celui des téléphones ?
+    for (const visite of [2, 3, 4, 5]) {
+      await etape(`restaurant-${visite}`, async () => {
+        if (visite === 4) await aller('/contact/', 2000);
+        await aller('/restaurant/', 3000);
+        await etat(`restaurant-${visite}`);
+      });
+    }
   },
   async demos() {
     for (const site of ['forno-nero', 'givre', 'grain-noir', 'gros-bun', 'la-mie-du-lavoir', 'la-table-d-anselme', 'maison-braise', 'osteria-lucia', 'patatras', 'pulpe', 'shiosai']) {

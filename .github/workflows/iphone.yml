@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partie: [accueil, experience, restaurant, demos]
+        partie: [visite, restaurant]
     steps:
       - uses: actions/checkout@v4
       - run: sudo safaridriver --enable
