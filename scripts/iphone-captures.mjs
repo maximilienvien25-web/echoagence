@@ -108,11 +108,6 @@ const derouler = async (nom, max = 12) => {
     photo(nom);
   }
 };
-const toucher = async (selecteur) => {
-  const el = await appel('POST', `${session}/element`, { using: 'css selector', value: selecteur });
-  await appel('POST', `${session}/element/${Object.values(el)[0]}/click`, {});
-};
-
 // Une page = une étape. Une page en 3D peut figer Safari sur ces machines : on garde alors une image, on redémarre
 // Safari et on passe à la suite. Après 14 minutes, on s'arrête là, avec ce qu'on a.
 const DEBUT = Date.now();
@@ -149,68 +144,31 @@ const PARTIES = {
       await derouler('accueil');
     });
   },
-  // ESSAI : un toucher devient-il un clic ? Un bouton témoin, puis les vrais boutons du site.
-  async bouton() {
-    const ecouter = () => js("window.__t = []; for (const t of ['touchstart', 'touchend', 'touchcancel', 'pointercancel', 'mouseover', 'mousedown', 'contextmenu', 'click']) addEventListener(t, (e) => __t.push(t + '@' + Math.round(performance.now()) + (e.defaultPrevented ? '!' : '')), true);");
-    const essai = async (nom, chemin, selecteur, avant = '') => {
-      await etape(nom, async () => {
-        await aller(chemin);
-        if (avant) await js(avant);
-        await ecouter();
-        for (let k = 1; k <= 3; k++) {
-          await toucher(selecteur).catch((e) => console.log(nom, k, e.message.slice(0, 160)));
-          await attendre(2500);
-          const vu = await js("return window.__t ? __t.splice(0) : ['page changée : ' + location.pathname + location.search]");
-          console.log(`${nom}, toucher ${k} →`, JSON.stringify(vu));
-          releve.pages.push({ nom: `${nom}, toucher ${k}`, vu });
-          if (vu[0]?.startsWith('page') || vu.some((x) => x.startsWith('click'))) break;
-        }
-      });
-    };
-    const temoin = "const b = document.createElement('button'); b.id = 'temoin'; b.textContent = 'témoin'; b.style.cssText = 'position:fixed;z-index:9999;left:80px;top:300px;width:240px;height:60px;font-size:20px;background:#fff;color:#000'; document.body.append(b);";
-    await essai('témoin sur une image seule', '/tous-les-sites/', '#temoin', temoin);
-    await essai('témoin dans l’expérience', '/experience/', '#temoin', temoin);
-    await essai('Commencer l’expérience', '/experience/', '.entree__bouton');
-    await essai('Suivant', '/experience/?depart', '.pas__bouton[data-pas="1"]');
-    await essai('Commencer, sur l’accueil', '/', '.suite__bouton');
-  },
-  // l'expérience comme un visiteur : on touche « Commencer l'expérience », puis « Suivant » jusqu'au bout
+  // l'expérience comme un visiteur, avec « Commencer l'expérience » puis « Suivant ». Le clic est donné par la page : le
+  // toucher de safaridriver n'en produit pas sur iOS 26, même sur un bouton témoin ajouté exprès.
   async visite() {
-    const parti = () => js("return document.documentElement.classList.contains('parti') || !!document.querySelector('.parti')");
+    const cliquer = (selecteur) => js('document.querySelector(arguments[0]).click()', selecteur);
     await etape('visite', async () => {
       await aller('/experience/');
-      await js("window.__touches = []; for (const t of ['touchstart', 'pointerdown', 'click']) addEventListener(t, (e) => { const p = e.touches?.[0] ?? e; __touches.push([t, Math.round(p.clientX), Math.round(p.clientY), e.target.className || e.target.tagName]); }, true);");
-      const ou = await js("const r = document.querySelector('.entree__bouton').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), decalage: [visualViewport.offsetTop, visualViewport.pageTop], barre: screen.height - innerHeight, dessus: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.className }");
-      console.log('bouton', JSON.stringify(ou));
-      const essais = {
-        'toucher WebDriver': () => toucher('.entree__bouton'),
-        'toucher par le doigt simulé': () => appel('POST', `${session}/actions`, { actions: [{ type: 'pointer', id: 'doigt', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x: ou.x, y: ou.y }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 80 }, { type: 'pointerUp', button: 0 }] }] }),
-        'clic de la page': () => js("document.querySelector('.entree__bouton').click()"),
-      };
-      for (const [nom, geste] of Object.entries(essais)) {
-        await geste().catch((e) => console.log(nom, ':', e.message.slice(0, 200)));
-        await attendre(3000);
-        const ok = await parti();
-        console.log(nom, '→', ok ? 'parti' : 'rien', JSON.stringify(await js('return __touches.splice(0)')));
-        releve.pages.push({ nom, parti: ok });
-        if (ok) break;
-      }
-      for (let k = 1; k <= 9; k++) {
+      photo('entree');
+      await cliquer('.entree__bouton');
+      for (let k = 1; k <= 11; k++) {
         await attendre(9000);
         photo(`visite-${k}`);
         await etat(`visite-${k}`);
-        await js("document.querySelector('.pas__bouton[data-pas=\"1\"]').click()");
+        await cliquer('.pas__bouton[data-pas="1"]');
       }
     });
     // en venant de l'accueil, l'expérience part toute seule
     await etape('depart', async () => {
       await aller('/experience/?depart', 8000);
-      console.log('depart →', await parti());
       photo('depart');
+      await etat('depart');
     });
   },
   async experience() {
-    // chaque écran, directement au milieu
+    // chaque écran, directement au milieu. Avec ce raccourci, les barres de Safari gardent une couleur que la vraie
+    // visite ne leur donne pas : pour les juger, regarder « visite ».
     for (const ecran of ['particules', 'smoothies', 'images', 'liquide', 'bandeau', 'tunnel', 'restaurant', 'bras', 'contact']) {
       await etape(ecran, async () => {
         await aller('/experience/?capture', 3000);

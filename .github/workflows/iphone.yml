@@ -8,21 +8,18 @@ on:
       url:
         description: Adresse à regarder (byecho.fr, ou un aperçu Vercel)
         default: https://byecho.fr
-  push:
-    branches: [emile/iphone-simule]
 
 permissions:
   contents: read
 
 jobs:
   captures:
-    runs-on: ${{ matrix.machine }}
+    runs-on: macos-15 # plus souvent libre que macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        partie: [bouton]
-        machine: [macos-26, macos-15]
+        partie: [accueil, visite, experience, restaurant, demos]
     steps:
       - uses: actions/checkout@v4
       - run: sudo safaridriver --enable
@@ -33,6 +30,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-${{ matrix.partie }}-${{ matrix.machine }}
+          name: iphone-${{ matrix.partie }}
           path: captures
           retention-days: 7
