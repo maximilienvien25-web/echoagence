@@ -34,6 +34,12 @@ new IntersectionObserver(([e]) => {
   majFilm();
 }, { rootMargin: '-2px 0px' }).observe(film);
 
+// --- En-tête : sans fond sur le film, avec un fondu noir une fois qu'on l'a passé ------------------------------
+const entete = document.querySelector('.entete');
+new IntersectionObserver(([e]) => entete.classList.toggle('plein', !e.isIntersecting), {
+  rootMargin: '-72px 0px 0px',
+}).observe(document.querySelector('.accroche'));
+
 // --- Apparitions en défilant ---------------------------------------------------------------------------------
 const apparitions = new IntersectionObserver(
   (entrees) => {

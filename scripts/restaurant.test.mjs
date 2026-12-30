@@ -75,9 +75,11 @@ test('le premier écran a son film : muet, en boucle, image fixe, version télé
   for (const attr of ['autoplay', 'muted', 'loop', 'playsinline', 'aria-hidden="true"', 'poster="/restaurant/service.jpg"']) {
     assert.ok(video[1].includes(attr), attr);
   }
+  // dans cet ordre : le navigateur prend la première source qui lui va
+  assert.match(video[2], /^\s*<source src="\/restaurant\/service-portrait\.mp4" type="video\/mp4" media="\(max-width: 760px\) and \(orientation: portrait\)" \/>/);
   assert.match(video[2], /<source src="\/restaurant\/service-720\.mp4" type="video\/mp4" media="\(max-width: 760px\)" \/>/);
   assert.match(video[2], /<source src="\/restaurant\/service\.mp4" type="video\/mp4" \/>/);
-  for (const f of ['service.mp4', 'service-720.mp4', 'service.jpg']) {
+  for (const f of ['service.mp4', 'service-720.mp4', 'service-portrait.mp4', 'service.jpg']) {
     assert.ok(existsSync(new URL(`../public/restaurant/${f}`, import.meta.url)), f);
   }
   const sources = lire('restaurant/SOURCES.md');
@@ -192,4 +194,19 @@ test('toutes les parties partagent le même bord gauche', () => {
   for (const partie of ['entete', 'accroche', 'problemes', 'benefices', 'fin']) {
     assert.match(css.match(new RegExp(`\\n\\.${partie} \\{[^}]*\\}`))[0], /var\(--bord\)/, partie);
   }
+});
+
+test('sur le premier écran, le texte est en bas et l’action n’annonce plus de panne', () => {
+  const css = lire('src/restaurant/style.css');
+  assert.match(css.match(/\n\.accroche \{[^}]*\}/)[0], /align-content:\s*end/);
+  const accroche = page.match(/<section class="accroche"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(accroche, /n’ouvre rien/);
+  assert.match(accroche, /contact@echoagence\.com/);
+});
+
+test('l’en-tête n’a pas de fond sur le film, et en a un ensuite, même sans JavaScript', () => {
+  const css = lire('src/restaurant/style.css');
+  assert.match(css, /\n\.entete::before \{[^}]*linear-gradient/);
+  assert.match(css, /\.js \.entete:not\(\.plein\)::before \{\s*opacity:\s*0/);
+  assert.match(lire('src/restaurant/main.js'), /classList\.toggle\('plein'/);
 });

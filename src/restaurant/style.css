@@ -80,7 +80,35 @@ li {
   justify-content: space-between;
   gap: 16px;
   padding: max(14px, env(safe-area-inset-top)) var(--bord) 14px;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.94) 0%, rgb(0 0 0 / 0.82) 70%, transparent);
+}
+
+/* le fond de l'en-tête : un long fondu, sans bord visible. Rien sur le film (main.js pose .plein une fois passé) */
+.entete::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -36px;
+  z-index: -1;
+  background: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.86) 45%, rgb(0 0 0 / 0.4) 75%, transparent 100%);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.js .entete:not(.plein)::before {
+  opacity: 0;
+}
+
+/* au téléphone, un seul bouton à la fois : celui de l'en-tête arrive quand le grand est passé */
+@media (max-width: 700px) {
+  .entete .bouton {
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .js .entete:not(.plein) .bouton {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .logo {
@@ -183,24 +211,21 @@ li {
   }
 }
 
-/* --- Accroche : le premier écran, sur le dégradé du lever du jour ---------------------------------------- */
+/* --- Accroche : le premier écran, le texte en bas pour laisser voir le film ---------------------------------------- */
 .accroche {
   display: grid;
-  align-content: center;
+  align-content: end;
   gap: 28px;
   min-height: 100vh;
   min-height: 100svh;
   position: relative;
   isolation: isolate; /* le film et son voile passent derrière le texte, pas derrière la page */
   overflow: hidden;
-  padding: 112px var(--bord) 112px; /* en bas, la place du bouton pour descendre */
-  background:
-    radial-gradient(110% 55% at 50% 112%, rgb(255 178 122 / 0.34), transparent 62%),
-    radial-gradient(80% 50% at 85% 100%, rgb(255 120 90 / 0.16), transparent 70%),
-    linear-gradient(180deg, #0c1220 0%, #070a12 55%, #000 100%);
+  padding: 112px var(--bord) clamp(48px, 8vh, 80px);
+  background: var(--noir);
 }
 
-/* le film en boucle, plein écran ; le dégradé au-dessus reste tant qu'il charge */
+/* le film en boucle, plein écran ; son image fixe tient la place tant qu'il charge */
 .accroche__film {
   position: absolute;
   inset: 0;
@@ -210,16 +235,36 @@ li {
   object-fit: cover;
 }
 
-/* un voile sombre, plus dense à gauche et en bas, où se trouve le texte : il reste lisible sur toutes les images */
+/* un voile qui monte du bas, où se trouve le texte ; le haut du film reste clair, sauf un peu sous le logo */
 .accroche::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.72) 0%, rgb(0 0 0 / 0.45) 55%, rgb(0 0 0 / 0.2) 100%),
-    linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, transparent 30%, transparent 62%, #000 100%);
+    linear-gradient(180deg, rgb(0 0 0 / 0.6) 0%, transparent 20%),
+    linear-gradient(180deg, transparent 26%, rgb(0 0 0 / 0.62) 56%, rgb(0 0 0 / 0.86) 84%, #000 100%);
   pointer-events: none;
+}
+
+/* sous 900 px, la flèche passe sous le texte : on lui garde sa place */
+@media (max-width: 900px) {
+  .accroche {
+    padding-bottom: 104px;
+  }
+}
+
+/* téléphone tenu droit : le film (service-portrait.mp4, en 3:4) tient le haut de l'écran et se fond dans le noir */
+@media (max-width: 760px) and (orientation: portrait) {
+  .accroche__film {
+    height: 66%;
+    -webkit-mask-image: linear-gradient(#000 58%, transparent);
+    mask-image: linear-gradient(#000 58%, transparent);
+  }
+
+  .accroche::before {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.6) 0%, transparent 18%);
+  }
 }
 
 /* en bas au milieu : une flèche vers la suite */
@@ -274,11 +319,22 @@ li {
 
 .accroche__titre {
   max-width: 17ch;
-  font-size: clamp(34px, 7vw, 92px);
+  font-size: clamp(34px, 6.4vw, 120px);
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 1.02;
   text-wrap: balance;
+}
+
+@media (max-width: 700px) {
+  .accroche__titre {
+    font-size: clamp(34px, 10.6vw, 60px);
+  }
+
+  .accroche__action .bouton {
+    padding: 16px 18px;
+    font-size: 16px;
+  }
 }
 
 .fin__texte {
@@ -294,8 +350,8 @@ li {
 }
 
 .accroche__note {
-  color: var(--doux);
-  font-size: 14px;
+  color: rgb(245 245 247 / 0.8);
+  font-size: 15px;
 }
 
 /* entrée au chargement (pas besoin de JavaScript) */
