@@ -1,0 +1,37 @@
+# Le site dans le Safari d'un iPhone simulé, sur une machine Mac de GitHub (gratuit : le dépôt est public).
+# Les captures sont dans les « artifacts » de chaque lancement.
+name: iphone
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Adresse à regarder (byecho.fr, ou un aperçu Vercel)
+        default: https://byecho.fr
+  push:
+    branches: [emile/iphone-simule]
+
+permissions:
+  contents: read
+
+jobs:
+  captures:
+    runs-on: macos-26
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [accueil, experience, restaurant, demos]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo safaridriver --enable
+      - run: node scripts/iphone-captures.mjs "$ADRESSE" captures "$PARTIE"
+        env:
+          ADRESSE: ${{ inputs.url || 'https://byecho.fr' }}
+          PARTIE: ${{ matrix.partie }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-${{ matrix.partie }}
+          path: captures
+          retention-days: 7
