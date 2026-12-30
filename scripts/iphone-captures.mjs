@@ -23,6 +23,23 @@ const id = trouve.udid;
 const iOS = trouve.systeme.replace(/.*iOS-/, '').replaceAll('-', '.');
 console.log(`${modele}, iOS ${iOS}`);
 simctl('bootstatus', id, '-b');
+// Une première ouverture de Safari, refermée aussitôt : il démarre lentement la première fois, et montre alors une bulle
+// d'aide qui couvre la page et avale le premier toucher.
+const essayer = async (nom, geste, fois = 6, pause = 10000) => {
+  for (let k = 1; ; k++) {
+    try {
+      return await geste();
+    } catch (e) {
+      console.log(`${nom}, essai ${k} : ${(e.cause?.code ?? e.stderr ?? e.message).toString().trim().slice(0, 300)}`);
+      if (k === fois) throw e;
+      await attendre(pause);
+    }
+  }
+};
+await essayer('ouverture de Safari', () => simctl('openurl', id, url));
+await attendre(25000);
+simctl('io', id, 'screenshot', join(dossier, '00-premiere-ouverture.png'));
+simctl('terminate', id, 'com.apple.mobilesafari');
 
 // Safari se pilote par WebDriver (safaridriver, fourni avec macOS)
 const PORT = 4723;
@@ -34,18 +51,13 @@ const appel = async (methode, chemin, corps) => {
   return value;
 };
 const ouvrirSession = async () => {
-  for (let essai = 1; ; essai++) {
-    try {
-      const s = await appel('POST', '/session', {
-        capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'safari:useSimulator': true, 'safari:deviceUDID': id } },
-      });
-      return `/session/${s.sessionId}`;
-    } catch (e) {
-      console.log(`session, essai ${essai} : ${e.cause?.code ?? e.message}`);
-      if (essai === 6) throw e;
-      await attendre(5000);
-    }
-  }
+  await essayer('safaridriver', () => appel('GET', '/status'), 40, 3000);
+  const { sessionId } = await essayer('session', () =>
+    appel('POST', '/session', {
+      capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'safari:useSimulator': true, 'safari:deviceUDID': id } },
+    }),
+  );
+  return `/session/${sessionId}`;
 };
 
 const releve = { url, partie, modele, iOS, pages: [] };
@@ -74,6 +86,10 @@ const etat = async (nom) => {
       webgl: g ? (carte ? g.getParameter(carte.UNMASKED_RENDERER_WEBGL) : 'oui') : 'absent',
       films: [...document.querySelectorAll('video')].map((v) => ({ src: (v.currentSrc || v.dataset.src || '').split('/').pop(), lecture: !v.paused, temps: +v.currentTime.toFixed(1), visible: v.getBoundingClientRect().bottom > 0 && v.getBoundingClientRect().top < innerHeight })),
     };`);
+  e.imagesParSeconde = await appel('POST', `${session}/execute/async`, {
+    script: 'const fin = arguments[0]; let k = 0; const t0 = performance.now(); const f = () => (k++, performance.now() - t0 < 1500 ? requestAnimationFrame(f) : fin(Math.round((k * 1000) / (performance.now() - t0)))); requestAnimationFrame(f);',
+    args: [],
+  });
   releve.pages.push({ nom, ...e });
   console.log(nom, JSON.stringify(e));
 };
@@ -105,19 +121,28 @@ const PARTIES = {
     await etat('tous-les-sites');
   },
   async experience() {
-    const film = spawn('xcrun', ['simctl', 'io', id, 'recordVideo', '--codec', 'h264', '--force', join(dossier, 'experience.mp4')], { stdio: 'inherit' });
+    // comme un visiteur : on touche « Commencer l'expérience », puis « Suivant »
     await aller('/experience/', 6000);
     photo('entree');
     await etat('entree');
     await toucher('.entree__bouton');
-    for (let k = 1; k <= 9; k++) {
-      await attendre(6000);
-      photo(`ecran-${k}`);
-      await etat(`ecran-${k}`);
-      if (k < 9) await toucher('.pas__bouton[data-pas="1"]').catch((e) => console.log('suivant :', e.message));
+    for (let k = 1; k <= 3; k++) {
+      await attendre(15000);
+      photo(`visite-${k}`);
+      await etat(`visite-${k}`);
+      if (k < 3) await toucher('.pas__bouton[data-pas="1"]').catch((e) => console.log('suivant :', e.message));
     }
-    film.kill('SIGINT');
-    await new Promise((r) => film.once('exit', r));
+    // puis chaque écran, directement au milieu
+    await aller('/experience/?capture', 6000);
+    for (const { id: ecran } of await js('return __xp.chapitres()')) {
+      await js('__xp.aller(arguments[0], 0.5)', ecran);
+      await essayer(ecran, async () => {
+        if (!(await js('return __xp.chapitres().find((c) => c.id === arguments[0]).pret', ecran))) throw new Error('charge encore');
+      }, 20, 2000).catch(() => {});
+      await attendre(4000);
+      photo(ecran);
+      await etat(ecran);
+    }
   },
   async restaurant() {
     await aller('/restaurant/');
