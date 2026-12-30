@@ -25,7 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo safaridriver --enable
-      - run: brew install --quiet facebook/fb/idb # pour toucher l'écran hors de la page
       - run: node scripts/iphone-captures.mjs "$ADRESSE" captures "$PARTIE"
         env:
           ADRESSE: ${{ inputs.url || 'https://byecho.fr' }}

@@ -34,10 +34,14 @@ const essayer = async (nom, geste, fois = 6, pause = 10000) => {
     }
   }
 };
-// une première ouverture de Safari, refermée aussitôt : la première fois, il démarre trop lentement pour le pilote
-await essayer('ouverture de Safari', () => simctl('openurl', id, url));
-await attendre(25000);
-simctl('terminate', id, 'com.apple.mobilesafari');
+// Deux premières ouvertures de Safari, sur une page légère : neuf, il démarre trop lentement pour le pilote, puis montre
+// une bulle d'aide qui couvre la page et avale le premier toucher. Une fois une page chargée, elle ne revient plus.
+for (const pause of [40000, 15000]) {
+  await essayer('ouverture de Safari', () => simctl('openurl', id, `${url}/favicon.svg`));
+  await attendre(pause);
+  simctl('io', id, 'screenshot', join(dossier, `00-ouverture-${pause / 1000}s.png`));
+  simctl('terminate', id, 'com.apple.mobilesafari');
+}
 
 // Safari se pilote par WebDriver (safaridriver, fourni avec macOS)
 const PORT = 4723;
@@ -67,16 +71,6 @@ const photo = (nom) => {
   const fichier = `${String(++n).padStart(2, '0')}-${nom}.png`;
   simctl('io', id, 'screenshot', join(dossier, fichier));
   console.log('capture', fichier);
-};
-// Safari neuf montre une bulle d'aide qui couvre le bas de la page et avale le premier toucher : on touche sa croix
-// (364, 620, en points d'iPhone 17), sur une page où il n'y a rien d'autre à toucher.
-const fermerBulle = async () => {
-  await appel('POST', `${session}/url`, { url: `${url}/favicon.svg` });
-  await attendre(8000);
-  photo('bulle');
-  execFileSync('idb', ['ui', 'tap', '364', '620', '--udid', id], { stdio: 'inherit' });
-  await attendre(2000);
-  photo('bulle-fermee');
 };
 const aller = async (chemin, pause = 5000) => {
   await appel('POST', `${session}/url`, { url: url + chemin });
@@ -208,7 +202,6 @@ const PARTIES = {
 try {
   if (!PARTIES[partie]) throw new Error(`Partie inconnue : ${partie} (${Object.keys(PARTIES).join(', ')})`);
   session = await ouvrirSession();
-  await essayer('bulle', fermerBulle, 3).catch(() => {});
   await PARTIES[partie]();
 } catch (e) {
   code = 1;
