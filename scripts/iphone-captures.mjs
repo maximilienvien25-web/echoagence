@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 const [url, dossier, partie = 'accueil', modele = 'iPhone 17'] = process.argv.slice(2);
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
-const simctl = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const simctl = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 240000 });
 mkdirSync(dossier, { recursive: true });
 
 // l'iPhone demandé, sur la version d'iOS la plus récente installée
@@ -23,8 +23,6 @@ const id = trouve.udid;
 const iOS = trouve.systeme.replace(/.*iOS-/, '').replaceAll('-', '.');
 console.log(`${modele}, iOS ${iOS}`);
 simctl('bootstatus', id, '-b');
-// Une première ouverture de Safari, refermée aussitôt : il démarre lentement la première fois, et montre alors une bulle
-// d'aide qui couvre la page et avale le premier toucher.
 const essayer = async (nom, geste, fois = 6, pause = 10000) => {
   for (let k = 1; ; k++) {
     try {
@@ -36,16 +34,16 @@ const essayer = async (nom, geste, fois = 6, pause = 10000) => {
     }
   }
 };
+// une première ouverture de Safari, refermée aussitôt : la première fois, il démarre trop lentement pour le pilote
 await essayer('ouverture de Safari', () => simctl('openurl', id, url));
 await attendre(25000);
-simctl('io', id, 'screenshot', join(dossier, '00-premiere-ouverture.png'));
 simctl('terminate', id, 'com.apple.mobilesafari');
 
 // Safari se pilote par WebDriver (safaridriver, fourni avec macOS)
 const PORT = 4723;
 const pilote = spawn('safaridriver', ['-p', String(PORT)], { stdio: 'inherit' });
-const appel = async (methode, chemin, corps) => {
-  const r = await fetch(`http://127.0.0.1:${PORT}${chemin}`, { method: methode, body: corps && JSON.stringify(corps), headers: { 'content-type': 'application/json' } });
+const appel = async (methode, chemin, corps, delai = 60000) => {
+  const r = await fetch(`http://127.0.0.1:${PORT}${chemin}`, { signal: AbortSignal.timeout(delai), method: methode, body: corps && JSON.stringify(corps), headers: { 'content-type': 'application/json' } });
   const { value } = await r.json();
   if (value?.error) throw new Error(`${chemin} : ${value.error} ${value.message}`);
   return value;
@@ -55,19 +53,30 @@ const ouvrirSession = async () => {
   const { sessionId } = await essayer('session', () =>
     appel('POST', '/session', {
       capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'safari:useSimulator': true, 'safari:deviceUDID': id } },
-    }),
+    }, 120000),
   );
   return `/session/${sessionId}`;
 };
 
 const releve = { url, partie, modele, iOS, pages: [] };
 let session;
+let code = 0;
 let n = 0;
 const js = (script, ...args) => appel('POST', `${session}/execute/sync`, { script, args });
 const photo = (nom) => {
   const fichier = `${String(++n).padStart(2, '0')}-${nom}.png`;
   simctl('io', id, 'screenshot', join(dossier, fichier));
   console.log('capture', fichier);
+};
+// Safari neuf montre une bulle d'aide qui couvre le bas de la page et avale le premier toucher : on touche sa croix
+// (364, 620, en points d'iPhone 17), sur une page où il n'y a rien d'autre à toucher.
+const fermerBulle = async () => {
+  await appel('POST', `${session}/url`, { url: `${url}/favicon.svg` });
+  await attendre(8000);
+  photo('bulle');
+  execFileSync('idb', ['ui', 'tap', '364', '620', '--udid', id], { stdio: 'inherit' });
+  await attendre(2000);
+  photo('bulle-fermee');
 };
 const aller = async (chemin, pause = 5000) => {
   await appel('POST', `${session}/url`, { url: url + chemin });
@@ -82,8 +91,9 @@ const etat = async (nom) => {
     const carte = g?.getExtension('WEBGL_debug_renderer_info');
     return {
       fenetre: [innerWidth, innerHeight], echelle: visualViewport.scale, largeur: h.scrollWidth, depasse: Math.max(0, h.scrollWidth - innerWidth),
-      hauteur: h.scrollHeight, rechargee: window.__marque !== 1, erreurs: window.__erreurs ?? null,
+      hauteur: h.scrollHeight, etroit: matchMedia('(max-width: 760px)').matches, rechargee: window.__marque !== 1, erreurs: window.__erreurs ?? null,
       webgl: g ? (carte ? g.getParameter(carte.UNMASKED_RENDERER_WEBGL) : 'oui') : 'absent',
+      videosChargees: performance.getEntriesByType('resource').filter((r) => /\\.mp4/.test(r.name)).map((r) => r.name.split('/').pop()),
       films: [...document.querySelectorAll('video')].map((v) => ({ src: (v.currentSrc || v.dataset.src || '').split('/').pop(), lecture: !v.paused, temps: +v.currentTime.toFixed(1), visible: v.getBoundingClientRect().bottom > 0 && v.getBoundingClientRect().top < innerHeight })),
     };`);
   e.imagesParSeconde = await appel('POST', `${session}/execute/async`, {
@@ -108,60 +118,97 @@ const toucher = async (selecteur) => {
   await appel('POST', `${session}/element/${Object.values(el)[0]}/click`, {});
 };
 
+// Une page = une étape. Une page en 3D peut figer Safari sur ces machines : on garde alors une image, on redémarre
+// Safari et on passe à la suite. Après 14 minutes, on s'arrête là, avec ce qu'on a.
+const DEBUT = Date.now();
+const etape = async (nom, geste) => {
+  if (Date.now() - DEBUT > 14 * 60000) return releve.pages.push({ nom, saute: 'plus le temps' });
+  try {
+    await geste();
+  } catch (e) {
+    code = 1;
+    console.log(`${nom} : ERREUR ${e.message.slice(0, 300)}`);
+    releve.pages.push({ nom, erreur: e.message.slice(0, 300) });
+    try { photo(`${nom}-bloque`); } catch { /* le simulateur ne répond plus */ }
+    try { simctl('terminate', id, 'com.apple.mobilesafari'); } catch { /* déjà fermé */ }
+    await appel('DELETE', session, undefined, 15000).catch(() => {});
+    session = await ouvrirSession();
+  } finally {
+    writeFileSync(join(dossier, 'releve.json'), JSON.stringify(releve, null, 2));
+  }
+};
+
 const PARTIES = {
   async accueil() {
-    await aller('/');
-    await etat('accueil');
-    await derouler('accueil');
-    await aller('/contact/', 3000);
-    photo('contact');
-    await etat('contact');
-    await aller('/tous-les-sites/', 3000);
-    photo('tous-les-sites');
-    await etat('tous-les-sites');
+    for (const [nom, chemin] of [['contact', '/contact/'], ['tous-les-sites', '/tous-les-sites/']]) {
+      await etape(nom, async () => {
+        await aller(chemin);
+        photo(nom);
+        await etat(nom);
+      });
+    }
+    await etape('accueil', async () => {
+      await aller('/');
+      photo('accueil');
+      await etat('accueil');
+      await derouler('accueil');
+    });
   },
   async experience() {
     // comme un visiteur : on touche « Commencer l'expérience », puis « Suivant »
-    await aller('/experience/', 6000);
-    photo('entree');
-    await etat('entree');
-    await toucher('.entree__bouton');
-    for (let k = 1; k <= 3; k++) {
-      await attendre(15000);
-      photo(`visite-${k}`);
-      await etat(`visite-${k}`);
-      if (k < 3) await toucher('.pas__bouton[data-pas="1"]').catch((e) => console.log('suivant :', e.message));
-    }
+    await etape('visite', async () => {
+      await aller('/experience/');
+      photo('entree');
+      await etat('entree');
+      await toucher('.entree__bouton');
+      for (let k = 1; k <= 3; k++) {
+        await attendre(12000);
+        photo(`visite-${k}`);
+        await etat(`visite-${k}`);
+        if (k < 3) await toucher('.pas__bouton[data-pas="1"]');
+      }
+    });
     // puis chaque écran, directement au milieu
-    await aller('/experience/?capture', 6000);
-    for (const { id: ecran } of await js('return __xp.chapitres()')) {
-      await js('__xp.aller(arguments[0], 0.5)', ecran);
-      await essayer(ecran, async () => {
-        if (!(await js('return __xp.chapitres().find((c) => c.id === arguments[0]).pret', ecran))) throw new Error('charge encore');
-      }, 20, 2000).catch(() => {});
-      await attendre(4000);
-      photo(ecran);
-      await etat(ecran);
+    for (const ecran of ['particules', 'smoothies', 'images', 'liquide', 'bandeau', 'tunnel', 'restaurant', 'bras', 'contact']) {
+      await etape(ecran, async () => {
+        await aller('/experience/?capture', 3000);
+        await js('__xp.aller(arguments[0], 0.5)', ecran);
+        await essayer(ecran, async () => {
+          if (!(await js('return __xp.chapitres().find((c) => c.id === arguments[0]).pret', ecran))) throw new Error('charge encore');
+        }, 10, 2000);
+        await attendre(4000);
+        photo(ecran);
+        await etat(ecran);
+      });
     }
   },
   async restaurant() {
-    await aller('/restaurant/');
-    await etat('restaurant');
-    await derouler('restaurant', 16);
+    await etape('restaurant', async () => {
+      await aller('/restaurant/');
+      await etat('restaurant');
+      await derouler('restaurant', 16);
+    });
+    // le film choisi est-il le même la deuxième fois ?
+    await etape('restaurant-2', async () => {
+      await aller('/restaurant/');
+      await etat('restaurant-2');
+    });
   },
   async demos() {
     for (const site of ['forno-nero', 'givre', 'grain-noir', 'gros-bun', 'la-mie-du-lavoir', 'la-table-d-anselme', 'maison-braise', 'osteria-lucia', 'patatras', 'pulpe', 'shiosai']) {
-      await aller(`/demos/${site}/`, 4000);
-      photo(site);
-      await etat(site);
+      await etape(site, async () => {
+        await aller(`/demos/${site}/`, 4000);
+        photo(site);
+        await etat(site);
+      });
     }
   },
 };
 
-let code = 0;
 try {
   if (!PARTIES[partie]) throw new Error(`Partie inconnue : ${partie} (${Object.keys(PARTIES).join(', ')})`);
   session = await ouvrirSession();
+  await essayer('bulle', fermerBulle, 3).catch(() => {});
   await PARTIES[partie]();
 } catch (e) {
   code = 1;
@@ -169,7 +216,7 @@ try {
   try { photo('erreur'); } catch { /* le simulateur ne répond plus */ }
 } finally {
   writeFileSync(join(dossier, 'releve.json'), JSON.stringify(releve, null, 2));
-  if (session) await appel('DELETE', session).catch(() => {});
+  if (session) await appel('DELETE', session, undefined, 15000).catch(() => {});
   pilote.kill();
 }
 process.exit(code);
