@@ -43,3 +43,17 @@ test('poidsPage compte le film et son image fixe à part, hors du total soumis a
   assert.equal(p.autres, 0);
   assert.equal(p.total, p.html + p.js + p.css + p.polices + p.autres);
 });
+
+test('poidsPage compte à part les images chargées au défilement (loading="lazy")', () => {
+  const dist = mkdtempSync(join(tmpdir(), 'echo-poids-'));
+  const html =
+    '<img src="/i/haut.webp" alt="" /><img src="/i/haut.webp" alt="" loading="lazy" /><img src="/i/bas.webp" alt="" loading="lazy" />';
+  ecrire(dist, 'page/index.html', html);
+  ecrire(dist, 'i/haut.webp', 'h'.repeat(40));
+  ecrire(dist, 'i/bas.webp', 'b'.repeat(500));
+
+  const p = poidsPage(dist, 'page');
+  assert.equal(p.autres, 40); // affichée dès le début : dans le total, même si elle resert plus bas
+  assert.equal(p.plusTard, 500);
+  assert.equal(p.total, p.html + p.js + p.css + p.polices + p.autres);
+});
