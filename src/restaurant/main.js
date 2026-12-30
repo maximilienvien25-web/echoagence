@@ -3,7 +3,7 @@
 // Tout le texte est dans restaurant/index.html : sans JavaScript, la page reste complète.
 import './style.css';
 import './maquettes.css';
-import { filmDoitJouer, partSousLaMain } from './etat.js';
+import { filmDoitJouer, partSousLaMain, sourcePour } from './etat.js';
 import { raconter } from './histoires.js';
 import { preparerVisionneuse } from './visionneuse.js';
 
@@ -16,10 +16,13 @@ const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 function suivre(film) {
   let visible = film.autoplay;
   const sources = [...film.querySelectorAll('source')];
+  const bonne = sourcePour(sources, (media) => window.matchMedia(media).matches);
+  for (const s of sources) if (s !== bonne) s.remove();
+  if (film.currentSrc && film.currentSrc !== bonne.src) film.load(); // le navigateur en avait pris une autre
   function charger(oui) {
-    if (oui === film.contains(sources[0])) return;
-    if (oui) film.append(...sources);
-    else sources.forEach((s) => s.remove());
+    if (oui === film.contains(bonne)) return;
+    if (oui) film.append(bonne);
+    else bonne.remove();
     film.load();
   }
   function maj() {
@@ -43,6 +46,15 @@ const entete = document.querySelector('.entete');
 new IntersectionObserver(([e]) => entete.classList.toggle('plein', !e.isIntersecting), {
   rootMargin: '-72px 0px 0px',
 }).observe(document.querySelector('.accroche'));
+
+// au téléphone, il se range quand on descend et revient dès qu'on remonte (style.css, .range)
+let hauteurAvant = window.scrollY;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (Math.abs(y - hauteurAvant) < 8) return;
+  entete.classList.toggle('range', y > hauteurAvant && y > window.innerHeight / 2);
+  hauteurAvant = y;
+}, { passive: true });
 
 // --- Apparitions en défilant ---------------------------------------------------------------------------------
 const apparitions = new IntersectionObserver(

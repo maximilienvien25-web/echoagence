@@ -16,3 +16,9 @@ export function filmDoitJouer({ reduit, visible }) {
 export function partSousLaMain({ x, gauche, largeur }) {
   return Math.min(97, Math.max(3, ((x - gauche) / largeur) * 100));
 }
+
+// La source d'un film qui convient à l'écran. Safari choisit parfois avant de connaître la largeur de la page, et prend
+// alors le film large d'un ordinateur sur un téléphone (vu à la deuxième visite sur un iPhone) : on choisit nous-mêmes.
+export function sourcePour(sources, convient) {
+  return sources.find((s) => !s.media || convient(s.media));
+}

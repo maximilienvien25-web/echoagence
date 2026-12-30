@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { existsSync, statSync } from 'node:fs';
-import { doitJouer, filmDoitJouer, partSousLaMain } from '../src/restaurant/etat.js';
+import { doitJouer, filmDoitJouer, partSousLaMain, sourcePour } from '../src/restaurant/etat.js';
 
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const page = lire('restaurant/index.html');
@@ -106,13 +106,14 @@ test('en bas du premier écran, un bouton mène à la suite', () => {
   const lien = accroche.match(/<a class="descendre" href="#vitrine"[^>]*>([\s\S]*?)<\/a>/);
   assert.ok(lien, '<a class="descendre" href="#vitrine">');
   assert.doesNotMatch(lien[1], /invisible/); // les mots se voient : on comprend qu'il faut descendre
-  assert.match(lien[1].replace(/<[^>]+>/g, ' '), /Voir des exemples/);
+  assert.match(lien[1].replace(/<[^>]+>/g, ' '), /Continuer/);
   assert.match(page, /<section class="vitrine" id="vitrine"/);
   const css = lire('src/restaurant/style.css');
   const regle = css.match(/\n\.descendre \{[^}]*\}/)[0];
   assert.match(regle, /left:\s*50%/);
   assert.match(regle, /bottom:/);
   assert.match(regle, /min-height:\s*(6[4-9]|[7-9]\d)px/); // gros : il doit se voir au premier coup d'œil
+  assert.match(regle, /background:\s*var\(--blanc\)/); // blanc, demandé par Emile le 30 décembre
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html\s*\{\s*scroll-behavior:\s*smooth/);
 });
 
@@ -299,4 +300,21 @@ test('le site ouvert garde un bouton pour revenir en arrière, et reste annoncé
   const code = lire('src/restaurant/visionneuse.js');
   assert.match(code, /popstate/); // le bouton « retour » du téléphone ferme aussi le site
   assert.match(code, /replaceChildren\(\)/); // et le site fermé libère la mémoire
+});
+
+test('au téléphone, l’en-tête se range quand on descend et ne se mélange pas aux textes', () => {
+  assert.match(lire('src/restaurant/main.js'), /classList\.toggle\('range'/);
+  const css = lire('src/restaurant/style.css');
+  assert.match(css, /\.entete\.range \{\s*transform:\s*translateY\(-1\d\d%\)/);
+});
+
+test('le film est choisi d’après l’écran, pas par le navigateur', () => {
+  const sources = [
+    { src: 'droit', media: '(max-width: 760px) and (orientation: portrait)' },
+    { src: 'petit', media: '(max-width: 760px)' },
+    { src: 'large', media: '' },
+  ];
+  assert.equal(sourcePour(sources, () => true).src, 'droit');
+  assert.equal(sourcePour(sources, (m) => m === '(max-width: 760px)').src, 'petit');
+  assert.equal(sourcePour(sources, () => false).src, 'large');
 });
