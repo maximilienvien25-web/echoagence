@@ -17,11 +17,12 @@ mkdirSync(dossier, { recursive: true });
 const parVersion = Object.entries(JSON.parse(simctl('list', 'devices', 'available', '-j')).devices)
   .filter(([systeme]) => systeme.includes('iOS'))
   .sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true }));
-const trouve = parVersion.flatMap(([systeme, appareils]) => appareils.map((a) => ({ ...a, systeme }))).find((a) => a.name === modele);
+const appareils = parVersion.flatMap(([systeme, liste]) => liste.map((a) => ({ ...a, systeme })));
+const trouve = appareils.find((a) => a.name === modele) ?? appareils.find((a) => /^iPhone \d+$/.test(a.name));
 if (!trouve) throw new Error(`Pas de simulateur « ${modele} » : ${parVersion.flatMap(([, a]) => a.map((x) => x.name)).join(', ')}`);
 const id = trouve.udid;
 const iOS = trouve.systeme.replace(/.*iOS-/, '').replaceAll('-', '.');
-console.log(`${modele}, iOS ${iOS}`);
+console.log(`${trouve.name}, iOS ${iOS}`);
 simctl('bootstatus', id, '-b');
 const essayer = async (nom, geste, fois = 6, pause = 10000) => {
   for (let k = 1; ; k++) {
@@ -62,7 +63,7 @@ const ouvrirSession = async () => {
   return `/session/${sessionId}`;
 };
 
-const releve = { url, partie, modele, iOS, pages: [] };
+const releve = { url, partie, modele: trouve.name, iOS, pages: [] };
 let session;
 let code = 0;
 let n = 0;

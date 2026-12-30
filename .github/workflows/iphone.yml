@@ -16,12 +16,13 @@ permissions:
 
 jobs:
   captures:
-    runs-on: macos-26
+    runs-on: ${{ matrix.machine }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        partie: [visite, restaurant]
+        partie: [visite]
+        machine: [macos-26, macos-15, macos-26-intel]
     steps:
       - uses: actions/checkout@v4
       - run: sudo safaridriver --enable
@@ -32,6 +33,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-${{ matrix.partie }}
+          name: iphone-${{ matrix.partie }}-${{ matrix.machine }}
           path: captures
           retention-days: 7
