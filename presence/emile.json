@@ -1,11 +1,14 @@
 {
   "qui": "Emile",
-  "sujet": "carrousel : blocages et sens du défilement",
+  "sujet": "Hero accueil : photo fixe haute définition à la place du film",
   "fichiers": [
-    "src/scene.js",
+    "index.html",
     "src/main.js",
     "src/style.css",
-    "CLAUDE.md"
+    "public/heros",
+    "scripts/accueil.test.mjs",
+    "CLAUDE.md",
+    "TODO.md"
   ],
-  "depuis": "2026-12-30T11:00:36.592Z"
+  "depuis": "2026-12-30T11:06:51.635Z"
 }
