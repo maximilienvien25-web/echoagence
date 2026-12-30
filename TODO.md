@@ -146,11 +146,17 @@ aux restaurants : comment le gérant fait modifier sa carte et en combien de tem
 et son prix ; ce qu'il faut fournir pour le menu 3D (photos des plats ? passage sur place ?) ; le délai de mise en
 ligne ; le tarif.
 
-À valider : les quatre lignes de « Ce qui vous coûte des clients », les six cartes, le nom « Snack Démo ». Validés par
+À valider : les quatre lignes de « Ce qui vous coûte des clients », les cinq bénéfices, « Trois restaurants inventés,
+trois sites imaginés par echo. », « Agence de création de sites web » et « Découvrir echo » (pied de page), « Voir des exemples »,
+« Voir le site ». Validés par
 Emile le 21 décembre : le titre de l'accroche (« Le bon restaurant, c’est celui qu’on trouve. »), la phrase de fin, la ligne du menu « Pour votre restaurant », le film
 du premier écran (montage 2), et la phrase « echo fait le site de votre restaurant… », placée juste avant « Et si le
 prochain, c'était le vôtre ? ».
-- [ ] Pas vérifié sur un vrai téléphone (Safari iPhone surtout : unités `cq`, burger en CSS 3D), ni dans le navigateur
+- [x] Noms « Gros Bun », « Osteria Lucia » et « Beit Mezzé » : recherche de marque du 30 décembre (TMview pour les trois,
+  INPI pour Gros Bun) : aucune marque identique en France ni dans l'Union européenne. « Lucia Osteria » existe en
+  Russie. Recherche du nom exact seulement, pas l'avis d'un professionnel.
+- [ ] Mentions légales : à ajouter au pied de page en même temps que sur l'accueil.
+- [ ] Pas vérifié sur un vrai téléphone (Safari iPhone surtout : unités `cq`, films, rangée à glisser), ni dans le navigateur
   intégré de Gmail et d'Outlook (le lien `mailto:` ; l'adresse reste écrite en clair en bas de page).
 - [ ] Avec Maximilien : garder aussi un grand bouton vers la page sur l'accueil, ou la ligne du menu suffit ?
 

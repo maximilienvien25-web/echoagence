@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice">
+  <rect width="800" height="640" fill="#e9e6df"/>
+  <path d="M0 470C130 440 210 520 340 500S560 560 800 520V640H0Z" fill="#a9d3e8"/>
+  <path d="M560 60h190v150H600Z" fill="#c4e2bb"/>
+  <path d="M40 300l120-20 20 90-130 20Z" fill="#c4e2bb"/>
+  <g fill="#dedad0">
+    <path d="M60 60h110v80H60ZM200 50h90v60h-90ZM60 175h80v70H60ZM330 60h70v110h-70ZM210 150h90v80h-90Z"/>
+    <path d="M450 300h90v70h-90ZM570 270h110v60H570ZM330 330h80v80h-80ZM600 370h120v60H600ZM210 330h80v90h-80Z"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-20 270L300 250 560 240 820 250" stroke-width="26"/>
+    <path d="M420 -20L430 240 440 480 470 660" stroke-width="22"/>
+    <path d="M-20 160L190 150 420 190 580 30 600 -20M180 -20L190 150 180 480M300 -20L310 250 300 500M-20 430L180 440 440 430 740 450 820 440M560 240L570 440M740 250L740 450M420 90L320 40" stroke-width="12"/>
+  </g>
+  <path d="M-20 600L250 560 520 610 820 570" fill="none" stroke="#ffd772" stroke-width="18"/>
+</svg>

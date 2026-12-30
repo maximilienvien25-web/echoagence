@@ -49,15 +49,23 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
   restaurants indépendants, dont le lien part dans les mails de démarchage. Ligne « Pour votre restaurant » du menu.
   - Tout le texte est en HTML (lisible sans JavaScript) ; `main.js` ne fait qu'animer. Sora seule, aucune bibliothèque :
     45 Ko au premier chargement hors film (`node scripts/poids-page.mjs dist restaurant`, budget 100 Ko).
+  - La page reste noire, la couleur vient des sites de démonstration : film, vitrine, ce qui coûte des clients, cinq
+    bénéfices, fin. Toutes les parties partagent le même bord (`--bord` dans `style.css`).
   - Premier écran : un film en boucle, montage de vraies vidéos de service et de cuisine (`public/restaurant/service.mp4`,
-    `service-720.mp4` pour les écrans étroits, `service.jpg` en image fixe ; provenance : `restaurant/SOURCES.md`). Il
-    se met en pause hors de l'écran ; avec « animations réduites », il n'est pas téléchargé et seule l'image fixe reste.
-    Le film n'a pas de plafond de poids : `poids-page` l'affiche à part. En bas au milieu, une flèche mène à la suite.
-  - Grille de cartes reprise de la section « AI agents » de klaviyo.com (21st.dev) : chaque maquette (HTML/CSS,
-    `maquettes.css`) joue au survol sur ordinateur, à l'écran au doigt, jamais avec « animations réduites » (`etat.js`).
+    `service-portrait.mp4` pour un téléphone tenu droit, `service-720.mp4` pour un petit écran couché, `service.jpg` en
+    image fixe ; provenance : `restaurant/SOURCES.md`). Le texte est en bas pour laisser voir le film. Il se met en
+    pause hors de l'écran ; avec « animations réduites », il n'est pas téléchargé et seule l'image fixe reste.
+    `poids-page` compte à part les films (sans plafond) et les images `loading="lazy"` (700 Ko au plus).
+  - Vitrine : captures de Gros Bun et d'Osteria Lucia (`demos/`) et de Beit Mezzé (maquette en ligne sur Netlify), dans
+    `public/restaurant/vitrine/`, refaites par `scripts/restaurant-images.mjs` quand un de ces sites change ; le burger qui tourne vient de `scripts/restaurant-burger.mjs`. Un clic ouvre
+    le site dans la page, sous une barre « Revenir en arrière » (`visionneuse.js` : une `<dialog>` et un cadre rempli au
+    clic ; le « retour » du navigateur ferme aussi). Sans JavaScript, le lien mène simplement au site.
+  - Maquettes des bénéfices (HTML/CSS, `maquettes.css`) : leur histoire joue et rejoue tant qu'elles sont à l'écran, avec
+    cinq secondes sur l'image finale (`histoires.js`), jamais avec « animations réduites » (`etat.js`). La dernière est un avant / après à faire glisser (souris, doigt, flèches
+    du clavier) : Gros Bun mal fait (`scripts/restaurant-avant.html`, photographié, jamais publié), puis bien fait.
   - Un seul appel à l'action, le même lien `mailto:` partout (« Demander ma maquette gratuite »). Le contenu inventé
-    (« Snack Démo », plats, prix) est entre `<!-- demo -->` et `<!-- /demo -->` et annoncé par la légende ; ailleurs,
-    aucun chiffre sauf le délai de réponse de 48 h (`scripts/restaurant.test.mjs` le vérifie).
+    (restaurants, plats, prix) est entre `<!-- demo -->` et `<!-- /demo -->` et annoncé par une mention fixe juste
+    dessous ; ailleurs, aucun chiffre sauf le délai de réponse de 48 h (`scripts/restaurant.test.mjs` le vérifie).
 - `TODO.md` : ce qui reste à compléter, à confirmer ou à valider.
 
 ## Commandes
