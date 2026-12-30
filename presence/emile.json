@@ -1,9 +1,11 @@
 {
   "qui": "Emile",
-  "sujet": "Page restaurant : critique esthétique puis améliorations",
+  "sujet": "carrousel : blocages et sens du défilement",
   "fichiers": [
-    "restaurant/index.html",
-    "src/restaurant/"
+    "src/scene.js",
+    "src/main.js",
+    "src/style.css",
+    "CLAUDE.md"
   ],
-  "depuis": "2026-12-30T10:58:16.942Z"
+  "depuis": "2026-12-30T11:00:36.592Z"
 }
