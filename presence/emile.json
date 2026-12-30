@@ -1,10 +1,10 @@
 {
   "qui": "Emile",
-  "sujet": "essai de byecho.fr sur un iPhone simulé (GitHub Actions)",
+  "sujet": "carrousel : manette, cartes qui disparaissent ou se croisent",
   "fichiers": [
-    ".github/workflows/iphone.yml",
-    "scripts/iphone-captures.mjs",
-    "CLAUDE.md"
+    "src/scene.js",
+    "src/main.js",
+    "src/style.css"
   ],
-  "depuis": "2026-12-30T11:35:17.334Z"
+  "depuis": "2026-12-30T11:35:59.395Z"
 }
