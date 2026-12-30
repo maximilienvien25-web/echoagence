@@ -10,10 +10,10 @@
 // La perspective couche les cartes de droite et redresse celles de gauche : l'angle est corrigé d'un bout à l'autre
 // de la rangée (voir lacetRail), si bien qu'aucune ne se présente par la tranche ni ne montre son dos.
 //
-// Elles glissent vers la droite sur un rail : un seul tracé, fixe dans l'espace, qui dessine une vague (voir RAIL).
+// Elles glissent vers la gauche sur un rail : un seul tracé, fixe dans l'espace, qui dessine une vague (voir RAIL).
 // La hauteur, la profondeur et l'inclinaison d'une carte ne dépendent que de l'endroit du rail où elle se trouve :
 // elle monte, descend et se penche comme un wagon suit sa voie, à écart et à vitesse réguliers. La carte qui sort à
-// droite rentre à gauche, hors champ. Le rail lui-même ne se voit pas ; un sol poli, dessous, renvoie le reflet
+// gauche rentre à droite, hors champ. Le rail lui-même ne se voit pas ; un sol poli, dessous, renvoie le reflet
 // des cartes.
 //
 // Tout le reste passe par des ressorts amortis (ressort.js), sauf le défilement, que l'image suit sans retard :
@@ -22,6 +22,7 @@
 import {
   CanvasTexture,
   Color,
+  CustomBlending,
   DirectionalLight,
   ExtrudeGeometry,
   Group,
@@ -30,14 +31,16 @@ import {
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   NoToneMapping,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
   PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
   Raycaster,
   Scene,
   ShaderMaterial,
   Shape,
   ShapeGeometry,
+  SrcAlphaFactor,
   SRGBColorSpace,
   TextureLoader,
   Vector2,
@@ -45,9 +48,9 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Ressort } from './ressort.js';
-import { apresImage, chauffer } from './chauffe.js';
+import { chargerDecor } from './decor.js';
+import { apresImage, chauffer, premierDessin } from './chauffe.js';
 import { texturePrete } from './images.js';
 
 const DEG = Math.PI / 180;
@@ -67,8 +70,9 @@ const ANGLE = 62 * DEG; // lacet d'une carte au milieu de l'écran (0 : de face,
 const COMPENSE = 0.8;
 const PAS = 0.68; // écart entre deux cartes
 const PENCHE = [-0.45, 0.2]; // ce dont les cartes s'inclinent quand on lance la rangée (rad) : jamais jusqu'à la tranche
-// Glissement de la rangée, unités par seconde. Positif : vers la droite, face en avant ; une allure calme et régulière.
-const VITESSE = 0.14; // (0,095 jusqu'au 29 décembre : « un peu plus vite », Maximilien)
+// Glissement de la rangée, unités par seconde. Négatif : vers la gauche (Emile, 30 décembre ; vers la droite avant) ;
+// une allure calme et régulière.
+const VITESSE = -0.14; // (0,095 jusqu'au 29 décembre : « un peu plus vite », Maximilien)
 // Le rail : une vague fixe dans l'espace, que les cartes suivent. Hauteur y = HAUT · sin(2π x / ONDE + PHASE) ;
 // la crête vient un peu vers le visiteur (z = AVANCE · sin, même phase). L'onde est donnée en part de la largeur
 // visible, pour qu'on voie toujours un peu plus d'une vague à l'écran.
@@ -171,6 +175,18 @@ function toile(l, h) {
   return [c, c.getContext('2d')];
 }
 
+/** Un grain léger, le même pour toutes les cartes (le semer point par point sur chacune prenait du temps au démarrage). */
+let grain = null;
+function toileGrain() {
+  if (grain) return grain;
+  const [c, x] = toile(640, 400);
+  for (let i = 0; i < 5000; i++) {
+    x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+    x.fillRect(Math.random() * 640, Math.random() * 400, 1.5, 1.5);
+  }
+  return (grain = c);
+}
+
 /** Face d'une carte d'exemple : un aplat de sa couleur, avec un dégradé, un reflet doux et un grain léger. */
 function textureCouleur(hex) {
   const [c, x] = toile(640, 400);
@@ -188,10 +204,7 @@ function textureCouleur(hex) {
   r.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = r;
   x.fillRect(0, 0, 640, 400);
-  for (let i = 0; i < 5000; i++) {
-    x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
-    x.fillRect(Math.random() * 640, Math.random() * 400, 1.5, 1.5);
-  }
+  x.drawImage(toileGrain(), 0, 0);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   return t;
@@ -240,7 +253,18 @@ const REFLET_FRAGMENTS = `
   }
 `;
 
-export function creerScene({ canvas, projets, reduit = false, surOuverture = () => {}, surFermeture = () => {}, surProgression = null }) {
+// Une carte est tantôt transparente (elle arrive, elle s'efface), tantôt opaque. three.js en fait deux matières
+// différentes : au changement, la carte graphique devait assembler la seconde, et la page se figeait (44 à 66 ms, mesuré
+// le 30 décembre). Le mélange ordinaire, écrit en toutes lettres, donne une seule matière pour les deux.
+const MELANGE = {
+  blending: CustomBlending,
+  blendSrc: SrcAlphaFactor,
+  blendDst: OneMinusSrcAlphaFactor,
+  blendSrcAlpha: OneFactor,
+  blendDstAlpha: OneMinusSrcAlphaFactor,
+};
+
+export function creerScene({ canvas, projets, reduit = false, surOuverture = () => {}, surFermeture = () => {}, surProgression = null, surPrete = () => {} }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = NoToneMapping;
@@ -249,11 +273,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // en ligne, pas de contrôle des matières à leur premier dessin (il bloque la page)
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  // Le décor qui se reflète : en plein sur le métal des tranches et du rail, à peine sur les faces (voir matFace)
-  const reflets = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = reflets;
-  scene.environmentIntensity = 0.9;
+  scene.environmentIntensity = 0.9; // le décor qui se reflète arrive un peu plus tard (voir preparer)
   // Lumière d'en haut et de l'arrière : elle accroche les tranches et le haut des cartes, sans jeter de reflet
   // gris sur une face tournée vers le visiteur (un site sombre doit rester sombre).
   const contre = new DirectionalLight(0xffffff, 2.4);
@@ -313,6 +333,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const face = textureCouleur(p.couleur);
     face.anisotropy = anisotropie;
     const matFace = new MeshPhysicalMaterial({
+      ...MELANGE,
       map: face,
       color: 0x9a9a9a,
       emissive: 0xffffff,
@@ -322,11 +343,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       specularIntensity: 0.3,
       clearcoat: 0.7, // un verre fin sur l'écran
       clearcoatRoughness: 0.3,
-      // son propre réglage du décor reflété (celui de la scène voilerait de gris un site sombre vu de face)
-      envMap: reflets,
+      // son propre réglage du décor reflété (celui de la scène voilerait de gris un site sombre vu de face) ; le décor
+      // lui-même (envMap) est posé par preparer
       envMapIntensity: 0.2,
     });
     const matDos = new MeshPhysicalMaterial({
+      ...MELANGE,
       map: dos,
       emissive: 0xffffff,
       emissiveMap: dos,
@@ -336,12 +358,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       clearcoatRoughness: 0.25,
     });
     // la tranche : un métal sombre qui garde un peu de la couleur du site
-    const matCorps = new MeshStandardMaterial({ color: couleur.clone().multiplyScalar(0.34).addScalar(0.1), metalness: 0.9, roughness: 0.3 });
+    const matCorps = new MeshStandardMaterial({ ...MELANGE, color: couleur.clone().multiplyScalar(0.34).addScalar(0.1), metalness: 0.9, roughness: 0.3 });
 
     // le double pour le reflet : la même image, sans éclairage
-    const refFace = new MeshBasicMaterial({ map: face, color: 0xd0d0d0 });
-    const refDos = new MeshBasicMaterial({ map: dos, color: 0x808080 });
-    const refCorps = new MeshBasicMaterial({ color: couleur.clone().multiplyScalar(0.3).addScalar(0.12) });
+    const refFace = new MeshBasicMaterial({ ...MELANGE, map: face, color: 0xd0d0d0 });
+    const refDos = new MeshBasicMaterial({ ...MELANGE, map: dos, color: 0x808080 });
+    const refCorps = new MeshBasicMaterial({ ...MELANGE, color: couleur.clone().multiplyScalar(0.3).addScalar(0.12) });
 
     // Vraie réalisation : le haut de la capture pleine page (format 16:10) sur la face. L'image est décodée hors du
     // fil principal, puis envoyée à la carte graphique avant d'être posée sur la carte (voir images.js).
@@ -507,7 +529,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     camera.updateMatrixWorld();
     situer(true);
     demiL = (hauteurVisible * aspect) / 2;
-    // La boucle doit dépasser l'écran des deux côtés : le retour à gauche se fait hors champ
+    // La boucle doit dépasser l'écran des deux côtés : une carte change de bout hors champ
     pas = Math.max(PAS, (2 * demiL + 2.6) / N);
     longueur = N * pas;
     // le rail : un peu plus d'une vague dans la largeur ; sur un écran étroit la vague se tasse, sa pente reste la même
@@ -606,6 +628,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   // venant d'un peu plus haut et d'un peu plus loin, et finissent de se tourner. D'ici là elles attendent, invisibles.
   // (Tout se passe dans la zone des cartes : la toile ne dépasse pas sur le film du premier écran.)
   let arrivees = false;
+  let prete = false; // les matières sont assemblées (voir preparer) : les cartes n'arrivent pas avant, la page se figerait
   let premiere = 0; // instant où la première carte arrive
   function preparerArrivee() {
     for (const c of cartes) {
@@ -719,8 +742,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   // --- Où en est la rangée -----------------------------------------------------------------------------------
   // La ligne sous les cartes (main.js) : u, de 0 à 1, dit où en est la boucle ; i, quelle carte est au milieu.
+  // Comme une barre de défilement : quand la rangée part vers la gauche, le curseur avance vers la droite.
   const milieuDe = (d) => (((Math.round((longueur / 2 - d) / pas) % N) + N) % N);
-  const partDe = (d) => (((d / longueur) % 1) + 1) % 1;
+  const partDe = (d) => (((-d / longueur) % 1) + 1) % 1;
   let annonce = '';
   function annoncer() {
     if (!surProgression) return;
@@ -736,8 +760,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
    */
   let voulu = null; // où la rangée doit glisser, en avancée
   function glisser(u, doux = false) {
-    const tour = Math.floor(decalage / longueur);
-    const but = (tour + borner(u, 0, 0.9999)) * longueur;
+    const tour = Math.floor(-decalage / longueur);
+    const but = -(tour + borner(u, 0, 0.9999)) * longueur;
     if (doux) voulu = but;
     else {
       voulu = null;
@@ -758,7 +782,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     if (!visible) return;
     temps += dt;
     placer();
-    if (!arrivees && defile > SEUIL_ARRIVEE) lancerArrivee();
+    if (!arrivees && prete && defile > SEUIL_ARRIVEE) lancerArrivee();
 
     // Carte survolée (souris seulement). Elle vient au centre : elle s'écarte donc de la souris, et reste la carte
     // choisie tant que la souris ne s'en éloigne pas franchement (sinon la voisine qui passe dessous la remplacerait).
@@ -824,7 +848,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     for (const c of cartes) {
       adoucir(c, calmer);
       const place = placeDe(c.i);
-      // retour à gauche : la carte change de bout sans traverser l'écran
+      // la carte sortie d'un côté rentre de l'autre : elle change de bout sans traverser l'écran
       if (Math.abs(place - c.fente) > longueur / 2) c.x.x += place - c.fente;
       c.fente = place;
       c.angle = lacetRail(place);
@@ -921,10 +945,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         m.opacity = a;
         m.color.copy(m.userData.couleur).multiplyScalar(c.clarte.x);
         m.emissiveIntensity = m.userData.eclat * c.clarte.x;
-        if (m.transparent !== transparent) {
-          m.transparent = transparent;
-          m.needsUpdate = true; // (les deux variantes de chaque matière sont préparées à l'avance : voir preparer)
-        }
+        m.transparent = transparent; // (la matière reste la même : voir MELANGE)
       }
     }
     // 1. Le reflet : les doubles renversés sous le sol, dessinés à part
@@ -952,20 +973,32 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   }
 
   // --- Préparation ------------------------------------------------------------------------------------------------
-  // Tant que le visiteur regarde le film du premier écran, les matières des cartes sont assemblées par la carte
-  // graphique : opaques et transparentes (une carte qui apparaît ou s'efface), pour l'écran et pour l'image du
-  // reflet. Sans cela, la page se figeait au moment où les cartes arrivaient (mesuré le 29 décembre : 50 à 65 ms).
+  // Tant que le visiteur regarde le film du premier écran, tout ce que la carte graphique devra dessiner est préparé,
+  // à petits pas et sans bloquer la page : les matières des cartes (pour l'écran et pour le reflet) et celle qui pose le
+  // reflet sur la toile. Chacune est dessinée une première fois, sur un seul point : le premier dessin coûte autant que
+  // l'assemblage. Sans cela la page se figeait à l'arrivée des cartes, puis quand elles devenaient opaques (mesuré le
+  // 30 décembre, puce Qualcomm sous Windows).
   async function preparer() {
+    // Le décor qui se reflète : en plein sur le métal des tranches, à peine sur les faces (voir matFace). S'il ne vient
+    // pas, les cartes se passent de reflet.
+    const decor = await chargerDecor('/accueil/decor-cartes.bin').catch(() => null);
+    if (decor) {
+      renderer.initTexture(decor);
+      scene.environment = decor;
+      for (const c of cartes) c.mats[0].envMap = decor;
+    }
     const essais = [new Group(), new Group()]; // pour l'écran, pour le reflet
     cartes[0].mats.forEach((m, k) => {
-      for (const transparent of [false, true]) {
-        const copie = m.clone(); // gardée : c'est elle qui retient la matière assemblée jusqu'à ce qu'une carte s'en serve
-        copie.transparent = transparent;
-        essais[k < 3 ? 0 : 1].add(new Mesh(k % 3 === 2 ? geoCorps : geoFace, copie));
-      }
+      const copie = m.clone(); // gardée : c'est elle qui retient la matière assemblée jusqu'à ce qu'une carte s'en serve
+      essais[k < 3 ? 0 : 1].add(new Mesh(k % 3 === 2 ? geoCorps : geoFace, copie));
     });
     await chauffer(renderer, essais[0], camera, { dans: scene });
     await chauffer(renderer, essais[1], camera, { dans: scene, cibles: [cibleReflet] });
+    await chauffer(renderer, sceneReflet, camera);
+    const tantQue = () => !arrivees; // (une fiche ouverte entre-temps fait venir les cartes tout de suite)
+    await premierDessin(renderer, essais[1], camera, { dans: scene, cible: cibleReflet, tantQue });
+    await premierDessin(renderer, essais[0], camera, { dans: scene, tantQue });
+    await premierDessin(renderer, plein, camera, { dans: sceneReflet, tantQue });
   }
 
   // --- Boucle ---------------------------------------------------------------------------------------------------
@@ -976,7 +1009,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   // économie d'énergie plafonne à 30 images par seconde quoi qu'on fasse), on revient en arrière et on n'y touche plus.
   const mesure = { active: true, n: 0, somme: 0, avant: 0, ratioAvant: 1 };
   function ajuster(duree) {
-    if (!mesure.active || !visible || duree > 0.1) return;
+    // (pas avant l'arrivée des cartes : les images lentes du chargement feraient baisser la netteté pour rien)
+    if (!mesure.active || !visible || !arrivees || duree > 0.1) return;
     mesure.somme += duree;
     if (++mesure.n < 60) return;
     const moyenne = mesure.somme / mesure.n;
@@ -1015,7 +1049,13 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   cadrer();
   preparerArrivee();
-  preparer().catch(() => {});
+  const pretes = () => {
+    if (prete) return;
+    prete = true;
+    surPrete();
+  };
+  preparer().then(pretes, pretes);
+  setTimeout(pretes, 6000); // quoi qu'il arrive, les cartes finissent par venir
   requestAnimationFrame((t) => {
     dernier = t;
     requestAnimationFrame(image);
@@ -1029,8 +1069,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     arreter: () => (enMarche = false),
     glisser,
     /** u (de 0 à 1) où la carte i est au milieu : la place de son cran sur la ligne. */
-    cran: (i) => (((0.5 - (i * pas) / longueur) % 1) + 1) % 1,
+    cran: (i) => partDe(longueur / 2 - i * pas),
     nombre: N,
-    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile, fixe, visible, ratio, programmes: renderer.info.programs.length }),
+    etat: () => ({ ouverte: ouverte?.i ?? -1, survol: survol?.i ?? -1, decalage, vitesse, defile, fixe, visible, ratio, prete, programmes: renderer.info.programs.length }),
   };
 }

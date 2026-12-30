@@ -5,6 +5,7 @@ import { Ressort } from './ressort.js';
 const racine = document.documentElement;
 const canvas = document.querySelector('.scene');
 const detail = document.querySelector('.detail');
+const fond = document.querySelector('.fond-detail');
 const liste = document.querySelector('.liste');
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let scene = null;
@@ -22,7 +23,8 @@ function el(tag, classe, texte) {
 
 // --- Panneau de description -------------------------------------------------------------------------------
 function remplir(p) {
-  racine.style.setProperty('--couleur', p.couleur);
+  // (posée là où elle sert, et non sur toute la page : le navigateur recalculait le style de chaque élément)
+  for (const e of [fond, detail]) e.style.setProperty('--couleur', p.couleur);
   detail.querySelector('.detail__titre').textContent = p.titre;
   detail.querySelector('.detail__ligne').textContent = p.ligne ?? '';
   const texte = detail.querySelector('.detail__texte');
@@ -67,13 +69,22 @@ function remplir(p) {
 }
 
 function ouvert(p) {
+  // en haut de la fiche, avant de rien y changer : après, le navigateur devrait remettre toute la page en forme sur le champ
+  detail.scrollTop = 0;
+  detail.querySelector('.detail__corps').scrollTop = 0;
   remplir(p);
   racine.classList.add('ouvert');
   detail.inert = false;
-  detail.scrollTop = 0;
-  detail.querySelector('.detail__corps').scrollTop = 0;
   // ouvert au clavier (depuis la liste) : le focus va sur Retour ; à la souris, on ne montre pas d'anneau
   if (declencheur) detail.querySelector('.retour').focus({ preventScroll: true });
+}
+
+// Les grands dégradés (les lueurs d'une fiche, le fondu derrière le logo) sont peints une première fois à l'avance,
+// invisibles : la carte graphique assemble alors de quoi les dessiner. Sinon elle le faisait à l'ouverture de la première
+// fiche, pendant que la carte grandit, et l'image se figeait (mesuré le 30 décembre).
+function prechauffer() {
+  racine.classList.add('prechauffe');
+  setTimeout(() => racine.classList.remove('prechauffe'), 120);
 }
 
 function ferme() {
@@ -364,18 +375,12 @@ const ligne = (() => {
 })();
 
 // --- Scène 3D ------------------------------------------------------------------------------------------------
-function webgl() {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2');
-  } catch {
-    return false;
-  }
-}
-
-if (webgl()) {
+// (pas de toile d'essai pour savoir si la 3D marche : s'en débarrasser figeait la page près de 200 ms un peu plus tard. Si
+// elle ne marche pas, creerScene échoue, et la grille des projets prend la place des cartes.)
+if ('WebGL2RenderingContext' in window) {
   import('./scene.js')
     .then(({ creerScene }) => {
-      scene = creerScene({ canvas, projets, reduit, surOuverture: ouvert, surFermeture: ferme, surProgression: (u, i) => ligne.montrer(u, i) });
+      scene = creerScene({ canvas, projets, reduit, surOuverture: ouvert, surFermeture: ferme, surProgression: (u, i) => ligne.montrer(u, i), surPrete: prechauffer });
       ligne.brancher(scene);
       racine.classList.add('pret');
       if (new URLSearchParams(location.search).has('capture')) window.__echo = { scene, projets };
