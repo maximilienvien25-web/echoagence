@@ -98,127 +98,116 @@
         </ul>
       </section>
 
-      <!-- Ce que le site change : la grille de cartes (structure de la section « AI agents » de klaviyo.com) -->
+      <!-- Ce que le site change : un grand bloc, deux moitiés, deux grands blocs -->
       <section class="benefices" aria-labelledby="benefices-titre">
         <header class="tete">
           <h2 class="titre apparait" id="benefices-titre">Ce que votre site change</h2>
           <p class="apparait">Un site à votre nom, pensé pour le téléphone, qui travaille pendant que vous êtes en cuisine.</p>
         </header>
         <div class="cartes">
-          <article class="carte apparait">
-            <h3>On vous trouve</h3>
+          <article class="carte carte--large apparait">
             <!-- demo -->
-            <div class="maquette maquette--maps" data-demo aria-hidden="true">
-              <div class="plan-ville"><i class="rue rue--a"></i><i class="rue rue--b"></i><i class="rue rue--c"></i><i class="rue rue--d"></i></div>
-              <div class="recherche"><span class="recherche__loupe"></span><span class="recherche__texte">burger près de moi</span></div>
-              <span class="epingle"></span>
-              <div class="fiche">
-                <p class="fiche__nom">Snack Démo</p>
-                <p class="fiche__ligne"><span class="etoiles">★★★★★</span> · Burger · <b class="ouvert">Ouvert</b></p>
-                <div class="fiche__boutons"><span>Itinéraire</span><span>Appeler</span><span class="fiche__site">Site web</span></div>
-              </div>
+            <div class="maquette maquette--menu3d" aria-hidden="true">
+              <img class="tour" src="/restaurant/burger-tour.webp" width="1280" height="720" loading="lazy" decoding="async" alt="" />
+              <video class="tour" muted loop playsinline preload="none" tabindex="-1">
+                <source src="/restaurant/burger-tour.mp4" type="video/mp4" />
+              </video>
+              <p class="menu3d__prix">Le Double qui tache <b>12 €</b></p>
             </div>
             <!-- /demo -->
-            <p class="carte__message">Quand quelqu’un cherche « kebab » ou « burger » près de chez lui, c’est vous qu’il doit trouver, avec un vrai site derrière.</p>
-          </article>
-
-          <article class="carte apparait">
-            <h3>Carte et horaires à jour</h3>
-            <!-- demo -->
-            <div class="maquette maquette--carte" data-demo aria-hidden="true">
-              <div class="ecran">
-                <p class="ecran__nom">Snack Démo</p>
-                <p class="badge"><i></i>Ouvert · ferme à 23 h</p>
-                <ul class="plats">
-                  <li><span>Burger maison</span><b>9,50 €</b></li>
-                  <li class="plats__change"><span>Tacos poulet</span><b class="prix"><s>8,00 €</s><ins>8,50 €</ins></b></li>
-                  <li><span>Assiette kebab</span><b>11,00 €</b></li>
-                  <li><span>Frites maison</span><b>3,50 €</b></li>
-                  <li><span>Boisson fraîche</span><b>2,00 €</b></li>
-                </ul>
-              </div>
-            </div>
-            <!-- /demo -->
-            <p class="carte__message">Votre carte, vos prix et vos horaires, lisibles d’un coup d’œil sur un téléphone, et toujours justes.</p>
-          </article>
-
-          <article class="carte apparait">
-            <h3>Des avis Google en un geste</h3>
-            <!-- demo -->
-            <div class="maquette maquette--avis" data-demo aria-hidden="true">
-              <div class="comptoir"></div>
-              <div class="nfc"><span class="nfc__logo">echo</span><span class="nfc__ondes"><i></i><i></i><i></i></span><span class="nfc__texte">Approchez votre téléphone</span></div>
-              <div class="ecran ecran--avis">
-                <p class="ecran__nom">Snack Démo</p>
-                <p class="avis__question">Votre avis sur Google</p>
-                <p class="avis__etoiles"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></p>
-                <p class="avis__merci">Merci !</p>
-              </div>
-            </div>
-            <!-- /demo -->
-            <p class="carte__message">Un client content approche son téléphone de la carte posée sur le comptoir, et la page pour vous laisser un avis s’ouvre.</p>
-          </article>
-
-          <article class="carte apparait">
             <h3>Votre menu en 3D</h3>
-            <!-- demo -->
-            <div class="maquette maquette--menu3d" data-demo aria-hidden="true">
-              <div class="scene3d">
-                <div class="burger3d">
-                  <i class="pain pain--bas" style="--y: 0"></i><i class="pain pain--bas" style="--y: 1"></i><i class="pain pain--bas" style="--y: 2"></i>
-                  <i class="steak" style="--y: 3"></i><i class="steak" style="--y: 4"></i><i class="steak" style="--y: 5"></i><i class="steak" style="--y: 6"></i>
-                  <i class="fromage" style="--y: 7"></i>
-                  <i class="tomate" style="--y: 8"></i>
-                  <i class="salade" style="--y: 9"></i>
-                  <i class="pain pain--haut" style="--y: 10; --r: 1"></i><i class="pain pain--haut" style="--y: 11; --r: 0.97"></i><i class="pain pain--haut" style="--y: 12; --r: 0.92"></i><i class="pain pain--haut" style="--y: 13; --r: 0.84"></i><i class="pain pain--haut" style="--y: 14; --r: 0.72"></i><i class="pain pain--haut pain--sesame" style="--y: 15; --r: 0.55"></i>
-                </div>
-                <i class="ombre3d"></i>
-              </div>
-              <p class="menu3d__nom">Burger maison <b>9,50 €</b></p>
-            </div>
-            <!-- /demo -->
             <p class="carte__message">Vos clients voient le plat sous tous les angles avant de commander : ça donne faim.</p>
           </article>
 
           <article class="carte apparait">
-            <h3>Une image aussi propre que les chaînes</h3>
             <!-- demo -->
-            <div class="maquette maquette--image" data-demo aria-hidden="true">
-              <div class="avant">
-                <div class="papier"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <p class="etiquette">Avant</p>
+            <div class="maquette maquette--maps" aria-hidden="true">
+              <div class="recherche">
+                <svg viewBox="0 0 20 20"><path d="M13.5 13.5L18 18M15 8.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" fill="none" stroke="#6b655c" stroke-width="2.2" stroke-linecap="round" /></svg>
+                <span class="recherche__texte">burger près de moi</span>
               </div>
-              <div class="apres">
-                <div class="apres__dedans">
-                <div class="ecran ecran--apres">
-                  <div class="ecran__photo"><i class="mini-burger"><b></b><b></b><b></b><b></b></i></div>
-                  <p class="ecran__nom">Snack Démo</p>
-                  <p class="ecran__petit">Burgers, tacos, frites maison</p>
-                  <span class="ecran__bouton">Voir la carte</span>
-                </div>
-                <p class="etiquette etiquette--droite">Après</p>
+              <svg class="epingle" viewBox="0 0 28 36"><path d="M14 35C14 35 27 21.5 27 13.5A13 13 0 0 0 1 13.5C1 21.5 14 35 14 35Z" fill="#d7261e" /><circle cx="14" cy="13.5" r="5" fill="#fff" /></svg>
+              <div class="fiche">
+                <img src="/restaurant/burger-tour.webp" width="1280" height="720" loading="lazy" decoding="async" alt="" />
+                <div>
+                  <p class="fiche__nom">Gros Bun</p>
+                  <p class="fiche__ligne"><span class="etoiles">★★★★★</span> · Burger · <b class="ouvert">Ouvert</b></p>
+                  <div class="fiche__boutons"><span class="fiche__site">Site web</span><span>Itinéraire</span></div>
                 </div>
               </div>
-              <i class="rideau"></i>
             </div>
             <!-- /demo -->
-            <p class="carte__message">Vos plats, vos photos, votre nom : un site soigné, qui donne envie avant même de goûter.</p>
+            <h3>On vous trouve</h3>
+            <p class="carte__message">Quand quelqu’un cherche « kebab » ou « burger » près de chez lui, c’est vous qu’il doit trouver, avec un vrai site derrière.</p>
           </article>
 
           <article class="carte apparait">
-            <h3>Vous ne touchez à rien</h3>
             <!-- demo -->
-            <div class="maquette maquette--simple" data-demo aria-hidden="true">
-              <ol class="etapes">
-                <li style="--k: 0"><i></i>Votre maquette gratuite</li>
-                <li style="--k: 1"><i></i>On prépare votre site</li>
-                <li style="--k: 2"><i></i>Il est en ligne <span class="en-ligne"></span></li>
-              </ol>
+            <div class="maquette maquette--avis" aria-hidden="true">
+              <div class="nfc">
+                <span class="nfc__logo">echo</span>
+                <svg class="nfc__ondes" viewBox="0 0 24 24"><path d="M6 8.5a7 7 0 0 1 0 7M10.5 5.5a12 12 0 0 1 0 13M15 2.5a17 17 0 0 1 0 19" fill="none" stroke="#f39a7b" stroke-width="2.2" stroke-linecap="round" /></svg>
+                <span class="nfc__texte">Approchez votre téléphone</span>
+              </div>
+              <div class="ecran ecran--avis">
+                <p class="ecran__nom">Gros Bun</p>
+                <p class="avis__question">Votre avis sur Google</p>
+                <p class="avis__etoiles"><i style="--k: 0">★</i><i style="--k: 1">★</i><i style="--k: 2">★</i><i style="--k: 3">★</i><i style="--k: 4">★</i></p>
+                <p class="avis__merci">Merci !</p>
+              </div>
             </div>
             <!-- /demo -->
-            <p class="carte__message">Vous faites à manger, on s’occupe du reste : le site, sa mise en ligne, sa place sur Google.</p>
+            <h3>Des avis Google en un geste</h3>
+            <p class="carte__message">Un client content approche son téléphone de la carte posée sur le comptoir, et la page pour vous laisser un avis s’ouvre.</p>
+          </article>
+
+          <article class="carte carte--large apparait">
+            <!-- demo -->
+            <div class="maquette maquette--carte" aria-hidden="true">
+              <img src="/demos/gros-bun/img/plaque-900.webp" width="900" height="600" loading="lazy" decoding="async" alt="" />
+              <div class="ecran ecran--carte">
+                <p class="ecran__nom">Gros Bun</p>
+                <p class="badge"><i></i>Ouvert, ferme à 22 h 30</p>
+                <ul class="plats">
+                  <li><span>Le Simple d’esprit</span><b class="prix"><s>9,00 €</s><ins>9,50 €</ins></b></li>
+                  <li><span>Le Double qui tache</span><b>12 €</b></li>
+                  <li><span>Le Ch’ti Maroilles</span><b>13 €</b></li>
+                  <li><span>Le Bacon de compétition</span><b>13,50 €</b></li>
+                  <li><span>Le Piquant pas méchant</span><b>12,50 €</b></li>
+                  <li><span>Frites maison</span><b>3,50 €</b></li>
+                  <li><span>Limonade du Nord</span><b>3,50 €</b></li>
+                </ul>
+              </div>
+            </div>
+            <!-- /demo -->
+            <h3>Carte et horaires à jour</h3>
+            <p class="carte__message">Votre carte, vos prix et vos horaires, lisibles d’un coup d’œil sur un téléphone, et toujours justes.</p>
+          </article>
+
+          <article class="carte carte--large apparait">
+            <!-- demo -->
+            <div class="maquette maquette--compare">
+              <picture>
+                <source media="(max-width: 700px)" srcset="/restaurant/avant-mobile.webp" />
+                <img src="/restaurant/avant.webp" width="1400" height="700" loading="lazy" decoding="async" alt="Avant : le site de Gros Bun mal fait, avec une photo floue et déformée, des prix en désordre et une page en construction." />
+              </picture>
+              <span class="etiquette" aria-hidden="true">Avant</span>
+              <div class="compare__apres">
+                <picture>
+                  <source media="(max-width: 700px)" srcset="/restaurant/vitrine/gros-bun.webp" />
+                  <img src="/restaurant/apres.webp" width="1400" height="700" loading="lazy" decoding="async" alt="Après : le site de Gros Bun par echo, grand titre rouge sur fond jaune, burger en gros plan et horaires du jour." />
+                </picture>
+                <span class="etiquette etiquette--apres" aria-hidden="true">Après</span>
+              </div>
+              <input class="compare__curseur" type="range" min="0" max="100" step="5" value="50" aria-label="Limite entre l’avant et l’après" />
+              <span class="poignee" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </div>
+            <!-- /demo -->
+            <h3>Une image aussi propre que les chaînes</h3>
+            <p class="carte__message">Vos plats, vos photos, votre nom : un site soigné, qui donne envie avant même de goûter. Faites glisser pour comparer.</p>
           </article>
         </div>
+        <p class="mention">Démonstration : restaurant, plats et prix inventés.</p>
       </section>
 
       <!-- Fin -->
@@ -235,7 +224,5 @@
       </section>
     </main>
 
-    <!-- même légende que sur /experience/ : visible tant qu'une démonstration est à l'écran -->
-    <p class="legende" aria-hidden="true">Démonstration : restaurant, plats et prix inventés</p>
   </body>
 </html>

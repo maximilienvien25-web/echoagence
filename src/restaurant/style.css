@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
    echo — page restaurant (/restaurant/) : la page de vente pour les petits restaurants indépendants.
    Feuille autonome (comme celle de /experience/) : Sora seule, fond noir d'echo ; le film du premier écran, puis les sites de démonstration, qui apportent la
-   couleur. Accroche → vitrine → ce qui coûte des clients → six cartes → fin. Un seul bouton, le même partout.
+   couleur. Accroche → vitrine → ce qui coûte des clients → cinq bénéfices → fin. Un seul bouton, le même partout.
 --------------------------------------------------------------------------- */
 
 /* Sora, woff2 « latin » (OFL) : /fonts/OFL-Sora.txt */
@@ -503,7 +503,7 @@ li {
   border-bottom: 1px solid var(--filet);
 }
 
-/* --- Ce que votre site change : la grille de cartes (reprise de la section Klaviyo) ---------------------- */
+/* --- Ce que votre site change : un grand bloc, deux moitiés, deux grands blocs ------------------------------- */
 .benefices {
   padding: var(--pas) var(--bord) 0;
 }
@@ -523,37 +523,44 @@ li {
 .cartes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
-  padding: clamp(32px, 5vw, 56px) 0 0;
+  gap: clamp(36px, 4.4vw, 64px) clamp(16px, 2.2vw, 32px);
+  padding: clamp(28px, 4vw, 48px) 0 0;
+}
+
+/* une seule colonne tant que deux rendraient les maquettes illisibles */
+@media (max-width: 900px) {
+  .cartes {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .carte {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
   min-width: 0;
-  padding: 32px 0 16px;
+}
+
+.carte--large {
+  grid-column: 1 / -1;
 }
 
 .carte h3 {
-  font-size: 20px;
+  margin-top: 14px;
+  font-size: clamp(22px, 2vw, 28px);
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.maquette {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border: 1px solid var(--filet);
-  border-radius: 20px;
-  background: var(--fond-carte);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .carte__message {
+  max-width: 36em;
+  color: var(--doux);
   font-size: 17px;
+}
+
+.benefices .mention {
+  margin-top: clamp(24px, 3vw, 40px);
 }
 
 /* --- Fin ------------------------------------------------------------------------------------------------ */
@@ -581,28 +588,6 @@ li {
   overflow-wrap: anywhere;
 }
 
-/* --- Légende des démonstrations (comme .cadre__legende de /experience/) ---------------------------------- */
-.legende {
-  position: fixed;
-  left: var(--marge);
-  bottom: max(18px, env(safe-area-inset-bottom));
-  z-index: 4;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.6);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-  opacity: 0.7; /* sans JavaScript, toujours là : les maquettes restent annoncées comme inventées */
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-
-/* avec JavaScript, seulement quand une démonstration est à l'écran */
-.js .legende:not(.visible) {
-  opacity: 0;
-}
-
 /* l'adresse en clair : un appui la sélectionne en entier, pour la copier */
 .adresse {
   color: var(--blanc);
@@ -626,19 +611,6 @@ li {
 
 /* --- Écran étroit ------------------------------------------------------------------------------------------- */
 @media (max-width: 700px) {
-  .cartes {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .carte {
-    padding: 24px 0 16px;
-  }
-
-  .maquette {
-    aspect-ratio: 1;
-  }
-
   .accroche__action,
   .accroche__action .bouton {
     width: 100%;

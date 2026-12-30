@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { existsSync, statSync } from 'node:fs';
-import { doitJouer, filmDoitJouer } from '../src/restaurant/etat.js';
+import { doitJouer, filmDoitJouer, partSousLaMain } from '../src/restaurant/etat.js';
 
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const page = lire('restaurant/index.html');
@@ -112,13 +112,15 @@ test('le contenu reste visible sans JavaScript', () => {
   assert.doesNotMatch(css, /(^|\})\s*\.apparait\s*\{[^}]*opacity:\s*0/m);
 });
 
-test('maquettes : quand elles s’animent', () => {
-  const base = { reduit: false, tactile: false, survol: false, visible: true };
-  assert.equal(doitJouer({ ...base, reduit: true, survol: true }), false);
-  assert.equal(doitJouer({ ...base, survol: true }), true);
-  assert.equal(doitJouer(base), false); // ordinateur : au survol seulement, comme Klaviyo
-  assert.equal(doitJouer({ ...base, tactile: true }), true); // téléphone : à l'écran
-  assert.equal(doitJouer({ ...base, tactile: true, visible: false }), false);
+test('maquettes : leur histoire joue une seule fois, quand elles arrivent à l’écran', () => {
+  const base = { reduit: false, visible: true, jouee: false };
+  assert.equal(doitJouer(base), true); // ordinateur et téléphone : pareil, sans survol à deviner
+  assert.equal(doitJouer({ ...base, visible: false }), false);
+  assert.equal(doitJouer({ ...base, jouee: true }), false);
+  assert.equal(doitJouer({ ...base, reduit: true }), false);
+  const css = lire('src/restaurant/maquettes.css');
+  assert.doesNotMatch(css, /infinite/); // jouée une fois, puis l'état final reste
+  assert.doesNotMatch(css, /\n\.joue /); // rien ne se cache sans JavaScript : toutes ces règles commencent par .js
 });
 
 test('le menu de l’accueil mène à la page', () => {
@@ -129,10 +131,10 @@ test('le menu de l’accueil mène à la page', () => {
   assert.match(accueil, /<a class="resto__cadre" href="\/restaurant\/">/);
 });
 
-test('sans JavaScript, la légende « Démonstration » reste visible', () => {
-  const css = lire('src/restaurant/style.css');
-  assert.doesNotMatch(css, /(^|\})\s*\.legende\s*\{[^}]*opacity:\s*0[;\s]/m);
-  assert.match(css, /\.js \.legende:not\(\.visible\)\s*\{[^}]*opacity:\s*0/);
+test('chaque démonstration porte sa mention, fixe, sans étiquette qui flotte sur les textes', () => {
+  assert.doesNotMatch(page, /class="legende"|data-demo/);
+  assert.doesNotMatch(lire('src/restaurant/style.css'), /\.legende/);
+  assert.equal(page.match(/<p class="mention">Démonstration\s:\srestaurants?, plats et prix inventés\.<\/p>/g).length, 2);
 });
 
 test('l’adresse est écrite en clair dès le premier écran, pas seulement en bas', () => {
@@ -228,4 +230,34 @@ test('le téléphone de « Snack Démo » a disparu de la page et des styles', (
 test('un lien partagé montre une image', () => {
   assert.match(page, /<meta property="og:image" content="https:\/\/byecho\.fr\/restaurant\/partage\.jpg" \/>/);
   assert.match(page, /<meta name="twitter:card" content="summary_large_image" \/>/);
+});
+
+test('avant / après : le même Gros Bun, mal fait puis bien fait, et une poignée à faire glisser', () => {
+  const cadre = page.match(/<div class="maquette maquette--compare">[\s\S]*?<!-- \/demo -->/)[0];
+  for (const image of ['avant.webp', 'avant-mobile.webp', 'apres.webp', 'vitrine/gros-bun.webp']) {
+    assert.ok(cadre.includes(`"/restaurant/${image}"`), image);
+  }
+  // un vrai curseur, pour le clavier et les lecteurs d'écran
+  assert.match(cadre, /<input class="compare__curseur" type="range" min="0" max="100" step="5" value="50" aria-label="[^"]+" \/>/);
+  const css = lire('src/restaurant/maquettes.css');
+  assert.match(css.match(/\n\.maquette--compare \{[^}]*\}/)[0], /touch-action:\s*pan-y/); // la page défile encore au doigt
+  assert.match(css, /\n\.compare__curseur \{[^}]*display:\s*none/); // sans JavaScript, pas de curseur qui ne fait rien
+});
+
+test('avant / après : la limite suit la main sans sortir du cadre', () => {
+  const cadre = { gauche: 100, largeur: 400 };
+  assert.equal(partSousLaMain({ x: 300, ...cadre }), 50);
+  assert.equal(partSousLaMain({ x: 0, ...cadre }), 3); // la poignée reste toujours attrapable
+  assert.equal(partSousLaMain({ x: 900, ...cadre }), 97);
+});
+
+test('cinq bénéfices, et une vraie image de burger', () => {
+  const benefices = page.match(/<section class="benefices"[\s\S]*?<\/section>/)[0];
+  const titres = [...benefices.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(titres, ['Votre menu en 3D', 'On vous trouve', 'Des avis Google en un geste', 'Carte et horaires à jour', 'Une image aussi propre que les chaînes']);
+  assert.match(benefices, /<img [^>]*src="\/restaurant\/burger-tour\.webp"[^>]*loading="lazy"/);
+  assert.match(benefices, /<video [^>]*preload="none"[^>]*>\s*<source src="\/restaurant\/burger-tour\.mp4"/);
+  assert.doesNotMatch(benefices.match(/<video [^>]*>/)[0], /autoplay|poster/); // ni lecture ni image prises d'avance
+  assert.match(lire('src/restaurant/maquettes.css'), /\nvideo\.tour \{\s*display:\s*none/); // sans JavaScript, l'image seule
+  assert.doesNotMatch(page, /burger3d|mini-burger|Snack Démo/);
 });

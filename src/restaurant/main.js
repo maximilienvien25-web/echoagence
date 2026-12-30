@@ -1,38 +1,39 @@
-// Page restaurant : ne fait qu'animer (film du premier écran, apparitions en défilant, maquettes, légende).
+// Page restaurant : ne fait qu'animer (films, en-tête, apparitions en défilant, maquettes, avant / après).
 // Tout le texte est dans restaurant/index.html : sans JavaScript, la page reste complète.
 import './style.css';
 import './maquettes.css';
-import { doitJouer, filmDoitJouer } from './etat.js';
+import { doitJouer, filmDoitJouer, partSousLaMain } from './etat.js';
 
 document.documentElement.classList.add('js');
 
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
-const tactile = window.matchMedia('(hover: none)');
 
-// --- Film du premier écran : il ne tourne qu'à l'écran ; avec « animations réduites », son image fixe ----------
-const film = document.querySelector('.accroche__film');
-let filmVisible = true;
-// Avec « animations réduites », le film n'est même pas téléchargé : on retire ses sources, l'image fixe reste.
-const sources = [...film.querySelectorAll('source')];
-function chargerFilm(oui) {
-  if (oui === film.contains(sources[0])) return;
-  if (oui) film.append(...sources);
-  else sources.forEach((s) => s.remove());
-  film.load();
+// --- Films (premier écran, burger qui tourne) : ils ne tournent qu'à l'écran -----------------------------------
+// Avec « animations réduites », un film n'est même pas téléchargé : on retire ses sources, l'image fixe reste.
+function suivre(film) {
+  let visible = film.autoplay;
+  const sources = [...film.querySelectorAll('source')];
+  function charger(oui) {
+    if (oui === film.contains(sources[0])) return;
+    if (oui) film.append(...sources);
+    else sources.forEach((s) => s.remove());
+    film.load();
+  }
+  function maj() {
+    charger(!reduit.matches);
+    if (filmDoitJouer({ reduit: reduit.matches, visible })) film.play().catch(() => {});
+    else film.pause();
+  }
+  if (reduit.matches) film.removeAttribute('autoplay');
+  maj();
+  reduit.addEventListener('change', maj);
+  // marge de 2 px : un film qui touche juste le bord de l'écran ne compte plus comme visible (comme l'accueil)
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    maj();
+  }, { rootMargin: '-2px 0px' }).observe(film);
 }
-function majFilm() {
-  chargerFilm(!reduit.matches);
-  if (filmDoitJouer({ reduit: reduit.matches, visible: filmVisible })) film.play().catch(() => {});
-  else film.pause();
-}
-if (reduit.matches) film.removeAttribute('autoplay');
-majFilm();
-reduit.addEventListener('change', majFilm);
-// marge de 2 px : un film qui touche juste le bord de l'écran ne compte plus comme visible (comme l'accueil)
-new IntersectionObserver(([e]) => {
-  filmVisible = e.isIntersecting;
-  majFilm();
-}, { rootMargin: '-2px 0px' }).observe(film);
+document.querySelectorAll('video').forEach(suivre);
 
 // --- En-tête : sans fond sur le film, avec un fondu noir une fois qu'on l'a passé ------------------------------
 const entete = document.querySelector('.entete');
@@ -53,51 +54,45 @@ const apparitions = new IntersectionObserver(
 );
 document.querySelectorAll('.apparait').forEach((e) => apparitions.observe(e));
 
-// --- Maquettes : au survol sur ordinateur, à l'écran au doigt (etat.js) -------------------------------------
-const cartes = new Map(); // carte → { survol, visible }
-
-function maj(carte) {
-  const etat = cartes.get(carte);
-  carte.classList.toggle('joue', doitJouer({ reduit: reduit.matches, tactile: tactile.matches, ...etat }));
-}
-
-const vues = new IntersectionObserver(
+// --- Maquettes : leur histoire joue une fois, à leur arrivée à l'écran (etat.js) -------------------------------
+const maquettes = new IntersectionObserver(
   (entrees) => {
     for (const e of entrees) {
-      cartes.get(e.target).visible = e.isIntersecting;
-      maj(e.target);
+      const jouee = e.target.classList.contains('joue');
+      if (!doitJouer({ reduit: reduit.matches, visible: e.isIntersecting, jouee })) continue;
+      e.target.classList.add('joue');
+      maquettes.unobserve(e.target);
     }
   },
-  { threshold: 0.35 },
+  { threshold: 0.45 },
 );
+document.querySelectorAll('.maquette').forEach((m) => maquettes.observe(m));
 
-for (const carte of document.querySelectorAll('.carte')) {
-  cartes.set(carte, { survol: false, visible: false });
-  carte.addEventListener('pointerenter', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    cartes.get(carte).survol = true;
-    maj(carte);
+// --- Avant / après : on fait glisser la limite à la souris ou au doigt, ou avec les flèches du clavier ----------
+function comparer(cadre) {
+  const curseur = cadre.querySelector('.compare__curseur');
+  let depart = null; // au doigt, on attend un vrai mouvement de côté : un défilement ne doit pas bouger la limite
+  function poser(part) {
+    cadre.style.animation = 'none'; // la main l'emporte sur la petite histoire d'arrivée
+    cadre.style.setProperty('--part', `${part}%`);
+    curseur.value = part;
+  }
+  function suivreLaMain(e) {
+    const { left, width } = cadre.getBoundingClientRect();
+    poser(partSousLaMain({ x: e.clientX, gauche: left, largeur: width }));
+  }
+  curseur.addEventListener('input', () => poser(+curseur.value));
+  cadre.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    cadre.setPointerCapture(e.pointerId);
+    depart = e.pointerType === 'mouse' ? null : e.clientX;
+    if (depart === null) suivreLaMain(e);
   });
-  carte.addEventListener('pointerleave', () => {
-    cartes.get(carte).survol = false;
-    maj(carte);
+  cadre.addEventListener('pointermove', (e) => {
+    if (!cadre.hasPointerCapture(e.pointerId)) return;
+    if (depart !== null && Math.abs(e.clientX - depart) < 8) return;
+    depart = null;
+    suivreLaMain(e);
   });
-  vues.observe(carte);
 }
-
-for (const requete of [reduit, tactile]) requete.addEventListener('change', () => cartes.forEach((_, c) => maj(c)));
-
-// --- Légende « Démonstration » : visible tant qu'une démonstration est à l'écran ------------------------------
-const legende = document.querySelector('.legende');
-const demosVisibles = new Set();
-const demos = new IntersectionObserver(
-  (entrees) => {
-    for (const e of entrees) {
-      if (e.isIntersecting) demosVisibles.add(e.target);
-      else demosVisibles.delete(e.target);
-    }
-    legende.classList.toggle('visible', demosVisibles.size > 0);
-  },
-  { threshold: 0.2 },
-);
-document.querySelectorAll('[data-demo]').forEach((e) => demos.observe(e));
+document.querySelectorAll('.maquette--compare').forEach(comparer);

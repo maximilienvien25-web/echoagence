@@ -30,12 +30,11 @@ for (const section of ['accroche', 'vitrine', 'problemes', 'benefices', 'fin']) 
   await attendre(1600);
   await p.screenshot({ path: `${dossier}/${section}-${suffixe}.png` });
 }
-// chaque carte, une fois à l'écran (au doigt, sa maquette joue ; on la prend en fin d'histoire)
+// chaque carte, une fois à l'écran (sa maquette joue une fois ; on la prend en fin d'histoire)
 const cartes = await p.$$('.carte');
 for (const [k, carte] of cartes.entries()) {
   await carte.evaluate((c) => c.scrollIntoView({ block: 'center' }));
-  if (!tel) await carte.hover();
-  await attendre(4800);
+  await attendre(3600);
   await carte.screenshot({ path: `${dossier}/carte-${k + 1}-${suffixe}.png` });
 }
 // la page entière : tout ce qui apparaît en défilant est déjà apparu
