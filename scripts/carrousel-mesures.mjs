@@ -125,6 +125,22 @@ try {
     await p.mouse.move(l / 2, 5);
     await attendre(1500);
   });
+  await etape('manette', async () => {
+    const [x, y0, large] = await p.evaluate(() => {
+      const r = document.querySelector('.ligne__piste').getBoundingClientRect();
+      return [r.left, r.top + r.height / 2, r.width];
+    });
+    const [xc] = await p.evaluate(() => [document.querySelector('.ligne__curseur').getBoundingClientRect()].map((r) => r.left + r.width / 2));
+    await p.mouse.move(xc, y0);
+    await p.mouse.down();
+    for (let k = 0; k < 120; k++) {
+      await p.mouse.move(x + large * (0.5 + 0.45 * Math.sin(k / 9)), y0);
+      await attendre(8);
+    }
+    await p.mouse.up();
+    await p.mouse.move(l / 2, 5);
+    await attendre(300);
+  });
   for (const k of [3, 0, 6]) {
     await etape(`ouvrir ${k}`, async () => {
       await p.evaluate((i) => window.__echo.scene.ouvrir(i), k);
