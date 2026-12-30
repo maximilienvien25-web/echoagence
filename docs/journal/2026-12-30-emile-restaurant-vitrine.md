@@ -21,6 +21,8 @@ branche: emile/restaurant-vitrine
 - Trois scripts refont les images : `restaurant-images.mjs`, `restaurant-burger.mjs`, `restaurant-film-portrait.sh`.
 - `poids-page` compte à part les images chargées au défilement (572 Ko, plafond 700). Premier chargement : 47 Ko, contre
   45 avant.
+- Recherche de marque sur les trois noms (TMview, et INPI pour Gros Bun) : aucune marque identique en France ni dans
+  l'Union européenne. Nom exact seulement.
 
 ## Difficultés rencontrées
 - Les fondus sont incrustés dans le film : recadrer chaque plan faisait sauter le cadre au milieu d'un fondu.
@@ -40,6 +42,5 @@ branche: emile/restaurant-vitrine
 - Le bouton ferme toujours le site d'abord ; il ne recule dans l'historique que si le site n'y a rien ajouté.
 
 ## Reste à faire
-- Avant la mise en ligne : recherche de marque sur « Gros Bun », « Osteria Lucia » et « Beit Mezzé ».
 - Voir la page sur un vrai téléphone (Safari surtout) et dans les navigateurs intégrés de Gmail et d'Outlook.
 - Mentions légales, en même temps que sur l'accueil.

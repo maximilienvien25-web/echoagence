@@ -152,8 +152,9 @@ trois sites imaginés par echo. », « Agence de création de sites web » et «
 Emile le 21 décembre : le titre de l'accroche (« Le bon restaurant, c’est celui qu’on trouve. »), la phrase de fin, la ligne du menu « Pour votre restaurant », le film
 du premier écran (montage 2), et la phrase « echo fait le site de votre restaurant… », placée juste avant « Et si le
 prochain, c'était le vôtre ? ».
-- [ ] Noms « Gros Bun », « Osteria Lucia » et « Beit Mezzé » : recherche de marque à faire avant la mise en ligne
-  (`demos/LISEZMOI.md`).
+- [x] Noms « Gros Bun », « Osteria Lucia » et « Beit Mezzé » : recherche de marque du 30 décembre (TMview pour les trois,
+  INPI pour Gros Bun) : aucune marque identique en France ni dans l'Union européenne. « Lucia Osteria » existe en
+  Russie. Recherche du nom exact seulement, pas l'avis d'un professionnel.
 - [ ] Mentions légales : à ajouter au pied de page en même temps que sur l'accueil.
 - [ ] Pas vérifié sur un vrai téléphone (Safari iPhone surtout : unités `cq`, films, rangée à glisser), ni dans le navigateur
   intégré de Gmail et d'Outlook (le lien `mailto:` ; l'adresse reste écrite en clair en bas de page).
