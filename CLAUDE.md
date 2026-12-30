@@ -57,10 +57,11 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     pause hors de l'écran ; avec « animations réduites », il n'est pas téléchargé et seule l'image fixe reste.
     `poids-page` compte à part les films (sans plafond) et les images `loading="lazy"` (700 Ko au plus).
   - Vitrine : captures de Gros Bun et d'Osteria Lucia (`demos/`) et de Beit Mezzé (maquette en ligne sur Netlify), dans
-    `public/restaurant/vitrine/`, refaites par `scripts/restaurant-images.mjs` quand un de ces sites change ; le burger qui tourne vient de `scripts/restaurant-burger.mjs`. Les captures ne sont
-    pas des liens : la page n'a qu'une action.
-  - Maquettes des bénéfices (HTML/CSS, `maquettes.css`) : leur histoire joue une fois, à leur arrivée à l'écran, jamais
-    avec « animations réduites » (`etat.js`). La dernière est un avant / après à faire glisser (souris, doigt, flèches
+    `public/restaurant/vitrine/`, refaites par `scripts/restaurant-images.mjs` quand un de ces sites change ; le burger qui tourne vient de `scripts/restaurant-burger.mjs`. Un clic ouvre
+    le site dans la page, sous une barre « Revenir en arrière » (`visionneuse.js` : une `<dialog>` et un cadre rempli au
+    clic ; le « retour » du navigateur ferme aussi). Sans JavaScript, le lien mène simplement au site.
+  - Maquettes des bénéfices (HTML/CSS, `maquettes.css`) : leur histoire joue et rejoue tant qu'elles sont à l'écran, avec
+    cinq secondes sur l'image finale (`histoires.js`), jamais avec « animations réduites » (`etat.js`). La dernière est un avant / après à faire glisser (souris, doigt, flèches
     du clavier) : Gros Bun mal fait (`scripts/restaurant-avant.html`, photographié, jamais publié), puis bien fait.
   - Un seul appel à l'action, le même lien `mailto:` partout (« Demander ma maquette gratuite »). Le contenu inventé
     (restaurants, plats, prix) est entre `<!-- demo -->` et `<!-- /demo -->` et annoncé par une mention fixe juste

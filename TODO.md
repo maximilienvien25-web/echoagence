@@ -147,7 +147,8 @@ et son prix ; ce qu'il faut fournir pour le menu 3D (photos des plats ? passage 
 ligne ; le tarif.
 
 À valider : les quatre lignes de « Ce qui vous coûte des clients », les cinq bénéfices, « Trois restaurants inventés,
-trois sites imaginés par echo. », « Agence de création de sites web » et « Découvrir echo » (pied de page). Validés par
+trois sites imaginés par echo. », « Agence de création de sites web » et « Découvrir echo » (pied de page), « Voir des exemples »,
+« Voir le site ». Validés par
 Emile le 21 décembre : le titre de l'accroche (« Le bon restaurant, c’est celui qu’on trouve. »), la phrase de fin, la ligne du menu « Pour votre restaurant », le film
 du premier écran (montage 2), et la phrase « echo fait le site de votre restaurant… », placée juste avant « Et si le
 prochain, c'était le vôtre ? ».

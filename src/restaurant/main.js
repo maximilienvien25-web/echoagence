@@ -1,8 +1,11 @@
-// Page restaurant : ne fait qu'animer (films, en-tête, apparitions en défilant, maquettes, avant / après).
+// Page restaurant : anime (films, en-tête, apparitions en défilant, maquettes, avant / après) et ouvre les sites de la
+// vitrine dans la page.
 // Tout le texte est dans restaurant/index.html : sans JavaScript, la page reste complète.
 import './style.css';
 import './maquettes.css';
-import { doitJouer, filmDoitJouer, partSousLaMain } from './etat.js';
+import { filmDoitJouer, partSousLaMain } from './etat.js';
+import { raconter } from './histoires.js';
+import { preparerVisionneuse } from './visionneuse.js';
 
 document.documentElement.classList.add('js');
 
@@ -54,19 +57,11 @@ const apparitions = new IntersectionObserver(
 );
 document.querySelectorAll('.apparait').forEach((e) => apparitions.observe(e));
 
-// --- Maquettes : leur histoire joue une fois, à leur arrivée à l'écran (etat.js) -------------------------------
-const maquettes = new IntersectionObserver(
-  (entrees) => {
-    for (const e of entrees) {
-      const jouee = e.target.classList.contains('joue');
-      if (!doitJouer({ reduit: reduit.matches, visible: e.isIntersecting, jouee })) continue;
-      e.target.classList.add('joue');
-      maquettes.unobserve(e.target);
-    }
-  },
-  { threshold: 0.45 },
-);
-document.querySelectorAll('.maquette').forEach((m) => maquettes.observe(m));
+// --- Maquettes : leur histoire joue et rejoue tant qu'elles sont à l'écran (histoires.js) ------------------------
+document.querySelectorAll('.maquette').forEach((maquette) => raconter(maquette, reduit));
+
+// --- Vitrine : un clic ouvre le site dans la page, avec un bouton pour revenir (visionneuse.js) -------------------
+preparerVisionneuse(document.querySelector('.visionneuse'), [...document.querySelectorAll('.site-demo__lien')]);
 
 // --- Avant / après : on fait glisser la limite à la souris ou au doigt, ou avec les flèches du clavier ----------
 function comparer(cadre) {

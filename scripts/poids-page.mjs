@@ -17,7 +17,7 @@ export function poidsPage(dist, page) {
   const html = lire(join(page, 'index.html'));
   const auDefilement = /<img\b[^>]*\bloading="lazy"[^>]*>/g;
   const debut = html.toString().replace(auDefilement, '');
-  const cites = new Set([...debut.matchAll(/(?:src|href|poster)="(\/[^"#?]+)/g)].map((m) => m[1]));
+  const cites = new Set([...debut.matchAll(/(?:src|href|poster)="(\/[^"#?]+)/g)].map((m) => m[1]).filter((c) => !c.endsWith('/'))); // « /…/ » : une autre page
   const images = new Set((html.toString().match(auDefilement) ?? []).map((img) => img.match(/\bsrc="(\/[^"#?]+)/)[1]));
   const plusTard = [...images].filter((i) => !cites.has(i)).reduce((somme, i) => somme + lire(i).length, 0);
   for (const css of [...cites].filter((c) => c.endsWith('.css'))) {

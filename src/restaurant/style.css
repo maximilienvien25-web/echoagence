@@ -246,10 +246,10 @@ li {
   pointer-events: none;
 }
 
-/* sous 900 px, la flèche passe sous le texte : on lui garde sa place */
-@media (max-width: 900px) {
+/* sous 1240 px, le bouton pour descendre toucherait le texte : il passe dessous, on lui garde sa place */
+@media (max-width: 1240px) {
   .accroche {
-    padding-bottom: 104px;
+    padding-bottom: 124px;
   }
 }
 
@@ -266,19 +266,25 @@ li {
   }
 }
 
-/* en bas au milieu : une flèche vers la suite */
+/* en bas au milieu : un gros bouton qui dit de descendre, et vers quoi */
 .descendre {
   position: absolute;
   bottom: 28px;
   left: 50%;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid rgb(245 245 247 / 0.45);
-  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+  padding: 8px 10px 8px 28px;
+  border: 1.5px solid rgb(245 245 247 / 0.75);
+  border-radius: 999px;
   color: var(--blanc);
-  background: rgb(0 0 0 / 0.25);
+  background: rgb(0 0 0 / 0.55);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
   transform: translateX(-50%);
   transition:
     background 0.3s ease,
@@ -287,16 +293,26 @@ li {
 
 .descendre:hover {
   border-color: var(--blanc);
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(0 0 0 / 0.8);
 }
 
 .descendre svg {
-  animation: pousse 2.4s ease-in-out infinite;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--chaud);
+  color: var(--noir);
+  animation: pousse 1.6s ease-in-out infinite;
 }
 
 @keyframes pousse {
+  from,
+  to {
+    transform: translateY(-4px);
+  }
   50% {
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
 }
 
@@ -423,8 +439,63 @@ li {
 }
 
 .site-demo figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
   color: var(--doux);
   font-size: 16px;
+}
+
+/* le lien couvre toute la carte : on peut toucher le téléphone comme le bouton */
+.site-demo {
+  position: relative;
+}
+
+.site-demo__lien {
+  padding: 9px 18px;
+  border: 1px solid rgb(245 245 247 / 0.5);
+  border-radius: 999px;
+  color: var(--blanc);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.site-demo__lien::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+
+.site-demo__lien:focus-visible {
+  outline: 0;
+}
+
+.site-demo__lien:focus-visible::after {
+  outline: 2px solid var(--blanc);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .site-demo img {
+    transition: transform 0.6s var(--ressort);
+  }
+
+  .site-demo:hover img {
+    transform: translateY(-10px);
+  }
+
+  .site-demo:hover .site-demo__lien {
+    background: var(--blanc);
+    color: var(--noir);
+  }
 }
 
 .site-demo b {
@@ -643,6 +714,122 @@ li {
     margin: 4px 0 0;
     line-height: 1;
   }
+}
+
+/* --- Un site de la vitrine, ouvert dans la page : une barre pour revenir, et le site dessous ------------------ */
+.visionneuse {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--noir);
+  color: var(--blanc);
+}
+
+.visionneuse[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  animation: leve 0.5s var(--ressort) both;
+}
+
+/* la page dessous ne défile pas pendant ce temps */
+html:has(.visionneuse[open]) {
+  overflow: hidden;
+}
+
+.visionneuse__barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: max(10px, env(safe-area-inset-top)) var(--marge) 10px;
+}
+
+.visionneuse__retour {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 22px 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blanc);
+  color: var(--noir);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.visionneuse__retour svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.35s var(--ressort);
+}
+
+@media (hover: hover) {
+  .visionneuse__retour:hover svg {
+    transform: translateX(-4px);
+  }
+}
+
+.visionneuse__nom {
+  min-width: 0;
+  color: var(--doux);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.visionneuse__nom b {
+  margin-right: 0.5em;
+  color: var(--blanc);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .visionneuse__nom {
+    font-size: 12px;
+  }
+
+  .visionneuse__nom b {
+    display: block;
+    margin: 0;
+  }
+}
+
+.visionneuse__cadre {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* le temps que le site arrive */
+.visionneuse__cadre::before {
+  content: 'Le site arrive…';
+  color: var(--doux);
+}
+
+.visionneuse iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--noir);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.visionneuse iframe.pret {
+  opacity: 1;
 }
 
 /* --- Pied de page --------------------------------------------------------------------------------------- */

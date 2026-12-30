@@ -22,6 +22,10 @@ tests verts, construction réussie, aucun débordement en 1440, 820, 390 et 360 
 « animations réduites ». Le curseur a été essayé à la souris, au doigt (simulé) et au clavier. Jamais vu sur un vrai
 téléphone.
 
+**Depuis, à la demande d'Emile (30 décembre) :** le bouton pour descendre est devenu « Voir des exemples », bien plus
+gros ; les sites de la vitrine s'ouvrent au clic, avec « Revenir en arrière » ; les animations des cartes rejouent. Ces
+trois points remplacent ce que dit le plan plus bas (captures non cliquables, histoires jouées une fois).
+
 ## En bref, pour Emile
 
 | Partie | Aujourd'hui | Après |

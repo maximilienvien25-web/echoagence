@@ -57,3 +57,10 @@ test('poidsPage compte à part les images chargées au défilement (loading="laz
   assert.equal(p.plusTard, 500);
   assert.equal(p.total, p.html + p.js + p.css + p.polices + p.autres);
 });
+
+test('poidsPage ne suit pas les liens vers d’autres pages', () => {
+  const dist = mkdtempSync(join(tmpdir(), 'echo-poids-'));
+  ecrire(dist, 'page/index.html', '<a href="/">accueil</a><a href="/demos/site/">un site</a>');
+  ecrire(dist, 'demos/site/index.html', 'x'.repeat(9000));
+  assert.equal(poidsPage(dist, 'page').autres, 0);
+});

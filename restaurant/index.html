@@ -45,8 +45,8 @@
           <p class="accroche__note">Réponse sous 48 h. Ou écrivez à <span class="adresse">contact@echoagence.com</span></p>
         </div>
         <a class="descendre" href="#vitrine">
-          <span class="invisible">Voir la suite</span>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          Voir des exemples
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </a>
       </section>
 
@@ -62,19 +62,28 @@
             <div class="site-demo__fond">
               <img src="/restaurant/vitrine/gros-bun.webp" width="560" height="1212" loading="lazy" decoding="async" alt="Le site de Gros Bun sur un téléphone : grand titre rouge sur fond jaune, et un burger qui prend toute la place." />
             </div>
-            <figcaption><b>Gros Bun</b> Smash burgers</figcaption>
+            <figcaption>
+              <span><b>Gros Bun</b> Smash burgers</span>
+              <a class="site-demo__lien" href="/demos/gros-bun/" data-site="Gros Bun">Voir le site<span class="invisible"> de Gros Bun</span></a>
+            </figcaption>
           </figure>
           <figure class="site-demo apparait" style="--aplat: #d2331f">
             <div class="site-demo__fond">
               <img src="/restaurant/vitrine/osteria-lucia.webp" width="560" height="1212" loading="lazy" decoding="async" alt="Le site d’Osteria Lucia sur un téléphone : fond rouge, un long spaghetti dessiné et une main qui soulève des pâtes fraîches." />
             </div>
-            <figcaption><b>Osteria Lucia</b> Pâtes fraîches</figcaption>
+            <figcaption>
+              <span><b>Osteria Lucia</b> Pâtes fraîches</span>
+              <a class="site-demo__lien" href="/demos/osteria-lucia/" data-site="Osteria Lucia">Voir le site<span class="invisible"> de Osteria Lucia</span></a>
+            </figcaption>
           </figure>
           <figure class="site-demo apparait" style="--aplat: #24523b">
             <div class="site-demo__fond">
               <img src="/restaurant/vitrine/beit-mezze.webp" width="560" height="1212" loading="lazy" decoding="async" alt="Le site de Beit Mezzé sur un téléphone : une cuisine libanaise au charbon en pleine page et un bouton pour réserver." />
             </div>
-            <figcaption><b>Beit Mezzé</b> Cuisine libanaise</figcaption>
+            <figcaption>
+              <span><b>Beit Mezzé</b> Cuisine libanaise</span>
+              <a class="site-demo__lien" href="https://beit-mezze-maquette.netlify.app/" data-site="Beit Mezzé">Voir le site<span class="invisible"> de Beit Mezzé</span></a>
+            </figcaption>
           </figure>
         </div>
         <!-- /demo -->
@@ -235,5 +244,17 @@
       <a href="/">Découvrir echo</a>
     </footer>
 
+
+    <!-- Un site de la vitrine, ouvert dans la page (src/restaurant/visionneuse.js) : le cadre se remplit au clic -->
+    <dialog class="visionneuse" aria-label="Site de démonstration">
+      <div class="visionneuse__barre">
+        <button class="visionneuse__retour" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          Revenir en arrière
+        </button>
+        <p class="visionneuse__nom"><b></b> <span>Site de démonstration</span></p>
+      </div>
+      <div class="visionneuse__cadre"></div>
+    </dialog>
   </body>
 </html>

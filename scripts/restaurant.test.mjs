@@ -9,6 +9,13 @@ const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const page = lire('restaurant/index.html');
 const CTA = 'mailto:contact@echoagence.com?subject=Ma%20maquette%20gratuite';
 
+// les trois sites montrés dans la vitrine, et leur adresse
+const VITRINE = {
+  'Gros Bun': '/demos/gros-bun/',
+  'Osteria Lucia': '/demos/osteria-lucia/',
+  'Beit Mezzé': 'https://beit-mezze-maquette.netlify.app/',
+};
+
 // seul chiffre permis dans le texte : le délai de réponse, donné par Emile le 29 décembre 2026
 const DELAI = /Réponse sous\s48\sh\./; // \s : espaces insécables
 
@@ -27,8 +34,10 @@ test('un seul appel à l’action, en haut, au milieu et en bas', () => {
   const ctas = [...page.matchAll(/<a\b[^>]*\bdata-cta\b[^>]*>/g)].map(([a]) => a.match(/href="([^"]+)"/)[1]);
   assert.ok(ctas.length >= 3);
   assert.deepEqual([...new Set(ctas)], [CTA]);
-  // seuls autres liens permis : l'accueil, et les ancres vers une section de la page (le bouton pour descendre)
-  const autres = [...page.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((h) => h !== CTA && h !== '/');
+  // seuls autres liens permis : l'accueil, les trois sites de la vitrine, et les ancres vers une section de la page
+  const autres = [...page.matchAll(/<a\b[^>]*href="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((h) => h !== CTA && h !== '/' && !Object.values(VITRINE).includes(h));
   for (const h of autres) {
     assert.match(h, /^#[\w-]+$/, h);
     assert.match(page, new RegExp(`<section[^>]*id="${h.slice(1)}"`), h);
@@ -96,13 +105,14 @@ test('en bas du premier écran, un bouton mène à la suite', () => {
   const accroche = page.match(/<section class="accroche"[\s\S]*?<\/section>/)[0];
   const lien = accroche.match(/<a class="descendre" href="#vitrine"[^>]*>([\s\S]*?)<\/a>/);
   assert.ok(lien, '<a class="descendre" href="#vitrine">');
-  assert.match(lien[1].replace(/<[^>]+>/g, ' '), /\S/, 'un nom lisible pour les lecteurs d’écran');
+  assert.doesNotMatch(lien[1], /invisible/); // les mots se voient : on comprend qu'il faut descendre
+  assert.match(lien[1].replace(/<[^>]+>/g, ' '), /Voir des exemples/);
   assert.match(page, /<section class="vitrine" id="vitrine"/);
   const css = lire('src/restaurant/style.css');
   const regle = css.match(/\n\.descendre \{[^}]*\}/)[0];
   assert.match(regle, /left:\s*50%/);
   assert.match(regle, /bottom:/);
-  assert.match(regle, /width:\s*(4[4-9]|[5-9]\d)px/); // cible au doigt d’au moins 44 px
+  assert.match(regle, /min-height:\s*(6[4-9]|[7-9]\d)px/); // gros : il doit se voir au premier coup d'œil
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html\s*\{\s*scroll-behavior:\s*smooth/);
 });
 
@@ -112,14 +122,15 @@ test('le contenu reste visible sans JavaScript', () => {
   assert.doesNotMatch(css, /(^|\})\s*\.apparait\s*\{[^}]*opacity:\s*0/m);
 });
 
-test('maquettes : leur histoire joue une seule fois, quand elles arrivent à l’écran', () => {
-  const base = { reduit: false, visible: true, jouee: false };
-  assert.equal(doitJouer(base), true); // ordinateur et téléphone : pareil, sans survol à deviner
-  assert.equal(doitJouer({ ...base, visible: false }), false);
-  assert.equal(doitJouer({ ...base, jouee: true }), false);
-  assert.equal(doitJouer({ ...base, reduit: true }), false);
+test('maquettes : leur histoire joue et rejoue tant qu’elles sont à l’écran', () => {
+  assert.equal(doitJouer({ reduit: false, visible: true }), true); // ordinateur et téléphone : pareil, sans survol à deviner
+  assert.equal(doitJouer({ reduit: false, visible: false }), false);
+  assert.equal(doitJouer({ reduit: true, visible: true }), false);
+  const histoires = lire('src/restaurant/histoires.js');
+  // l'image finale reste bien plus longtemps que l'histoire ne dure : une carte n'est presque jamais vide
+  assert.ok(+histoires.match(/const TENUE = (\d+);/)[1] >= 4000);
   const css = lire('src/restaurant/maquettes.css');
-  assert.doesNotMatch(css, /infinite/); // jouée une fois, puis l'état final reste
+  assert.doesNotMatch(css, /infinite/); // c'est histoires.js qui relance, après une pause
   assert.doesNotMatch(css, /\n\.joue /); // rien ne se cache sans JavaScript : toutes ces règles commencent par .js
 });
 
@@ -271,4 +282,21 @@ test('la fin de page : la phrase, les trois étapes, le bouton, puis un pied de 
   const pied = page.match(/<footer class="pied">[\s\S]*?<\/footer>/)[0];
   assert.match(pied, /Agence de création de sites web/);
   assert.match(pied, /<a href="\/">/);
+});
+
+test('chaque site de la vitrine s’ouvre au clic, même sans JavaScript', () => {
+  const vitrine = page.match(/<section class="vitrine"[\s\S]*?<\/section>/)[0];
+  const liens = [...vitrine.matchAll(/<a class="site-demo__lien" href="([^"]+)" data-site="([^"]+)">([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(Object.fromEntries(liens.map(([, href, nom]) => [nom, href])), VITRINE);
+  for (const [, , nom, texte] of liens) assert.match(texte.replace(/<[^>]+>/g, ''), new RegExp(`Voir le site.*${nom}`));
+});
+
+test('le site ouvert garde un bouton pour revenir en arrière, et reste annoncé comme démonstration', () => {
+  const boite = page.match(/<dialog class="visionneuse"[\s\S]*?<\/dialog>/)[0];
+  assert.match(boite, /<button class="visionneuse__retour" type="button">[\s\S]*?Revenir en arrière\s*<\/button>/);
+  assert.match(boite, /Site de démonstration/);
+  assert.doesNotMatch(page, /<iframe/); // le site n'est chargé qu'au clic
+  const code = lire('src/restaurant/visionneuse.js');
+  assert.match(code, /popstate/); // le bouton « retour » du téléphone ferme aussi le site
+  assert.match(code, /replaceChildren\(\)/); // et le site fermé libère la mémoire
 });
