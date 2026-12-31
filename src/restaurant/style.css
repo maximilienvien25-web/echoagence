@@ -96,12 +96,35 @@ li {
   opacity: 0;
 }
 
-/* au téléphone, un seul bouton à la fois : celui de l'en-tête arrive quand le grand est passé */
+/* au téléphone : un fond franc, sans fondu où les textes se mélangent ; l'en-tête se range quand on descend, et son
+   bouton n'arrive qu'une fois le grand passé */
 @media (max-width: 700px) {
+  .entete {
+    padding-block: max(10px, env(safe-area-inset-top)) 10px;
+    transition: transform 0.4s var(--ressort);
+  }
+
+  .entete.range {
+    transform: translateY(-101%);
+  }
+
+  /* le fond dépasse vers le haut : Safari montre la page jusque sous l'heure et la batterie */
+  .entete::before {
+    inset: -120px 0 0;
+    background: #000;
+  }
+
   .entete .bouton {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 13px;
     transition:
       opacity 0.3s ease,
       visibility 0.3s ease;
+  }
+
+  .entete .bouton svg {
+    display: none;
   }
 
   .js .entete:not(.plein) .bouton {
@@ -255,10 +278,16 @@ li {
 
 /* téléphone tenu droit : le film (service-portrait.mp4, en 3:4) tient le haut de l'écran et se fond dans le noir */
 @media (max-width: 760px) and (orientation: portrait) {
+  .accroche {
+    gap: 22px;
+    padding-bottom: 116px;
+  }
+
+  /* 300 px : ce que prennent sous lui les boutons et deux lignes du titre ; l'image s'éteint avant la première */
   .accroche__film {
-    height: 66%;
-    -webkit-mask-image: linear-gradient(#000 58%, transparent);
-    mask-image: linear-gradient(#000 58%, transparent);
+    height: max(46%, calc(100% - 300px));
+    -webkit-mask-image: linear-gradient(#000 52%, transparent 96%);
+    mask-image: linear-gradient(#000 52%, transparent 96%);
   }
 
   .accroche::before {
@@ -275,25 +304,16 @@ li {
   align-items: center;
   gap: 16px;
   min-height: 68px;
-  padding: 8px 10px 8px 28px;
-  border: 1.5px solid rgb(245 245 247 / 0.75);
+  padding: 8px 10px 8px 30px;
   border-radius: 999px;
-  color: var(--blanc);
-  background: rgb(0 0 0 / 0.55);
+  background: var(--blanc);
+  color: var(--noir);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
   transform: translateX(-50%);
-  transition:
-    background 0.3s ease,
-    border-color 0.3s ease;
-}
-
-.descendre:hover {
-  border-color: var(--blanc);
-  background: rgb(0 0 0 / 0.8);
 }
 
 .descendre svg {
@@ -301,8 +321,8 @@ li {
   height: 48px;
   padding: 11px;
   border-radius: 50%;
-  background: var(--chaud);
-  color: var(--noir);
+  background: var(--noir);
+  color: var(--blanc);
   animation: pousse 1.6s ease-in-out infinite;
 }
 
@@ -392,6 +412,12 @@ li {
   letter-spacing: -0.045em;
   line-height: 1.06;
   text-wrap: balance;
+}
+
+@media (max-width: 700px) {
+  .titre {
+    font-size: clamp(30px, 8.9vw, 46px); /* « À quoi ressemblerait » tient sur une ligne */
+  }
 }
 
 /* --- La vitrine : trois sites de démonstration, chacun sur sa couleur ------------------------------------ */
@@ -544,6 +570,43 @@ li {
   }
 }
 
+/* au téléphone, une carte et son bouton tiennent dans l'écran : la capture est grande et sort du cadre par le bas */
+@media (max-width: 700px) {
+  .vitrine__rangee {
+    grid-auto-columns: min(84%, 360px);
+    gap: 12px;
+  }
+
+  .site-demo__fond {
+    align-items: start;
+    aspect-ratio: 1 / 1.16;
+    padding: 24px 0 0;
+    overflow: hidden;
+  }
+
+  .site-demo img {
+    width: 78%;
+    border-width: 7px;
+    border-radius: 36px;
+  }
+
+  .site-demo figcaption {
+    flex-wrap: nowrap;
+  }
+
+  .site-demo b {
+    display: block;
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+
+  .site-demo__lien {
+    flex: none;
+    padding: 11px 20px;
+  }
+}
+
 @media (max-width: 700px) {
   .vitrine__suite .bouton {
     width: 100%;
@@ -653,6 +716,21 @@ li {
   margin-top: clamp(24px, 3vw, 40px);
 }
 
+@media (max-width: 700px) {
+  .cartes {
+    gap: 52px;
+  }
+
+  .carte {
+    gap: 8px;
+  }
+
+  .carte h3 {
+    margin-top: 12px;
+    font-size: 26px;
+  }
+}
+
 /* --- Fin : une salle de restaurant, le soir, sous un voile noir --------------------------------------------- */
 .fin {
   position: relative;
@@ -702,17 +780,60 @@ li {
   color: var(--chaud);
 }
 
+/* au téléphone : à gauche, comme le reste de la page ; les étapes se lisent de haut en bas, reliées par un trait */
 @media (max-width: 700px) {
+  .fin {
+    justify-items: start;
+    gap: 26px;
+    margin-top: 32px;
+    padding-top: calc(var(--pas) * 1.1);
+    text-align: left;
+  }
+
+  .fin .bouton {
+    width: 100%;
+  }
+
+  .fin__titre {
+    font-size: clamp(38px, 11.4vw, 60px);
+  }
+
   .etapes {
     display: grid;
-    gap: 4px;
+    gap: 0;
+    font-size: 19px;
+  }
+
+  .etapes li {
+    position: relative;
+    padding: 0 0 22px 34px;
+    line-height: 1.3;
+  }
+
+  .etapes li:last-child {
+    padding-bottom: 0;
+  }
+
+  .etapes li::before {
+    content: '';
+    position: absolute;
+    top: 0.32em;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--chaud);
   }
 
   .etapes li:not(:last-child)::after {
-    content: '↓' / '';
-    display: block;
-    margin: 4px 0 0;
-    line-height: 1;
+    content: '';
+    position: absolute;
+    top: 1.35em;
+    bottom: -0.05em;
+    left: 8px;
+    width: 2px;
+    margin: 0;
+    background: rgb(245 245 247 / 0.3);
   }
 }
 
@@ -898,15 +1019,28 @@ html:has(.visionneuse[open]) {
   .accroche__action .bouton {
     width: 100%;
   }
-}
 
-@media (max-width: 380px) {
-  .bouton--petit span {
-    font-size: 13px;
+  .accroche__note {
+    justify-self: center;
+    font-size: 14px;
   }
 
-  .bouton--petit {
-    padding: 10px 14px;
+  /* une seule ligne : le délai, puis l'adresse */
+  .accroche__ou {
+    display: none;
+  }
+}
+
+/* petit téléphone : le bouton et la note du premier écran restent sur une ligne */
+@media (max-width: 385px) {
+  .bouton:not(.bouton--petit) {
+    gap: 8px;
+    padding: 16px 12px;
+    font-size: 15px;
+  }
+
+  .accroche__note {
+    font-size: 13px;
   }
 }
 

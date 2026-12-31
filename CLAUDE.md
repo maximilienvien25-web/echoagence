@@ -53,8 +53,10 @@ Dépôt public, partagé entre deux personnes qui travaillent chacune avec Claud
     bénéfices, fin. Toutes les parties partagent le même bord (`--bord` dans `style.css`).
   - Premier écran : un film en boucle, montage de vraies vidéos de service et de cuisine (`public/restaurant/service.mp4`,
     `service-portrait.mp4` pour un téléphone tenu droit, `service-720.mp4` pour un petit écran couché, `service.jpg` en
-    image fixe ; provenance : `restaurant/SOURCES.md`). Le texte est en bas pour laisser voir le film. Il se met en
-    pause hors de l'écran ; avec « animations réduites », il n'est pas téléchargé et seule l'image fixe reste.
+    image fixe ; provenance : `restaurant/SOURCES.md`). Le texte est en bas pour laisser voir le film ; un gros
+    bouton blanc « Continuer » dit de descendre. `main.js` choisit la source du film (`sourcePour`) : Safari se trompe.
+    Au téléphone, l'en-tête se range quand on descend (`.range`). Le film se
+    met en pause hors de l'écran ; avec « animations réduites », il n'est pas téléchargé et seule l'image fixe reste.
     `poids-page` compte à part les films (sans plafond) et les images `loading="lazy"` (700 Ko au plus).
   - Vitrine : captures de Gros Bun et d'Osteria Lucia (`demos/`) et de Beit Mezzé (maquette en ligne sur Netlify), dans
     `public/restaurant/vitrine/`, refaites par `scripts/restaurant-images.mjs` quand un de ces sites change ; le burger qui tourne vient de `scripts/restaurant-burger.mjs`. Un clic ouvre
