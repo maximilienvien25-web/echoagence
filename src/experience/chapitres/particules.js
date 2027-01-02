@@ -125,6 +125,8 @@ export function particules(ctx) {
   let dernierRemous = 0;
   let iRemous = 0;
   let format = 1; // largeur / hauteur de l'image de la statue
+  let lue = false; // la phrase a été écrite en entier une fois : les boutons peuvent paraître
+  let allume = 0; // (départ direct) l'instant où le grain de lumière s'est allumé
 
   /** Le bouton, dessiné à part : un point ne peut naître que là où il est blanc. */
   function masqueBouton() {
@@ -231,6 +233,9 @@ export function particules(ctx) {
     const r = bouton.getBoundingClientRect();
     const u = 2 / h; // un pixel, en unités de la scène
     uniformes.uBouton.value.set((r.left + r.width / 2 - l / 2) * u, (h / 2 - (r.top + r.height / 2)) * u, r.width * u, r.height * u);
+    // venu de l'accueil (voir « direct » dans main.js) : pas de bouton ici, les points naissent d'un seul grain de
+    // lumière, au milieu de l'écran
+    if (ctx.direct) uniformes.uBouton.value.set(0, 0, 0.012, 0.012);
   }
 
   function redim() {
@@ -240,11 +245,12 @@ export function particules(ctx) {
     uniformes.uDpr.value = dpr;
     uniformes.uHauteur.value = h;
     mesurerBouton();
-    // la statue : à gauche sur un écran large, en haut sur un écran étroit
+    // la statue : à gauche sur un écran large, en haut sur un écran étroit. Plus petite qu'avant, pour que l'écran
+    // respire : de l'air autour d'elle, entre elle et la phrase, et au-dessus du bouton (Maximilien, 2 janvier).
     const etroit = aspect < 0.9;
-    const taille = etroit ? Math.min(1.05, (aspect * 2 * 0.98) / format) : Math.min(1.62, (aspect * 0.98) / format);
-    uniformes.uStatue.value.x = etroit ? 0.02 : -aspect * 0.47;
-    uniformes.uStatue.value.y = etroit ? 0.34 : -0.02;
+    const taille = etroit ? Math.min(0.8, (aspect * 2 * 0.8) / format) : Math.min(1.4, (aspect * 0.8) / format);
+    uniformes.uStatue.value.x = etroit ? 0.02 : -aspect * 0.5;
+    uniformes.uStatue.value.y = etroit ? 0.46 : 0.02;
     uniformes.uStatue.value.z = taille;
   }
 
@@ -253,7 +259,12 @@ export function particules(ctx) {
     const s = ctx.souris;
     u.uTemps.value = ctx.temps;
     // le bouton laisse la place aux points dès qu'on défile
-    const fondu = plage(t, 0.002, 0.018);
+    let fondu = plage(t, 0.002, 0.018);
+    // (venu de l'accueil : le grain de lumière s'allume en une demi-seconde, puis éclate)
+    if (ctx.direct) {
+      if (!allume) allume = ctx.temps;
+      fondu = Math.min(plage(ctx.temps - allume, 0, 0.45), 1);
+    }
     if (fondu < 1) mesurerBouton();
     entree.style.opacity = (1 - fondu).toFixed(3);
     entree.style.pointerEvents = fondu > 0.5 ? 'none' : '';
@@ -265,6 +276,7 @@ export function particules(ctx) {
 
     const pose = lisse(t, 0.46, 0.56) * (1 - lisse(t, SORTIE, SORTIE + 0.08));
     phrase.maj(ctx.dt, t > 0.48 && t < SORTIE + 0.02);
+    lue ||= phrase.finie();
 
     // souris, dans le repère de la scène
     const x = s.nx * ctx.taille.aspect;
@@ -290,6 +302,8 @@ export function particules(ctx) {
     duree: 3.6,
     theme: 'sombre',
     souris: true,
+    direct: 0, // (départ direct depuis l'accueil) où commence l'écran : au grain de lumière
+    lu: () => lue,
     arrets: [{ t: ARRET }],
     // la statue se forme à une allure tranquille ; le départ des points, lui, prend tout son temps
     allure: (t) => (t > ARRET + 0.01 ? { main: 0.36, auto: 0.36 } : { auto: 0.42 }),

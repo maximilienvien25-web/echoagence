@@ -71,9 +71,10 @@ const ANGLE = 62 * DEG; // lacet d'une carte au milieu de l'écran (0 : de face,
 const COMPENSE = 0.8;
 const PAS = 0.68; // écart entre deux cartes
 const PENCHE = [-0.2, 0.2]; // ce dont les cartes s'inclinent quand on lance la rangée (rad) : jamais jusqu'à la tranche
-// Glissement de la rangée, unités par seconde. Négatif : vers la gauche (Emile, 30 décembre ; vers la droite avant) ;
-// une allure calme et régulière.
-const VITESSE = -0.14; // (0,095 jusqu'au 29 décembre : « un peu plus vite », Maximilien)
+// Glissement de la rangée, unités par seconde. Positif : les cartes vont de la gauche vers la droite (Maximilien,
+// 2 janvier : « dans le sens gauche à droite » ; vers la gauche du 30 décembre au 2 janvier, Emile) ; une allure calme
+// et régulière.
+const VITESSE = 0.14; // (0,095 jusqu'au 29 décembre : « un peu plus vite », Maximilien)
 // Le rail : une vague fixe dans l'espace, que les cartes suivent. Hauteur y = HAUT · sin(2π x / ONDE + PHASE) ;
 // la crête vient un peu vers le visiteur (z = AVANCE · sin, même phase). L'onde est donnée en part de la largeur
 // visible, pour qu'on voie toujours un peu plus d'une vague à l'écran.
@@ -504,7 +505,10 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let aspect = 1;
   let demiL = 3; // demi-largeur visible au niveau des cartes
   let recul = 5; // distance de la caméra à la rangée
-  let ratio = 1; // pixels dessinés par pixel de page (baisse tout seul sur un appareil qui peine, voir « Boucle »)
+  // pixels dessinés par pixel de page (baisse tout seul sur un appareil qui peine, voir « Boucle »). Sur un téléphone,
+  // on part tout de suite de 1,5 pixel par point : c'est net pour des cartes qui bougent, et cela évite les paliers de
+  // netteté pris en plein défilement, qui se voyaient comme un à-coup et un léger « zoom » (Maximilien, 2 janvier).
+  let ratio = LEGER ? Math.min(1, 1.5 / Math.min(window.devicePixelRatio || 1, 2)) : 1;
   let baisse = 0; // toile fixe (fiche ouverte) : de combien l'image est descendue pour rester à sa place dans la page (part de la hauteur)
   let longueur = N * PAS; // longueur de la boucle
   let pas = PAS;
@@ -555,8 +559,13 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     const l = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2) * ratio;
-    // (sur téléphone, « resize » arrive chaque fois que la barre du navigateur se replie : rien à refaire alors)
-    if (l !== W || h !== Hh || dpr !== renderer.getPixelRatio()) {
+    // (sur téléphone, « resize » arrive chaque fois que la barre du navigateur se replie : rien à refaire alors, ni
+    // mesure de la page ni nouveau cadrage, qui coûtaient une image en plein défilement)
+    if (l === W && h === Hh && dpr === renderer.getPixelRatio()) {
+      mesurerFiche();
+      return;
+    }
+    {
       W = l;
       Hh = h;
       aspect = W / Hh;
@@ -625,16 +634,19 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
    * description commence juste dessous (--fiche-haut, lu par style.css). Compter en parts d'écran faisait se
    * chevaucher la carte et le bouton Retour sur un téléphone dont la barre du navigateur est dépliée.
    */
-  const fiche = { largeur: 0, hauteur: 0 };
+  const fiche = { largeur: 0, hauteur: 0, ecrit: '' };
   function mesurerFiche() {
     if (!etroit.matches) {
-      racine.style.removeProperty('--fiche-haut');
+      if (fiche.ecrit) racine.style.removeProperty('--fiche-haut');
+      fiche.ecrit = '';
       return;
     }
     const fenetre = window.innerHeight;
     fiche.hauteur = Math.min((0.86 * W) / LARGEUR, 0.34 * fenetre);
     fiche.largeur = fiche.hauteur * LARGEUR;
-    racine.style.setProperty('--fiche-haut', `${Math.round(HAUT_FICHE + fiche.hauteur + 18)}px`);
+    // (écrite seulement si elle change : posée sur la racine, elle fait recalculer le style de toute la page)
+    const hautFiche = `${Math.round(HAUT_FICHE + fiche.hauteur + 18)}px`;
+    if (hautFiche !== fiche.ecrit) racine.style.setProperty('--fiche-haut', (fiche.ecrit = hautFiche));
   }
 
   /** Place d'une carte ouverte : face au visiteur, en grand, à gauche (ou en haut sur un écran étroit). */
@@ -785,12 +797,20 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     glisse.y0 = e.clientY;
     glisse.t = performance.now();
     glisse.id = e.pointerId;
+    glisse.avant = vitesse;
   });
   canvas.addEventListener('pointermove', (e) => {
     lire(e);
     if (!glisse.appui || ouverte) return;
-    if (!glisse.actif && Math.abs(e.clientX - glisse.x0) > 6) {
+    // Il faut un geste franchement de côté. (Avant : 6 px de travers suffisaient ; en faisant défiler la page le doigt
+    // sur les cartes, on donnait à la rangée un petit coup de côté, qu'elle rattrapait ensuite : les « petits
+    // rollbacks au scroll », Maximilien, 2 janvier.)
+    const ex = Math.abs(e.clientX - glisse.x0);
+    const ey = Math.abs(e.clientY - glisse.y0);
+    if (!glisse.actif && ex > (e.pointerType === 'mouse' ? 6 : 12) && ex > ey * 1.6) {
       glisse.actif = true;
+      glisse.x = e.clientX; // (la rangée part d'ici, sans sauter du chemin déjà fait)
+      glisse.t = performance.now();
       canvas.setPointerCapture?.(glisse.id);
     }
     if (glisse.actif) {
@@ -814,6 +834,12 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         if (c !== ouverte) fermer();
       } else if (c) ouvrir(c);
     }
+    if (glisse.actif) {
+      // le navigateur a repris le geste pour faire défiler la page : la rangée reprend l'allure qu'elle avait
+      if (e.type === 'pointercancel') vitesse = glisse.avant;
+      // lancée à contresens : elle ralentit, s'arrête, attend un peu, puis repart dans son sens, sans demi-tour brusque
+      else if (vitesse * VITESSE < 0) reprise = Math.max(reprise === Infinity ? 0 : reprise, temps + 2.4);
+    }
     glisse.actif = false;
   };
   canvas.addEventListener('pointerup', lacher);
@@ -831,9 +857,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
 
   // --- Où en est la rangée -----------------------------------------------------------------------------------
   // La ligne sous les cartes (main.js) : u, de 0 à 1, dit où en est la boucle ; i, quelle carte est au milieu.
-  // Comme une barre de défilement : quand la rangée part vers la gauche, le curseur avance vers la droite.
+  // Le curseur va dans le même sens que les cartes : vers la droite quand la rangée glisse vers la droite.
   const milieuDe = (d) => (((Math.round((longueur / 2 - d) / pas) % N) + N) % N);
-  const partDe = (d) => (((-d / longueur) % 1) + 1) % 1;
+  const partDe = (d) => (((d / longueur) % 1) + 1) % 1;
   let annonce = '';
   function annoncer() {
     if (!surProgression) return;
@@ -852,9 +878,9 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
   let vivacite = MANETTE_DOUX;
   let tenue = false; // le visiteur tient la manette
   function glisser(u, doux = false) {
-    const tour = Math.floor(-(voulu ?? decalage) / longueur);
+    const tour = Math.floor((voulu ?? decalage) / longueur);
     if (voulu === null) elan = vitesse + attire;
-    voulu = -(tour + borner(u, 0.002, 0.998)) * longueur; // (jamais tout au bout : on changerait de tour)
+    voulu = (tour + borner(u, 0.002, 0.998)) * longueur; // (jamais tout au bout : on changerait de tour)
     vivacite = doux ? MANETTE_DOUX : MANETTE_VIF;
     vitesse = 0;
     attire = 0;
@@ -1211,7 +1237,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
     if (++mesure.n < 60) return;
     const moyenne = mesure.somme / mesure.n;
     mesure.n = mesure.somme = 0;
-    const plancher = Math.min(1, 1.2 / Math.min(window.devicePixelRatio || 1, 2));
+    const plancher = Math.min(1, (LEGER ? 1.25 : 1.2) / Math.min(window.devicePixelRatio || 1, 2));
     if (mesure.avant) {
       if (moyenne > mesure.avant * 0.9) {
         ratio = mesure.ratioAvant;

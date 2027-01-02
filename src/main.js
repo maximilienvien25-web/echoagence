@@ -377,6 +377,45 @@ const ligne = (() => {
   return { brancher, montrer };
 })();
 
+// --- Départ vers l'expérience -----------------------------------------------------------------------------------
+// Un clic sur « Commencer l'expérience » : l'accueil se fond au noir, puis la page de l'expérience s'ouvre, noire elle
+// aussi, et commence d'elle-même (« ?depart », lu par experience/index.html). Avant, on voyait un écran noir, le
+// bouton revenait, puis il éclatait (Maximilien, 2 janvier). Dès que le bouton approche de l'écran, la page de
+// l'expérience et ses fichiers sont chargés d'avance, pour qu'elle s'ouvre sans attendre.
+{
+  const bouton = document.querySelector('.suite__bouton');
+  let prevu = false;
+  const prevoir = async () => {
+    if (prevu) return;
+    prevu = true;
+    try {
+      const page = new DOMParser().parseFromString(await (await fetch('/experience/')).text(), 'text/html');
+      const lien = (rel, href, as) => {
+        const l = document.createElement('link');
+        l.rel = rel;
+        l.href = href;
+        if (as) l.as = as;
+        document.head.append(l);
+      };
+      for (const e of page.querySelectorAll('script[type="module"][src], link[rel="modulepreload"]')) lien('modulepreload', e.getAttribute('src') ?? e.getAttribute('href'));
+      for (const e of page.querySelectorAll('link[rel="stylesheet"]')) lien('preload', e.getAttribute('href'), 'style');
+      new Image().src = '/experience/statue.jpg'; // ce dont sont faits les points du premier écran
+    } catch {
+      // (sans réseau : la page de l'expérience se chargera quand on y ira)
+    }
+  };
+  new IntersectionObserver(([e], o) => e.isIntersecting && (prevoir(), o.disconnect()), { rootMargin: '60% 0px' }).observe(bouton);
+  bouton.addEventListener('pointerdown', prevoir, { passive: true });
+  bouton.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    racine.classList.add('depart');
+    setTimeout(() => (location.href = bouton.href), reduit ? 0 : 330);
+  });
+  // (retour arrière depuis l'expérience : la page revient telle quelle, voile compris ; on le retire)
+  window.addEventListener('pageshow', () => racine.classList.remove('depart'));
+}
+
 // --- Scène 3D ------------------------------------------------------------------------------------------------
 // (pas de toile d'essai pour savoir si la 3D marche : s'en débarrasser figeait la page près de 200 ms un peu plus tard. Si
 // elle ne marche pas, creerScene échoue, et la grille des projets prend la place des cartes.)

@@ -55,6 +55,8 @@ export function recit(el, { pale = 0, vitesse = 46, fondu = 7 } = {}) {
     n,
     fin: n + fondu,
     poser,
+    /** Toute la phrase est allumée. */
+    finie: () => k >= n,
     /** À appeler à chaque image : la phrase s'allume tant que « vue » est vrai, s'éteint (plus vite) sinon. */
     maj(dt, vue) {
       const cible = vue ? n + fondu : 0;

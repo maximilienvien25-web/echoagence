@@ -5,8 +5,9 @@
 // chevron, il reprend sur les côtés. (Cinq autres dessins ont été essayés du 27 au 29 décembre : ronds, bords, mots,
 // rail, touches. Ils sont dans l'historique, commit d90ad8d.)
 //
-// Tant que le visiteur ne s'est jamais servi du bouton du bas, il est bien plus visible (classe « pas--neuf ») :
-// arc plus haut, chevron dans une pastille blanche, et le mot « Suivant ». Ensuite il redevient discret.
+// Le bouton du bas est bien visible, tout le temps : arc plus haut, chevron dans une grande pastille blanche, et le mot
+// « Suivant » (classe « pas--neuf » ; jusqu'au 2 janvier il redevenait discret après le premier clic : « on le voit
+// pas assez », Maximilien). Les deux boutons ne paraissent qu'une fois le premier écran lu (« montre »).
 
 const trait = (d) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -29,12 +30,8 @@ export function boutons(hote, actions) {
   el.innerHTML = b(-1, 'Écran précédent', arc('h') + CHEVRON_HAUT) + b(1, 'Écran suivant', `${arc('b')}${CHEVRON_BAS}<span class="pas__mot" aria-hidden="true">Suivant</span>`);
   const avant = el.querySelector('[data-pas="-1"]');
   const apres = el.querySelector('[data-pas="1"]');
-  const servi = () => el.classList.remove('pas--neuf');
   avant.addEventListener('click', () => actions.precedent());
-  apres.addEventListener('click', () => {
-    servi();
-    actions.suivant();
-  });
+  apres.addEventListener('click', () => actions.suivant());
   hote.append(el);
   let dernier = '';
   let minuterie = 0;
@@ -42,21 +39,20 @@ export function boutons(hote, actions) {
   return {
     /**
      * debut, fin : on est au premier, au dernier écran ; invite : la page est posée et attend le visiteur ;
-     * attend : « suivant » est demandé, l'écran d'après finit de charger.
+     * attend : « suivant » est demandé, l'écran d'après finit de charger ; montre : les boutons sont là.
      */
-    maj({ debut, fin, invite, attend }) {
-      const cle = `${debut}|${fin}|${invite}|${attend}`;
+    maj({ debut, fin, invite, attend, montre = true }) {
+      const cle = `${debut}|${fin}|${invite}|${attend}|${montre}`;
       if (cle === dernier) return;
       dernier = cle;
       avant.disabled = debut;
       apres.disabled = fin;
       el.classList.toggle('pas--invite', !!invite);
       el.classList.toggle('pas--attend', !!attend);
+      el.classList.toggle('pas--la', !!montre);
     },
     /** Une flèche du clavier a servi. */
-    touche(sens) {
-      if (sens > 0) servi();
-    },
+    touche() {},
     /** Le visiteur a essayé de défiler : le bouton « suivant » se signale un instant. */
     rappel() {
       el.classList.add('pas--rappel');

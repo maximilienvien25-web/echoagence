@@ -10,7 +10,7 @@
 // Le modèle (« Black Honey », de re1monsen, licence CC BY : voir experience/SOURCES.md) est fait de 64 pièces
 // détachées, avec un mouvement enregistré : le défilement fait avancer ce mouvement, et l'ouverture écarte chaque
 // pièce du milieu du bras.
-import { AnimationMixer, Box3, CanvasTexture, CircleGeometry, Color, DirectionalLight, Group, Matrix3, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Spherical, SpotLight, TorusGeometry, Vector3 } from 'three';
+import { AnimationMixer, Box3, CanvasTexture, CircleGeometry, Color, DirectionalLight, Group, Matrix3, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Scene, Spherical, SpotLight, TorusGeometry, Vector3 } from 'three';
 import { borner, entreeSortie, lisse, melange, suivre } from '../outils.js';
 import { recit } from '../recit.js';
 import { modeleAnime } from '../outils3d.js';
@@ -24,6 +24,9 @@ const APPROCHE = [0.85, 0.95]; // la pince vient au milieu de l'écran
 const PINCE = [0.905, 0.946]; // elle se referme sur le milieu de l'écran (la déchirure part juste après)
 const VISE = 0.03; // où regarde la caméra à la fin, le long de la pince (0 : son milieu)
 const SERRE = 0.46; // de combien les doigts se rapprochent (1 : ils se toucheraient)
+// « De près, jusqu'au geste. » : vue de près, la pince se ferme et se rouvre, sans fin (avant, elle ne faisait rien :
+// « il n'y a pas de geste », Maximilien, 2 janvier)
+const GESTE = { serre: 0.62, cadence: 2.3 }; // de combien elle se ferme ; un aller-retour toutes les ~2,7 s
 const TAU = Math.PI * 2;
 const CYAN = '#5fe9ff';
 
@@ -76,6 +79,9 @@ export function bras(ctx) {
   const main = new Vector3(); // le milieu de la pince, dans la scène
   const doigts = [];
   const travers = new Vector3();
+  const axeDoigts = new Vector3(1, 0, 0);
+  const qInv = new Quaternion();
+  const cote = new Vector3();
   const etire = new Matrix4();
   const monde = new Matrix4();
   const envers = new Matrix4();
@@ -131,6 +137,8 @@ export function bras(ctx) {
     milieu(pince, main);
     pointer(v);
     finale = -Math.atan2(v.x, v.z);
+    // l'axe qui va d'un doigt à l'autre, noté dans le repère de la pince : il la suit dans toutes ses poses
+    axeDoigts.set(v.z, 0, -v.x).normalize().transformDirection(envers.copy(pince.m.parent.matrixWorld).invert()).applyQuaternion(qInv.copy(pince.m.quaternion).invert());
     // ses doigts : les pièces du bout (une même pièce porte les deux doigts, de part et d'autre de l'axe)
     for (const p of pieces) if (milieu(p, tmp).distanceTo(main) < 0.9) doigts.push(p);
     redim();
@@ -273,10 +281,14 @@ export function bras(ctx) {
 
     // la pince se referme : ses deux doigts se rapprochent de son axe (on resserre leurs pièces en travers, dans la scène)
     for (const p of doigts) p.m.matrixAutoUpdate = true;
-    if (ko > 0) {
-      pointer(dehors);
-      travers.set(dehors.z, 0, -dehors.x).normalize();
-      const k = -SERRE * entreeSortie(ko);
+    // le geste, vu de près : elle pince, elle lâche, tant qu'on est sur cet écran
+    const geste = ko > 0 ? 0 : lisse(te, 0.36, 0.44) * (1 - lisse(te, 0.47, 0.52)) * (0.5 - 0.5 * Math.cos(temps * GESTE.cadence));
+    if (ko > 0 || geste > 0.001) {
+      if (ko > 0) {
+        pointer(dehors);
+        travers.set(dehors.z, 0, -dehors.x).normalize();
+      } else travers.copy(axeDoigts).applyQuaternion(pince.m.quaternion).transformDirection(pince.m.parent.matrixWorld);
+      const k = ko > 0 ? -SERRE * entreeSortie(ko) : -GESTE.serre * entreeSortie(geste);
       const { x: ax, y: ay, z: az } = travers;
       const d = -k * travers.dot(main);
       etire.set(1 + k * ax * ax, k * ax * ay, k * ax * az, d * ax, k * ay * ax, 1 + k * ay * ay, k * ay * az, d * ay, k * az * ax, k * az * ay, 1 + k * az * az, d * az, 0, 0, 0, 1);
@@ -293,8 +305,18 @@ export function bras(ctx) {
     oeil.set(etroit ? 0 : -2.6, 3.4, etroit ? 23 : 17.5);
     vise.set(etroit ? 0 : -3.1, etroit ? 1.2 : 2.55, 0);
     if (k2 > 0) {
-      o2.set(main.x - (etroit ? 1 : 5.3), main.y + 0.9, main.z + (etroit ? 7.5 : 6));
-      v2.set(main.x - (etroit ? 0 : 3.2), main.y - (etroit ? 1.3 : 0.25), main.z - 0.6);
+      // De près : on vient devant la pince, de trois quarts et d'un peu haut, là où l'on voit ses deux doigts s'écarter
+      // et se rejoindre. (Avant, on la voyait de profil, un doigt cachant l'autre : aucun geste n'était visible.)
+      pointer(dehors);
+      dehors.y = 0;
+      dehors.normalize();
+      cote.set(dehors.z, 0, -dehors.x);
+      o2.copy(main).addScaledVector(dehors, etroit ? 3.1 : 3).addScaledVector(cote, etroit ? 0.5 : 0.7);
+      o2.y += etroit ? 4.6 : 3.9;
+      // la pince dans la moitié haute d'un écran étroit, à droite de la phrase sur un écran large
+      v2.copy(main).sub(o2).normalize();
+      cote.crossVectors(v2, camera.up).normalize();
+      v2.copy(main).addScaledVector(cote, etroit ? 0 : -0.95).addScaledVector(dehors, etroit ? -0.9 : -0.25);
       oeil.lerp(o2, k2 * (1 - k3));
       vise.lerp(v2, k2 * (1 - k3));
     }
