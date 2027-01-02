@@ -285,6 +285,16 @@ const REFLET_FRAGMENTS = `
   }
 `;
 
+// Ce qui fait briller une carte dans la rangée. Choisie (survolée ou ouverte), elle devient mate : tout cela s'éteint,
+// et la face montre l'image du site telle quelle, sans voile (Emile, 2 janvier).
+const FACE = {
+  specularIntensity: 0.3,
+  clearcoat: 0.7, // un verre fin sur l'écran
+  envMapIntensity: 0.2, // son propre réglage du décor reflété : celui de la scène voilerait de gris un site sombre vu de face
+};
+// Le métal de la tranche : poli dans la rangée ; choisie, brossé et plus sombre (brossé seulement, il s'éclaircissait).
+const TRANCHE = { roughness: 0.3, mate: 0.75, sombre: 0.45 };
+
 // Une carte est tantôt transparente (elle arrive, elle s'efface), tantôt opaque. three.js en fait deux matières
 // différentes : au changement, la carte graphique devait assembler la seconde, et la page se figeait (44 à 66 ms, mesuré
 // le 30 décembre). Le mélange ordinaire, écrit en toutes lettres, donne une seule matière pour les deux.
@@ -372,12 +382,8 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       emissiveMap: face,
       emissiveIntensity: 0.62, // un écran : il garde sa couleur dans le noir, le reste vient de la lumière
       roughness: 0.5,
-      specularIntensity: 0.3,
-      clearcoat: 0.7, // un verre fin sur l'écran
       clearcoatRoughness: 0.3,
-      // son propre réglage du décor reflété (celui de la scène voilerait de gris un site sombre vu de face) ; le décor
-      // lui-même (envMap) est posé par preparer
-      envMapIntensity: 0.2,
+      ...FACE, // (le décor lui-même, envMap, est posé par preparer)
     });
     const matDos = new MeshPhysicalMaterial({
       ...MELANGE,
@@ -390,7 +396,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       clearcoatRoughness: 0.25,
     });
     // la tranche : un métal sombre qui garde un peu de la couleur du site
-    const matCorps = new MeshStandardMaterial({ ...MELANGE, color: couleur.clone().multiplyScalar(0.34).addScalar(0.1), metalness: 0.9, roughness: 0.3 });
+    const matCorps = new MeshStandardMaterial({ ...MELANGE, color: couleur.clone().multiplyScalar(0.34).addScalar(0.1), metalness: 0.9, roughness: TRANCHE.roughness });
 
     // le double pour le reflet : la même image, sans éclairage
     const refFace = new MeshBasicMaterial({ ...MELANGE, map: face, color: 0xd0d0d0 });
@@ -470,6 +476,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       ecartVu: 0, // le même, avant que « suit » ne le réduise
       ecart: 0, // décalage en x qui l'empêche de traverser ses voisines
       clarte: new Ressort(1, 20, 9), // sans dépassement
+      mate: new Ressort(0, 40, 2 * Math.sqrt(40)), // 1 : choisie (survolée ou ouverte), elle ne brille plus (voir FACE)
       doux: false,
       fente: 0, // sa place dans la rangée (x), à cette image
       depart: 0,
@@ -1039,7 +1046,10 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
       }
     }
 
-    for (const c of cartes) c.clarte.cible = !ouverte && survol && c !== survol ? SURVOL_ATTENUEE : 1;
+    for (const c of cartes) {
+      c.clarte.cible = !ouverte && survol && c !== survol ? SURVOL_ATTENUEE : 1;
+      c.mate.cible = c === ouverte || c === survol ? 1 : 0;
+    }
 
     // Ressorts (pas fixes : même mouvement quel que soit le nombre d'images par seconde)
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
@@ -1056,6 +1066,7 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         c.echelle.pas(h);
         c.alpha.pas(h);
         c.clarte.pas(h);
+        c.mate.pas(h);
         c.rail.pas(h);
         c.presence.pas(h);
         c.tiroir.pas(h);
@@ -1126,6 +1137,16 @@ export function creerScene({ canvas, projets, reduit = false, surOuverture = () 
         m.emissiveIntensity = m.userData.eclat * c.clarte.x;
         m.transparent = opacite < 0.995; // (la matière reste la même : voir MELANGE)
       }
+      // choisie : plus de vernis, plus de reflet, plus de lumière qui s'ajoute à l'image ; il reste les couleurs du site
+      const [face, , corps] = c.mats;
+      const mate = borner(c.mate.x, 0, 1);
+      face.color.multiplyScalar(1 - mate);
+      face.emissiveIntensity = entre(face.userData.eclat, 1, mate) * c.clarte.x;
+      face.specularIntensity = FACE.specularIntensity * (1 - mate);
+      face.envMapIntensity = FACE.envMapIntensity * (1 - mate);
+      face.clearcoat = Math.max(0.001, FACE.clearcoat * (1 - mate)); // (jamais 0 : three.js assemblerait une autre matière)
+      corps.roughness = entre(TRANCHE.roughness, TRANCHE.mate, mate);
+      corps.color.multiplyScalar(entre(1, TRANCHE.sombre, mate));
     }
     // 1. Le reflet : les doubles renversés sous le sol, dessinés à part
     const reflet = cartes.some((c) => c.reflet.visible);
