@@ -1,7 +1,9 @@
 // Un couloir à huit côtés, tapissé de photos. Le défilement fait avancer dedans ; le couloir tourne sur
 // lui-même à mesure qu'on s'enfonce, et chaque anneau est un peu décalé du précédent, en hélice.
 // On y entre par un « o » du chapitre précédent : le couloir est donc là, et avance déjà, avant d'être vu en entier.
-// Au bout, rien : on sort du couloir dans le noir, et la table du chapitre suivant s'y allume.
+// Au bout, la salle du restaurant : le chapitre suivant pose son image derrière la toile, et on la voit par l'ouverture
+// du couloir, d'abord petite et lointaine, puis de plus en plus grande, jusqu'à ce qu'on y débouche (Maximilien,
+// 2 janvier : « une meilleure transition entre les images autour et les plats » ; avant, on sortait dans le noir).
 import { Fog, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3 } from 'three';
 import { melange, plage, suivre } from '../outils.js';
 import { recit } from '../recit.js';
@@ -14,7 +16,8 @@ const LARGEUR = 2 * RAYON * Math.tan(Math.PI / COTES) * 0.9;
 const PROFONDEUR = LARGEUR * 1.3;
 const PAS = PROFONDEUR + 0.22;
 const LONGUEUR = ANNEAUX * PAS;
-const SORTI = 0.86; // la part du chapitre où l'on est sorti du couloir (le suivant commence juste après, dans le noir)
+export const SORTI = 0.86; // la part du chapitre où l'on est sorti du couloir
+export const DUREE_TUNNEL = 4.2;
 
 export function tunnel(ctx) {
   const phrase = recit(ctx.el('.tunnel__recit'));
@@ -88,5 +91,5 @@ export function tunnel(ctx) {
     scene.fog.far = melange(14, 22, k);
   }
 
-  return { id: 'tunnel', nom: 'Tunnel d’images', duree: 4.2, avance: 1, theme: 'sombre', allure: () => ({ auto: 0.55 }), charger, redim, maj, rendre: (renderer) => renderer.render(scene, camera), scenes: () => [[scene, camera]] };
+  return { id: 'tunnel', nom: 'Tunnel d’images', duree: DUREE_TUNNEL, avance: 1, theme: 'sombre', allure: () => ({ auto: 0.55 }), charger, redim, maj, rendre: (renderer) => renderer.render(scene, camera), scenes: () => [[scene, camera]] };
 }

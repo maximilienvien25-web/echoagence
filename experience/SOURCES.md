@@ -128,22 +128,31 @@ plats sont là pour la démonstration. Les objets sous licence CC BY sont crédi
 ## Objets 3D
 
 Licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) : l'auteur doit être cité, ce que fait la page
-des crédits. Les fichiers viennent de Sketchfab, récupérés par le jeu de données Objaverse (qui en garde une copie
-sous leur licence d'origine, textures limitées à 1024 px). Tous ont été modifiés de la même façon : maillage
-allégé, compression meshopt, textures en WebP.
+des crédits. Les fichiers viennent de Sketchfab. Tous ont été modifiés de la même façon : maillage allégé,
+compression meshopt, textures en WebP.
+
+Le bras vient du jeu de données Objaverse (qui garde une copie des objets de Sketchfab sous leur licence d'origine,
+textures limitées à 1024 px). Les quatre plats, eux, ont été téléchargés sur Sketchfab dans leur définition d'origine
+le 2 janvier 2027 (les copies d'Objaverse, utilisées jusque-là, étaient trop peu nettes) : image de couleur ramenée
+à 4096 px dans `<fichier>.glb` (ordinateur) et à 2048 px dans `<fichier>-leger.glb` (téléphone).
 
 | Fichier (`public/experience/modeles/`) | Titre | Auteur | Page d'origine |
 | --- | --- | --- | --- |
 | `bras.glb` | Black Honey - Robotic Arm | re1monsen | https://sketchfab.com/models/c50671f2a8e74de2a2e687103fdc93ab |
-| `pizza.glb` | Pizza | Rigsters | https://sketchfab.com/models/40d50989fec1460f8838b608d999ccd0 |
-| `bistecca.glb` | Florence Steak - Fiorentina bistecca | Shahriar Shahrabi | https://sketchfab.com/models/969285ae788c41cd914387cecf088708 |
-| `burger.glb` | Burger | Keith Ito | https://sketchfab.com/models/0d339a3a91304192b4fc8d61ebd48bb1 |
-| `tarte.glb` | Fruit Tart | Keith Ito | https://sketchfab.com/models/e7822dcde0c448289e62daeb6075d680 |
+| `pizza.glb`, `pizza-leger.glb` | Pizza | Rigsters | https://sketchfab.com/models/40d50989fec1460f8838b608d999ccd0 |
+| `bistecca.glb`, `bistecca-leger.glb` | Florence Steak - Fiorentina bistecca | Shahriar Shahrabi | https://sketchfab.com/models/969285ae788c41cd914387cecf088708 |
+| `pates.glb`, `pates-leger.glb` | Pasta Bowl - Polycam | Moshe Caine | https://sketchfab.com/models/732042b6cff4493eb6281d90e1b46dc1 |
+| `tarte.glb`, `tarte-leger.glb` | Lemon Tart | Andrei Alexandrescu | https://sketchfab.com/models/db0d8656b7ca4ecd8efb134e2878c477 |
 
 Précisions :
 
 - `bras.glb` : le mouvement enregistré par l'auteur est gardé tel quel ; ses 64 pièces restent séparées (c'est ce
   qui permet de l'ouvrir pièce par pièce).
+- `pizza` : la carte de relief du scan est gardée (2048 px, 1024 px sur téléphone).
+- `bistecca` : le scan est livré « sans éclairage », avec des normales à facettes ; on lui a rendu une matière qui
+  prend la lumière et des normales lissées.
+- `pates` : le carré de table en bois sur lequel le bol était posé a été retiré, ainsi que sa carte spéculaire.
+- `tarte` : seulement allégée.
 
 Domaine public (CC0), Poly Haven : le bois de la table (noyer).
 

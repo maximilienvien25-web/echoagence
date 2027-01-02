@@ -31,6 +31,10 @@ const ALLURE_AUTO = 0.45;
 const RECUL = 2.6; // en remontant, rien n'est retenu
 const ATTENTE = 2; // secondes d'arrêt forcé, la première fois qu'un écran est affiché en entier
 const PRES = 0.004; // en écrans : « on y est »
+// L'écran est là, même s'il finit de se poser : un appui sur « suivant » part de lui. (Avant, tant que la page n'était
+// pas posée à PRES près, soit une bonne seconde, l'appui était avalé : il fallait appuyer deux fois. Maximilien, 2 janvier.)
+const QUASI = 0.12;
+const HATE = 1.9; // un appui pendant qu'un passage se joue : il se finit à cette allure (× l'allure permise ici)
 
 const racine = document.documentElement;
 const toile = document.querySelector('.toile');
@@ -182,6 +186,7 @@ function demarrerPage() {
   let pilote = false; // la page avance seule
   let dernierePoussee = -10;
   let tenu = 0; // jusqu'à quand on ne peut pas descendre
+  let hate = false; // « suivant » pressé en plein passage : il se finit plus vite
   let enAttente = false; // « suivant » demandé alors que l'écran d'après n'a pas fini de charger : on part dès qu'il est prêt
   let ici = null; // l'arrêt où l'on est posé
   let depuisIci = 0;
@@ -191,11 +196,30 @@ function demarrerPage() {
     if (!parti) return;
     // (un bouton « suivant » est un geste voulu : il passe même pendant la retenue de la première visite)
     if (d > 0 && conduite && !reduit && ctx.temps < tenu && !expres) return;
-    const a = d > 0 ? arrets.find((x) => x.p > Math.max(P, but) + PRES) : [...arrets].reverse().find((x) => x.p < Math.min(P, but) - PRES);
+    if (d > 0 && expres && conduite && !reduit) {
+      if (but > P + QUASI) {
+        // un passage est en train de se jouer : l'appui le presse, au lieu de ne rien faire (et sans sauter un écran)
+        hate = true;
+        pilote = false;
+        dernierePoussee = ctx.temps;
+        return;
+      }
+      // l'écran où l'on arrive, ou où l'on est posé, est vu : on part de lui
+      for (const x of arrets) if (x.p <= Math.max(P, but) + PRES) x.vu = true;
+    }
+    if (expres) for (const x of arrets) if (Math.abs(x.p - P) < PRES) x.vu = true;
+    hate = false;
+    // « précédent » alors que la page vient de repartir toute seule : l'écran qu'on quittait à peine compte encore
+    // comme celui où l'on est, sinon l'appui ne fait qu'y ramener et semble n'avoir rien fait
+    let depuis = Math.min(P, but);
+    if (d < 0 && pilote && but > P) {
+      const quitte = [...arrets].reverse().find((x) => x.p <= P + PRES);
+      if (quitte && P - quitte.p < (but - quitte.p) / 3) depuis = quitte.p;
+    }
+    const a = d > 0 ? arrets.find((x) => x.p > Math.max(P, but) + PRES) : [...arrets].reverse().find((x) => x.p < depuis - PRES);
     // l'écran d'après charge encore (téléphone, réseau lent) : on attend qu'il soit prêt plutôt que d'y arriver vide
     enAttente = d > 0 && !!a && !a.ch.pret;
     if (enAttente) return;
-    if (expres) for (const x of arrets) if (Math.abs(x.p - P) < PRES) x.vu = true;
     but = a ? a.p : d > 0 ? longueur : 0;
     sens = d;
     pilote = false;
@@ -320,12 +344,14 @@ function demarrerPage() {
     }
 
     const [main, auto] = allures();
-    const vise = borner((but - P) * 5, -RECUL, pilote ? auto : main);
-    vit = suivre(vit, vise, 9, dt);
+    const plafond = hate ? main * HATE : pilote ? auto : main;
+    const vise = borner((but - P) * (hate ? 7 : 5), -RECUL, plafond);
+    vit = suivre(vit, vise, hate ? 14 : 9, dt);
     let np = P + vit * dt;
-    if ((but - P) * (but - np) <= 0 || Math.abs(but - np) < 2e-4) {
+    if ((but - P) * (but - np) <= 0 || Math.abs(but - np) < 1.5e-3) {
       np = but;
       vit = 0;
+      hate = false;
     }
     P = np;
   }
@@ -340,16 +366,24 @@ function demarrerPage() {
     dernierePoussee = -10; // le pilote emmène tout de suite vers le premier écran
   }
   document.querySelector('.entree__bouton').addEventListener('click', () => partir());
-  // venu de l'accueil, où l'on a déjà cliqué sur « Commencer l'expérience » : on part tout de suite
-  if (new URLSearchParams(location.search).has('depart')) {
-    history.replaceState(null, '', location.pathname);
-    setTimeout(partir, 450);
+  // Venu de l'accueil, où l'on a déjà cliqué sur « Commencer l'expérience » : pas de second bouton. L'accueil s'est
+  // fondu au noir, cette page s'ouvre noire (classe « direct », posée dans index.html avant le premier dessin), et dès
+  // que les points sont prêts ils jaillissent du milieu de l'écran. (Avant : écran noir, le bouton revenait, puis il
+  // éclatait. Maximilien, 2 janvier.)
+  const direct = racine.classList.contains('direct');
+  ctx.direct = direct;
+  if (direct) history.replaceState(null, '', location.pathname);
+  function partirDirect() {
+    if (parti || !chapitres[0].pret) return;
+    P = but = chapitres[0].debut + chapitres[0].duree * (chapitres[0].direct ?? 0);
+    partir();
   }
 
   // --- Boucle -------------------------------------------------------------------------------------------------
   let t0 = 0;
   let courant = null;
   let sale = false;
+  let montres = false; // les boutons « précédent » et « suivant » sont là
   function image(ms) {
     const t = ms / 1000;
     ctx.dt = Math.min(0.05, Math.max(0.001, t - t0));
@@ -357,6 +391,7 @@ function demarrerPage() {
     ctx.temps = t;
 
     const avant = P;
+    if (direct && !parti) partirDirect();
     if (parti) conduire(ctx.dt);
     ctx.avancee = P;
     ctx.vitesse = suivre(ctx.vitesse, (P - avant) / ctx.dt, 12, ctx.dt);
@@ -424,7 +459,10 @@ function demarrerPage() {
       const fin = P >= longueur - PRES;
       const pose = !!ici && ici.vu && !fin && Math.abs(but - ici.p) < PRES && !Number.isFinite(ici.pause);
       const calme = pose ? t - Math.max(dernierePoussee, depuisIci, (ici.arrivee ?? 0) + ici.attente) : 0;
-      pas.maj({ i, debut: !arrets.length || P <= arrets[0].p + PRES, fin, invite: pose && calme > 0.6, attend: enAttente });
+      // ils ne paraissent qu'une fois le premier écran posé et sa phrase écrite : plus tôt, ils surgissaient au milieu
+      // des points en vol (Maximilien, 2 janvier)
+      if (!montres && arrets.length && (P > arrets[0].p + PRES || (ici === arrets[0] && (arrets[0].ch.lu?.() ?? true)) || capture || reduit)) montres = true;
+      pas.maj({ i, debut: !arrets.length || P <= arrets[0].p + PRES, fin, invite: pose && calme > 0.6, attend: enAttente, montre: montres });
     }
 
     // dessin : chaque chapitre à l'écran dessine sa scène par-dessus la précédente

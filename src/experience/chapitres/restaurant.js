@@ -1,5 +1,6 @@
-// Une table ronde en noyer occupe la moitié de l'écran, et tourne comme un plateau. Elle sort du noir où finit le
-// couloir du chapitre précédent : elle est déjà dressée. À chaque cran du défilement un plat arrive devant, se soulève et
+// Une table ronde en noyer occupe la moitié de l'écran, et tourne comme un plateau. On y arrive par le couloir du
+// chapitre précédent : la salle se voit d'abord au bout du couloir, par son ouverture, et grandit à mesure qu'on avance ;
+// quand on y débouche, la table monte dans l'image, déjà dressée, et sa lampe s'allume. À chaque cran du défilement un plat arrive devant, se soulève et
 // tourne sur lui-même ; son nom s'écrit à gauche.
 //
 // Pour finir, la lumière baisse et la caméra monte à la verticale : il ne reste de la table qu'un cercle de
@@ -12,23 +13,34 @@
 import { BoxGeometry, Box3, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PointLight, RepeatWrapping, Scene, SphereGeometry, SpotLight, TorusGeometry, Vector2, Vector3 } from 'three';
 import { borner, entreeSortie, lisse, melange, suivre } from '../outils.js';
 import { recit } from '../recit.js';
-import { lumiere, modele, texture } from '../outils3d.js';
+import { LEGER, lumiere, modele, texture } from '../outils3d.js';
+import { DUREE_TUNNEL, SORTI } from './tunnel.js';
 
 // largeur : la place que le plat prend sur la table ; assiette : il n'a pas la sienne, on lui en donne une
+// Quatre plats photographiés en 3D par des professionnels, pris dans leur définition d'origine sur Sketchfab (voir
+// experience/SOURCES.md) : image de couleur en 4096 points sur ordinateur (`<fichier>.glb`), en 2048 dans le fichier
+// du téléphone (`<fichier>-leger.glb`), où l'on en garde 1536. Jusqu'au 2 janvier, c'étaient des copies réduites à
+// 1024 points : « ils sont les 4 moches », Maximilien.
 const PLATS = [
   { fichier: 'pizza', nom: 'Pizza au feu de bois', largeur: 2.25 },
   { fichier: 'bistecca', nom: 'Bistecca alla fiorentina', largeur: 2.15 },
-  { fichier: 'burger', nom: 'Burger et frites', largeur: 2.2 },
-  { fichier: 'tarte', nom: 'Tarte aux fruits', largeur: 1.4, assiette: true },
+  { fichier: 'pates', nom: 'Penne, tomate et basilic', largeur: 1.85 },
+  { fichier: 'tarte', nom: 'Tarte au citron meringuée', largeur: 1.24, assiette: true },
 ];
 const RAYON_TABLE = 3.3;
 const RAYON_PLATS = 2.05;
 const QUART = Math.PI / 2;
-const DUREE = 4.4;
-const AVANCE = 0.5;
-const LEVER = [0, 0.12]; // le noir se lève sur la salle
-const ARRETS = [0.14, 0.3, 0.46, 0.62];
-const FIN = [0.68, 0.95]; // la lumière baisse, la caméra monte
+// Le chapitre commence dans le couloir, AVANCE écrans avant sa fin : la salle est alors au bout. Le reste se compte
+// depuis le moment où l'on débouche (SALLE) : r() place un instant de la table, de 0 à 1, dans le chapitre entier.
+const AVANCE = 1.7;
+const TABLE = 4.4; // la durée de ce qui se passe à table, en écrans
+const SALLE = AVANCE - (1 - SORTI) * DUREE_TUNNEL; // de l'entrée du chapitre à la sortie du couloir, en écrans
+const DUREE = SALLE + 0.1 + TABLE;
+const r = (x) => (SALLE + 0.1 + x * TABLE) / DUREE;
+const DEBOUCHE = SALLE / DUREE; // on sort du couloir
+const MONTE = [DEBOUCHE - 0.02, r(0.12)]; // la table monte dans l'image, sa lampe s'allume
+const ARRETS = [0.14, 0.3, 0.46, 0.62].map(r);
+const FIN = [0.68, 0.95].map(r); // la lumière baisse, la caméra monte
 export const CERCLE = '#ffc98f'; // la couleur du cercle qui reste (le chapitre suivant la reprend)
 /** La part de la demi-hauteur de l'écran que prend le cercle, vu d'en haut : la même dans les deux chapitres. */
 export const partCercle = (aspect) => Math.min(0.62, 0.8 * aspect);
@@ -73,7 +85,7 @@ export function restaurant(ctx) {
       texture('/experience/bois/bois.webp'),
       texture('/experience/bois/bois-rugosite.webp', false),
       texture('/experience/bois/bois-relief.webp', false),
-      ...PLATS.map((p) => modele(`/experience/modeles/${p.fichier}.glb`).catch((e) => (console.warn(p.fichier, e), null))),
+      ...PLATS.map((p) => modele(`/experience/modeles/${p.fichier}${LEGER ? '-leger' : ''}.glb`, { max: 1536 }).catch((e) => (console.warn(p.fichier, e), null))),
     ]);
     for (const t of [bois, rugosite, relief]) {
       t.wrapS = t.wrapT = RepeatWrapping;
@@ -255,11 +267,14 @@ export function restaurant(ctx) {
   }
 
   let angle = null;
+  let tc = 0; // où en est le chapitre
   function maj(t) {
     const fin = lisse(t, FIN[0], FIN[1]);
-    // l'arrivée : le noir du bout du couloir se lève sur la salle
-    voile.style.opacity = (1 - lisse(t, LEVER[0], LEVER[1])).toFixed(3);
-    fond.style.opacity = (1 - lisse(fin, 0.3, 0.9)).toFixed(3);
+    tc = t;
+    // l'arrivée : la salle s'allume au bout du couloir (derrière la toile : on la voit par son ouverture)
+    const arrive = entreeSortie(lisse(t, MONTE[0], MONTE[1]));
+    voile.style.opacity = '0';
+    fond.style.opacity = (lisse(t, 0, 0.05) * (1 - lisse(fin, 0.3, 0.9))).toFixed(3);
     const dedans = t > ARRETS[0] - 0.05 && t < FIN[0] + 0.02;
     page.classList.toggle('visible', dedans);
     phrase.maj(ctx.dt, t > ARRETS[0] - 0.03 && t < FIN[0] + 0.01);
@@ -269,7 +284,7 @@ export function restaurant(ctx) {
     const servi = Math.round(pos);
     if (servi !== courant) ecrire(servi);
     // pendant qu'on la découvre, la table finit de tourner vers le premier plat
-    const cible = devant - pos * QUART - (1 - lisse(t, 0, ARRETS[0])) * 0.9 - fin * 0.5;
+    const cible = devant - pos * QUART - (1 - lisse(t, DEBOUCHE, ARRETS[0])) * 0.9 - fin * 0.5;
     angle = angle == null ? cible : suivre(angle, cible, 7, ctx.dt);
     table.rotation.y = -angle;
 
@@ -280,15 +295,18 @@ export function restaurant(ctx) {
     oeil.set(sx, haut, sz + 0.02).sub(oeil0).multiplyScalar(monte).add(oeil0);
     oeil.y += Math.sin(monte * Math.PI) * 2; // elle passe un peu au large, en arc
     vise.set(sx, 0, sz).sub(vise0).multiplyScalar(monte).add(vise0);
-    oeil.z += (1 - lisse(t, 0, ARRETS[0])) * 0.9; // et s'approche un peu pendant qu'on découvre la table
+    // on débouche du couloir : la caméra finit sa course vers la table, qui monte dans l'image
+    oeil.z += (1 - entreeSortie(lisse(t, DEBOUCHE - 0.02, ARRETS[0]))) * 2.6;
+    socle.position.y = -(1 - arrive) * 9; // (d'assez bas pour entrer dans l'image par son bord, sans y surgir)
     camera.position.copy(oeil);
     camera.lookAt(vise);
 
     // la lumière baisse ; il ne reste que le bord de la table, en cercle de lumière
     const nuit = lisse(fin, 0.2, 0.85);
-    lampe.intensity = 150 * (1 - nuit);
-    contre.intensity = 0.9 * (1 - nuit);
-    scene.environmentIntensity = 0.42 * (1 - nuit);
+    const jour = lisse(arrive, 0.25, 1);
+    lampe.intensity = 150 * (1 - nuit) * jour;
+    contre.intensity = 0.9 * (1 - nuit) * jour;
+    scene.environmentIntensity = 0.42 * (1 - nuit) * (0.04 + 0.96 * lisse(arrive, 0.03, 0.7));
     // les bougies : la flamme tremble un peu, et s'éteint avec le reste
     const tremble = 1 + 0.08 * Math.sin(ctx.temps * 11) + 0.06 * Math.sin(ctx.temps * 17.3 + 1);
     lueurBougies.intensity = 5.5 * tremble * (1 - nuit);
@@ -327,12 +345,13 @@ export function restaurant(ctx) {
     theme: 'sombre',
     // un arrêt par plat ; sans geste du visiteur, la table passe au suivant au bout d'un moment
     arrets: ARRETS.map((t, i) => ({ t, attente: i ? 1.1 : 2, pause: i < ARRETS.length - 1 ? 3 : Infinity })),
-    allure: (t) => (t > ARRETS[3] + 0.01 ? { main: 0.42, auto: 0.42 } : t > ARRETS[0] ? { main: 0.8, auto: 0.5 } : null),
+    allure: (t) => (t > ARRETS[3] + 0.01 ? { main: 0.42, auto: 0.42 } : t > ARRETS[0] ? { main: 0.8, auto: 0.5 } : t > DEBOUCHE - 0.03 ? { main: 0.7, auto: 0.5 } : null),
     charger,
     redim,
     maj,
     sortir: () => (angle = null),
-    rendre: (renderer) => plats.length && renderer.render(scene, camera),
+    // (dans le couloir, la table n'est pas dessinée : elle passerait devant ses parois)
+    rendre: (renderer) => plats.length && tc > MONTE[0] && renderer.render(scene, camera),
     scenes: () => [[scene, camera]],
   };
 }

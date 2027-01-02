@@ -19,10 +19,12 @@ const TAILLES = LEGER ? { max: 1024, maxAutres: 512 } : {};
 /**
  * Un objet animé : rend l'objet (scene) et ses animations (animations).
  * petit : un objet qui prend peu de place à l'écran ; sur téléphone, ses images sont encore réduites de moitié.
+ * max : sur téléphone, la taille gardée pour son image de couleur, quand 1024 points ne suffisent pas (un objet vu en
+ * grand et de près).
  */
-export const modeleAnime = async (url, { petit = false } = {}) => {
+export const modeleAnime = async (url, { petit = false, max } = {}) => {
   const g = await gltf.loadAsync(url);
-  await preparerObjet(g.scene, LEGER && petit ? { max: 512, maxAutres: 256 } : TAILLES);
+  await preparerObjet(g.scene, !LEGER ? TAILLES : petit ? { max: 512, maxAutres: 256 } : max ? { ...TAILLES, max } : TAILLES);
   return g;
 };
 /** Un objet .glb (compressé meshopt). */
