@@ -1,9 +1,8 @@
 {
   "qui": "Emile",
-  "sujet": "Osteria Lucia : images et transitions",
+  "sujet": "Carrousel : carte choisie mate",
   "fichiers": [
-    "demos/osteria-lucia",
-    "public/demos/osteria-lucia"
+    "src/scene.js"
   ],
-  "depuis": "2027-01-02T18:42:07.650Z"
+  "depuis": "2027-01-02T18:54:20.732Z"
 }
