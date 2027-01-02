@@ -99,6 +99,16 @@ test('la manette : tirée, elle ne demande ni mise en page ni peinture, et la ra
   assert.match(scene, /\n    tenir,/);
 });
 
+test('la carte choisie est mate, sans changer de matière', () => {
+  const scene = lire('src/scene.js');
+  assert.match(scene, /c\.mate\.cible = c === ouverte \|\| c === survol \? 1 : 0;/);
+  for (const reglage of ['specularIntensity', 'envMapIntensity', 'clearcoat']) {
+    assert.ok(scene.includes(`FACE.${reglage} * (1 - mate)`), `${reglage} s'éteint`);
+  }
+  // un vernis à 0 ferait assembler une autre matière à la carte graphique : la page se figerait au premier survol
+  assert.match(scene, /face\.clearcoat = Math\.max\(0\.\d*[1-9]\d*, /);
+});
+
 test('la planche de tous les sites : une vignette par carte, et sa page est construite', () => {
   const page = lire('tous-les-sites/index.html');
   assert.match(page, /<script type="module" src="\/src\/tous\/main\.js"><\/script>/);
