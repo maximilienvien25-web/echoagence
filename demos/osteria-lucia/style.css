@@ -1,5 +1,7 @@
 /* Osteria Lucia : site de démonstration imaginé par echo.
-   Rouge tomate en pleine page, crème et vert basilic en grands aplats ; le jaune pâte n’appartient qu’au fil. */
+   La page est claire : crème partout, le rouge tomate l’ouvre et la ferme, le vert basilic ne sert qu’à la carte ;
+   le jaune pâte n’appartient qu’au fil. À chaque changement de couleur, une photo est posée à cheval sur les deux
+   parties et les coud ensemble : la main, la burrata, le pétrissage, la salle. */
 
 @font-face {
   font-family: 'Fraunces';
@@ -36,6 +38,9 @@
 
   --marge: clamp(20px, 4vw, 60px);
   --souffle: clamp(96px, 12vw, 184px); /* haut et bas d’une section */
+  --main-l: min(34vw, 60svh); /* largeur de la main du premier écran ; elle est 1,977 fois plus haute */
+  --couture: min(19vw, 340px); /* de combien une photo remonte sur la partie d’avant */
+  --rond: clamp(18px, 2vw, 30px); /* l’arrondi des photos */
   --pouce: 0px; /* hauteur de la barre du bas, au téléphone */
 }
 
@@ -126,6 +131,17 @@ a {
 .sur {
   position: relative;
   z-index: 3;
+}
+/* une photo dans son cadre : mêmes coins partout, et l’image glisse un peu dedans au défilement.
+   `clip` et non `hidden` : un cadre qui défile tiendrait lieu d’écran à `view()` et figerait le glissement */
+.cadre {
+  overflow: clip;
+  border-radius: var(--rond);
+}
+.cadre img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 /* le fil ne barre jamais une lettre : tout texte passe au-dessus de lui */
 .titre,
@@ -235,7 +251,7 @@ a {
 /* ───────── Héros ───────── */
 .heros {
   position: relative;
-  min-height: max(100svh, 620px);
+  min-height: max(min(100svh, 60vw), 470px); /* jamais plus haut que la main : ses pâtes doivent passer dessous */
   display: grid;
   grid-template-rows: 1fr auto;
   padding: 96px var(--marge) clamp(28px, 5vh, 52px);
@@ -246,7 +262,7 @@ a {
   align-self: center;
   position: relative;
   font-family: var(--titres);
-  font-size: min(36vw, 56svh);
+  font-size: min(34vw, 56svh);
   line-height: 0.8;
   font-weight: 400;
 }
@@ -285,20 +301,16 @@ a {
   font-variation-settings: 'SOFT' 100, 'WONK' 0;
   letter-spacing: -0.02em;
 }
-.heros-photo {
+.heros-main {
   position: absolute;
+  z-index: 3; /* au-dessus du fil et de la partie suivante, sous les lettres */
   top: 0;
   right: 0;
-  bottom: 0;
-  width: 28vw;
-  overflow: hidden;
-  background: #3a2418;
+  width: var(--main-l);
+  pointer-events: none;
 }
-.heros-photo img {
+.heros-main img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
 }
 .heros-bas {
   display: flex;
@@ -436,7 +448,7 @@ a {
   white-space: nowrap;
 }
 .paste-note {
-  max-width: 44em;
+  max-width: min(44em, 41vw); /* à droite, l’assiette de burrata monte déjà */
   margin-top: clamp(36px, 5vw, 72px);
   margin-left: calc(clamp(96px, 10vw, 150px) + clamp(18px, 2.6vw, 40px));
   font-size: 16px;
@@ -444,6 +456,7 @@ a {
 
 /* ───────── Le reste de la carte (vert) ───────── */
 .carte {
+  position: relative;
   padding: var(--souffle) var(--marge);
   background: var(--basilic);
   color: var(--creme);
@@ -462,25 +475,18 @@ a {
   grid-column: 1 / span 4;
 }
 .carte-d {
-  grid-column: 5 / span 5;
-  padding-left: clamp(0px, 2.5vw, 40px);
+  grid-column: 7 / span 4; /* sur la même ligne que le récit de la maison, plus bas */
 }
-.carte-vin {
-  grid-row: 2 / span 2;
-}
+/* l’assiette de burrata : ronde, coupée par le bord droit de l’écran, moitié sur le crème, moitié sur le vert */
 .carte-photo {
-  grid-column: 1 / span 4;
-  grid-row: 3;
-  align-self: end;
-  margin-left: calc(-1 * var(--marge));
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
+  position: absolute;
+  top: calc(-1 * var(--couture));
+  right: 0;
+  width: min(33vw, 560px);
+  clip-path: ellipse(57.3% 49.8% at 57.54% 50%);
 }
 .carte-photo img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 44%;
 }
 .carte-rang {
   margin-bottom: 0.35em;
@@ -550,49 +556,57 @@ a {
   text-align: right;
 }
 
-/* ───────── La maison (rouge) ───────── */
+/* ───────── La maison (crème) ───────── */
 .maison {
   padding: var(--souffle) var(--marge);
-  background: var(--pomodoro);
-  color: var(--creme);
+  background: var(--creme);
+  color: var(--encre);
 }
 .maison .titre {
-  max-width: 8.5em;
+  font-size: clamp(44px, 7.4vw, 122px);
+  color: var(--pomodoro);
 }
 .maison-recit {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
   column-gap: 24px;
-  align-items: end;
-  margin-top: clamp(48px, 7vw, 104px);
+  align-items: start;
+}
+.maison-recit .titre {
+  grid-column: 7 / -1;
 }
 .maison-photo {
   grid-column: 1 / 6;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-}
-.maison-photo img,
-.salle-photo img,
-.nids-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  grid-row: 1 / span 2;
+  margin-top: calc(-1 * (var(--souffle) + var(--couture)));
+  aspect-ratio: 2 / 3;
 }
 .maison-texte {
   grid-column: 7 / -1;
   display: grid;
-  gap: 1.1em;
-  padding-bottom: 0.4em;
+  gap: 1em;
+  max-width: 24em;
+  margin-top: clamp(28px, 3.4vw, 52px);
   font-family: var(--titres);
-  font-size: clamp(23px, 2.35vw, 35px);
-  line-height: 1.22;
-  font-weight: 420;
+  font-size: clamp(20px, 1.8vw, 27px);
+  line-height: 1.36;
   font-variation-settings: 'SOFT' 100, 'WONK' 0;
-  letter-spacing: -0.012em;
 }
 
 .matin {
-  margin-top: clamp(80px, 11vw, 168px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: center;
+  margin-top: clamp(80px, 10vw, 152px);
+}
+.matin-texte {
+  grid-column: 1 / 7;
+}
+.nids-photo {
+  grid-column: 8 / -1;
+  aspect-ratio: 15 / 16;
 }
 .matin-titre {
   font-family: var(--titres);
@@ -605,62 +619,38 @@ a {
 }
 .matin-heures {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 24px;
-  margin-top: clamp(20px, 3vw, 40px);
+  gap: clamp(18px, 2.2vw, 34px);
+  margin-top: clamp(24px, 3vw, 44px);
+}
+.matin-heures li {
+  display: grid;
+  grid-template-columns: 2.9em minmax(0, 1fr);
+  column-gap: clamp(16px, 2vw, 32px);
+  align-items: baseline;
+  font-size: clamp(44px, 5vw, 78px); /* sert d’étalon à la colonne des heures */
 }
 .matin-heures time {
-  display: block;
   font-family: var(--titres);
-  font-size: clamp(52px, 7vw, 108px);
+  font-size: 1em;
   line-height: 0.95;
   font-weight: 430;
   font-variation-settings: 'SOFT' 100, 'WONK' 0;
   letter-spacing: -0.04em;
   font-variant-numeric: lining-nums;
   white-space: nowrap;
+  color: var(--pomodoro);
 }
 .matin-heures p {
-  max-width: 15em;
-  margin-top: 14px;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.38;
+  max-width: 17em;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-.maison-salle {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  align-items: start;
-  margin-top: clamp(80px, 11vw, 168px);
-}
-.salle-photo {
-  grid-column: 1 / 8;
-  grid-row: 1 / span 2;
-  margin-left: calc(-1 * var(--marge));
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-}
-.salle-mot {
-  grid-column: 9 / -1;
-  font-family: var(--titres);
-  font-size: clamp(23px, 2.35vw, 35px);
-  line-height: 1.22;
-  font-weight: 420;
-  font-variation-settings: 'SOFT' 100, 'WONK' 0;
-  letter-spacing: -0.012em;
-}
-.nids-photo {
-  grid-column: 10 / -1;
-  margin-top: clamp(32px, 4vw, 64px);
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-}
-
-/* ───────── Venir (crème) ───────── */
+/* ───────── Venir (crème, à la suite de la maison) ───────── */
 .venir {
-  padding: var(--souffle) var(--marge);
+  margin-top: -1px; /* même crème que la maison : sans ce pixel, un filet rouge passait parfois entre les deux */
+  padding: 1px var(--marge) 0;
   background: var(--creme);
   color: var(--encre);
 }
@@ -725,6 +715,30 @@ a {
   text-decoration: underline;
 }
 
+/* la salle : elle entre par la gauche et descend sur le rouge de « Réserver » */
+.venir-salle {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: start;
+  margin-top: clamp(72px, 9vw, 140px);
+  margin-bottom: calc(-1 * var(--couture));
+}
+.salle-photo {
+  grid-column: 1 / 9;
+  margin-left: calc(-1 * var(--marge));
+  aspect-ratio: 16 / 10;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.salle-mot {
+  grid-column: 10 / -1;
+  font-family: var(--titres);
+  font-size: clamp(20px, 1.8vw, 27px);
+  line-height: 1.32;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+}
+
 /* les liens de contact gardent 44 px sous le pouce, sans bouger les lignes */
 .venir-tel {
   padding: 6px 0;
@@ -750,12 +764,13 @@ a {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
   align-items: center;
-  padding: var(--souffle) var(--marge);
+  padding: calc(var(--couture) + clamp(64px, 8vw, 120px)) var(--marge) clamp(56px, 7vw, 104px);
   background: var(--pomodoro);
   color: var(--creme);
 }
 .reserver-texte {
   grid-column: 1 / 8;
+  scroll-margin-top: clamp(40px, 9vh, 96px);
 }
 .reserver .titre {
   max-width: 7em;
@@ -918,11 +933,11 @@ a {
   margin-bottom: 6px;
 }
 
-/* ───────── Pied (vert) ───────── */
+/* ───────── Pied : le même rouge que « Réserver », la page finit comme elle a commencé ───────── */
 .pied {
-  padding: clamp(56px, 7vw, 104px) var(--marge) calc(28px + var(--pouce));
-  background: var(--basilic);
-  color: var(--creme);
+  padding: clamp(32px, 4vw, 64px) var(--marge) calc(28px + var(--pouce));
+  background: var(--pomodoro);
+  color: var(--creme-claire);
   overflow: hidden;
 }
 .pied-colonnes {
@@ -950,6 +965,7 @@ a {
 }
 .pied-nom {
   margin: clamp(8px, 2vw, 32px) 0 0 -0.05em;
+  color: var(--creme);
   font-family: var(--titres);
   font-size: 47.5vw;
   line-height: 0.84;
@@ -995,7 +1011,7 @@ a {
   transform: translateY(-90px);
 }
 
-/* ───────── L’arrivée : les lettres montent, la photo se dévoile, puis le fil signe ───────── */
+/* ───────── L’arrivée : les lettres montent, la main descend, puis le fil signe ───────── */
 @media (prefers-reduced-motion: no-preference) {
   .lettre {
     animation: lettre 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
@@ -1015,8 +1031,8 @@ a {
   .nom-osteria {
     animation: apparait 0.6s 0.45s ease backwards;
   }
-  .heros-photo img {
-    animation: devoile 1.1s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  .heros-main img {
+    animation: main-descend 1.3s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   .heros-bas {
     animation: apparait 0.7s 0.6s ease backwards;
@@ -1034,14 +1050,51 @@ a {
     transform: translateY(12px);
   }
 }
-@keyframes devoile {
+@keyframes main-descend {
   from {
-    transform: scale(1.14);
-    clip-path: inset(100% 0 0 0);
+    translate: 0 -34%;
+  }
+}
+
+/* ───────── Au défilement : les photos bougent à peine, sans une ligne de JavaScript ─────────
+   Seules les images bougent, jamais leurs cadres : le fil s’y accroche. Un navigateur qui ne connaît pas
+   les animations liées au défilement montre les mêmes photos, immobiles. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .heros-main {
+      animation: main-suit linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .assiette img {
+      animation: assiette-tourne linear both;
+      animation-timeline: view();
+    }
+    .cadre img {
+      animation: photo-glisse linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes main-suit {
+  to {
+    transform: translateY(7%); /* les pâtes descendent vers l’assiette */
+  }
+}
+@keyframes assiette-tourne {
+  from {
+    transform: rotate(-16deg);
   }
   to {
-    transform: none;
-    clip-path: inset(0);
+    transform: rotate(16deg);
+  }
+}
+@keyframes photo-glisse {
+  from {
+    transform: scale(1.1) translateY(-4%);
+  }
+  to {
+    transform: scale(1.1) translateY(4%);
   }
 }
 
@@ -1059,6 +1112,41 @@ a {
 
 /* ───────── Tablette ───────── */
 @media (max-width: 1100px) {
+  :root {
+    --main-l: 38vw;
+  }
+  .heros {
+    min-height: max(66vw, 470px);
+    padding-top: 84px;
+  }
+  .nom {
+    align-self: start;
+    font-size: 31vw;
+  }
+  .heros-bas {
+    gap: 28px;
+  }
+  .heros-phrase {
+    font-size: 19px;
+  }
+  .heros-infos {
+    font-size: 15px;
+  }
+  .pichets {
+    font-size: 17px;
+  }
+  .pichets td {
+    width: 2.8em;
+  }
+  .maison .titre {
+    font-size: 6.5vw;
+  }
+  .salle-photo {
+    grid-column: 1 / 8;
+  }
+  .salle-mot {
+    grid-column: 9 / -1;
+  }
   .tete {
     font-size: 15px;
   }
@@ -1075,6 +1163,15 @@ a {
 }
 
 @media (max-width: 920px) {
+  .matin-titre {
+    font-size: 26px; /* la boucle du fil passe juste à côté */
+  }
+  .pichets th {
+    white-space: normal;
+  }
+  .pichets td {
+    width: 3.1em;
+  }
   .tete-lieu {
     display: none; /* le quartier est redit dans « Venir » et au pied */
   }
@@ -1089,6 +1186,8 @@ a {
   :root {
     --pouce: 62px;
     --souffle: 84px;
+    --main-l: min(64vw, 31svh);
+    --couture: 44vw;
   }
   body {
     font-size: 17px;
@@ -1109,33 +1208,27 @@ a {
   .heros {
     display: block;
     min-height: 0;
-    padding: 76px var(--marge) 44px;
+    padding: calc(var(--main-l) * 1.977 - 9vw) var(--marge) 64px; /* la main descend d’abord, le nom vient dessous */
   }
   .nom {
     font-size: 47vw;
   }
-  .heros-photo {
-    position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
-    width: auto;
-    margin: 23vw calc(-1 * var(--marge)) 0 23vw; /* à gauche, le couloir du fil */
-    aspect-ratio: 4 / 5;
-  }
-  .heros-photo img {
-    object-position: 50% 18%;
+  .nom-osteria {
+    left: 0.35em; /* au-dessus du L : le creux du mot est pris par les pâtes */
+    top: -0.75em;
+    font-size: 0.17em;
   }
   .heros-bas {
     display: block;
     max-width: none;
-    margin-top: 34px;
+    margin-top: 25vw; /* la place de la signature du fil */
   }
   .heros-phrase {
     font-size: 23px;
   }
   .heros-infos {
     margin-top: 16px;
+    font-size: 17px;
   }
 
   .paste {
@@ -1186,9 +1279,19 @@ a {
     margin-top: 26px; /* le fil a besoin d’un peu de place pour venir faire sa boucle */
   }
   .paste-note {
+    max-width: none;
     margin-left: 0;
   }
 
+  .paste {
+    padding-bottom: calc(var(--couture) + 44px);
+  }
+  .carte {
+    padding-top: calc(var(--couture) * 0.72 + 56px);
+  }
+  .carte-photo {
+    width: 65vw;
+  }
   .carte-colonnes {
     display: block;
     margin-top: 44px;
@@ -1196,8 +1299,7 @@ a {
   .carte-bloc {
     padding-left: 0;
   }
-  .carte-bloc + .carte-bloc,
-  .carte-photo + .carte-bloc {
+  .carte-bloc + .carte-bloc {
     margin-top: 76px; /* le fil passe entre les blocs */
   }
   .carte-rang {
@@ -1207,62 +1309,73 @@ a {
   .pichets {
     font-size: 19px;
   }
-  .carte-photo {
-    width: 76vw;
-    margin: 76px 0 0 calc(-1 * var(--marge));
-    aspect-ratio: 5 / 4;
+  .pichets th {
+    white-space: nowrap;
+  }
+  .pichets td {
+    width: 4.4em;
+  }
+  .carte {
+    padding-bottom: calc(var(--couture) + 64px);
   }
 
+  .maison {
+    padding-top: 0;
+  }
+  .maison .titre {
+    font-size: clamp(44px, 13.4vw, 72px);
+  }
   .maison-recit {
-    display: block;
-    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
   }
   .maison-photo {
-    margin-left: calc(-1 * var(--marge));
-    margin-right: 20vw; /* à droite, le couloir du fil */
+    order: -1; /* la photo coud les deux couleurs, le titre vient dessous */
+    width: 82vw;
+    margin: calc(-1 * var(--couture)) 0 44px calc(-1 * var(--marge)); /* à droite, le couloir du fil */
+    aspect-ratio: 4 / 5;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
   }
   .maison-texte {
-    margin-top: 36px;
-    font-size: 24px;
+    font-size: 20px;
+  }
+  .matin-titre {
+    font-size: 30px;
   }
   .matin {
-    margin-top: 88px;
+    display: block;
+    margin-top: 84px;
   }
   .matin-heures {
-    grid-template-columns: 1fr;
-    row-gap: 26px;
-    margin-top: 26px;
+    row-gap: 24px;
   }
   .matin-heures li {
-    display: grid;
-    grid-template-columns: 3.1em 1fr;
-    column-gap: 16px;
-    align-items: baseline;
-    font-size: 46px; /* sert d’étalon à la colonne des heures */
-  }
-  .matin-heures time {
-    font-size: 1em;
-  }
-  .matin-heures p {
-    margin-top: 0;
-    font-size: 19px;
-  }
-  .maison-salle {
-    display: block;
-    margin-top: 88px;
-  }
-  .salle-photo {
-    margin-right: calc(-1 * var(--marge));
-  }
-  .salle-mot {
-    margin-top: 28px;
-    font-size: 24px;
+    font-size: 44px;
   }
   .nids-photo {
-    width: 58vw;
-    margin: 40px 0 0 auto;
+    width: 78vw;
+    margin: 56px calc(-1 * var(--marge)) 0 auto;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
   }
 
+  .venir-salle {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 36px;
+    margin-top: 64px;
+  }
+  .salle-photo {
+    align-self: stretch;
+    margin: 0 calc(-1 * var(--marge)) 0 0;
+    aspect-ratio: 5 / 4;
+    border-radius: var(--rond) 0 0 var(--rond);
+  }
+  .salle-mot {
+    max-width: 15em;
+    font-size: 20px;
+  }
   .venir-etat {
     max-width: 74vw; /* le couloir de droite reste au fil */
   }
@@ -1280,6 +1393,7 @@ a {
 
   .reserver {
     display: block;
+    padding-top: calc(var(--couture) + 72px);
     padding-bottom: 40px; /* la fourchette penchée laisse déjà de l’air sous son manche */
   }
   .reserver-intro {
@@ -1340,5 +1454,13 @@ a {
   }
   .pouce.range {
     transform: translateY(110%);
+  }
+}
+
+/* très petits téléphones : la date tient en entier dans son champ */
+@media (max-width: 380px) {
+  .champ input[type='date'] {
+    padding: 0 8px 0 12px;
+    font-size: 16px;
   }
 }

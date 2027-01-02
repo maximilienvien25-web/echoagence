@@ -20,9 +20,9 @@
       rel="preload"
       as="image"
       type="image/webp"
-      href="/demos/osteria-lucia/img/heros.webp"
-      imagesrcset="/demos/osteria-lucia/img/heros-900.webp 900w, /demos/osteria-lucia/img/heros.webp 1100w"
-      imagesizes="(max-width: 760px) 78vw, 30vw"
+      href="/demos/osteria-lucia/img/main.webp"
+      imagesrcset="/demos/osteria-lucia/img/main-520.webp 520w, /demos/osteria-lucia/img/main.webp 782w"
+      imagesizes="(max-width: 760px) 64vw, 34vw"
     />
     <link rel="stylesheet" href="./style.css" />
   </head>
@@ -51,13 +51,14 @@
             >
           </h1>
 
-          <figure class="heros-photo sur" data-f="hphoto">
+          <!-- la main, détourée : elle descend du haut de l’écran et ses pâtes passent sur la partie suivante -->
+          <figure class="heros-main" data-f="hphoto">
             <img
-              src="/demos/osteria-lucia/img/heros.webp"
-              srcset="/demos/osteria-lucia/img/heros-900.webp 900w, /demos/osteria-lucia/img/heros.webp 1100w"
-              sizes="(max-width: 760px) 78vw, 30vw"
-              width="1100"
-              height="1650"
+              src="/demos/osteria-lucia/img/main.webp"
+              srcset="/demos/osteria-lucia/img/main-520.webp 520w, /demos/osteria-lucia/img/main.webp 782w"
+              sizes="(max-width: 760px) 64vw, 34vw"
+              width="782"
+              height="1546"
               alt="Une main farinée soulève une poignée de tagliatelle fraîches."
               fetchpriority="high"
             />
@@ -152,6 +153,17 @@
         <section class="carte" id="carte" data-f="s-carte">
           <h2 class="titre sur" data-f="carte-titre">Avant, après et pour la soif</h2>
 
+          <!-- posée à cheval sur la partie précédente, comme les photos des deux passages suivants -->
+          <figure class="carte-photo sur" data-f="burrata">
+            <img
+              src="/demos/osteria-lucia/img/burrata-ronde.webp"
+              width="895"
+              height="1030"
+              loading="lazy"
+              alt="Une burrata entourée de tomates rôties et de feuilles de basilic."
+            />
+          </figure>
+
           <div class="carte-colonnes">
             <div class="carte-bloc carte-g" data-f="c-anti">
               <h3 class="carte-rang">Antipasti</h3>
@@ -171,16 +183,6 @@
                 <li><span>Poisson du jour au four, fenouil, citron</span><b>21&nbsp;€</b></li>
               </ul>
             </div>
-
-            <figure class="carte-photo sur" data-f="burrata">
-              <img
-                src="/demos/osteria-lucia/img/burrata.webp"
-                width="900"
-                height="1350"
-                loading="lazy"
-                alt="Une burrata entourée de tomates rôties et de feuilles de basilic."
-              />
-            </figure>
 
             <div class="carte-bloc carte-g" data-f="c-dolci">
               <h3 class="carte-rang">Dolci</h3>
@@ -237,14 +239,13 @@
 
         <!-- La maison -->
         <section class="maison" id="maison" data-f="s-maison">
-          <h2 class="titre" data-f="maison-titre">La cuisine de sa grand-mère</h2>
-
           <div class="maison-recit">
-            <figure class="maison-photo sur" data-f="petrir">
+            <h2 class="titre" data-f="maison-titre">La cuisine de sa grand-mère</h2>
+            <figure class="maison-photo cadre sur" data-f="petrir">
               <img
                 src="/demos/osteria-lucia/img/petrir.webp"
                 srcset="/demos/osteria-lucia/img/petrir-900.webp 900w, /demos/osteria-lucia/img/petrir.webp 1100w"
-                sizes="(max-width: 760px) 80vw, 38vw"
+                sizes="(max-width: 760px) 84vw, 42vw"
                 width="1100"
                 height="1650"
                 loading="lazy"
@@ -263,48 +264,33 @@
             </div>
           </div>
 
-          <div class="matin" data-f="matin">
-            <h3 class="matin-titre">Le matin, dans la vitrine</h3>
-            <ol class="matin-heures">
-              <li>
-                <time datetime="07:30">7&nbsp;h&nbsp;30</time>
-                <p>On pétrit. Semoule de blé dur, œufs, eau. Rien d’autre.</p>
-              </li>
-              <li>
-                <time datetime="09:00">9&nbsp;h</time>
-                <p>On étale, on coupe. Les voisins s’arrêtent, on fait signe.</p>
-              </li>
-              <li>
-                <time datetime="11:00">11&nbsp;h</time>
-                <p>Les pâtes reposent sur les claies. On lance les sauces.</p>
-              </li>
-              <li>
-                <time datetime="12:00">12&nbsp;h</time>
-                <p>À table. Ce que vous avez vu faire est dans l’assiette.</p>
-              </li>
-            </ol>
-          </div>
-
-          <div class="maison-salle">
-            <figure class="salle-photo sur" data-f="salle">
+          <div class="matin">
+            <div class="matin-texte" data-f="matin">
+              <h3 class="matin-titre">Le matin, dans la vitrine</h3>
+              <ol class="matin-heures">
+                <li>
+                  <time datetime="07:30">7&nbsp;h&nbsp;30</time>
+                  <p>On pétrit. Semoule de blé dur, œufs, eau. Rien d’autre.</p>
+                </li>
+                <li>
+                  <time datetime="09:00">9&nbsp;h</time>
+                  <p>On étale, on coupe. Les voisins s’arrêtent, on fait signe.</p>
+                </li>
+                <li>
+                  <time datetime="11:00">11&nbsp;h</time>
+                  <p>Les pâtes reposent sur les claies. On lance les sauces.</p>
+                </li>
+                <li>
+                  <time datetime="12:00">12&nbsp;h</time>
+                  <p>À table. Ce que vous avez vu faire est dans l’assiette.</p>
+                </li>
+              </ol>
+            </div>
+            <figure class="nids-photo cadre sur" data-f="nids">
               <img
-                src="/demos/osteria-lucia/img/salle.webp"
-                srcset="/demos/osteria-lucia/img/salle-900.webp 900w, /demos/osteria-lucia/img/salle.webp 1600w"
-                sizes="(max-width: 760px) 100vw, 58vw"
-                width="1600"
-                height="1067"
-                loading="lazy"
-                alt="Une table nappée de blanc et des chaises en bois dans une petite salle."
-              />
-            </figure>
-            <p class="salle-mot" data-f="salle-mot">
-              Vingt-huit couverts. Quand c’est plein, c’est plein&nbsp;: on ne pousse pas les tables.
-            </p>
-            <figure class="nids-photo sur" data-f="nids">
-              <img
-                src="/demos/osteria-lucia/img/nids-900.webp"
+                src="/demos/osteria-lucia/img/nids.webp"
                 width="900"
-                height="1350"
+                height="960"
                 loading="lazy"
                 alt="Des mains posent des nids de tagliatelle fraîches sur une feuille de papier."
               />
@@ -352,11 +338,28 @@
               <p>Carte bancaire, espèces et titres-restaurant. Les chiens sages sont les bienvenus.</p>
             </div>
           </div>
+
+          <div class="venir-salle">
+            <figure class="salle-photo cadre sur" data-f="salle">
+              <img
+                src="/demos/osteria-lucia/img/salle.webp"
+                srcset="/demos/osteria-lucia/img/salle-900.webp 900w, /demos/osteria-lucia/img/salle.webp 1600w"
+                sizes="(max-width: 760px) 100vw, 62vw"
+                width="1600"
+                height="1067"
+                loading="lazy"
+                alt="Une table nappée de blanc et des chaises en bois dans une petite salle."
+              />
+            </figure>
+            <p class="salle-mot" data-f="salle-mot">
+              Vingt-huit couverts. Quand c’est plein, c’est plein&nbsp;: on ne pousse pas les tables.
+            </p>
+          </div>
         </section>
 
         <!-- Réserver : le fil finit autour de la fourchette -->
-        <section class="reserver" id="reserver" data-f="s-reserver">
-          <div class="reserver-texte">
+        <section class="reserver" data-f="s-reserver">
+          <div class="reserver-texte" id="reserver">
             <h2 class="titre" data-f="res-titre">On vous garde une assiette&#8239;?</h2>
             <p class="reserver-intro" data-f="res-intro">
               Jusqu’à huit couverts, réservez ici. Au-delà, appelez au

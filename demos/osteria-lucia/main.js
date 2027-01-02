@@ -31,7 +31,18 @@ Promise.race([polices, new Promise((r) => setTimeout(r, 1800))]).then(() => {
 const pouce = document.getElementById('pouce');
 const reserver = document.getElementById('reserver');
 if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([e]) => pouce.classList.toggle('range', e.isIntersecting), { rootMargin: '-35% 0px -35% 0px' }).observe(reserver);
+  // sur ordinateur, le bouton se poserait aussi sur les liens du pied de page : il reste rangé jusqu’au bout
+  const vus = new Set();
+  const garde = new IntersectionObserver(
+    (entrees) => {
+      for (const e of entrees) vus[e.isIntersecting ? 'add' : 'delete'](e.target);
+      pouce.classList.toggle('range', vus.has(reserver) || (!etroit.matches && vus.has(pied)));
+    },
+    { rootMargin: '-35% 0px -35% 0px' },
+  );
+  const pied = document.querySelector('.pied');
+  garde.observe(reserver);
+  garde.observe(pied);
 }
 
 // ───────── Le formulaire : il ne part nulle part, et il le dit ─────────
