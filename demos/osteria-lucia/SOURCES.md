@@ -8,14 +8,14 @@ Photos Unsplash (licence Unsplash : usage libre, y compris commercial), prises d
 
 | Fichiers | Auteur | Page | Retouche |
 | --- | --- | --- | --- |
-| `img/heros.webp`, `img/heros-900.webp` | @giusiborrasi | https://unsplash.com/fr/photos/une-personne-tenant-une-ficelle-dans-sa-main-c-eipLL9dac | réduite à 1100 px de large |
+| `img/main.webp`, `img/main-520.webp` | @giusiborrasi | https://unsplash.com/fr/photos/une-personne-tenant-une-ficelle-dans-sa-main-c-eipLL9dac | main et tagliatelle détourées (contour tracé à la main), fond retiré, éclaircies |
 | `img/assiette.webp`, `img/assiette-600.webp` | non renseigné dans la planche (à relever sur la page) | https://unsplash.com/fr/photos/un-bol-de-pates-iZQPLaerwos | recadrée au carré sur l’assiette, 1000 px et 600 px ; détourée en rond par CSS |
-| `img/burrata.webp` | @jetts014 | https://unsplash.com/fr/photos/burrata-aux-tomates-et-basilic-kkAW965TiPk | recadrée, 900 px de large |
-| `img/petrir.webp`, `img/petrir-900.webp` | @aldwardcv31 | https://unsplash.com/fr/photos/une-personne-petrissant-de-la-pate-sur-une-table-bPqMD7uSrJg | réduite à 1100 px de large |
-| `img/salle.webp`, `img/salle-900.webp` | non renseigné dans la planche (à relever sur la page) | https://unsplash.com/fr/photos/chaise-en-bois-marron-a-cote-de-la-table-FvgjdZ3hjkk | aucune |
-| `img/nids-900.webp` | @animavisual | https://unsplash.com/fr/photos/personne-tenant-un-baton-en-bois-brun-RAw5_TwkaBI | seule la variante 900 px est gardée |
+| `img/burrata-ronde.webp` | @jetts014 | https://unsplash.com/fr/photos/burrata-aux-tomates-et-basilic-kkAW965TiPk | recadrée sur l’assiette, éclaircie ; détourée en rond par CSS |
+| `img/petrir.webp`, `img/petrir-900.webp` | @aldwardcv31 | https://unsplash.com/fr/photos/une-personne-petrissant-de-la-pate-sur-une-table-bPqMD7uSrJg | réduite à 1100 px de large, éclaircie |
+| `img/salle.webp`, `img/salle-900.webp` | non renseigné dans la planche (à relever sur la page) | https://unsplash.com/fr/photos/chaise-en-bois-marron-a-cote-de-la-table-FvgjdZ3hjkk | éclaircie, un peu réchauffée |
+| `img/nids.webp` | @animavisual | https://unsplash.com/fr/photos/personne-tenant-un-baton-en-bois-brun-RAw5_TwkaBI | recadrée sur les nids, 900 px de large, bleus adoucis |
 
-Les retouches (recadrage, taille, conversion webp) sont faites avec ffmpeg. Pas d’image générée.
+Les retouches (recadrage, taille, lumière, conversion webp) sont faites avec ffmpeg, le détourage de la main par calcul à partir du contour. Pas d’image générée.
 
 ## Polices
 
